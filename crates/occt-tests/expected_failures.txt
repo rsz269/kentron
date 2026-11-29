@@ -289,7 +289,6 @@ tests/bugs/modalg_2/bug5805_46
 tests/bugs/modalg_2/bug5805_47
 tests/bugs/modalg_2/bug5805_48
 tests/bugs/modalg_3/bug5805_9
-tests/bugs/modalg_4/bug23076
 tests/bugs/modalg_4/bug363_1
 tests/bugs/modalg_4/bug620_1
 tests/bugs/modalg_4/bug620_2
