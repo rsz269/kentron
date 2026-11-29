@@ -2065,6 +2065,8 @@ impl Section {
                 let along = self.even_parameters(t0, t1);
                 // (A traced section's best fit so far and its error, kept while refining it.)
                 let mut first_fit: Option<(crate::geometry::curve::BSplineCurve, f64)> = None;
+                // (A free-form section's first fit, where it would have stood before.)
+                let mut stood: Option<crate::geometry::curve::BSplineCurve> = None;
                 let curve = loop {
                     let mut params: Vec<f64> = (0..=n).map(|i| along.as_ref().map_or(t0 + (t1 - t0) * i as f64 / n as f64, |f| f(i as f64 / n as f64))).collect();
                     let mut points: Vec<Point> = params.iter().map(|&t| self.point(t)).collect();
@@ -2126,17 +2128,22 @@ impl Section {
                     };
                     // (A traced section's points between its samples are found on both
                     // surfaces, but only so far as they converge where the surfaces nearly
-                    // touch: its first fit stands, unless it strays from them clearly (by a
-                    // ten-thousandth, as a section of a plane with a torus through a few dozen
-                    // samples), then refined as far as the tolerance, the samples doubled to a
-                    // few hundred. On two surfaces given exactly (no free-form patches), whose
-                    // points converge, refined until it strays by no more than half the
-                    // classifying distance: another operand made where the same surfaces met
-                    // has its own copy of the section, and the two are to lie within that
-                    // distance of each other where they coincide, as a cylinder and a torus
-                    // touching in a compressor's housing, each operand cut by the other's
-                    // surfaces. Within a ten-thousandth, they passed each other back and forth,
-                    // crossing at points found along both, and the faces between were slivers.)
+                    // touch: its first fit stands where it strays from them by no more than half
+                    // the classifying distance, else it is refined as far as the tolerance, the
+                    // samples doubled to a few hundred while that converges. On two surfaces
+                    // given exactly (no free-form patches), whose points converge, refined until
+                    // it strays by no more than half the classifying distance. Within it, because
+                    // what is later made where the same surfaces meet is to lie within that
+                    // distance of the edge: another operand made there has its own copy of the
+                    // section, the two to lie within it of each other where they coincide (a
+                    // cylinder and a torus touching in a compressor's housing, each operand cut
+                    // by the other's surfaces; within a ten-thousandth, they passed each other
+                    // back and forth, crossing at points found along both, and the faces
+                    // between were slivers); and a section a later operation finds across one of
+                    // the two faces is to pass the vertices it puts on the edge (a nut's thread
+                    // flanks met by its bore through 48 samples, a turn of the helix straying
+                    // from the bore by 4.6e-5 between them: a countersink's cone, meeting the
+                    // bore in a circle, missed the vertices on the helices and took nothing).)
                     let traced = matches!(self, Section::Sampled(..));
                     let as_curve = Curve::BSpline(curve.clone());
                     let (c0, c1) = (curve.first_parameter(), curve.last_parameter());
@@ -2160,20 +2167,37 @@ impl Section {
                             .fold(0.0, f64::max),
                     };
                     let exact = matches!(self, Section::Sampled(_, _, t) if !geom::freeform(&t.base) && !geom::freeform(&t.other));
-                    let close_enough = if exact { error <= 0.5 * on_tol() } else { (n == 48 && error <= 1e-4) || error <= 0.1 * on_tol() };
+                    let close_enough = if exact { error <= 0.5 * on_tol() } else { (n == 48 && error <= 0.5 * on_tol()) || error <= 0.1 * on_tol() };
                     if error <= 1e-9 * size || n >= 3072 || (traced && close_enough) {
                         break curve;
                     }
                     // (Refined only while that converges, the error at least halving with each
-                    // doubling, to a few hundred samples: else the first fit stands, the
-                    // section's points between its samples not consistent enough.)
+                    // doubling, to a few hundred samples: else the best fit stands, the
+                    // section's points between its samples not consistent enough. A free-form
+                    // section's first fit within a ten-thousandth, which stood before it had
+                    // to be within half the classifying distance, is refined only while the
+                    // error falls by at least half what a cubic through points of one smooth
+                    // curve has it fall by, as the fourth power of their spacing: 16 a doubling
+                    // (a nut's thread flanks met by its bore: 4.5e-5, 2.9e-6, 1.8e-7). Falling
+                    // by less (2.5, then 4.4: a loft's face leaving a plane along one of its
+                    // edges, the section starting along that edge), the points do not lie on
+                    // one such curve that closely, and the refined fit wandered across the
+                    // edge: the first fit stands.)
                     if traced {
                         match first_fit.take() {
-                            None => first_fit = Some((curve, error)),
+                            None => {
+                                if !exact && n == 48 && error <= 1e-4 {
+                                    stood = Some(curve.clone());
+                                }
+                                first_fit = Some((curve, error));
+                            }
                             Some((best, best_error)) => {
-                                let halved = error <= 0.5 * best_error;
+                                let converging = error <= if stood.is_some() { best_error / 8.0 } else { 0.5 * best_error };
                                 let best = if error < best_error { (curve, error) } else { (best, best_error) };
-                                if !halved || n >= 768 {
+                                if !converging {
+                                    break stood.take().unwrap_or(best.0);
+                                }
+                                if n >= 768 {
                                     break best.0;
                                 }
                                 first_fit = Some(best);

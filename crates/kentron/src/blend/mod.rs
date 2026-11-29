@@ -6846,8 +6846,9 @@ mod tests {
     /// `runover::roll_past`). No closed form: the volume of kentron's result, which a voxel
     /// closing of the solid before it (tools/brute.py `round close`, R 2) finds no voxel
     /// apart from near the corner, at h 0.03 and at h 0.02; with 16 to 128 sections along the
-    /// ball's path it is the same to 1e-6.
-    const ROLLED_PAST_A_SQUARE_APEX: f64 = 0.463813;
+    /// ball's path it is the same to 1e-6, and with the sections of its faces fitted ten times
+    /// closer. (0.463813 while a traced section's first fit stood within a ten-thousandth.)
+    const ROLLED_PAST_A_SQUARE_APEX: f64 = 0.463797;
 
     /// A block 20 x 20 x 6 with a polygonal pocket 4 deep (`sides` corners on a circle of
     /// radius 5, one at (5, 0)), its rim rounded by 1; and that corner's upright edge, from

@@ -1959,6 +1959,85 @@ mod tests {
         assert!((v - expected).abs() <= 1e-6 * expected, "volume {v} against {expected}");
     }
 
+    /// An M12 nut (a hexagonal prism 10.8 high, its sides 9 from its axis, with a bore of
+    /// radius 6) with its thread fused in (screwed 1.75 a turn, cut to the prism's height by a
+    /// cylinder), then countersunk at the top by a cone of half angle 60° from its apex on the
+    /// axis at z 7.06. The bore meets each of the thread's flanks (free-form) in a helix a turn
+    /// long; fitted through 48 samples, a turn strayed from the bore by up to 4.6e-5 between
+    /// them, its tolerance 1e-7, and the cone's circle on the bore missed the vertices the
+    /// cone put on the helices: no region of the nut was split off, and the countersink took
+    /// nothing (11.84 too much). The nut's edges on the bore lie on it within their
+    /// tolerances, and the countersink takes what lies in the cone of the prism and of the
+    /// thread within the bore, each taken alone.
+    #[test]
+    fn a_threaded_nut_countersunk() {
+        use crate::geometry::curve::{Circle, Curve};
+        use crate::geometry::surface::{Plane, Surface};
+        use crate::geometry::ParametricCurve;
+        use std::f64::consts::TAU;
+        let mut model = Model::new();
+        let (x, y, z) = (Vector::new(1.0, 0.0, 0.0), Vector::new(0.0, 1.0, 0.0), Vector::new(0.0, 0.0, 1.0));
+        // A planar face through the origin spanned by `u` and `v`, bounded by a polygon (and
+        // a circle about the origin, clockwise, as a hole).
+        let face = |model: &mut Model, corners: &[[f64; 2]], hole: Option<f64>, u: Vector, v: Vector| {
+            let at = |p: [f64; 2]| Point::ORIGIN + u * p[0] + v * p[1];
+            let sides: Vec<Shape> = (0..corners.len()).map(|i| crate::make::edge_between(model, at(corners[i]), at(corners[(i + 1) % corners.len()])).unwrap()).collect();
+            let mut wires = vec![crate::make::wire(model, &sides).unwrap()];
+            let normal = Direction::from_vector(u.cross(v));
+            if let Some(r) = hole {
+                let rim = Curve::Circle(Circle::new(Frame::new(Point::ORIGIN, -normal, Direction::from_vector(u)), r));
+                let rim = crate::make::edge_from_curve_range(model, rim, 0.0, 0.0).unwrap();
+                wires.push(crate::make::wire(model, &[rim]).unwrap());
+            }
+            let plane = Surface::Plane(Plane::from_frame(Frame::new(Point::ORIGIN, normal, Direction::from_vector(u))));
+            crate::make::face_bounded_on(model, plane, &wires).unwrap()
+        };
+        let hexagon: Vec<[f64; 2]> = (0..6).map(|k| {
+            let angle = PI / 3.0 * k as f64;
+            [18.0 / 3f64.sqrt() * angle.cos(), 18.0 / 3f64.sqrt() * angle.sin()]
+        }).collect();
+        let base = face(&mut model, &hexagon, Some(6.0), x, y);
+        let prism = crate::sweep::extrude(&mut model, base, z * 10.8).unwrap().shape;
+        // (The thread's profile in (r, z): its root at the radius 6.175, its crest 5.05.)
+        let profile = [[6.175, -0.8833387028918157], [5.0527847146107705, -1.53125], [5.0527847146107705, -1.96875], [6.175, -2.6166612971081844]];
+        let tooth = face(&mut model, &profile, None, x, z);
+        let axis = crate::math::Axis::new(Point::ORIGIN, Direction::Z);
+        let (rise, angle) = (0.2785211504108169, 51.34259993866748);
+        let thread = crate::sweep::screw_extrude(&mut model, tooth, axis, TAU * rise, rise * angle).unwrap().shape;
+        let height = Cylinder::new(7.175, 10.8).build(&mut model).unwrap();
+        let thread = intersection(&mut model, thread, height).unwrap();
+        let nut = union(&mut model, prism, thread).unwrap();
+        assert!(validity::check(&model, nut).is_valid(), "{:?}", validity::check(&model, nut));
+        for edge in model.unique_subshapes(nut, NodeKind::Edge) {
+            let Some((curve, first, last)) = model.edge_curve(edge) else { continue };
+            let (a, b) = (curve.point(first), curve.point(last));
+            if (a.x.hypot(a.y) - 6.0).abs() > 1e-9 || (b.x.hypot(b.y) - 6.0).abs() > 1e-9 {
+                continue;
+            }
+            let off = (0..=400).map(|i| {
+                let p = curve.point(first + (last - first) * i as f64 / 400.0);
+                (p.x.hypot(p.y) - 6.0).abs()
+            }).fold(0.0, f64::max);
+            assert!(off <= model.tolerance(edge), "an edge on the bore strays {off} from it, its tolerance {}", model.tolerance(edge));
+        }
+        let triangle = [[0.0, 7.058770255651224], [8.212050807568877, 11.8], [0.0, 11.8]];
+        let section = face(&mut model, &triangle, None, x, z);
+        let cone = crate::sweep::revolve(&mut model, section, axis, TAU).unwrap().shape;
+        let in_cone = |model: &mut Model, s: Shape| {
+            let common = intersection(model, s, cone).unwrap();
+            properties::volume(model, common).mass
+        };
+        let within = difference(&mut model, thread, prism).unwrap();
+        let expected = in_cone(&mut model, prism) + in_cone(&mut model, within);
+        assert!(expected > 11.8 && expected < 11.9, "{expected}");
+        let taken = in_cone(&mut model, nut);
+        assert!((taken - expected).abs() <= 1e-6 * expected, "{taken} against {expected}");
+        let countersunk = difference(&mut model, nut, cone).unwrap();
+        assert!(validity::check(&model, countersunk).is_valid(), "{:?}", validity::check(&model, countersunk));
+        let (before, after) = (properties::volume(&model, nut).mass, properties::volume(&model, countersunk).mass);
+        assert!((before - after - expected).abs() <= 1e-6 * before, "{before} less {after} against {expected}");
+    }
+
     /// A socket with a thread fused into its bore (the bore's ceiling at z 5.37 meeting the
     /// thread's swept faces in fitted sections, straying 2e-6 from them, more than their
     /// tolerance), and a box 20 x 20 from z 5.27, just under the ceiling, its corners in the
