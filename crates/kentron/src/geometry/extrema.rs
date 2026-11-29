@@ -1562,10 +1562,17 @@ pub fn nearest_on_surface(p: Point, surface: &Surface, start: Option<(f64, f64)>
         }
         from((grid[k].0, grid[k].1), &mut starts, &mut best);
     }
-    // (Not past a foot found on the surface, as for a start given: none is nearer.)
+    // (Not past a foot found on the surface, as for a start given: none is nearer.) The foot
+    // from the dips is taken only where it is another point, nearer by more than rounding:
+    // not the same foot again (a period away across a seam, or a rounding nearer), which
+    // would move the parameters from where the nearest samples led.
     if best.2 > 1e-6 * (1.0 + (p - Point::ORIGIN).length()) {
+        let mut dipped = best;
         for dip in dips {
-            from(dip, &mut starts, &mut best);
+            from(dip, &mut starts, &mut dipped);
+        }
+        if dipped.2 < best.2 - same && surface.point(dipped.0, dipped.1).distance(surface.point(best.0, best.1)) > same {
+            best = dipped;
         }
     }
     best
@@ -1634,6 +1641,9 @@ pub struct NearestOnCurve<'a> {
     hi: f64,
     period: Option<f64>,
     samples: Vec<(f64, Point)>,
+    /// The samples' extent (the diagonal of their box), the scale of rounding in the curve's
+    /// points.
+    extent: f64,
 }
 
 impl<'a> NearestOnCurve<'a> {
@@ -1651,8 +1661,13 @@ impl<'a> NearestOnCurve<'a> {
                 let t = lo + (hi - lo) * i as f64 / n as f64;
                 (t, curve.point(t))
             })
-            .collect();
-        NearestOnCurve { curve, lo, hi, period, samples }
+            .collect::<Vec<_>>();
+        let (mut low, mut high) = (samples[0].1, samples[0].1);
+        for &(_, q) in &samples {
+            (low, high) = (Point::new(low.x.min(q.x), low.y.min(q.y), low.z.min(q.z)), Point::new(high.x.max(q.x), high.y.max(q.y), high.z.max(q.z)));
+        }
+        let extent = high.distance(low);
+        NearestOnCurve { curve, lo, hi, period, samples, extent }
     }
 
     /// The point of the curve closest to `p`.
@@ -1697,10 +1712,13 @@ impl<'a> NearestOnCurve<'a> {
         // (A curve passing the point again and again, as a helix of many turns passes a point
         // on it a turn up and a turn down, its turns nearer one another than its samples
         // along it: the nearest sample may lie on another pass, the steps from it settling
-        // there. From each sample nearer than its neighbours too, the nearest kept (a curve
-        // passing the point once has few). Not past a point found on the curve: none is
-        // nearer.)
+        // there. From each sample nearer than its neighbours too (a curve passing the point
+        // once has few), not past a point found on the curve. The foot from them is taken only
+        // where it is another point, nearer by more than rounding: not the same foot again, a
+        // rounding nearer or a period away, which would move the parameter from where the
+        // nearest sample led.)
         let n = if found.1 <= 1e-12 * (1.0 + (p - Point::ORIGIN).length()) { 0 } else { distances.len() };
+        let mut dipped = found;
         for i in 0..n {
             let d = distances[i];
             let dip = (i == 0 || d <= distances[i - 1]) && (i + 1 == n || d < distances[i + 1]);
@@ -1708,9 +1726,13 @@ impl<'a> NearestOnCurve<'a> {
                 continue;
             }
             let (t, d) = newton(self.samples[i].0);
-            if d < found.1 {
-                found = (t, d);
+            if d < dipped.1 {
+                dipped = (t, d);
             }
+        }
+        let same = 1e-9 * (1.0 + self.extent);
+        if dipped.1 < found.1 - same && curve.point(dipped.0).distance(curve.point(found.0)) > same {
+            found = dipped;
         }
         let point = curve.point(found.0);
         Projection { parameter: found.0, point, distance: point.distance(p) }
