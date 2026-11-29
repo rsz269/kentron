@@ -460,6 +460,17 @@ pub fn quadrics(a: &Surface, b: &Surface, tolerance: f64) -> QuadricIntersection
             let axis = (c2 - c1) * (1.0 / d);
             let along = (d * d + r1 * r1 - r2 * r2) / (2.0 * d);
             let center = c1 + axis * along;
+            // Tangent (outside one another, or one inside touching the other) where the gap
+            // between the spheres along the line of centres is within the tolerance, as for a
+            // plane and a sphere: the circle's radius is no test, being √(2r·gap) to first
+            // order, so that a rounding of the centres or radii by 1e-15 makes a circle of
+            // radius near 1e-7 out of a touching point. The point: halfway between the
+            // spheres' points on that line.
+            if (d - (r1 + r2)).abs() <= tol || (d - (r1 - r2).abs()).abs() <= tol {
+                let on1 = c1 + axis * (r1 * along.signum());
+                let on2 = c2 + axis * (r2 * (along - d).signum());
+                return Q::Points(vec![on1 + (on2 - on1) * 0.5]);
+            }
             let radius2 = r1 * r1 - along * along;
             if radius2 <= tol * tol {
                 return Q::Points(vec![center]);

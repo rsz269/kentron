@@ -3583,6 +3583,32 @@ mod tests {
         measures(&model, result, PI * (4.0 * r + d) * thickness * thickness / 12.0, 4.0 * PI * r * (r - 0.5 * d), 1e-6);
     }
 
+    /// A ball of radius a inside one of radius b, touching it from inside at one point (their
+    /// centres b − a apart, to rounding). The spheres' circle of intersection, of radius
+    /// √(2a·gap) for a gap rounded to 1e-15, came out near 1e-7 across, cutting a cap off
+    /// each: the intersection is the small ball (4πa³/3, area 4πa²), the union the large one,
+    /// the large less the small 4π(b³ − a³)/3 (area 4π(a² + b²)), the small less the large
+    /// nothing; each closed.
+    #[test]
+    fn a_ball_touching_another_from_inside() {
+        let (a, b, d) = (6.556048503525169, 6.694773150931997, 0.13872464740682844);
+        let ball = |r: f64| 4.0 * PI * r * r * r / 3.0;
+        let mut model = Model::new();
+        let small = sphere(&mut model, (0.0, 0.0, 0.0), a);
+        let large = sphere(&mut model, (d, 0.0, 0.0), b);
+        for (x, y) in [(small, large), (large, small)] {
+            let both = intersection(&mut model, x, y).unwrap();
+            measures(&model, both, ball(a), 4.0 * PI * a * a, 1e-9);
+            let either = union(&mut model, x, y).unwrap();
+            measures(&model, either, ball(b), 4.0 * PI * b * b, 1e-9);
+        }
+        let shell = difference(&mut model, large, small).unwrap();
+        measures(&model, shell, ball(b) - ball(a), 4.0 * PI * (a * a + b * b), 1e-9);
+        let none = difference(&mut model, small, large).unwrap();
+        assert!(validity::check(&model, none).is_valid());
+        assert!(properties::volume(&model, none).mass.abs() <= 1e-9 && properties::area(&model, none).mass.abs() <= 1e-9);
+    }
+
     /// A ball-end mill's raster: a plate (−10, −10, −20) … (20, 10, 0) less a cylinder of
     /// radius 3 ending at c = (0, 0, −1) at slope s1, a ball of radius 3 about c, and a
     /// cylinder of radius 3 starting at c at slope s2. Each cylinder is tangent to the ball
