@@ -2372,6 +2372,74 @@ mod tests {
         }
     }
 
+    /// Solids with edges and faces winding round an axis, their turns nearer one another
+    /// than 64 samples along them tell apart, written to STEP and read back whole:
+    ///
+    /// - an M8 shank with a thread running out across its step down (a thread's profile
+    ///   screwed 9.5 turns, cut to a drum, united with the turned shank): the edges where
+    ///   the thread's flanks meet the shank's cylinder lie on curves of many turns 1.25
+    ///   apart, and an edge's vertex was found on such a curve's next turn, the edge
+    ///   running a turn too far;
+    /// - a round wire coiled 2.3 turns, 0.388 apart, united with a drum cutting it all
+    ///   along: a vertex on the inside of one turn was found on the next turn's surface, and
+    ///   the edge's pcurve with it.
+    ///
+    /// The volume read back is the one written.
+    #[test]
+    fn windings_survive_a_step_round_trip() {
+        use crate::geometry::curve::{Circle, Curve};
+        use crate::geometry::surface::{Plane, Surface};
+        let sketch = || Surface::Plane(Plane::from_frame(Frame::new(Point::ORIGIN, -Direction::Y, Direction::X)));
+        let axis = crate::math::Axis::new(Point::ORIGIN, Direction::Z);
+        let polygon = |model: &mut Model, corners: &[(f64, f64)]| {
+            let edges: Vec<Shape> = (0..corners.len())
+                .map(|i| {
+                    let (a, b) = (corners[i], corners[(i + 1) % corners.len()]);
+                    crate::make::edge_between(model, Point::new(a.0, 0.0, a.1), Point::new(b.0, 0.0, b.1)).unwrap()
+                })
+                .collect();
+            let wire = crate::make::wire(model, &edges).unwrap();
+            crate::make::face_bounded_on(model, sketch(), &[wire]).unwrap()
+        };
+        let drum = |model: &mut Model, radius: f64, bottom: f64, height: f64| {
+            crate::primitives::Cylinder::new(radius, height).with_frame(Frame::new(Point::new(0.0, 0.0, bottom), Direction::Z, Direction::X)).build(model).unwrap()
+        };
+        let shank = |model: &mut Model| {
+            let profile = polygon(model, &[(0.0, 0.0), (4.0, 0.0), (4.0, 7.5), (3.3234176532934074, 10.625), (3.3234176532934074, 18.125), (0.0, 18.125)]);
+            let turned = crate::sweep::revolve(model, profile, axis, 2.0 * std::f64::consts::PI).unwrap().shape;
+            let tooth = polygon(model, &[(3.1984176532934074, 4.459081216351297), (4.0, 4.921875), (4.0, 5.078125), (3.1984176532934074, 5.540918783648703)]);
+            let rise = 0.1989436788648692;
+            let thread = crate::sweep::screw_extrude(model, tooth, axis, 2.0 * std::f64::consts::PI * rise, rise * 59.69026041820607).unwrap().shape;
+            let cut = drum(model, 5.0, 6.25, 9.375);
+            let thread = crate::boolean::intersection(model, thread, cut).unwrap();
+            crate::boolean::union(model, turned, thread).unwrap()
+        };
+        let coil = |model: &mut Model| {
+            let rho = 0.8200007825401934;
+            let circle = Circle::new(Frame::new(Point::new(8.70617182058201, 0.0, rho), -Direction::Y, Direction::X), rho);
+            let rim = crate::make::edge_from_curve(model, Curve::Circle(circle)).unwrap();
+            let wire = crate::make::wire(model, &[rim]).unwrap();
+            let disc = crate::make::face_bounded_on(model, sketch(), &[wire]).unwrap();
+            let rise = 0.32254421300198954;
+            let coil = crate::sweep::screw_extrude(model, disc, axis, 2.0 * std::f64::consts::PI * rise, rise * 14.545670144108042).unwrap().shape;
+            let cut = drum(model, 8.7436035066793, -1.0, 8.33162329429825);
+            crate::boolean::union(model, coil, cut).unwrap()
+        };
+        for (name, make) in [("shank", &shank as &dyn Fn(&mut Model) -> Shape), ("coil", &coil)] {
+            let mut model = Model::new();
+            let solid = make(&mut model);
+            let volume = crate::properties::volume(&model, solid).mass;
+            let mut text = Vec::new();
+            write(&model, solid, name, None, &mut text).unwrap();
+            let mut read_model = Model::new();
+            let back = read(&mut read_model, &mut text.as_slice()).unwrap();
+            let report = crate::validity::check(&read_model, back);
+            assert!(report.is_valid(), "{name}: {report:?}");
+            let read_volume = crate::properties::volume(&read_model, back).mass;
+            assert!((read_volume - volume).abs() < 1e-6 * volume, "{name}: volume {read_volume} against {volume}");
+        }
+    }
+
     /// An AP242 file of one part whose shape is the tessellated items `items` (entities
     /// numbered from #20, the last the item of the representation).
     fn tessellated_file(items: &[String]) -> String {

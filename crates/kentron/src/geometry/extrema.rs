@@ -1510,6 +1510,18 @@ pub fn nearest_on_surface(p: Point, surface: &Surface, start: Option<(f64, f64)>
             grid.push((u, v, points[i * (nv + 1) + j].distance(p)));
         }
     }
+    // (The grid's points no farther than any of their neighbours: on a surface passing the
+    // point again and again, as one winding round with its turns nearer one another than its
+    // samples along them, the nearest few may all lie on turns other than the point's, while
+    // its own turn's nearest sample is one of these. Started from too, after the nearest.)
+    let dips: Vec<(f64, f64)> = (0..=nu)
+        .flat_map(|i| (0..=nv).map(move |j| (i, j)))
+        .filter(|&(i, j)| {
+            let d = grid[i * (nv + 1) + j].2;
+            (i.saturating_sub(1)..=(i + 1).min(nu)).all(|a| (j.saturating_sub(1)..=(j + 1).min(nv)).all(|b| d <= grid[a * (nv + 1) + b].2))
+        })
+        .map(|(i, j)| (grid[i * (nv + 1) + j].0, grid[i * (nv + 1) + j].1))
+        .collect();
     // By distance, ties in grid order (as a stable sort): only the nearest few are sorted,
     // the rest only if they run out before the starts are found.
     let order = |a: &(f64, f64, f64), b: &(f64, f64, f64)| a.2.total_cmp(&b.2).then(a.0.total_cmp(&b.0)).then(a.1.total_cmp(&b.1));
@@ -1525,17 +1537,10 @@ pub fn nearest_on_surface(p: Point, surface: &Surface, start: Option<(f64, f64)>
     let size = surface.point(u0, v0).distance(surface.point(u1, v1)) + surface.point(u0, v1).distance(surface.point(u1, v0));
     let same = 1e-9 * (1.0 + size);
     let mut starts: Vec<Point> = Vec::new();
-    for k in 0..grid.len() {
-        if starts.len() >= 6 {
-            break;
-        }
-        if k == nearest {
-            grid[nearest..].sort_unstable_by(order);
-        }
-        let (u, v, _) = grid[k];
+    let mut from = |(u, v): (f64, f64), starts: &mut Vec<Point>, best: &mut (f64, f64, f64)| {
         let q = surface.point(u, v);
         if starts.iter().any(|s| s.distance(q) <= same) {
-            continue;
+            return;
         }
         starts.push(q);
         let (du, dv) = (1e-3 * (u1 - u0), 1e-3 * (v1 - v0));
@@ -1545,7 +1550,22 @@ pub fn nearest_on_surface(p: Point, surface: &Surface, start: Option<(f64, f64)>
         let start = (if collapsed_v { inward(u, u0, u1, du) } else { u }, if collapsed_u { inward(v, v0, v1, dv) } else { v });
         let found = newton(start);
         if found.2 < best.2 {
-            best = found;
+            *best = found;
+        }
+    };
+    for k in 0..grid.len() {
+        if starts.len() >= 6 {
+            break;
+        }
+        if k == nearest {
+            grid[nearest..].sort_unstable_by(order);
+        }
+        from((grid[k].0, grid[k].1), &mut starts, &mut best);
+    }
+    // (Not past a foot found on the surface, as for a start given: none is nearer.)
+    if best.2 > 1e-6 * (1.0 + (p - Point::ORIGIN).length()) {
+        for dip in dips {
+            from(dip, &mut starts, &mut best);
         }
     }
     best
@@ -1643,34 +1663,57 @@ impl<'a> NearestOnCurve<'a> {
             Some(p) => lo + (t - lo).rem_euclid(p),
             None => t.clamp(lo, hi),
         };
+        let distances: Vec<f64> = self.samples.iter().map(|&(_, q)| q.distance(p)).collect();
         let mut best = (lo, f64::INFINITY);
-        for &(t, q) in &self.samples {
-            let d = q.distance(p);
+        for (&(t, _), &d) in self.samples.iter().zip(&distances) {
             if d < best.1 {
                 best = (t, d);
             }
         }
-        let mut t = best.0;
-        for _ in 0..30 {
-            let (c, d1, d2) = curve.d2(t);
-            let f = (c - p).dot(d1);
-            let df = d1.dot(d1) + (c - p).dot(d2);
-            if df.abs() <= 1e-300 {
-                break;
+        let newton = |mut t: f64| {
+            for _ in 0..30 {
+                let (c, d1, d2) = curve.d2(t);
+                let f = (c - p).dot(d1);
+                let df = d1.dot(d1) + (c - p).dot(d2);
+                if df.abs() <= 1e-300 {
+                    break;
+                }
+                let step = t - f / df;
+                let next = if period.is_some() { step } else { clamp(step) };
+                let done = (next - t).abs() <= 1e-15 * (1.0 + t.abs());
+                t = next;
+                if done {
+                    break;
+                }
             }
-            let step = t - f / df;
-            let next = if period.is_some() { step } else { clamp(step) };
-            let done = (next - t).abs() <= 1e-15 * (1.0 + t.abs());
-            t = next;
-            if done {
-                break;
+            let t = clamp(t);
+            (t, curve.point(t).distance(p))
+        };
+        let mut found = best;
+        let (t, d) = newton(best.0);
+        if d < found.1 {
+            found = (t, d);
+        }
+        // (A curve passing the point again and again, as a helix of many turns passes a point
+        // on it a turn up and a turn down, its turns nearer one another than its samples
+        // along it: the nearest sample may lie on another pass, the steps from it settling
+        // there. From each sample nearer than its neighbours too, the nearest kept (a curve
+        // passing the point once has few). Not past a point found on the curve: none is
+        // nearer.)
+        let n = if found.1 <= 1e-12 * (1.0 + (p - Point::ORIGIN).length()) { 0 } else { distances.len() };
+        for i in 0..n {
+            let d = distances[i];
+            let dip = (i == 0 || d <= distances[i - 1]) && (i + 1 == n || d < distances[i + 1]);
+            if !dip || self.samples[i].0 == best.0 {
+                continue;
+            }
+            let (t, d) = newton(self.samples[i].0);
+            if d < found.1 {
+                found = (t, d);
             }
         }
-        let t = clamp(t);
-        let d = curve.point(t).distance(p);
-        let t = if d < best.1 { t } else { best.0 };
-        let point = curve.point(t);
-        Projection { parameter: t, point, distance: point.distance(p) }
+        let point = curve.point(found.0);
+        Projection { parameter: found.0, point, distance: point.distance(p) }
     }
 }
 
