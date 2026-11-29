@@ -1851,7 +1851,13 @@ impl Section {
                 let found = if dist <= reach {
                     Some((t, false))
                 } else {
-                    (d <= 2.0 * length + tolerance && touching_across(&traced.base, &traced.other, p)).then_some((i as f64 + s, true))
+                    // (Only as far beside the stretch as the curve may bend away from it there,
+                    // [`bend_room`]: a section running straight on past the point, its samples
+                    // on either side of it in line, passes beside it, not through it. Past an
+                    // open section's end, though, the tracing may have stopped short of it.)
+                    let past_end = !*closed && ((i == 0 && s <= 0.0) || (i + 1 == segments && s >= 1.0));
+                    let room = if past_end { f64::INFINITY } else { bend_room(points, i, *closed) };
+                    (d <= (2.0 * length).min(room) + tolerance && touching_across(&traced.base, &traced.other, p)).then_some((i as f64 + s, true))
                 };
                 if let Some(found) = found.filter(|&(t, _)| !out.iter().any(|&(u, _)| (u - t).abs() <= 1.5)) {
                     out.push(found);
@@ -3405,6 +3411,35 @@ fn golden_minimum(f: &dyn Fn(f64) -> f64, mut lo: f64, mut hi: f64, steps: usize
         }
     }
     0.5 * (lo + hi)
+}
+
+/// How far a sampled curve may stray from its stretch between samples `i` and `i + 1` of
+/// `points`, by how its neighbouring stretches turn from it. The curve leaves each sample
+/// along a direction turned from the stretch by no more than the stretch beyond turns from it
+/// (each stretch runs in the curve's mean direction over it), and, turning one way between
+/// two samples, keeps within the triangle on the stretch that those directions make: its apex,
+/// at angles `α` and `β` at the ends of a stretch of length `L`, lies `L / (cot α + cot β)`
+/// from it, no more than `L / 2 · tan` of the larger. That holds where the curve runs
+/// smoothly and where branches meet in a corner between the samples alike (the corner the
+/// apex). Unbounded where a stretch beyond is missing (the end of an open curve) or turns by
+/// a right angle or more.
+fn bend_room(points: &[Point], i: usize, closed: bool) -> f64 {
+    let n = points.len();
+    let (a, b) = (points[i], points[(i + 1) % n]);
+    let before = if i > 0 { Some(points[i - 1]) } else if closed { Some(points[n - 1]) } else { None };
+    let after = if i + 2 < n { Some(points[i + 2]) } else if closed { Some(points[(i + 2) % n]) } else { None };
+    let (Some(before), Some(after)) = (before, after) else { return f64::INFINITY };
+    let chord = b - a;
+    let length = chord.length();
+    let cosine = |u: Vector, v: Vector| u.dot(v) / (u.length() * v.length());
+    let turned = [cosine(a - before, chord), cosine(after - b, chord)];
+    // (A stretch beyond of no length, or turned square or back, gives no direction to bound
+    // the curve by.)
+    if turned.iter().any(|c| !(*c > 0.0)) {
+        return f64::INFINITY;
+    }
+    let tangent = turned.iter().map(|&c| (1.0 - c * c).max(0.0).sqrt() / c).fold(0.0, f64::max);
+    0.5 * length * tangent
 }
 
 /// The distance from `p` to the segment `ab`, and the parameter of the closest point.
@@ -5718,5 +5753,47 @@ mod tests {
         let Contact::At(roots) = contact_from(&line, 0.0, 1.0, &plane, 0.0, n, &ts, &g) else { panic!("crossing it") };
         assert_eq!(roots.len(), 1, "{roots:?}");
         assert!((roots[0] - (0.5 - 0.02 / n as f64)).abs() <= 1e-12, "{roots:?}");
+    }
+
+    /// The plane z = 0 and the surface z = x y (y − 0.4) meet in the lines x = 0, y = 0 and
+    /// y = 0.4, and touch at the origin, crossing there (where the first two cross). A section
+    /// traced along y = 0.4, its samples 0.5 apart and in line, passes 0.4 beside the origin
+    /// (within two samples' spacing): it runs straight on past it, not through it, and does not
+    /// pass it. (A funnel's rib, filleted, against the funnel's wall it lies along: such a section
+    /// was split at a point 0.41 beside it, its piece from there leaving the surfaces, no pcurve
+    /// found for it.) A section traced along y = 0 and turning, across the origin, onto x = 0,
+    /// its samples a quarter from it on either side, cuts the corner there by 0.18: it may bend
+    /// out as far as the stretches either side of the corner turn, and passes it.
+    #[test]
+    fn a_section_running_straight_past_a_point_where_the_surfaces_touch_does_not_pass_it() {
+        use crate::geometry::surface::{BezierSurface, Plane};
+        let (size, a) = (3.0, 0.4);
+        // (Bernstein poles, over u and v from 0 to 1 for x and y from −size to size: linear
+        // in x, quadratic in y.)
+        let poles = [-size, size]
+            .iter()
+            .map(|&x| {
+                let z = |y: f64| x * y * (y - a);
+                let (z0, z1, zm) = (z(-size), z(size), z(0.0));
+                vec![Point::new(x, -size, z0), Point::new(x, 0.0, 2.0 * zm - 0.5 * (z0 + z1)), Point::new(x, size, z1)]
+            })
+            .collect();
+        let other = Surface::Bezier(BezierSurface::new(poles));
+        let base = Surface::Plane(Plane::XY);
+        let section = |points: Vec<Point>| {
+            let uv = points.iter().map(|&p| { let uv = geom::uv_of(&base, p); (uv[0], uv[1]) }).collect();
+            let traced = Traced { uv, u_period: None, v_period: None, st: None, base: base.clone(), other: other.clone(), last: Default::default() };
+            Section::Sampled(points, false, Box::new(traced))
+        };
+        for p in [Point::new(0.0, a, 0.0), Point::new(1.3, 0.0, 0.0)] {
+            assert!(geom::signed_distance(&other, p).abs() <= 1e-12, "{p:?} off the surface");
+        }
+        assert!(touching_across(&base, &other, Point::ORIGIN));
+        let straight = section((0..=10).map(|i| Point::new(-2.5 + 0.5 * i as f64, a, 0.0)).collect());
+        assert_eq!(straight.passes(Point::ORIGIN), Vec::new());
+        let mut corner: Vec<Point> = (0..=9).map(|i| Point::new(-2.5 + 0.25 * i as f64, 0.0, 0.0)).collect();
+        corner.extend((1..=9).map(|i| Point::new(0.0, 0.25 * i as f64, 0.0)));
+        let passed = section(corner).passes(Point::ORIGIN);
+        assert_eq!(passed.len(), 1, "{passed:?}");
     }
 }
