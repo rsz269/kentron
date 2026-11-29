@@ -438,6 +438,34 @@ fn parameters_near_with(surface: &Surface, collapse: &Collapse, circular: Option
     Some((best.0, best.1))
 }
 
+/// How many times [`followed_along`] halves the way between two samples at most (to 32 steps).
+const FOLLOWING_HALVINGS: usize = 5;
+
+/// [`parameters_near_with`] for `curve`'s point `p` at `t`, followed on from its foot `uv` at
+/// `t0` (off the surface by `gap`): where the foot found lies off the surface by more than the
+/// curve was there, the samples too far apart for the steps from the last foot to reach the
+/// next (as along a strip winding round many times, sampled an eighth of a turn apart, where
+/// the whole surface searched instead settles on another part of it as near as a turn), from
+/// the foot at the curve's point halfway, followed on to it the same way, halving the way at
+/// most `halvings` times. The nearer foot of the two.
+fn followed_along(surface: &Surface, collapse: &Collapse, circular: Option<&Circular>, curve: &Curve, (t0, uv, gap): (f64, (f64, f64), f64), (t, p): (f64, Point), halvings: usize) -> Option<(f64, f64)> {
+    let found = parameters_near_with(surface, collapse, circular, p, Some((uv, gap)))?;
+    let off = surface.point(found.0, found.1).distance(p);
+    // (Off as far as the curve was before, or as rounding leaves a point on it: followed.)
+    let scale = 1e-6 * (1.0 + (p - Point::ORIGIN).length());
+    if halvings == 0 || off <= scale || off <= 2.0 * gap + scale {
+        return Some(found);
+    }
+    let middle = 0.5 * (t0 + t);
+    let q = curve.point(middle);
+    let Some(halfway) = followed_along(surface, collapse, circular, curve, (t0, uv, gap), (middle, q), halvings - 1) else { return Some(found) };
+    let halfway_gap = surface.point(halfway.0, halfway.1).distance(q);
+    match followed_along(surface, collapse, circular, curve, (middle, halfway, halfway_gap), (t, p), halvings - 1) {
+        Some(on) if surface.point(on.0, on.1).distance(p) < off => Some(on),
+        _ => Some(found),
+    }
+}
+
 /// The parameters on `surface` of `curve`'s point at `first`, the start of a curve followed
 /// along it. Where the whole surface searched gives a foot well off it (a nearest point only
 /// locally, as on a surface winding round many times), from a later sample's foot that is
@@ -784,7 +812,7 @@ pub(crate) fn pcurve_on_range_from(curve: &Curve, surface: &Surface, first: f64,
                 _ => {
                     let p = if raw.is_empty() { curve.point(t) } else { middles[i / 2] };
                     let found = match (next.last(), next_gaps.last()) {
-                        (Some(q), Some(&gap)) => parameters_near_with(surface, &collapse, circular.as_ref(), p, Some(((q.x, q.y), gap))),
+                        (Some(q), Some(&gap)) => followed_along(surface, &collapse, circular.as_ref(), curve, (params[i - 1], (q.x, q.y), gap), (t, p), FOLLOWING_HALVINGS),
                         _ => first_foot_from(curve, surface, first, last, start),
                     };
                     let Some((u, v)) = found else {

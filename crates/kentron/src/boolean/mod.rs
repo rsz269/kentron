@@ -1904,6 +1904,61 @@ mod tests {
         assert!((far - near).abs() < 1e-6 * near, "{far} vs {near}");
     }
 
+    /// A thin nut on a fine pitch (M10 × 1.25, 5 high): a hexagonal prism with a bore of
+    /// radius 5, and the thread screwed six turns, cut to the prism's height by a cylinder,
+    /// reaching 0.125 into its wall. The bore meets each flank in a helix a turn long, whose
+    /// pcurve on the flank (its strip, ruled across, cut down near the face) was looked for from
+    /// samples an eighth of a turn apart, each foot from the last one's: too far for the steps,
+    /// the whole strip searched found the next turn's flank, 1.08 off, and the union was
+    /// refused. Its volume, the prism's and the thread's less the thread within the wall (each,
+    /// screwed, 2π ∫ r dA a turn over its profile in (r, z), four turns in the height),
+    /// is 772.2987582.
+    #[test]
+    fn a_fine_thread_fused_into_a_thin_nut() {
+        let mut model = Model::new();
+        let polygon = |model: &mut Model, corners: &[Point]| {
+            let sides: Vec<Shape> = (0..corners.len()).map(|i| crate::make::edge_between(model, corners[i], corners[(i + 1) % corners.len()]).unwrap()).collect();
+            let outline = crate::make::wire(model, &sides).unwrap();
+            crate::make::planar_face(model, outline).unwrap()
+        };
+        // (Its corners 16 / √3 out, its sides 8 from its axis.)
+        let circumradius = 16.0 / 3f64.sqrt();
+        let corners: Vec<Point> = (0..6).map(|k| {
+            let angle = PI / 3.0 * k as f64;
+            Point::new(circumradius * angle.cos(), circumradius * angle.sin(), 0.0)
+        }).collect();
+        let hexagon = polygon(&mut model, &corners);
+        let rim = crate::make::edge_from_curve(&mut model, crate::geometry::curve::Curve::Circle(crate::geometry::curve::Circle::new(Frame::WORLD, 5.0))).unwrap();
+        let hole = crate::make::wire(&mut model, &[rim]).unwrap();
+        let face = crate::make::face_with_holes(&mut model, hexagon, &[hole]).unwrap();
+        let nut = crate::sweep::extrude(&mut model, face, Vector::new(0.0, 0.0, 5.0)).unwrap().shape;
+        // (The thread's profile in (r, z), at the angle 0: its crest at the radius 5.125, its
+        // flanks at 30°, its root 0.3125 wide.)
+        let profile = [(5.125, -0.6309562163512971), (4.323417653293408, -1.09375), (4.323417653293408, -1.40625), (5.125, -1.8690437836487028)];
+        let corners: Vec<Point> = profile.iter().map(|&(r, z)| Point::new(r, 0.0, z)).collect();
+        let tooth = polygon(&mut model, &corners);
+        let thread = crate::sweep::screw_extrude(&mut model, tooth, crate::math::Axis::new(Point::ORIGIN, Direction::Z), 1.25, 7.5).unwrap().shape;
+        let height = crate::primitives::Cylinder::new(6.125, 5.0).build(&mut model).unwrap();
+        let thread = intersection(&mut model, thread, height).unwrap();
+        let result = union(&mut model, nut, thread).unwrap();
+        assert!(validity::check(&model, result).is_valid(), "{:?}", validity::check(&model, result));
+        // (∫ r dA over a polygon in (r, z): ∮ r²/2 dz along its sides.)
+        let moment = |polygon: &[(f64, f64)]| {
+            (0..polygon.len()).map(|i| {
+                let ((r0, z0), (r1, z1)) = (polygon[i], polygon[(i + 1) % polygon.len()]);
+                (z1 - z0) * (r0 * r0 + r0 * r1 + r1 * r1) / 6.0
+            }).sum::<f64>().abs()
+        };
+        // (The profile beyond the bore's radius, cut where the flanks cross it.)
+        let at = |(r0, z0): (f64, f64), (r1, z1): (f64, f64)| (5.0, z0 + (5.0 - r0) / (r1 - r0) * (z1 - z0));
+        let within = [profile[0], at(profile[0], profile[1]), at(profile[2], profile[3]), profile[3]];
+        let screwed = |m: f64| 4.0 * 2.0 * PI * m;
+        let prism = 5.0 * (1.5 * 3f64.sqrt() * circumradius * circumradius - 25.0 * PI);
+        let expected = prism + screwed(moment(&profile)) - screwed(moment(&within));
+        let v = properties::volume(&model, result).mass;
+        assert!((v - expected).abs() <= 1e-6 * expected, "volume {v} against {expected}");
+    }
+
     /// A socket with a thread fused into its bore (the bore's ceiling at z 5.37 meeting the
     /// thread's swept faces in fitted sections, straying 2e-6 from them, more than their
     /// tolerance), and a box 20 x 20 from z 5.27, just under the ceiling, its corners in the
