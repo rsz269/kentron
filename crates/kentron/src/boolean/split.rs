@@ -183,6 +183,28 @@ impl Graph {
                 uv[i][0] = uv[neighbour][0];
             }
         }
+        // (The piece lies on the face's surface: a foot found farther from its point than the
+        // tolerance may be on another part of the surface, nearer the point than the samples
+        // it was found from, as the next turn of a surface winding round close to itself, its
+        // turns nearer one another than its samples along them. Found again from the
+        // neighbouring point's parameters, a short step along the piece, the nearer foot kept:
+        // both ways along, for the first point.)
+        if n >= 2 && geom::freeform(&face.surface) {
+            let off = |uv: Uv, p: crate::math::Point| geom::surface_point(&face.surface, uv).distance(p);
+            for pass in 0..2 {
+                let order: Vec<usize> = if pass == 0 { (1..n).collect() } else { (0..n - 1).rev().collect() };
+                for i in order {
+                    let j = if pass == 0 { i - 1 } else { i + 1 };
+                    let d = off(uv[i], points[i]);
+                    if d > on_tol() && !at_pole[i] {
+                        let again = foot_from(&face.surface, points[i], uv[j]);
+                        if off(again, points[i]) < d {
+                            uv[i] = again;
+                        }
+                    }
+                }
+            }
+        }
         for i in 1..n {
             uv[i] = face.unwrap(uv[i], uv[i - 1]);
         }

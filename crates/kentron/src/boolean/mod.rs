@@ -3609,6 +3609,43 @@ mod tests {
         assert!(properties::volume(&model, none).mass.abs() <= 1e-9 && properties::area(&model, none).mass.abs() <= 1e-9);
     }
 
+    /// A round wire coiled 2.3 turns: a disc of radius ρ = 0.82 about (c, 0, ρ), c = 8.706,
+    /// screwed about z rising 2π·0.3225 a turn (its turns 0.388 apart), cut by a cylinder
+    /// about z of radius c + h, h = 0.0374, crossing it all along. The coil's B-spline
+    /// surface's samples lie farther apart along it than its turns: points of the section
+    /// along the inside of one turn were found on the next turn, the section's polyline on
+    /// the face jumping between them, and the coil's inner piece was traced round the outer
+    /// one too (the result open). The piece inside: the angle times ∫ x dA over the disc's
+    /// part x < c + h (Pappus, for a profile in a plane through the axis), c·A − ⅔(ρ² − h²)^{3/2},
+    /// A = ρ²·acos(−h/ρ) + h√(ρ² − h²); the two pieces making up the coil.
+    #[test]
+    fn a_coil_cut_along_by_a_cylinder() {
+        let mut model = Model::new();
+        let (angle, rise) = (14.545670144108042f64, 0.32254421300198954f64);
+        let (c, rho) = (8.70617182058201, 0.8200007825401934);
+        let radius = 8.7436035066793;
+        let sketch = Frame::new(Point::new(c, 0.0, rho), -Direction::Y, Direction::X);
+        let circle = crate::geometry::curve::Circle::new(sketch, rho);
+        let rim = crate::make::edge_from_curve(&mut model, crate::geometry::curve::Curve::Circle(circle)).unwrap();
+        let wire = crate::make::wire(&mut model, &[rim]).unwrap();
+        let plane = crate::geometry::surface::Surface::Plane(crate::geometry::surface::Plane::from_frame(Frame::new(Point::ORIGIN, -Direction::Y, Direction::X)));
+        let disc = crate::make::face_bounded_on(&mut model, plane, &[wire]).unwrap();
+        let coil = crate::sweep::screw_extrude(&mut model, disc, crate::math::Axis::new(Point::ORIGIN, Direction::Z), 2.0 * PI * rise, rise * angle).unwrap().shape;
+        let drum = cylinder(&mut model, (0.0, 0.0, -1.0), Direction::Z, radius, 8.33162329429825);
+        let h = radius - c;
+        let chord = (rho * rho - h * h).sqrt();
+        let inside = angle * (c * (rho * rho * (-h / rho).acos() + h * chord) - 2.0 / 3.0 * chord.powi(3));
+        let whole = angle * PI * rho * rho * c;
+        let within = intersection(&mut model, coil, drum).unwrap();
+        let without = difference(&mut model, coil, drum).unwrap();
+        for (piece, volume) in [(within, inside), (without, whole - inside)] {
+            let report = validity::check(&model, piece);
+            assert!(report.is_valid(), "{report:?}");
+            let v = properties::volume(&model, piece).mass;
+            assert!((v - volume).abs() <= 1e-5 * whole, "volume {v} != {volume}");
+        }
+    }
+
     /// A ball-end mill's raster: a plate (−10, −10, −20) … (20, 10, 0) less a cylinder of
     /// radius 3 ending at c = (0, 0, −1) at slope s1, a ball of radius 3 about c, and a
     /// cylinder of radius 3 starting at c at slope s2. Each cylinder is tangent to the ball
