@@ -2183,6 +2183,30 @@ mod tests {
         assert!(extrude(&mut model, bow, Vector::new(0.0, 0.0, 4.0)).is_err());
     }
 
+    /// A loop running back over itself without crossing: down a spike of no width and up it
+    /// again (its sides split at other points), on to a small triangle, and back along the top
+    /// over its own way out, round the rectangle 3..10 x 0..10. It winds once round the
+    /// rectangle and the triangles (2, 10), (3, 9), (3, 10) and (0, 10), (0, 9), (1, 10), never
+    /// the other way or twice, so it bounds them: 71 by the height, on a plane placed off
+    /// the axes (where its pieces along one line meet within rounding, any way round).
+    #[test]
+    fn a_profile_running_back_over_itself_is_swept() {
+        let points = [
+            (0.0, 10.0), (0.0, 7.0), (0.0, 4.0), (0.0, 1.0), (0.0, 2.5), (0.0, 5.5), (0.0, 9.0), (1.0, 10.0), (2.0, 10.0), (3.0, 9.0),
+            (3.0, 0.0), (10.0, 0.0), (10.0, 10.0), (4.0, 10.0), (2.5, 10.0),
+        ];
+        for frame in [Frame::new(Point::ORIGIN, Direction::Z, Direction::X), Frame::new(Point::new(-8.323699421965317, 3.1, 15.033447633976685), Direction::new(1.0, 2.0, 3.0), Direction::new(3.0, 0.0, -1.0))] {
+            let mut model = Model::new();
+            let p: Vec<Point> = points.iter().map(|&(x, y)| frame.origin() + Vector::from(frame.x()) * x + Vector::from(frame.y()) * y).collect();
+            let edges: Vec<Shape> = (0..p.len()).map(|i| make::edge_between(&mut model, p[i], p[(i + 1) % p.len()]).unwrap()).collect();
+            let wire = make::wire(&mut model, &edges).unwrap();
+            let face = face_on_plane(&mut model, wire, Plane::from_frame(frame));
+            let solid = extrude(&mut model, face, Vector::from(frame.z()) * 2.0).unwrap().shape;
+            let volume = properties::volume(&model, solid).mass;
+            assert!((volume - 142.0).abs() <= 1e-9 * 142.0, "{volume}");
+        }
+    }
+
     /// A 4 x 4 square with a 1 x 1 hole: inside it, the plate with its hole, 15 by the height;
     /// outside it, refused (a hole outside the profile is no hole of it). Two holes crossing
     /// each other inside it are swept as OCCT sweeps them (a boolean after resolves them).

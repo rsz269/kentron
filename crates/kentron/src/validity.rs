@@ -708,15 +708,21 @@ pub fn holes_outside(model: &Model, shape: Shape) -> Vec<Shape> {
 }
 
 /// The faces of `shape` one of whose loops crosses itself, away from its vertices (OCCT's
-/// `BRepCheck_SelfIntersectingWire`), as a bow tie does. (Loops crossing one another, OCCT's
-/// `BRepCheck_IntersectingWires`, are [`boundary_crossings`]' too.)
+/// `BRepCheck_SelfIntersectingWire`), as a bow tie does: two of its pieces passing through
+/// one another, the loop winding round the four corners between them three different numbers
+/// of times. A loop only running back along itself or touching itself (a spike of no width,
+/// down and up again, its sides split at other points; a vertex on another piece of it),
+/// which still winds round each point no more than once and one way, bounds a region and is
+/// no crossing, however its pieces along one line happen to meet within rounding. (Loops
+/// crossing one another, OCCT's `BRepCheck_IntersectingWires`, are [`boundary_crossings`]'
+/// too.)
 pub fn self_crossing_loops(model: &Model, shape: Shape) -> Vec<Shape> {
     let mut out = Vec::new();
     for face in model.unique_subshapes(shape, NodeKind::Face) {
         let Some(surface) = model.surface(face) else { continue };
         let Ok(id) = FaceId::try_from(face.node) else { continue };
         let Some(record) = model.get(id) else { continue };
-        let crossing = record.wires.iter().filter_map(|&u| model.get(u)).filter_map(|u| model.get(u.wire)).any(|w| boundary_crossing(model, &w.coedges, surface).is_some());
+        let crossing = record.wires.iter().filter_map(|&u| model.get(u)).filter_map(|u| model.get(u.wire)).any(|w| boundary_crossing_near(model, &w.coedges, surface, true).is_some());
         if crossing {
             out.push(face);
         }
@@ -741,7 +747,7 @@ pub fn boundary_crossings(model: &Model, shape: Shape) -> Vec<(Shape, [Shape; 2]
 /// Two edges whose pcurves cross on `surface` (or one crossing itself), and where, among the
 /// coedges `coedges` of a face: away from a vertex they share, and not only touching.
 fn boundary_crossing(model: &Model, coedges: &[CoEdgeId], surface: &Surface) -> Option<(EdgeId, EdgeId, Point)> {
-    boundary_crossing_near(model, coedges, surface).map(|(e1, e2, p, _)| (e1, e2, p))
+    boundary_crossing_near(model, coedges, surface, false).map(|(e1, e2, p, _)| (e1, e2, p))
 }
 
 /// Where the boundaries of the faces `faces` cross themselves just beside a vertex the two
@@ -756,7 +762,7 @@ pub(crate) fn cover_crossings_at_vertices(model: &mut Model, faces: &[Shape], re
         let coedges: Vec<CoEdgeId> = record.wires.iter().filter_map(|&u| model.get(u)).filter_map(|u| model.get(u.wire)).flat_map(|w| w.coedges.iter().copied()).collect();
         // (A few rounds: each covers one crossing.)
         for _ in 0..4 {
-            match boundary_crossing_near(model, &coedges, &surface) {
+            match boundary_crossing_near(model, &coedges, &surface, false) {
                 Some((_, _, _, Some((vertex, distance)))) if distance <= reach => {
                     let _ = model.set_vertex_tolerance(vertex, 1.01 * distance);
                 }
@@ -767,19 +773,24 @@ pub(crate) fn cover_crossings_at_vertices(model: &mut Model, faces: &[Shape], re
 }
 
 /// [`boundary_crossing`], with the vertex the two edges share nearest the crossing and how
-/// far it lies from it (past which the crossing is one).
-fn boundary_crossing_near(model: &Model, coedges: &[CoEdgeId], surface: &Surface) -> Option<(EdgeId, EdgeId, Point, Option<(VertexId, f64)>)> {
+/// far it lies from it (past which the crossing is one). With `wound` (`coedges` one loop,
+/// in its order), only where the loop passes through itself there: winding round the four
+/// corners between its two pieces three different numbers of times (see
+/// [`self_crossing_loops`]).
+fn boundary_crossing_near(model: &Model, coedges: &[CoEdgeId], surface: &Surface, wound: bool) -> Option<(EdgeId, EdgeId, Point, Option<(VertexId, f64)>)> {
     // Each pcurve as a polyline; the crossings of their sides refined on the pcurves.
     struct Run {
         edge: EdgeId,
         curve: Curve2,
         params: Vec<f64>,
         points: Vec<Point2>,
+        reversed: bool,
     }
     let mut runs = Vec::new();
     for &c in coedges {
         let Some(coedge) = model.get(c) else { continue };
         let edge = coedge.edge;
+        let reversed = coedge.orientation == Orientation::Reversed;
         let Some((curve, first, last)) = model.effective_pcurve(c) else { continue };
         let n = match &curve {
             Curve2::Line(_) => 1,
@@ -787,7 +798,7 @@ fn boundary_crossing_near(model: &Model, coedges: &[CoEdgeId], surface: &Surface
         };
         let params: Vec<f64> = (0..=n).map(|i| first + (last - first) * i as f64 / n as f64).collect();
         let points = params.iter().map(|&t| curve.point(t)).collect();
-        runs.push(Run { edge, curve, params, points });
+        runs.push(Run { edge, curve, params, points, reversed });
     }
     // Each side with its box; sides met in a grid of cells over the boundary's box (each pair
     // of sides whose boxes overlap tried once, in the cell where the overlap starts), so that
@@ -808,6 +819,86 @@ fn boundary_crossing_near(model: &Model, coedges: &[CoEdgeId], surface: &Surface
     }
     let size = (hi - lo).length().max(1e-12);
     let cross = |a: Point2, b: Point2, c: Point2| (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+    // (With `wound`: the loop as one ring of the polylines, each run its coedge's way, and
+    // where each side of a run lies in it; none where the loop does not close in the
+    // parameters, running round a periodic surface, as for `loop_area_in_parameters`.)
+    let mut ring: Vec<Point2> = Vec::new();
+    let mut starts: Vec<usize> = Vec::new();
+    if wound {
+        for run in &runs {
+            starts.push(ring.len());
+            if run.reversed {
+                ring.extend(run.points.iter().rev());
+            } else {
+                ring.extend(run.points.iter());
+            }
+        }
+        let (u0, u1, v0, v1) = surface.bounds();
+        let range = |closed: bool, lo: f64, hi: f64| (closed && lo.is_finite() && hi.is_finite() && hi > lo).then_some(hi - lo);
+        let periods = [surface.u_period().or(range(surface.is_u_closed(), u0, u1)), surface.v_period().or(range(surface.is_v_closed(), v0, v1))];
+        if let (Some(&first), Some(&last)) = (ring.first(), ring.last()) {
+            if [(last.x - first.x).abs(), (last.y - first.y).abs()].into_iter().zip(periods).any(|(d, period)| period.is_some_and(|p| d > 0.5 * p)) {
+                ring.clear();
+            }
+        }
+    }
+    // (The ring's side holding side `i` of run `r`.)
+    let in_ring = |r: usize, i: usize| if runs[r].reversed { starts[r] + runs[r].points.len() - 2 - i } else { starts[r] + i };
+    // How many times the ring winds round `p` (counter-clockwise counted up).
+    let winding = |p: Point2| -> i64 {
+        let n = ring.len();
+        let mut w = 0;
+        for k in 0..n {
+            let (a, b) = (ring[k], ring[(k + 1) % n]);
+            if a.y <= p.y {
+                if b.y > p.y && cross(a, b, p) > 0.0 {
+                    w += 1;
+                }
+            } else if b.y <= p.y && cross(a, b, p) < 0.0 {
+                w -= 1;
+            }
+        }
+        w
+    };
+    // Whether the ring passes through itself where its sides `k1` and `k2` (ring sides) meet
+    // at `q`: winding round points beside `q` in the four corners between the two sides (off
+    // each by its distance to every other side, halved, at most) three different numbers of
+    // times, as a loop does on each side of each of two pieces crossing. (A loop that winds
+    // round no point other than once and one way, only running along itself or touching
+    // itself there, never does, wherever the points fall.)
+    let passes_through = |k1: usize, k2: usize, q: Point2| -> bool {
+        let n = ring.len();
+        let unit = |k: usize| {
+            let (a, b) = (ring[k], ring[(k + 1) % n]);
+            let l = (b.x - a.x).hypot(b.y - a.y);
+            (-(b.y - a.y) / l, (b.x - a.x) / l)
+        };
+        let gap = |k: usize| {
+            let (a, b) = (ring[k], ring[(k + 1) % n]);
+            let (ex, ey) = (b.x - a.x, b.y - a.y);
+            let l2 = ex * ex + ey * ey;
+            let t = if l2 > 0.0 { (((q.x - a.x) * ex + (q.y - a.y) * ey) / l2).clamp(0.0, 1.0) } else { 0.0 };
+            (a.x + t * ex - q.x).hypot(a.y + t * ey - q.y)
+        };
+        let reach = 0.5 * (0..n).filter(|&k| k != k1 && k != k2).map(gap).fold(f64::INFINITY, f64::min);
+        let ((x1, y1), (x2, y2)) = (unit(k1), unit(k2));
+        if !(reach > 0.0 && reach.is_finite() && x1.is_finite() && x2.is_finite()) {
+            return false;
+        }
+        let mut seen: Vec<i64> = Vec::new();
+        for (s1, s2) in [(1.0, 1.0), (1.0, -1.0), (-1.0, 1.0), (-1.0, -1.0)] {
+            let (dx, dy) = (s1 * x1 + s2 * x2, s1 * y1 + s2 * y2);
+            let l = dx.hypot(dy);
+            if !(l > 0.0) {
+                continue;
+            }
+            let w = winding(Point2::new(q.x + reach * dx / l, q.y + reach * dy / l));
+            if !seen.contains(&w) {
+                seen.push(w);
+            }
+        }
+        seen.len() >= 3
+    };
     // Whether sides `k1` and `k2` show the pcurves crossing (away from a vertex they share).
     let try_pair = |k1: usize, k2: usize| -> Option<(EdgeId, EdgeId, Point, Option<(VertexId, f64)>)> {
         let ((r1, i1, _, _), (r2, i2, _, _)) = (sides[k1], sides[k2]);
@@ -842,6 +933,9 @@ fn boundary_crossing_near(model: &Model, coedges: &[CoEdgeId], surface: &Surface
         let (ends1, ends2) = (ends(run1.edge), ends(run2.edge));
         let shared: Vec<(VertexId, f64, f64)> = ends1.iter().filter(|v| ends2.contains(v)).filter_map(|&v| model.get(v).map(|x| (v, x.point.distance(p), x.tolerance))).collect();
         if shared.iter().any(|&(_, d, tolerance)| d <= tolerance + reach + LINEAR) {
+            return None;
+        }
+        if wound && !ring.is_empty() && !passes_through(in_ring(r1, i1), in_ring(r2, i2), Point2::new(a.x + alpha * (b.x - a.x), a.y + alpha * (b.y - a.y))) {
             return None;
         }
         let nearest = shared.iter().min_by(|a, b| a.1.total_cmp(&b.1)).map(|&(v, d, _)| (v, d));
