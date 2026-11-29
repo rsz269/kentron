@@ -83,13 +83,13 @@ A complex five-part CadQuery model, median of 5 runs:
 
 | | wall time | CPU time | peak memory |
 |---|---|---|---|
-| pykentron, `fast` profile (default) | 3.4 s | 3.9 s | 355 MB |
-| pykentron, `low-memory` profile | 3.9 s | 4.3 s | 263 MB |
-| CadQuery 2.8 / OCCT | 38.5 s | 120.5 s | 1,076 MB |
+| pykentron, `fast` profile (default) | 3.6 s | 3.9 s | 371 MB |
+| pykentron, `low-memory` profile | 3.9 s | 4.3 s | 264 MB |
+| CadQuery 2.8 / OCCT | 39.1 s | 120.2 s | 1,086 MB |
 
-- The 723 public CadQuery scripts that build as on CadQuery (2026-11-27): 311 s in all
-  against CadQuery's 1,354 s, faster on 690.
-- Assembly and sketch constraints: 4–80× faster than CadQuery's solvers (15× typical, 58× on
+- The 723 public CadQuery scripts that build as on CadQuery (2026-11-28): 311 s in all
+  against CadQuery's 1,360 s, faster on 693.
+- Assembly and sketch constraints: 4–79× faster than CadQuery's solvers (14× typical, 58× on
   CadQuery's own sketch solver test), with the same solutions.
 - `PYKENTRON_PROFILE` picks the allocator: `fast` (mimalloc, the default) or `low-memory`
   (the system's).
@@ -117,8 +117,8 @@ An existing CadQuery script runs unchanged with `pykentron-run script.py`, or af
   `RUSTFLAGS=`.
 - `cargo test` runs everything. Most of OCCT's converted tests need its test dataset, a
   separate download: [`crates/occt-tests/README.md`](crates/occt-tests/README.md).
-- [`tools/run_tests.py`](tools/run_tests.py) runs the test binaries in parallel (about 44 s
-  on 16 threads). `--quick` skips the expected failures (about 31 s).
+- [`tools/run_tests.py`](tools/run_tests.py) runs the test binaries in parallel (about 43 s
+  on 16 threads). `--quick` skips the expected failures (about 30 s).
 - pykentron from source: `python3 crates/pykentron/build.py`
   ([`crates/pykentron/README.md`](crates/pykentron/README.md)).
 
