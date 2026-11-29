@@ -125,7 +125,9 @@ impl Loft {
 #[doc(alias = "BRepOffsetAPI_ThruSections")]
 #[doc(alias = "thrusections")]
 pub fn loft(model: &mut Model, sections: &[Shape], options: &LoftOptions) -> Result<Loft> {
-    if sections_out_of_order(model, sections) {
+    // (Only for a solid: a shell through sections on one plane, as between a circle and the
+    // circle round it, is the flat band between them, as a wall of a thickened face is.)
+    if options.solid && sections_out_of_order(model, sections) {
         return Err(Error::InvalidInput("loft sections on parallel planes out of order: the loft would fold back through itself".into()));
     }
     loft_traced(model, sections, options, &[], false, false)
@@ -134,7 +136,8 @@ pub fn loft(model: &mut Model, sections: &[Shape], options: &LoftOptions) -> Res
 /// Whether `sections` (wires, or vertices first and last) all lie on parallel planes (a
 /// vertex at its place across them) but not in order across those planes: each section
 /// further on than the last, the same way (none on the plane of the one before). A loft
-/// through such sections runs back over itself, or flat along a plane, and bounds no solid.
+/// through such sections runs back over itself, or flat along a plane, and bounds no solid
+/// (a shell through them may well be one: a flat band between two sections on one plane).
 /// (OCCT's `BRepOffsetAPI_ThruSections` takes the sections in any order; this is the loft's
 /// own condition: a solid through sections across parallel planes meets each plane once.)
 fn sections_out_of_order(model: &Model, sections: &[Shape]) -> bool {
@@ -2275,6 +2278,21 @@ mod tests {
         // (Between 1000, the box, and 1000 plus the lifted corner's pyramid over the top.)
         let volume = crate::properties::volume(&model, built.shape).mass;
         assert!(volume > 1000.0 && volume < 1000.0 + 100.0 * 2.0 / 2.0, "{volume}");
+    }
+
+    /// A ruled shell between a circle of radius 10 and one of 11 round it on one plane (a
+    /// wall of a thickened cylinder's face, between its rim and its offset's): the flat
+    /// band between them, π·(11² - 10²); as a solid, refused (it would bound nothing).
+    #[test]
+    fn a_shell_between_sections_on_one_plane_is_the_band_between_them() {
+        let ruled = LoftOptions { solid: false, ruled: true, ..Default::default() };
+        let mut model = Model::new();
+        let sections = [circle(&mut model, 5.0, 10.0, Direction::Z), circle(&mut model, 5.0, 11.0, Direction::Z)];
+        let built = loft(&mut model, &sections, &ruled).unwrap();
+        let area = crate::properties::area(&model, built.shape).mass;
+        let expected = std::f64::consts::PI * (121.0 - 100.0);
+        assert!((area - expected).abs() < 1e-6 * expected, "{area}");
+        assert!(loft(&mut model, &sections, &LoftOptions { solid: true, ruled: true, ..Default::default() }).is_err());
     }
 
     /// Sections on parallel planes, lofted in order up or down them; out of order (the third
