@@ -1946,15 +1946,19 @@ fn rolls_off_among(model: &Model, faces: &[Shape], corner: &Corner, radius: f64,
 
 /// Whether the ball of the fillet along `corner` (straight and convex), of radius `radius(s)`
 /// at the fraction `s` of the edge's length from its start, cannot fit between the edge's
-/// faces of `shape`. A fillet's ball must touch each face on the face. It cannot where,
-/// somewhere along the edge (but for its very ends), it would touch one off its bounds with
-/// nothing of that face past the contact (the face narrower than the ball's reach; not a
-/// groove the ball passes over, which OCCT rounds across, as blend simple Y2) while its
-/// centre lies outside the solid: the ball then touches the faces from beyond the material,
-/// as round an edge of a box with a radius wider than one of the faces there. OCCT's fillet
-/// fails there (`StdFail_NotDone`: on a 5.3 x 5.33 box edge it rounds r 5.29 and refuses
-/// 5.31). A ball rolling on over a narrow face it swallows keeps its centre within the solid,
-/// and is left to the run-over fillet. (Not a port of OCCT's walking: the fillet's own
+/// faces of `shape` anywhere along it. A fillet's ball must touch each face on the face. It
+/// cannot at a section of the edge (but for its very ends) where it would touch one off its
+/// bounds with nothing of that face past the contact (the face narrower than the ball's
+/// reach; not a groove the ball passes over, which OCCT rounds across, as blend simple Y2)
+/// while its centre lies outside the solid: the ball then touches the faces from beyond the
+/// material. Where that holds at every section, as round an edge of a box with a radius wider
+/// than one of the faces there, the fillet has nowhere to start, and OCCT's fails
+/// (`StdFail_NotDone`: on a 5.3 x 5.33 box edge it rounds r 5.29 and refuses 5.31). Where
+/// the ball fits somewhere along the edge, the fillet runs on from there past where a face
+/// narrows or ends, its round cut off by the faces beyond, as OCCT makes it (a face stepping
+/// narrower than the radius partway along, a ball growing past a face's width toward the
+/// edge's end). A ball rolling on over a narrow face it swallows keeps its centre within the
+/// solid, and is left to the run-over fillet. (Not a port of OCCT's walking: the fillet's own
 /// condition, its contacts on its faces, told from the ball's sections.)
 fn ball_cannot_fit(model: &Model, shape: Shape, corner: &Corner, radius: &dyn Fn(f64) -> f64) -> Result<bool> {
     let Path::Line { length } = corner.path else { return Ok(false) };
@@ -1966,6 +1970,7 @@ fn ball_cannot_fit(model: &Model, shape: Shape, corner: &Corner, radius: &dyn Fn
     let (Some(a), Some(b)) = (find(corner.faces[0].0), find(corner.faces[1].0)) else { return Ok(false) };
     let known = runover::KnownFaces::default();
     let mut solid = None;
+    let mut misfits = 0;
     const SAMPLES: usize = 16;
     for i in 0..=SAMPLES {
         let f = 0.02 + 0.96 * i as f64 / SAMPLES as f64;
@@ -1977,25 +1982,29 @@ fn ball_cannot_fit(model: &Model, shape: Shape, corner: &Corner, radius: &dyn Fn
             runover::off_face(model, face, t + along, length, [corner.origin, corner.end], &known, false) && !runover::face_beyond(model, face, t + along, t - corner.origin, &known)
         });
         if !off {
-            continue;
+            // (The ball fits here: the fillet starts from here.)
+            return Ok(false);
         }
         let classifier = match &solid {
             Some(c) => c,
             None => solid.insert(boolean::PointClassifier::new(model, shape)?),
         };
-        if classifier.locate(center + along) == boolean::PointLocation::Outside {
-            return Ok(true);
+        if classifier.locate(center + along) != boolean::PointLocation::Outside {
+            return Ok(false);
         }
+        misfits += 1;
     }
-    Ok(false)
+    Ok(misfits > 0)
 }
 
 /// Whether the chamfer along `corner` (straight), cut `distances` back along its two faces,
-/// cuts a face of `shape` off its bounds into nothing: somewhere along the edge (but for its
-/// very ends, and where a face narrows to the edge's end) a line the cut runs through lies off
-/// its face and outside the solid, beyond the face's far edge, as along an edge of a box
-/// chamfered deeper than a face there is wide. Each cut must stay on its faces; the chamfer
-/// has no answer otherwise, and OCCT's fails there too, its walking finding no section. (A
+/// cuts a face of `shape` off its bounds into nothing all along the edge: at every section of
+/// it (but for its very ends, and where a face narrows to the edge's end) a line the cut runs
+/// through lies off its face and outside the solid, beyond the face's far edge, as along an
+/// edge of a box chamfered deeper than a face there is wide. The cut then stays on its faces
+/// nowhere; the chamfer has no answer, and OCCT's fails there too, its walking finding no
+/// section. Where the cut lies on its faces somewhere along the edge, the chamfer runs on from
+/// there past where a face narrows or ends, cut off by the faces beyond, as OCCT makes it. (A
 /// line off its face but within the solid, as where the face narrows toward the edge's end
 /// and the cut runs on into the face beyond, is left to the chamfer as OCCT makes it. This is
 /// the chamfer's own condition, not a port of that walking.)
@@ -2010,6 +2019,7 @@ fn cut_off_faces(model: &Model, shape: Shape, corner: &Corner, distances: [f64; 
     const SAMPLES: usize = 16;
     for i in 0..=SAMPLES {
         let along = corner.tangent.normalized() * (length * (0.02 + 0.96 * i as f64 / SAMPLES as f64));
+        let mut cut_off = false;
         for (face, t) in [(a, feet[0]), (b, feet[1])] {
             if !runover::off_face(model, face, t + along, length, [corner.origin, corner.end], &known, false) {
                 continue;
@@ -2019,11 +2029,16 @@ fn cut_off_faces(model: &Model, shape: Shape, corner: &Corner, distances: [f64; 
                 None => solid.insert(boolean::PointClassifier::new(model, shape)?),
             };
             if classifier.locate(t + along) == boolean::PointLocation::Outside {
-                return Ok(true);
+                cut_off = true;
+                break;
             }
         }
+        if !cut_off {
+            // (The cut stays on its faces here: the chamfer starts from here.)
+            return Ok(false);
+        }
     }
-    Ok(false)
+    Ok(true)
 }
 
 /// `op` on `shape` where it has solids; on the solids closed shells bound, given back as
@@ -7711,15 +7726,59 @@ mod evolving_chamfer_tests {
         }
     }
 
-    /// A ball growing evenly along the edge from 0.5 to `r`: refused where it outgrows the
-    /// face 4 wide before the edge's end.
+    /// A ball growing evenly along the edge from 0.5 to `r`: rounded where it fits from the
+    /// start, though past 4 it outgrows the face 4 wide before the edge's end (its round cut
+    /// off by the face beyond, as OCCT rounds it, a valid solid); refused where it is too
+    /// wide for that face all along, from 4.2 to 4.5.
     #[test]
-    fn a_variable_fillet_outgrowing_a_face_is_refused() {
-        for (r, fits) in [(3.5, true), (4.5, false)] {
+    fn a_variable_fillet_outgrowing_a_face_is_refused_only_where_it_never_fits() {
+        for (r0, r, fits) in [(0.5, 3.5, true), (0.5, 4.5, true), (4.2, 4.5, false)] {
             let mut model = Model::new();
             let (b, [_, _, edge]) = box_and_corner_edges(&mut model);
-            let result = fillet_linear(&mut model, b, &[(edge, 0.5, r)]);
-            assert_eq!(result.is_ok(), fits, "{r}: {result:?}");
+            let result = fillet_linear(&mut model, b, &[(edge, r0, r)]);
+            assert_eq!(result.is_ok(), fits, "{r0} {r}: {result:?}");
+            if let Ok(rounded) = result {
+                assert!(crate::validity::check(&model, rounded).problems.is_empty(), "{r0} {r}");
+            }
+        }
+    }
+
+    /// The prism of the L (x from 0 to 8 up to z = 2, to 3 above it, up to 4) through y 0 to 6,
+    /// and its edge along z at x = y = 0: its face y = 0 is 8 wide below z = 2 and 3 above.
+    fn stepped_prism(model: &mut Model) -> (Shape, Shape) {
+        let p: Vec<Point> = [(0.0, 0.0), (8.0, 0.0), (8.0, 2.0), (3.0, 2.0), (3.0, 4.0), (0.0, 4.0)].iter().map(|&(x, z)| Point::new(x, 0.0, z)).collect();
+        let edges: Vec<Shape> = (0..p.len()).map(|i| make::edge_between(model, p[i], p[(i + 1) % p.len()]).unwrap()).collect();
+        let wire = make::wire(model, &edges).unwrap();
+        let face = make::planar_face(model, wire).unwrap();
+        let prism = crate::sweep::extrude(model, face, Vector::new(0.0, 6.0, 0.0)).unwrap().shape;
+        let edge = model.unique_subshapes(prism, NodeKind::Edge).into_iter().find(|&e| {
+            let (p, q) = model.edge_vertices(e);
+            let (p, q) = (model.point(p), model.point(q));
+            p.x.abs() < 1e-9 && p.y.abs() < 1e-9 && q.x.abs() < 1e-9 && q.y.abs() < 1e-9
+        }).unwrap();
+        (prism, edge)
+    }
+
+    /// Round and chamfer 4 along the stepped prism's edge: they fit below the step, and run
+    /// on above it past the face 3 wide there, cut off by the face x = 3 beyond (as OCCT makes
+    /// them, a CadQuery groove's corner rounded across such a step). The prism, 132, less the
+    /// corner's square less its quarter disc below the step, and above it as much but for the
+    /// strip x > 3 of it; the chamfer less its triangle, 8, below and 7.5 above. A radius or
+    /// distance of 6.5, wider than the face x = 0 (6) all along, fits nowhere: refused.
+    #[test]
+    fn a_blend_running_past_a_face_stepping_narrower_is_made() {
+        let corner = 16.0 - 4.0 * PI;
+        let strip = 4.0 - (0.5 * 15f64.sqrt() + 8.0 * 0.25f64.asin());
+        for (round, expected) in [(true, 132.0 - 2.0 * corner - 2.0 * (corner - strip)), (false, 132.0 - 2.0 * 8.0 - 2.0 * 7.5)] {
+            let mut model = Model::new();
+            let (prism, edge) = stepped_prism(&mut model);
+            let made = if round { fillet(&mut model, prism, &[edge], 4.0) } else { chamfer(&mut model, prism, &[edge], 4.0) }.unwrap();
+            assert!(crate::validity::check(&model, made).problems.is_empty(), "{round}");
+            let v = properties::volume(&model, made).mass;
+            assert!((v - expected).abs() <= 1e-6 * expected, "{round}: {v} against {expected}");
+            let mut model = Model::new();
+            let (prism, edge) = stepped_prism(&mut model);
+            assert!(if round { fillet(&mut model, prism, &[edge], 6.5) } else { chamfer(&mut model, prism, &[edge], 6.5) }.is_err(), "{round}");
         }
     }
 
