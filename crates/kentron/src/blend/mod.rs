@@ -3775,8 +3775,8 @@ pub fn fillet_evolving(model: &mut Model, shape: Shape, edges: &[(Shape, Vec<(f6
 /// `shape` with edges rounded with a radius that changes evenly with length along each: in
 /// each section square to the edge, the circle of the radius there tangent to both faces (as
 /// OCCT defines a variable fillet; not the envelope of balls of those radii rolled along the
-/// edge, which removes less where the radius changes: on a box edge 6 long, 0.5 to 4.5, the
-/// sections leave 110.237 and the balls' envelope 111.411). `(edge, first, last)`, the radius `first` at the edge's start (its first vertex, as
+/// edge, which removes less where the radius changes: on a box edge 6 long, 0.5 to 3.5, the
+/// sections leave 113.884 and the balls' envelope 114.334). `(edge, first, last)`, the radius `first` at the edge's start (its first vertex, as
 /// `Model::edge_vertices` gives them) and `last` at its end, linear in the fraction of the edge's length between. Both radii must be
 /// positive; along a closed edge they must be the same (the radius would jump where the edge
 /// closes). Otherwise as [`fillet_evolving`], whose radius runs between two values along a
