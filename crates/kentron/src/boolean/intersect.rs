@@ -304,6 +304,40 @@ fn contact_from(curve: &Curve, first: f64, last: f64, surface: &Surface, toleran
         }
         0.5 * (lo + hi)
     };
+    // The rate the distance changes at along the curve.
+    let slope = |t: f64| {
+        let (p, dp) = curve.d1(t);
+        // (On a free-form surface the gradient comes with the distance, from one foot: the
+        // unit normal there, the way the distance grows.)
+        if let (_, Some(n)) = geom::signed_distance_and_normal(surface, p) {
+            return n.dot(dp);
+        }
+        let h = 1e-7 * (1.0 + (p - Point::ORIGIN).length());
+        let n = geom::normal_at_point(surface, p);
+        let n = if geom::signed_distance(surface, p + n * h) < geom::signed_distance(surface, p - n * h) { -n } else { n };
+        n.dot(dp)
+    };
+    // Where the curve touches the surface between `lo` and `hi`: where the distance's
+    // derivative along it vanishes, found precisely by bisection (minimizing |g| itself is
+    // imprecise there, g being quadratic). `None` where the derivative keeps its sign.
+    let touching = |mut lo: f64, mut hi: f64| {
+        let (slo, shi) = (slope(lo), slope(hi));
+        if !(slo * shi < 0.0) {
+            return None;
+        }
+        for _ in 0..100 {
+            let mid = 0.5 * (lo + hi);
+            if mid == lo || mid == hi {
+                break;
+            }
+            if (slope(mid) < 0.0) == (slo < 0.0) {
+                lo = mid;
+            } else {
+                hi = mid;
+            }
+        }
+        Some(0.5 * (lo + hi))
+    };
     let mut roots = Vec::new();
     for i in 0..=n {
         if values[i].abs() <= TOL {
@@ -332,9 +366,8 @@ fn contact_from(curve: &Curve, first: f64, last: f64, surface: &Surface, toleran
                 roots.push(t);
             }
         }
-        // A touching point: |g| has a small local minimum without a sign change. It is
-        // where g's derivative along the curve vanishes, found precisely by bisection
-        // (minimizing |g| itself is imprecise there, g being quadratic).
+        // A touching point: |g| has a small local minimum without a sign change, where g's
+        // derivative along the curve vanishes (see `touching`).
         // (Not beside a sample clear of the surface by more than the way to its neighbours:
         // the distance there stays above the tolerance, of one sign.)
         if i > 0 && i < n && found[i] && !clear[i] {
@@ -343,36 +376,7 @@ fn contact_from(curve: &Curve, first: f64, last: f64, surface: &Surface, toleran
             // there is none to find.)
             let flat = 1e-12 * (1.0 + a.abs().max(c.abs()));
             if b.abs() > TOL && b.abs() <= a.abs() && b.abs() <= c.abs() && (a.abs() - b.abs() > flat || c.abs() - b.abs() > flat) && a * b > 0.0 && b * c > 0.0 {
-                let slope = |t: f64| {
-                    let (p, dp) = curve.d1(t);
-                    // (On a free-form surface the gradient comes with the distance, from one
-                    // foot: the unit normal there, the way the distance grows.)
-                    if let (_, Some(n)) = geom::signed_distance_and_normal(surface, p) {
-                        return n.dot(dp);
-                    }
-                    let h = 1e-7 * (1.0 + (p - Point::ORIGIN).length());
-                    let n = geom::normal_at_point(surface, p);
-                    let n = if geom::signed_distance(surface, p + n * h) < geom::signed_distance(surface, p - n * h) { -n } else { n };
-                    n.dot(dp)
-                };
-                let (mut lo, mut hi) = (ts[i - 1], ts[i + 1]);
-                let (slo, shi) = (slope(lo), slope(hi));
-                let t = if slo * shi < 0.0 {
-                    for _ in 0..100 {
-                        let mid = 0.5 * (lo + hi);
-                        if mid == lo || mid == hi {
-                            break;
-                        }
-                        if (slope(mid) < 0.0) == (slo < 0.0) {
-                            lo = mid;
-                        } else {
-                            hi = mid;
-                        }
-                    }
-                    0.5 * (lo + hi)
-                } else {
-                    ts[i]
-                };
+                let t = touching(ts[i - 1], ts[i + 1]).unwrap_or(ts[i]);
                 let gt = g(t);
                 if gt.abs() <= TOL {
                     roots.push(t);
@@ -462,10 +466,24 @@ fn contact_from(curve: &Curve, first: f64, last: f64, surface: &Surface, toleran
     // so the nearest point on the other side is sought in steps from the sample, doubling
     // from where the distance would vanish if it changed evenly up to the other sample, and
     // the root found between that and the step before as between any two samples. The
-    // sample stands where that is no nearer the surface, the signed distance jumping there.)
+    // sample stands where that is no nearer the surface, the signed distance jumping there.
+    // Where the curve only touches the surface about the sample, the samples before and
+    // after it clear of it on one side, it lies within the tolerance of the surface for as
+    // far along as the square root of the tolerance times the surface's radius of curvature
+    // across, both ways from where it touches (a line along a cylinder's top, a box's edge
+    // where a fillet's cylinder meets its face): the sample anywhere in that stretch, and
+    // the root is the touching point itself, as between samples, where that is no farther
+    // from the surface than the sample (not where the distance has a cusp, as along a line
+    // through a horn torus's apex, the touching point found there off it).)
     for root in roots.iter_mut() {
         let Some(i) = (1..n).find(|&i| ts[i] == *root) else { continue };
         let (before, at, after) = (values[i - 1], values[i], values[i + 1]);
+        if at.abs() <= TOL && before.abs() > TOL && after.abs() > TOL && before * after > 0.0 {
+            if let Some(t) = touching(ts[i - 1], ts[i + 1]).filter(|&t| g(t).abs() <= at.abs()) {
+                *root = t;
+            }
+            continue;
+        }
         if at == 0.0 || at.abs() > TOL || before.abs() <= TOL || after.abs() <= TOL || before * after > 0.0 {
             continue;
         }

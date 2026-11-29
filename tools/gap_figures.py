@@ -1275,6 +1275,43 @@ def figure_tolerance(rebuild):
     return figure
 
 
+def figure_strip(rebuild):
+    """A sketch, not a model: a rib's two rounds a narrow strip apart, in section."""
+    import numpy as np
+
+    width, height = (WIDTH - 2 * MARGIN - GAP) / 2, 200
+    figure = Figure(WIDTH, TOP + height + 40, "A sketch of a rib's top in section, its two rounds just under half its width: the exact solid keeps a narrow flat strip between them, tangent to both; kentron's second round runs on over the strip to the first, and they meet in a crease.")
+    # (In a panel's pixels: the rounds' radius, the strip's width, drawn far wider than it
+    # is, and the top's height.)
+    r, d, top = 130.0, 40.0, 40.0
+    left, right = width / 2 - d / 2, width / 2 + d / 2
+    # A round's arc about its centre on the rib's top, by the angle from straight up.
+    arc = lambda centre, side, angles: np.stack([centre + side * r * np.sin(angles), top + r - r * np.cos(angles)], axis=1)
+    for column, title, note, verdict in (
+            (0, "Exact: a flat strip between the rounds", "the strip d = w \u2212 2r wide, tangent to both rounds", ("good", "smooth across both joints: the top's normal there")),
+            (1, "kentron: the second round over the strip", "d below the boolean's classifying distance (1e-6)", ("bad", "a crease of d / r where the rounds meet: no normal"))):
+        x, y = MARGIN + column * (width + GAP), TOP
+        first = arc(left, -1.0, np.linspace(math.pi / 2, 0, 200))
+        if column == 0:
+            second = arc(right, 1.0, np.linspace(0, math.pi / 2, 200))
+            crease = None
+        else:
+            # (Carried on past its top to the first round's end.)
+            second = arc(right, 1.0, np.linspace(-math.asin(d / r), math.pi / 2, 200))
+            crease = tuple(second[0])
+        outline = np.concatenate([first, second])
+        drawing = '<path class="one" d="%s"/>\n' % path_data(simplify(outline, 0.1))
+        drawing += '<path class="dash" d="%s"/>\n' % path_data([(left, top), (right, top)]) if column == 1 else ""
+        figure.panel(x, y, width, height, drawing, title, note, verdict)
+        if crease:
+            figure.ring((x + crease[0], y + crease[1]), 9)
+            figure.callout((x + crease[0], y + crease[1] - 9), "the rounds meet here", (x + width / 2 - 60, y + 22), "end")
+            figure.callout((x + width / 2, y + top), "the strip, dashed:\nnot built", (x + width / 2 + 60, y + 100), "start")
+        else:
+            figure.callout((x + width / 2, y + top), "the strip, d wide", (x + width / 2 + 60, y + 22), "start")
+    return figure
+
+
 def figure_copies(rebuild):
     """A diagram: the faces a solid with voids holds, where the voids are one box placed twice."""
     width, height = (WIDTH - 2 * MARGIN - GAP) / 2, 200

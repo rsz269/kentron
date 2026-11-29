@@ -76,6 +76,39 @@ kink, not a crease).
   takes its sections square to an edge; this needs it along a guideline of its own, with
   `Trunc`'s extents for the cylinders. A few days' work.
 
+### Two rounds across a rib, a strip narrower than the classifying distance apart
+
+*Found 2026-11-29.*
+
+![A sketch of a rib's top in section: the exact strip between the two rounds, and kentron's second round run on over it to the first, meeting it in a crease](known-gaps/strip.svg)
+
+A rib w wide with both top edges rounded by r just under w/2 keeps a flat strip d = w − 2r
+wide between the rounds, tangent to both. The rounds are cut one after the other as tools
+of a boolean. Cutting the second, its cylinder lies within d²/2r of the top all across the
+strip (1e-13 for d 3e-7), and the strip's other edge, where the first round meets the top,
+lies on that cylinder and within the classifying distance (1e-6) of the tool's face: the
+strip is taken as lying on the cylinder, and the second round runs on over it to the first.
+The solid is valid and within 1e-13 of the exact one, but where the rounds meet they make
+a crease of d/r (3.8e-7 rad for d 3e-7, r 0.78), so the boundary has no normal there,
+where the exact one has the top's.
+
+- **Repro:** a box 1.5673627036553257 × 9.377949662697683 × 2.3427862842234513, its two
+  long top edges (y = 9.3779…, along z) filleted by w/2 − d/2: 7 faces (the exact solid
+  has 8). The conformance suite's `fillets/rib-radius-just-under-half-width` (7 of its 10
+  cases fail clause B31, `properties::normals` giving none at the strip's edges).
+- **Evidence:** by d, at that width: 1e-7, 3e-7, 1e-6, 1.3e-6 swallowed (7 faces);
+  2e-6 and up kept, the normals at the strip's edges the top's. `properties::normals` also
+  counts a face whose surface's foot of the point lies within the classifying distance of
+  its boundary, outside it, as holding the point, so it finds a crease up to 1e-6 from the
+  rounds' meeting edge too.
+- **Fixed on the way:** an edge across a face that a fillet's cylinder touches was given
+  its vertices at the edge's sample nearest the touch, not at the touch, when the sample
+  fell within the tolerance of the cylinder (up to √(2r·1e-7) off, 1.5e-7 here): the edge
+  between the first round and the top was 1.5e-7 off its own line, its tolerance 2.2e-7.
+- **Needed:** a boolean that resolves a face narrower than its classifying distance between
+  faces tangent to it, or fillets of such pairs built without the boolean (the rounds and
+  the strip in one cut). Making the query count such a crease as smooth would only hide it.
+
 ## Offsets and shells
 
 ### A revolved profile's offset cut along its seam plane

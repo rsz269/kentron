@@ -5008,6 +5008,43 @@ mod tests {
     use crate::primitives::Cuboid;
     use crate::{properties, validity};
 
+    /// A rib 1.567 wide with one top edge rounded by a radius 1.5e-7 short of half its width:
+    /// the round touches the top along the line x = r, right beside the middle of the top's
+    /// edges across it. Those edges, met by the round's cylinder at a touch, came within the
+    /// tolerance of it at their middle sample, and the vertices were put there, 1.5e-7 off the
+    /// line the edge between the round and the top runs along (its tolerance grown to 2.2e-7
+    /// to cover them): the touching point is where the round's line meets them.
+    #[test]
+    fn a_round_touching_its_face_beside_the_middle_of_the_edges_across_it() {
+        let (w, top, h) = (1.5673627036553257, 9.377949662697683, 2.3427862842234513);
+        let r = 0.5 * w - 1.5e-7;
+        let mut model = Model::new();
+        let rib = Cuboid::new(w, top, h).build(&mut model).unwrap();
+        let edge = model
+            .unique_subshapes(rib, NodeKind::Edge)
+            .into_iter()
+            .find(|&e| {
+                let (a, b) = model.edge_vertices(e);
+                let (a, b) = (model.point(a), model.point(b));
+                a.x == 0.0 && b.x == 0.0 && a.y == top && b.y == top
+            })
+            .unwrap();
+        let rounded = fillet(&mut model, rib, &[edge], r).unwrap();
+        assert!(validity::check(&model, rounded).is_valid());
+        let mut found = 0;
+        for e in model.unique_subshapes(rounded, NodeKind::Edge) {
+            let (a, b) = model.edge_vertices(e);
+            let (a, b) = (model.point(a), model.point(b));
+            if (a.y - top).abs() > 1e-6 || (b.y - top).abs() > 1e-6 || (a.z - b.z).abs() < 1.0 || a.x.max(b.x) > 0.9 * w {
+                continue;
+            }
+            found += 1;
+            assert!((a.x - r).abs() <= tolerance::LINEAR && (b.x - r).abs() <= tolerance::LINEAR, "{a:?} {b:?} against x {r}");
+            assert!(model.tolerance(e) <= tolerance::LINEAR, "{}", model.tolerance(e));
+        }
+        assert_eq!(found, 1);
+    }
+
     /// An L-prism (its outline extruded), arms w × t and t × d, height h, every convex edge
     /// filleted by r, then its top's two edges at the concave edge alone, at r and at 0.8r.
     /// At one radius the ball, rolling along either top fillet to the concave edge, swings
