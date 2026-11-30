@@ -188,6 +188,11 @@ pub(super) fn sweep(model: &mut Model, ring: Ring, place: &(dyn Fn(f64) -> Trans
             }
         }
     }
+    // (A point where the core's velocity runs along the circle between the probe's points:
+    // `Γ` has a cross cap there, which no refinement of the grid fits.)
+    if has_cross_cap(&ring, place) {
+        return None;
+    }
     let size = (high - low).length() + 2.0 * ring.r;
     let tolerance = 1e-9 * size;
     // (The grid's u closer where the swept core surface's normal turns faster round the
@@ -233,6 +238,82 @@ pub(super) fn sweep(model: &mut Model, ring: Ring, place: &(dyn Fn(f64) -> Trans
             }
         }
     }
+}
+
+/// Whether `Γ` is singular at an isolated point, a cross cap: where the core's velocity, seen
+/// from the torus, runs along the core circle. Seen from the torus, the velocity's part square
+/// to the circle at `u`, in the plane of the circle's radius and the torus's axis there, is a
+/// field `F(u, t)` of plane vectors over the cylinder of `u` round the circle and `t` along the
+/// motion; `Γ` is singular exactly where `F` vanishes. A zero is found by the turning number
+/// of `F` round a cell of a grid on the cylinder: not zero, `F` vanishes inside the cell (a
+/// continuous field turning round a loop vanishes within it). The turning is followed along
+/// the cell's sides, each halved until `F` turns less than a right angle over each piece; a
+/// cell is not judged where that takes more than a few dozen halvings or `F` is found to
+/// vanish on a side but for rounding. (Zeros of opposite turning in one cell cancel, and are
+/// not found: as before, the fit of the grid is left to find them.)
+pub(super) fn has_cross_cap(ring: &Ring, place: &(dyn Fn(f64) -> Transform + Send + Sync)) -> bool {
+    let axis = ring.x.cross(ring.y);
+    let field = |places: &Places, u: f64| -> [f64; 2] {
+        let (_, velocity) = places.moved(ring.core(u));
+        // (Seen from the torus: turned back by the place's rotation.)
+        let local = velocity.transformed(&places.at.inverse());
+        let radial = ring.x * u.cos() + ring.y * u.sin();
+        [local.dot(radial), local.dot(axis)]
+    };
+    const N: usize = 64;
+    let us: Vec<f64> = (0..=N).map(|i| TAU * i as f64 / N as f64).collect();
+    let ts: Vec<f64> = (0..=N).map(|j| j as f64 / N as f64).collect();
+    let rows: Vec<Vec<[f64; 2]>> = ts
+        .iter()
+        .map(|&t| {
+            let places = Places::new(place, t);
+            us.iter().map(|&u| field(&places, u)).collect()
+        })
+        .collect();
+    let largest = rows.iter().flatten().map(|v| v[0].hypot(v[1])).fold(0.0, f64::max);
+    if !(largest > 0.0) {
+        return false;
+    }
+    let at = |u: f64, t: f64| field(&Places::new(place, t), u);
+    let small = 1e-12 * largest;
+    for j in 0..N {
+        for i in 0..N {
+            // The cell's corners counter-clockwise in (u, t), with F there.
+            let corners = [((us[i], ts[j]), rows[j][i]), ((us[i + 1], ts[j]), rows[j][i + 1]), ((us[i + 1], ts[j + 1]), rows[j + 1][i + 1]), ((us[i], ts[j + 1]), rows[j + 1][i])];
+            let mut total = Some(0.0);
+            for k in 0..4 {
+                let (a, b) = (corners[k], corners[(k + 1) % 4]);
+                total = total.and_then(|sum| Some(sum + turned(&at, a, b, small, 40)?));
+            }
+            if total.is_some_and(|x: f64| x.abs() > std::f64::consts::PI) {
+                return true;
+            }
+        }
+    }
+    false
+}
+
+/// A point of `(u, t)` with the field's value there.
+type Sampled = ((f64, f64), [f64; 2]);
+
+/// The angle the field `at` turns through from `a` to `b` along the segment between them:
+/// halved until it turns less than a right angle over each piece. `None` where the field is
+/// found within `small` of vanishing, or that takes more than `depth` halvings.
+fn turned(at: &dyn Fn(f64, f64) -> [f64; 2], a: Sampled, b: Sampled, small: f64, depth: usize) -> Option<f64> {
+    let (va, vb) = (a.1, b.1);
+    if va[0].hypot(va[1]) <= small || vb[0].hypot(vb[1]) <= small {
+        return None;
+    }
+    let (cross, dot) = (va[0] * vb[1] - va[1] * vb[0], va[0] * vb[0] + va[1] * vb[1]);
+    if dot > 0.0 {
+        return Some(cross.atan2(dot));
+    }
+    if depth == 0 {
+        return None;
+    }
+    let m = (0.5 * (a.0 .0 + b.0 .0), 0.5 * (a.0 .1 + b.0 .1));
+    let mid = (m, at(m.0, m.1));
+    Some(turned(at, a, mid, small, depth - 1)? + turned(at, mid, b, small, depth - 1)?)
 }
 
 /// A map of `[0, 1]` onto `[0, 2π]` spreading points evenly in a density given on equal

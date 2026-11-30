@@ -1227,3 +1227,34 @@ fn probe_tumbling_torus() {
         eprintln!("  {p:?}");
     }
 }
+
+/// A torus tumbled under two turns at once whose core circle's sweep has a cross cap (the
+/// core's velocity, seen from the torus, runs along the circle at one point of the motion):
+/// found from the motion before any grid is fitted, and refused; the half turn, whose sweep
+/// is regular, is not. (brep-bench's `swept/tumbling-torus-crossed-reverse`.)
+#[test]
+fn a_tumble_whose_core_sweep_has_a_cross_cap_is_found() {
+    let first = Axis::new(Point::new(2.0, 0.0, 0.0), Direction::Z);
+    let skew = |a: f64| {
+        let (sa, ca) = f64::to_radians(a).sin_cos();
+        let (s20, c20) = 20f64.to_radians().sin_cos();
+        Axis::new(Point::new(0.0, 0.7071 * ca, 0.7071 * sa), Direction::new(c20, s20 * ca, s20 * sa))
+    };
+    let ring_of = |r: f64| {
+        let mut model = Model::new();
+        let tool = Torus::new(1.0, r).with_frame(Frame::from_z(Point::new(3.0, 0.0, 2.0), Direction::Z)).build(&mut model).unwrap();
+        let solid = model.unique_subshapes(tool, NodeKind::Solid)[0];
+        canal::recognised(&model, solid).unwrap()
+    };
+    let (forward, half_turn) = (skew(45.0), skew(30.0));
+    let crossed = move |s: f64| {
+        let t = (-100.0 + 200.0 * s).to_radians();
+        Transform::rotation(forward, t) * Transform::rotation(first, 0.7 * t)
+    };
+    assert!(canal::has_cross_cap(&ring_of(0.22), &crossed));
+    let half = move |s: f64| {
+        let t = (-90.0 + 180.0 * s).to_radians();
+        Transform::rotation(half_turn, -t) * Transform::rotation(first, 0.375 * t)
+    };
+    assert!(!canal::has_cross_cap(&ring_of(0.16), &half));
+}
