@@ -493,16 +493,27 @@ fn volume_of(model: &Model, solid: Shape) -> f64 {
 /// mend.) An error where the pieces' volumes, each counted as often as the product winds
 /// round it, do not add up to the product's (pieces missed or misjudged).
 fn resolved(model: &mut Model, product: Shape, cover: &mut Cover) -> Result<Shape> {
-    let split = |model: &mut Model, cover: &mut Cover, once: bool| match resolved_split(model, product, true, once, cover) {
+    let split = |model: &mut Model, cover: &mut Cover, faces: &[Shape]| match resolved_split(model, product, faces, true, cover) {
         Ok(resolved) => Ok(resolved),
-        Err((at_once, true)) => resolved_split(model, product, false, once, cover).map_err(|_| at_once),
+        Err((at_once, true)) => resolved_split(model, product, faces, false, cover).map_err(|_| at_once),
         Err((at_once, false)) => Err(at_once),
     };
+    let faces = model.unique_subshapes(product, NodeKind::Face);
+    let first = split(model, cover, &faces);
     // (Where that fails, again with sheets lying on one another counted once: as the cones
     // and the hyperboloid the edges of a cube sweep turned whole about its diagonal, each swept
     // alike by three or six of them, where the split of the faces finds pieces of space
-    // missing.)
-    split(model, cover, false).or_else(|e| if lying_on_one_another(model, product) { split(model, cover, true).map_err(|_| e) } else { Err(e) })
+    // missing. Not where none overlap, their common parts empty: the faces are then the same,
+    // and splitting them again the same split, failing alike.)
+    first.or_else(|e| {
+        if !lying_on_one_another(model, product) {
+            return Err(e);
+        }
+        match counted_once(model, faces.clone()) {
+            Ok(once) if once != faces => split(model, cover, &once).map_err(|_| e),
+            _ => Err(e),
+        }
+    })
 }
 
 /// [`resolved`] with the faces split all at once or one after another; the error with
@@ -511,13 +522,10 @@ fn resolved(model: &mut Model, product: Shape, cover: &mut Cover) -> Result<Shap
 /// it and close no pieces of their own; sheets lying on one another are counted once), the
 /// pieces some place of the body covers, joined, where their boundary is checked to be the
 /// swept set's (see [`bounds_sweep`]).
-fn resolved_split(model: &mut Model, product: Shape, at_once: bool, once: bool, cover: &mut Cover) -> std::result::Result<Shape, (Error, bool)> {
-    let faces = model.unique_subshapes(product, NodeKind::Face);
+fn resolved_split(model: &mut Model, product: Shape, faces: &[Shape], at_once: bool, cover: &mut Cover) -> std::result::Result<Shape, (Error, bool)> {
     let failed = |e: Error| (e, false);
-    // (Sheets lying on one another, where asked for, counted once.)
-    let faces = if once { counted_once(model, faces).map_err(failed)? } else { faces };
     // (The volumes adding up below check the pieces.)
-    let cells = if at_once { crate::boolean::enclosed_solids_at_once(model, &faces) } else { crate::boolean::enclosed_solids(model, &faces) }.map_err(failed)?;
+    let cells = if at_once { crate::boolean::enclosed_solids_at_once(model, faces) } else { crate::boolean::enclosed_solids(model, faces) }.map_err(failed)?;
     let cells = model.unique_subshapes(cells, NodeKind::Solid);
     if cells.is_empty() {
         return Err((Error::Failed("a sweep running into itself, not split into pieces".into()), true));
