@@ -88,6 +88,8 @@ struct Edge {
     tolerance: f64,
     /// The number of face boundaries using the edge.
     uses: usize,
+    /// The face whose boundary used it last.
+    face: usize,
     /// Where the edge is cut: (parameter, vertex), in increasing parameter.
     cuts: Vec<(f64, usize)>,
     /// Its pieces, in increasing parameter.
@@ -185,7 +187,7 @@ impl Input {
                                     None => (None, 0.0, 0.0),
                                 };
                                 let tolerance = model.tolerance(edge_shape);
-                                input.edges.push(Edge { curve, first, last, start, end, tolerance, uses: 0, cuts: Vec::new(), sections: Vec::new(), source: edge_id.into() });
+                                input.edges.push(Edge { curve, first, last, start, end, tolerance, uses: 0, face: usize::MAX, cuts: Vec::new(), sections: Vec::new(), source: edge_id.into() });
                                 edge_of.insert(&edge_shape, input.edges.len() - 1);
                                 input.edges.len() - 1
                             }
@@ -199,6 +201,7 @@ impl Input {
                             (edge.first, edge.last) = (first, last);
                         }
                         edge.uses += 1;
+                        edge.face = input.faces.len();
                         let orientation = model[id].orientation.compose(coedge.orientation);
                         uses.push(EdgeUse { edge: index, forward: orientation != Orientation::Reversed, pcurve });
                     }
@@ -322,14 +325,17 @@ impl Input {
             }
             let (s0, s1) = (self.sections[s].start, self.sections[s].end);
             let (t0, t1) = if same { (self.sections[t].start, self.sections[t].end) } else { (self.sections[t].end, self.sections[t].start) };
-            // Two edges from one vertex (consecutive edges of a boundary, folding back within
-            // the tolerance) are not a seam to close. (A vertex where an edge is cut is not
-            // the edge's own.)
+            // Two edges of a face from one vertex (consecutive edges of its boundary, folding
+            // back within the tolerance) are not a seam to close. (A vertex where an edge is
+            // cut is not the edge's own. Two faces' edges from one vertex are: the faces either
+            // side of a curve meeting the boundary there, as a crease's sides closing up where
+            // it ends in a smooth surface.)
             let own = |section: usize, v: usize| {
                 let edge = &self.edges[self.sections[section].edge];
                 v == edge.start || v == edge.end
             };
-            if [(s0, t0), (s1, t1)].iter().any(|&(a, b)| a == b && own(s, a) && own(t, b)) {
+            let one_face = self.edges[self.sections[s].edge].face == self.edges[self.sections[t].edge].face;
+            if one_face && [(s0, t0), (s1, t1)].iter().any(|&(a, b)| a == b && own(s, a) && own(t, b)) {
                 continue;
             }
             let [a0, a1, b0, b1] = [s0, s1, t0, t1].map(|v| self.root(v));
