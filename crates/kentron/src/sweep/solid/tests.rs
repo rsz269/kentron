@@ -1092,3 +1092,89 @@ fn a_plane_meeting_an_extrusion_nearly_tangent_united() {
     // (The same moves as sweep::solid builds them.)
     assert_close("volume", measure(&model, union).0, 2347.9481197552, 1e-9);
 }
+
+/// A torus tumbled through half a turn under two turns at once (turned by 0.375·t about the
+/// vertical line through (2, 0, 0), then by −t about a skew line, t from −90° to 90°): the
+/// points within its tube's radius of what its core circle sweeps, whose offsets fold into a
+/// swallowtail near the end of the motion. (brep-bench's `swept/tumbling-torus-half-turn`, whose
+/// measures two other kernels agree on to 5e-9.)
+#[test]
+fn a_torus_tumbled_through_half_a_turn() {
+    let mut model = Model::new();
+    let tool = Torus::new(1.0, 0.16).with_frame(Frame::from_z(Point::new(3.0, 0.0, 2.0), Direction::Z)).build(&mut model).unwrap();
+    let (sl, cl) = 30f64.to_radians().sin_cos();
+    let (sa, ca) = 20f64.to_radians().sin_cos();
+    let first = Axis::new(Point::new(2.0, 0.0, 0.0), Direction::Z);
+    let second = Axis::new(Point::new(0.0, 0.7071 * cl, 0.7071 * sl), Direction::new(ca, sa * cl, sa * sl));
+    let place = move |s: f64| {
+        let t = (-90.0 + 180.0 * s).to_radians();
+        Transform::rotation(second, -t) * Transform::rotation(first, 0.375 * t)
+    };
+    let swept = solid(&mut model, tool, &RigidMotion::Carried(Carriage(std::sync::Arc::new(place)))).unwrap();
+    assert!(validity::check(&model, swept).is_valid());
+    let (volume, area) = measure(&model, swept);
+    assert_close("volume", volume, 12.2377154547, 1e-6);
+    assert_close("area", area, 79.6439922584, 1e-6);
+}
+
+/// (A probe of the tumbling tori and the ring carried along a spline: KENTRON_PROBE names the
+/// case.)
+#[test]
+#[ignore]
+fn probe_tumbling_torus() {
+    let which = std::env::var("KENTRON_PROBE").unwrap_or_else(|_| "nearorth".into());
+    let skew = |a: f64| {
+        let (sa, ca) = a.to_radians().sin_cos();
+        let (s20, c20) = 20f64.to_radians().sin_cos();
+        Axis::new(Point::new(0.0, 0.7071 * ca, 0.7071 * sa), Direction::new(c20, s20 * ca, s20 * sa))
+    };
+    let first = Axis::new(Point::new(2.0, 0.0, 0.0), Direction::Z);
+    let d89 = Direction::new(89f64.to_radians().cos(), 89f64.to_radians().sin() * 1f64.to_radians().cos(), 89f64.to_radians().sin() * 1f64.to_radians().sin());
+    let x = Axis::new(Point::new(0.0, 0.5, 0.5), Direction::X);
+    let (centre, r, fr, second, sr, from, to) = match which.as_str() {
+        "nearorth" => (Point::new(2.02, 0.0, 1.0), 0.08, 1.01, Axis::new(Point::ORIGIN, d89), -1.0, -180.0, 180.0),
+        "nearorththick" => (Point::new(2.02, 0.0, 1.0), 0.16, 1.01, Axis::new(Point::ORIGIN, d89), -1.0, -180.0, 180.0),
+        "half" => (Point::new(3.0, 0.0, 2.0), 0.16, 0.375, skew(30.0), -1.0, -90.0, 90.0),
+        "full" => (Point::new(3.0, 0.0, 2.0), 0.16, 0.375, skew(30.0), -1.0, -180.0, 180.0),
+        "tumbling" => (Point::new(3.0, 0.0, 2.0), 0.5, 0.25, x, -1.0, -75.0, 75.0),
+        "thin" => (Point::new(3.0, 0.0, 2.0), 0.015, 0.25, x, -1.0, -75.0, 75.0),
+        "crossfwd" => (Point::new(3.0, 0.0, 2.0), 0.22, 0.7, skew(45.0), -1.0, -100.0, 100.0),
+        "crossrev" => (Point::new(3.0, 0.0, 2.0), 0.22, 0.7, skew(45.0), 1.0, -100.0, 100.0),
+        "ring" => (Point::ORIGIN, 0.5, 0.0, x, 0.0, 0.0, 0.0),
+        other => panic!("{other}"),
+    };
+    let scale: f64 = std::env::var("KENTRON_PROBE_SPAN").ok().and_then(|s| s.parse().ok()).unwrap_or(1.0);
+    let (from, to) = (from * scale, to * scale);
+    let mut model = Model::new();
+    let ring = which == "ring";
+    let tool = if ring {
+        Torus::new(1.5, 0.5).with_frame(Frame::from_z(Point::new(0.0, 0.0, 0.5), Direction::Y)).build(&mut model).unwrap()
+    } else {
+        Torus::new(1.0, r).with_frame(Frame::from_z(centre, Direction::Z)).build(&mut model).unwrap()
+    };
+    let place = move |s: f64| {
+        if ring {
+            // (The frame riding the level cubic Bezier curve through (0, 0), (10, 0), (20, 20), (30, 20).)
+            let p = [(0.0, 0.0), (10.0, 0.0), (20.0, 20.0), (30.0, 20.0)];
+            let (t, u) = (s, 1.0 - s);
+            let at = |k: usize| u * u * u * [p[0].0, p[0].1][k] + 3.0 * u * u * t * [p[1].0, p[1].1][k] + 3.0 * u * t * t * [p[2].0, p[2].1][k] + t * t * t * [p[3].0, p[3].1][k];
+            let along = |k: usize| 3.0 * (u * u * ([p[1].0, p[1].1][k] - [p[0].0, p[0].1][k]) + 2.0 * u * t * ([p[2].0, p[2].1][k] - [p[1].0, p[1].1][k]) + t * t * ([p[3].0, p[3].1][k] - [p[2].0, p[2].1][k]));
+            let (dx, dy) = (along(0), along(1));
+            let l = dx.hypot(dy);
+            return Transform::from_rows([[dx / l, -dy / l, 0.0, at(0)], [dy / l, dx / l, 0.0, at(1)], [0.0, 0.0, 1.0, 0.0]]).unwrap();
+        }
+        let t = (from + (to - from) * s).to_radians();
+        Transform::rotation(second, sr * t) * Transform::rotation(first, fr * t)
+    };
+    let started = std::time::Instant::now();
+    let swept = solid(&mut model, tool, &RigidMotion::Carried(Carriage(std::sync::Arc::new(place))));
+    eprintln!("{which}: {:.2} s", started.elapsed().as_secs_f64());
+    let swept = swept.unwrap();
+    let (volume, area) = measure(&model, swept);
+    eprintln!("volume {volume:.10} area {area:.10} faces {}", model.unique_subshapes(swept, NodeKind::Face).len());
+    let report = validity::check(&model, swept);
+    eprintln!("valid {}", report.is_valid());
+    for p in report.errors().take(10) {
+        eprintln!("  {p:?}");
+    }
+}

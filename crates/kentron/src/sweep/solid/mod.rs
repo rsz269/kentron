@@ -53,7 +53,10 @@
 //! plane problem, the region the polygon sweeps extruded, found as the planar cut by a motion
 //! finds it ([`super::cut_by_motion`]: the paths of the convex corners, the envelopes of the
 //! sides, the polygon where the motion starts and ends; for a motion ending where it starts,
-//! the envelopes taken round).
+//! the envelopes taken round), and for a torus: the points within its tube's radius of the
+//! surface its core circle sweeps, bounded by that surface's offsets and half tubes at the
+//! ends, divided where they run through one another and kept where no nearer the surface than
+//! the radius ([`canal`]; taken where the core circle's sweep is a regular surface).
 //!
 //! # Winding
 //!
@@ -89,6 +92,7 @@
 //! Nothing is tuned: the characteristic curves are followed within a tolerance taken from the
 //! body's size, and refusals are stated geometric conditions.
 
+mod canal;
 mod carried;
 mod contour;
 mod exact;
@@ -231,7 +235,9 @@ impl Steady {
 /// under which the curves where they graze the tool move over it, or which turn while running
 /// along a face beside faces they carry out, and sweeps running into themselves where their
 /// faces are not split apart (see the module's notes). A right prism moved in the plane square
-/// to it is taken under any motion (the region its polygon sweeps, extruded).
+/// to it is taken under any motion (the region its polygon sweeps, extruded), and a torus under
+/// any carried motion its core circle sweeps a regular surface under (the points within its
+/// tube's radius of that surface).
 pub fn solid(model: &mut Model, tool: Shape, motion: &RigidMotion) -> Result<Shape> {
     let solids = model.unique_subshapes(tool, NodeKind::Solid);
     if solids.len() != 1 || model.unique_subshapes(solids[0], NodeKind::Shell).len() != 1 {
@@ -250,7 +256,12 @@ pub fn solid(model: &mut Model, tool: Shape, motion: &RigidMotion) -> Result<Sha
         return match carried::sweep(model, solids[0], carriage) {
             Err(refused) => match prism_in_plane(model, solids[0], &*carriage.0) {
                 Some((frame, outline, height)) => super::motion::planar_swept(model, &frame, &outline, height, &super::motion::Placed(&*carriage.0)),
-                None => Err(refused),
+                // (A torus: the points within its tube's radius of what its core circle sweeps.
+                // An error there, where it was taken but not built, stands for the refusal.)
+                None => match canal::recognised(model, solids[0]).and_then(|ring| canal::sweep(model, ring, &*carriage.0)) {
+                    Some(swept) => swept,
+                    None => Err(refused),
+                },
             },
             swept => swept,
         };
