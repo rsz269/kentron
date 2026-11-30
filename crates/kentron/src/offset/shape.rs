@@ -1291,7 +1291,13 @@ fn axis_crossing(surface: &Surface, bounds: (f64, f64, f64, f64), old: Point, uv
 fn meet(faces: &[OldFace], around: &[(usize, Point2)], scale: f64) -> Result<Point> {
     let mut uvs: Vec<(usize, Point2)> = around.to_vec();
     let starts: Vec<Point> = uvs.iter().map(|&(f, uv)| faces[f].offset.point(uv.x, uv.y)).collect();
-    let mut x = Point::ORIGIN + starts.iter().fold(Vector::ZERO, |acc, p| acc + (*p - Point::ORIGIN)) / starts.len() as f64;
+    let mean = Point::ORIGIN + starts.iter().fold(Vector::ZERO, |acc, p| acc + (*p - Point::ORIGIN)) / starts.len() as f64;
+    // (Where one face's point there lies on all the new surfaces and the mean does not, that
+    // one: faces tangent there, one carried along the other, meet it only to the square root
+    // of the precision from elsewhere, the steps pulled back towards the start.)
+    let off = |p: Point| uvs.iter().map(|&(f, uv)| p.distance(foot_on(&faces[f].offset, p, uv, faces[f].nappe).1)).fold(0.0, f64::max);
+    let on_all = 1e-12 * scale.max(1.0);
+    let mut x = if off(mean) <= on_all { mean } else { starts.iter().copied().find(|&p| off(p) <= on_all).unwrap_or(mean) };
     let x0 = x;
     let weight = 1e-12;
     for _ in 0..60 {
@@ -1387,38 +1393,79 @@ fn trace_edge(
             .collect();
         return Ok((id, pcurves));
     };
-    // The parameters of the old curve where the new vertices are (beyond its ends where the
-    // edge grows); a closed edge keeps its range.
-    let (t0, t1) = if edge.start == edge.end {
-        (edge.first, edge.last)
-    } else {
-        // Near the old end: the foot of the perpendicular from the new vertex on the old
-        // curve, found by Newton steps from the old end, within a few times the distance
-        // moved, in parameter (a closed curve comes back to the point a period away). (Not
-        // the nearest point there: an edge moved past its centre of curvature, a bend's
-        // offset turned inside out, lies nearest the far side of the old curve, while its
-        // vertices stand over the old ones.)
-        let near = |p: Point, t: f64| {
-            let speed = curve.d1(t).1.length().max(1e-300);
-            let reach = 4.0 * p.distance(curve.point(t)) / speed + 1e-9 * (1.0 + t.abs());
-            let mut s = t;
-            for _ in 0..50 {
-                let (q, d1, d2) = curve.d2(s);
-                let slope = d1.dot(d1) + (q - p).dot(d2);
-                if slope.abs() <= 1e-300 {
-                    break;
-                }
-                let step = (q - p).dot(d1) / slope;
-                let next = (s - step).clamp(t - reach, t + reach);
-                let moved = (next - s).abs();
-                s = next;
-                if moved <= 1e-15 * (1.0 + s.abs()) {
-                    break;
-                }
+    // The curve the new edge is traced along, over the old edge's parameters: the old curve
+    // (`None`), or a use's (`Some`), its face's new surface along the old pcurve, where the
+    // new vertices lie on that and not on the old curve (the face carried rigidly with the
+    // edge, as a round moved with the face it rounds, the face it meets staying: the edge
+    // the round's, carried; traced along the old curve, its ends' parameters there, the feet
+    // of the new vertices, could come in either order, as where the round moves past the
+    // old edge's centre of curvature).
+    let along = |k: Option<usize>, t: f64| -> (Point, Vector) {
+        match k {
+            None => curve.d1(t),
+            Some(k) => {
+                let u = &edge.uses[k];
+                let (uv, duv) = u.pcurve.d1(t);
+                let (q, su, sv) = faces[u.face].offset.d1(uv.x, uv.y);
+                (q, su * duv.x + sv * duv.y)
             }
-            s
-        };
-        (near(a, edge.first), near(b, edge.last))
+        }
+    };
+    // Near the old end: the foot of the perpendicular from the new vertex on the curve,
+    // found by Newton steps from the old end, within a few times the distance moved, in
+    // parameter (a closed curve comes back to the point a period away). (Not the nearest
+    // point there: an edge moved past its centre of curvature, a bend's offset turned inside
+    // out, lies nearest the far side of the old curve, while its vertices stand over the old
+    // ones.)
+    let near = |p: Point, t: f64, k: Option<usize>| {
+        let (start, tangent) = along(k, t);
+        let speed = tangent.length().max(1e-300);
+        let reach = 4.0 * p.distance(start) / speed + 1e-9 * (1.0 + t.abs());
+        let mut s = t;
+        for _ in 0..50 {
+            // (Along a use's surface, Gauss-Newton steps: the vertices on it, they converge.)
+            let (q, d1, d2) = match k {
+                None => curve.d2(s),
+                Some(_) => {
+                    let (q, d1) = along(k, s);
+                    (q, d1, Vector::ZERO)
+                }
+            };
+            let slope = d1.dot(d1) + (q - p).dot(d2);
+            if slope.abs() <= 1e-300 {
+                break;
+            }
+            let step = (q - p).dot(d1) / slope;
+            let next = (s - step).clamp(t - reach, t + reach);
+            let moved = (next - s).abs();
+            s = next;
+            if moved <= 1e-15 * (1.0 + s.abs()) {
+                break;
+            }
+        }
+        s
+    };
+    // (How far the new vertices lie from the curve, at their feet there.)
+    let feet = |k: Option<usize>| {
+        let (s0, s1) = if edge.start == edge.end { (edge.first, edge.last) } else { (near(a, edge.first, k), near(b, edge.last, k)) };
+        (s0, s1, along(k, s0).0.distance(a).max(along(k, s1).0.distance(b)))
+    };
+    let old = feet(None);
+    let reference = if old.2 <= tolerance {
+        None
+    } else {
+        (0..edge.uses.len()).find(|&k| {
+            let (s0, s1, off) = feet(Some(k));
+            off <= tolerance && (edge.start == edge.end || s0 < s1)
+        })
+    };
+    // The parameters where the new vertices are (beyond the old ends where the edge grows); a
+    // closed edge keeps its range.
+    let (t0, t1) = if reference.is_some() {
+        let (s0, s1, _) = feet(reference);
+        (s0, s1)
+    } else {
+        (old.0, old.1)
     };
     let distinct: Vec<usize> = {
         let mut f: Vec<usize> = edge.uses.iter().map(|u| u.face).collect();
@@ -1441,7 +1488,7 @@ fn trace_edge(
             let i = edge.uses.iter().position(|u| u.face == distinct[0]).expect("use");
             let j = edge.uses.iter().position(|u| u.face == distinct[1]).expect("use");
             let (fi, fj) = (&faces[distinct[0]].offset, &faces[distinct[1]].offset);
-            let (p, d) = curve.d1(t);
+            let (p, d) = along(reference, t);
             // Faces tangent along the edge: their offsets touch along it moved along the
             // common normal, the point of either offset at the old parameters (which they
             // keep). (Their sections there are singular: steps towards them stray, the more
@@ -1452,8 +1499,22 @@ fn trace_edge(
             };
             let (ni, nj) = (normal(&faces[distinct[0]], on[i]), normal(&faces[distinct[1]], on[j]));
             if ni.cross(nj).length() <= 1e-9 * ni.length() * nj.length() && ni.dot(nj) > 0.0 {
-                let x = fi.point(on[i].x, on[i].y);
-                return (x, on);
+                // Where the new surfaces moved apart (one face carried along the other, as a
+                // round moved with the face it rounds along the face it meets, which stays):
+                // the point of the one whose point there lies on the other, at its foot there
+                // on the other. (Not the kept face's point, the old edge's: the round touches
+                // the face it meets where it was carried to.)
+                let (xi, xj) = (fi.point(on[i].x, on[i].y), fj.point(on[j].x, on[j].y));
+                if xi.distance(xj) <= tolerance {
+                    return (xi, on);
+                }
+                let ((uj, qj, _), (ui, qi, _)) = (foot(fj, xi, on[j]), foot(fi, xj, on[i]));
+                if xi.distance(qj) <= xj.distance(qi) {
+                    on[j] = uj;
+                    return (xi, on);
+                }
+                on[i] = ui;
+                return (xj, on);
             }
             match intersect(fi, fj, on[i], on[j], p, d) {
                 Some((x, ui, uj)) => {

@@ -894,4 +894,45 @@ mod tests {
             assert!(v.center_of_mass.distance(centre) < 1e-9, "{:?} {centre:?}", v.center_of_mass);
         }
     }
+
+    /// A block 40 × 30 × 10, one edge of its top rounded 3, its top and the round moved
+    /// together up (or down): the round carried along the side it meets, which runs on to meet
+    /// it where it now is (the side and the round tangent along their edge before and after),
+    /// the block a box as high as the top now is with that edge rounded. (The edge on the
+    /// kept side was traced at the side's points of the old edge, where the round no longer
+    /// touches it; its ends, where the tangent faces meet, found only to 5e-4; and the arcs on
+    /// the ends, moved down past the old arcs' centre, traced along the old arcs turned round.)
+    #[test]
+    fn a_rounded_top_moved_carries_its_round() {
+        let (w, d, h, r) = (40.0, 30.0, 10.0, 3.0);
+        let k = r * (1.0 - 0.5f64.sqrt());
+        let pi = std::f64::consts::PI;
+        // (The edge's midpoint, its length, a point of the round, the rise.)
+        let cases = [
+            (Point::new(20.0, d, h), w, Point::new(20.0, d - k, h - k), 6.0),
+            (Point::new(20.0, d, h), w, Point::new(20.0, d - k, h - k), -4.0),
+            (Point::new(w, 15.0, h), d, Point::new(w - k, 15.0, h - k), 2.5),
+        ];
+        for (middle, length, on_round, rise) in cases {
+            let mut model = Model::new();
+            let block = Cuboid::from_corners(Point::ORIGIN, Point::new(w, d, h)).build(&mut model).unwrap();
+            let edge = model
+                .unique_subshapes(block, NodeKind::Edge)
+                .into_iter()
+                .find(|&e| model.edge_curve(e).is_some_and(|(c, a, b)| c.point(0.5 * (a + b)).transformed(&e.placement).distance(middle) < 1e-9))
+                .unwrap();
+            let rounded = crate::blend::fillet(&mut model, block, &[edge], r).unwrap();
+            let round = face_through(&model, rounded, on_round);
+            let top = face_through(&model, rounded, Point::new(10.0, 10.0, h));
+            let moved = move_faces(&mut model, rounded, &[top, round], &Transform::translation(Vector::new(0.0, 0.0, rise))).unwrap();
+            valid(&model, moved);
+            let height = h + rise;
+            let corner = (1.0 - pi / 4.0) * r * r;
+            let expected_volume = w * d * height - corner * length;
+            let expected_area = 2.0 * (w * d + w * height + d * height) - 2.0 * r * length + pi / 2.0 * r * length - 2.0 * corner;
+            let (v, a) = (volume(&model, moved).mass, crate::properties::area(&model, moved).mass);
+            assert!((v - expected_volume).abs() < 1e-9 * expected_volume, "{rise}: {v} vs {expected_volume}");
+            assert!((a - expected_area).abs() < 1e-9 * expected_area, "{rise}: {a} vs {expected_area}");
+        }
+    }
 }
