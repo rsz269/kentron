@@ -341,11 +341,12 @@ fn rolling_on(model: &Model, shape: Shape, edge: Shape, profile: &Profile, far: 
     let side_of_ball = if convex { -1.0 } else { 1.0 };
     // Ends where the faces meet tangentially (the mitre between fillets of two sides,
     // running up to the face both roll onto): a ball's fillet narrows to nothing there, its
-    // last section the vertex itself, none past it.
+    // last section the vertex itself, none past it. So too where the radius falls to nothing
+    // at the end (the ball shrunk to the vertex).
     let vanishing: [bool; 2] = match profile {
-        Profile::Ball(_) if !closed => [t0, t1].map(|t| {
+        Profile::Ball(law) if !closed => [(t0, 0.0), (t1, 1.0)].map(|(t, s)| {
             let p = curve.point(t);
-            matches!((sides[0].distance(p), sides[1].distance(p)), (Ok(a), Ok(b)) if a.2.dot(b.2) >= 1.0 - crate::tolerance::ANGULAR.sqrt())
+            law(s) <= 0.0 || matches!((sides[0].distance(p), sides[1].distance(p)), (Ok(a), Ok(b)) if a.2.dot(b.2) >= 1.0 - crate::tolerance::ANGULAR.sqrt())
         }),
         _ => [false; 2],
     };
@@ -396,6 +397,23 @@ fn rolling_on(model: &Model, shape: Shape, edge: Shape, profile: &Profile, far: 
         Profile::ChamferLaw { distances, .. } => distances[0](s).max(distances[1](s)),
     };
     let radius: &dyn Fn(f64) -> f64 = &ball_law;
+    // (Past an end, a ball's radius carried on at the slope it has there, as the fillet's
+    // contacts are: held at the end's they would turn there, and the curves fitted through
+    // them ripple round the turn, across the end face. Within half and half as much again of
+    // the end's radius, so near the edge as to change little else.)
+    let slopes: [f64; 2] = match profile {
+        Profile::Ball(_) if !closed => {
+            let h = 1e-4;
+            [(radius(h) - radius(0.0)) / h, (radius(1.0) - radius(1.0 - h)) / h]
+        }
+        _ => [0.0; 2],
+    };
+    let radius_past = |t: f64| -> f64 {
+        let s = fraction_past(t);
+        let (end, at) = if s < 0.0 { (0, 0.0) } else if s > 1.0 { (1, 1.0) } else { return radius(s) };
+        let r = radius(at);
+        (r + slopes[end] * (s - at)).clamp(0.5 * r, 1.5 * r)
+    };
 
     // The spine: points of the edge, continued past its ends (by a few radii) along the
     // faces' intersection.
@@ -427,7 +445,7 @@ fn rolling_on(model: &Model, shape: Shape, edge: Shape, profile: &Profile, far: 
     let last_offset: std::cell::Cell<Option<Vector>> = std::cell::Cell::new(None);
     let last_contacts: std::cell::Cell<Option<[Vector; 2]>> = std::cell::Cell::new(None);
     let section_at = |t: f64| -> Result<Section> {
-        let r = radius(fraction(t));
+        let r = radius_past(t);
         if !(r > crate::tolerance::LINEAR) {
             return Err(Error::InvalidInput(format!("fillet radius must be positive, got {r}")));
         }
@@ -672,8 +690,7 @@ fn rolling_on(model: &Model, shape: Shape, edge: Shape, profile: &Profile, far: 
             // (sections finding other balls) are left to the full count.)
             let ratio = previous_worst / worst;
             let poor = (0.25..4.0).contains(&ratio);
-            let stalled = n >= 4 * SECTIONS && worst > 100.0 * target && poor && previous_poor;
-            // (Nor where the gap along the edge stays as it is, a little above the target, from
+            let stalled = n >= 4 * SECTIONS && worst > 100.0 * target && poor && previous_poor;            // (Nor where the gap along the edge stays as it is, a little above the target, from
             // round to round: the edge's fitted curve wavers by that much, and the sections
             // follow it. Once what lies past the ends has come down to that, more of them
             // close nothing, along an edge that is no rough place.)
@@ -787,7 +804,12 @@ pub(super) fn rolling_ball(model: &mut Model, shape: Shape, edge: Shape, radius:
 }
 
 fn rolling_ball_past(model: &mut Model, shape: Shape, edge: Shape, radius: &dyn Fn(f64) -> f64, far: usize) -> Result<Shape> {
-    let Rolling { id, va, vb, closed, sides, sections, contacts, convex, target, scan, .. } = rolling_past(model, shape, edge, radius, far)?;
+    let Rolling { id, va, vb, closed, sides, sections, contacts, convex, target, scan, vanishing, .. } = rolling_past(model, shape, edge, radius, far)?;
+    // (Where the radius falls to nothing at an end, the fillet comes to a point at the
+    // vertex there: built as a network's fillets are, which close on a degenerate edge.)
+    if !closed && (0..2).any(|k| vanishing[k] && radius(k as f64) <= 0.0) {
+        return fillet_network(model, shape, &[(edge, radius)]);
+    }
     let surface = fillet_surface(&sections)?;
     let ts: Vec<f64> = sections.iter().map(|s| s.t).collect();
 
@@ -1473,9 +1495,23 @@ fn fillet_surface(sections: &[Section]) -> Result<Surface> {
     }
     let mut middle = Vec::with_capacity(sections.len());
     let mut weights = Vec::with_capacity(sections.len());
-    for s in sections {
+    // (A ball shrunk to nothing at an end: its arc a point, its middle pole there too, its
+    // weight that of the arcs next to it, the angle they turn through as they shrink.)
+    let half_angle = |s: &Section| {
         let (a, b) = (s.contacts[0] - s.center, s.contacts[1] - s.center);
-        let half = 0.5 * a.cross(b).length().atan2(a.dot(b));
+        0.5 * a.cross(b).length().atan2(a.dot(b))
+    };
+    let shrunk = |s: &Section| !(s.radius > 0.0);
+    for (k, s) in sections.iter().enumerate() {
+        if shrunk(s) {
+            let next = if k == 0 { sections.iter().find(|s| !shrunk(s)) } else { sections[..k].iter().rev().find(|s| !shrunk(s)) };
+            let w = half_angle(next.ok_or_else(|| Error::InvalidInput("a fillet shrunk to nothing throughout".into()))?).cos();
+            middle.push(Point::ORIGIN + (s.center - Point::ORIGIN) * w);
+            weights.push(Point::new(w, 0.0, 0.0));
+            continue;
+        }
+        let (a, b) = (s.contacts[0] - s.center, s.contacts[1] - s.center);
+        let half = half_angle(s);
         let w = half.cos();
         // The corner of the arc's control polygon, where its end tangents meet.
         let corner = s.center + (a + b).normalized() * (s.radius / w);

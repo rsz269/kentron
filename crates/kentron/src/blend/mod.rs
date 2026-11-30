@@ -3753,7 +3753,10 @@ fn merge_arcs(mut corners: Vec<(Corner, f64)>) -> Vec<(Corner, f64)> {
 /// `(u, r)` pairs, `u` the position along the edge (rescaled so that the first and last pairs
 /// are at its ends, by length), with a cubic spline flat at both ends (one pair gives a
 /// constant radius). On a closed edge the spline is periodic and, as in OCCT, the last pair
-/// takes the first's radius (it lies where the edge closes).
+/// takes the first's radius (it lies where the edge closes). A radius of nought at an end of
+/// an open edge (the radius above nought between) narrows the fillet to a point at the
+/// vertex there: between planes along a straight edge, with the radius falling evenly, a
+/// cone's piece with its apex at the vertex.
 #[doc(alias = "BRepFilletAPI_MakeFillet::Add")]
 #[doc(alias = "BRepFilletAPI_MakeFillet::SetRadius")]
 pub fn fillet_evolving(model: &mut Model, shape: Shape, edges: &[(Shape, Vec<(f64, f64)>)]) -> Result<Shape> {
@@ -4231,16 +4234,28 @@ impl RadiusLaw {
             return Err(Error::InvalidInput("radius law parameters must increase".into()));
         }
         let s: Vec<f64> = pairs.iter().map(|p| (p.0 - first) / (last - first)).collect();
-        let mut r: Vec<f64> = pairs.iter().map(|p| p.1).collect();
-        // (A radius of zero, as OCCT takes it: the fillet narrows to nothing there, here to a
+        let r: Vec<f64> = pairs.iter().map(|p| p.1).collect();
+        // (A radius of zero at an end of an open edge: the fillet narrows to nothing there,
+        // to a point at the edge's vertex, where the law stays above zero between. Else, at
+        // a pair within, round a closed edge, or where the law would dip to zero between, a
         // thousandth of the largest radius.)
-        let largest = r.iter().copied().fold(0.0, f64::max);
-        for r in r.iter_mut() {
-            if *r == 0.0 && largest > 0.0 {
-                *r = 1e-3 * largest;
+        if !closed && s.len() > 1 && r.iter().all(|&r| r >= 0.0) && r[1..r.len() - 1].iter().all(|&r| r > 0.0) && (r[0] > 0.0 || r[r.len() - 1] > 0.0) {
+            let exact = RadiusLaw::with_radii(s.clone(), r.clone(), false)?;
+            const SAMPLES: usize = 1024;
+            if (1..SAMPLES).all(|k| exact.at(k as f64 / SAMPLES as f64) > 0.0) {
+                return Ok(exact);
             }
         }
-        if s.windows(2).any(|w| !(w[0] < w[1])) || r.iter().any(|&r| !(r > 0.0)) {
+        let largest = r.iter().copied().fold(0.0, f64::max);
+        let r = r.into_iter().map(|r| if r == 0.0 && largest > 0.0 { 1e-3 * largest } else { r }).collect();
+        RadiusLaw::with_radii(s, r, closed)
+    }
+
+    /// The law through radii `r` at fractions `s` (from 0 to 1) of the edge's length, the
+    /// radii positive but at an open edge's ends.
+    fn with_radii(s: Vec<f64>, mut r: Vec<f64>, closed: bool) -> Result<RadiusLaw> {
+        let n = r.len();
+        if s.windows(2).any(|w| !(w[0] < w[1])) || r.iter().enumerate().any(|(i, &r)| !(r > 0.0 || (r == 0.0 && !closed && (i == 0 || i + 1 == n)))) {
             return Err(Error::InvalidInput("radius law parameters must increase and radii be positive".into()));
         }
         if closed {
@@ -7747,6 +7762,66 @@ mod linear_fillet_tests {
         let rim = model.unique_subshapes(cylinder, NodeKind::Edge).into_iter().find(|&e| matches!(model.edge_curve(e), Some((Curve::Circle(_), _, _)))).unwrap();
         assert!(matches!(fillet_linear(&mut model, cylinder, &[(rim, 1.0, 2.0)]), Err(Error::InvalidInput(_))));
         assert!(fillet_linear(&mut model, cylinder, &[(rim, 1.0, 1.0)]).is_ok());
+    }
+
+    /// The cube [0, 10]³ with its edge x = y = 10 rounded by `fillet_evolving` from radius
+    /// `bottom` at z = 0 to `top` at z = 10 (linear: a law through two pairs).
+    fn cube_rounded_between(bottom: f64, top: f64) -> (Model, Shape) {
+        let mut model = Model::new();
+        let cube = Cuboid::from_corners(Point::new(0.0, 0.0, 0.0), Point::new(10.0, 10.0, 10.0)).build(&mut model).unwrap();
+        let edge = model
+            .unique_subshapes(cube, NodeKind::Edge)
+            .into_iter()
+            .find(|&e| {
+                let (a, b) = model.edge_vertices(e);
+                [model.point(a), model.point(b)].iter().all(|v| (v.x - 10.0).abs() < 1e-9 && (v.y - 10.0).abs() < 1e-9)
+            })
+            .unwrap();
+        let (a, _) = model.edge_vertices(edge);
+        let law = if model.point(a).z < 5.0 { vec![(0.0, bottom), (1.0, top)] } else { vec![(0.0, top), (1.0, bottom)] };
+        let rounded = fillet_evolving(&mut model, cube, &[(edge, law)]).unwrap();
+        let report = validity::check(&model, rounded);
+        assert!(report.is_valid(), "{report:?}");
+        (model, rounded)
+    }
+
+    /// The cube's volume and area with its edge rounded from `bottom` to `top`: each section
+    /// across loses (1 − π/4) r²; each side face ∫ r dz, the end faces (1 − π/4) r² at their
+    /// ends; the round, whose sections are quarter circles growing evenly, has the area
+    /// ∫ r dz · ∫₀^{π/2} √(1 + r′² (1 − sin θ − cos θ)²) dθ.
+    fn cube_rounded_exactly(bottom: f64, top: f64) -> (f64, f64) {
+        let corner = 1.0 - PI / 4.0;
+        let squares = 10.0 * (bottom * bottom + bottom * top + top * top) / 3.0;
+        let along = 10.0 * (bottom + top) / 2.0;
+        let slope = (top - bottom) / 10.0;
+        let n = 4000;
+        let f = |theta: f64| (1.0 + slope * slope * (1.0 - theta.sin() - theta.cos()).powi(2)).sqrt();
+        let h = (PI / 2.0) / n as f64;
+        let across = (0..=n).map(|k| f(k as f64 * h) * if k == 0 || k == n { 1.0 } else if k % 2 == 1 { 4.0 } else { 2.0 }).sum::<f64>() * h / 3.0;
+        (1000.0 - corner * squares, 600.0 - 2.0 * along - corner * (bottom * bottom + top * top) + along * across)
+    }
+
+    /// A radius falling evenly to nothing at an end, 2 at z = 0 to 0 at z = 10: the round
+    /// comes to a point at the cube's corner, part of an oblique circular cone with its apex
+    /// there; the side faces each lose a triangle, the top face nothing. Exact to the last
+    /// digits (the contact curves straight, the arcs' weights the same throughout), at either
+    /// end of the edge; the radius growing from 1 to 2 as exactly.
+    #[test]
+    fn a_radius_falling_to_nothing_rounds_to_a_point() {
+        for (bottom, top) in [(2.0, 0.0), (0.0, 2.0), (1.0, 2.0)] {
+            let (model, rounded) = cube_rounded_between(bottom, top);
+            let (volume, area) = (properties::volume(&model, rounded).mass, properties::area(&model, rounded).mass);
+            let (exact_volume, exact_area) = cube_rounded_exactly(bottom, top);
+            assert!((volume - exact_volume).abs() <= 1e-9 * exact_volume, "{bottom} to {top}: volume {volume} against {exact_volume}");
+            assert!((area - exact_area).abs() <= 1e-9 * exact_area, "{bottom} to {top}: area {area} against {exact_area}");
+            if bottom == 0.0 || top == 0.0 {
+                // (The faces: the cube's six and the round.)
+                assert_eq!(model.unique_subshapes(rounded, NodeKind::Face).len(), 7);
+            }
+        }
+        // (The bench's figures for the vanishing round.)
+        let (volume, area) = cube_rounded_exactly(2.0, 0.0);
+        assert!((volume - 997.1386421786326).abs() < 1e-10 && (area - 594.8778376869467).abs() < 1e-10, "{volume} {area}");
     }
 }
 
