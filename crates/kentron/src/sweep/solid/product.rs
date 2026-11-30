@@ -240,36 +240,162 @@ impl Clearance {
     /// Whether `p` is inside the body: `classifier` asked where it is in no ball known
     /// outside, and a ball kept round it where it is found outside.
     fn inside(&mut self, classifier: &crate::boolean::PointClassifier, p: Point) -> bool {
+        self.outside_by(classifier, p).is_none()
+    }
+
+    /// `None` where `p` is inside the body; else a bound below how far it is from the body's
+    /// boundary (0 where it is on it, or where no bound is had): from a ball known outside
+    /// holding it, or the faces' surfaces, `classifier` asked where it is in no such ball (and
+    /// a ball kept round it where it is found outside).
+    fn outside_by(&mut self, classifier: &crate::boolean::PointClassifier, p: Point) -> Option<f64> {
+        use crate::boolean::PointLocation;
         let located = |p: Point| classifier.locate(p);
+        let bare = |at: PointLocation| match at {
+            PointLocation::Inside => None,
+            _ => Some(0.0),
+        };
         let Some(surfaces) = &self.surfaces else {
-            return located(p) == crate::boolean::PointLocation::Inside;
+            return bare(located(p));
         };
         // (Cells keyed by integers: none for a point too far out, or a body of no size.)
         if !(self.cell > 0.0) || ![p.x, p.y, p.z].iter().all(|c| (c / self.cell).abs() < 1e15) {
-            return located(p) == crate::boolean::PointLocation::Inside;
+            return bare(located(p));
         }
-        if self.grid.get(&self.key(p)).is_some_and(|near| near.iter().any(|&k| self.balls[k as usize].0.distance(p) < self.balls[k as usize].1)) {
-            return false;
+        if let Some(near) = self.grid.get(&self.key(p)) {
+            let room = near.iter().map(|&k| self.balls[k as usize].1 - self.balls[k as usize].0.distance(p)).fold(f64::NEG_INFINITY, f64::max);
+            if room > 0.0 {
+                return Some(room);
+            }
         }
         let at = located(p);
-        if at == crate::boolean::PointLocation::Outside {
-            let clear = surfaces.iter().map(|s| s.distance_bound(p)).fold(f64::INFINITY, f64::min);
-            let r = (clear - self.margin).min(self.cell);
-            if r > 0.0 {
-                let k = self.balls.len() as u32;
-                self.balls.push((p, r));
-                let (lo, hi) = (self.key(p - Vector::new(r, r, r)), self.key(p + Vector::new(r, r, r)));
-                for i in lo.0..=hi.0 {
-                    for j in lo.1..=hi.1 {
-                        for l in lo.2..=hi.2 {
-                            self.grid.entry((i, j, l)).or_default().push(k);
-                        }
+        if at != PointLocation::Outside {
+            return bare(at);
+        }
+        let clear = surfaces.iter().map(|s| s.distance_bound(p)).fold(f64::INFINITY, f64::min);
+        let r = (clear - self.margin).min(self.cell);
+        if r > 0.0 {
+            let k = self.balls.len() as u32;
+            self.balls.push((p, r));
+            let (lo, hi) = (self.key(p - Vector::new(r, r, r)), self.key(p + Vector::new(r, r, r)));
+            for i in lo.0..=hi.0 {
+                for j in lo.1..=hi.1 {
+                    for l in lo.2..=hi.2 {
+                        self.grid.entry((i, j, l)).or_default().push(k);
                     }
                 }
             }
         }
-        at == crate::boolean::PointLocation::Inside
+        Some((clear - self.margin).max(0.0))
     }
+}
+
+/// Whether points of space are covered by the body somewhere along the motion (the swept
+/// solid's points): each found where some place of the motion puts the body round it. The
+/// places are taken along each stage in steps over which the point, seen from the body, moves
+/// no farther than it is from the body (a bound below that distance, from [`Clearance`]), but
+/// at least a `floor` of the body's size: an overlap thinner than that, where no bound is had
+/// (near free-form faces), may go unnoticed.
+struct Cover<'a> {
+    classifier: crate::boolean::PointClassifier,
+    clear: Clearance,
+    stages: &'a [Steady],
+    junctions: &'a [Transform],
+    floor: f64,
+}
+
+impl<'a> Cover<'a> {
+    fn new(model: &Model, solid: Shape, stages: &'a [Steady], junctions: &'a [Transform]) -> Result<Cover<'a>> {
+        let b = crate::properties::bounding_box(model, solid);
+        let size = (b.max - b.min).length();
+        let clear = Clearance::new(model, solid);
+        // (Where every face's distance is bounded exactly, steps as short as the bounds say,
+        // but for a ten-millionth of the size, where a point's path crosses a surface off its
+        // face.)
+        let exact = clear.surfaces.as_ref().is_some_and(|s| s.iter().all(|b| matches!(b, Bounded::Exact(_))));
+        let floor = if exact { 1e-7 * size } else { size / 256.0 };
+        Ok(Cover { classifier: crate::boolean::PointClassifier::new(model, solid)?, clear, stages, junctions, floor })
+    }
+
+    /// Whether some place of the motion puts the body round `x` (strictly inside it).
+    fn covers(&mut self, x: Point) -> bool {
+        for k in 0..self.stages.len() {
+            let stage = &self.stages[k];
+            // How fast a point's place seen from the body turns: the rate of the turn (the
+            // field's change across a unit, for a carried stage, its field taken twice over:
+            // it is the one midway).
+            let (turning, safety) = match stage {
+                Steady::Slide { .. } => (0.0, 1.0),
+                Steady::Turn { angle, .. } | Steady::Screw { angle, .. } => (*angle, 1.0),
+                Steady::Carried(_) => {
+                    let o = stage.velocity(Point::ORIGIN);
+                    let unit = [Point::new(1.0, 0.0, 0.0), Point::new(0.0, 1.0, 0.0), Point::new(0.0, 0.0, 1.0)];
+                    (unit.iter().map(|&e| (stage.velocity(e) - o).length()).sum::<f64>(), 2.0)
+                }
+            };
+            let mut s = 0.0f64;
+            loop {
+                let place = stage.at(s) * self.junctions[k];
+                let y = x.transformed(&place.inverse());
+                let Some(d) = self.clear.outside_by(&self.classifier, y) else { return true };
+                if s >= 1.0 {
+                    break;
+                }
+                let d = d.max(self.floor);
+                let speed = safety * (stage.velocity(y).length() + turning * d);
+                s = if speed > 0.0 { (s + d / speed).min(1.0) } else { 1.0 };
+            }
+        }
+        false
+    }
+}
+
+/// Whether `solid`'s boundary is where the swept set's is: at points inside each face (a few,
+/// off its sides), a point just outside the solid is covered by no place of the body and one
+/// just inside by some. Points where the solid is too thin to put one either side of the face
+/// are passed over.
+fn bounds_sweep(model: &Model, solid: Shape, cover: &mut Cover) -> Result<bool> {
+    let b = crate::properties::bounding_box(model, solid);
+    let size = (b.max - b.min).length();
+    let gap = 1e-5 * size;
+    let classifier = crate::boolean::PointClassifier::new(model, solid)?;
+    const N: usize = 5;
+    const PER_FACE: usize = 3;
+    for face in model.unique_subshapes(solid, NodeKind::Face) {
+        let Some(surface) = model.surface(face) else { continue };
+        let Some(polygons) = contour::loop_polygons(model, face) else { continue };
+        let (u0, u1, v0, v1) = model.face_uv_bounds(face);
+        let mut checked = 0;
+        'grid: for a in 0..N {
+            for c in 0..N {
+                if checked >= PER_FACE {
+                    break 'grid;
+                }
+                // (A grid staggered off the face's middle lines.)
+                let q = Point2::new(u0 + (u1 - u0) * (a as f64 + 0.37) / N as f64, v0 + (v1 - v0) * (c as f64 + 0.61) / N as f64);
+                if !contour::within(&polygons, q) {
+                    continue;
+                }
+                let (p, du, dv) = surface.d1(q.x, q.y);
+                let n = du.cross(dv);
+                if !(n.length() > 0.0) {
+                    continue;
+                }
+                let (p, n) = (p.transformed(&face.placement), n.normalized().transformed(&face.placement));
+                let (plus, minus) = (p + n * gap, p - n * gap);
+                use crate::boolean::PointLocation::{Inside, Outside};
+                let (inner, outer) = match (classifier.locate(plus), classifier.locate(minus)) {
+                    (Inside, Outside) => (plus, minus),
+                    (Outside, Inside) => (minus, plus),
+                    _ => continue,
+                };
+                checked += 1;
+                if cover.covers(outer) || !cover.covers(inner) {
+                    return Ok(false);
+                }
+            }
+        }
+    }
+    Ok(true)
 }
 
 /// `surface` as [`Bounded`]: a plane, cylinder, cone, sphere or torus exactly, a free-form
@@ -366,17 +492,21 @@ fn volume_of(model: &Model, solid: Shape) -> f64 {
 /// (Not where they hold more: then windings are misjudged, which splitting again does not
 /// mend.) An error where the pieces' volumes, each counted as often as the product winds
 /// round it, do not add up to the product's (pieces missed or misjudged).
-fn resolved(model: &mut Model, product: Shape) -> Result<Shape> {
-    match resolved_split(model, product, true) {
+fn resolved(model: &mut Model, product: Shape, cover: &mut Cover) -> Result<Shape> {
+    match resolved_split(model, product, true, cover) {
         Ok(resolved) => Ok(resolved),
-        Err((at_once, true)) => resolved_split(model, product, false).map_err(|_| at_once),
+        Err((at_once, true)) => resolved_split(model, product, false, cover).map_err(|_| at_once),
         Err((at_once, false)) => Err(at_once),
     }
 }
 
 /// [`resolved`] with the faces split all at once or one after another; the error with
-/// whether pieces were missed (none found, or holding less than the product).
-fn resolved_split(model: &mut Model, product: Shape, at_once: bool) -> std::result::Result<Shape, (Error, bool)> {
+/// whether pieces were missed (none found, or holding less than the product). Where the
+/// pieces' volumes do not add up (where the product folds, the sheets past a fold lie inside
+/// it and close no pieces of their own; sheets lying on one another are counted once), the
+/// pieces some place of the body covers, joined, where their boundary is checked to be the
+/// swept set's (see [`bounds_sweep`]).
+fn resolved_split(model: &mut Model, product: Shape, at_once: bool, cover: &mut Cover) -> std::result::Result<Shape, (Error, bool)> {
     let faces = model.unique_subshapes(product, NodeKind::Face);
     let failed = |e: Error| (e, false);
     // (The volumes adding up below check the pieces.)
@@ -387,6 +517,7 @@ fn resolved_split(model: &mut Model, product: Shape, at_once: bool) -> std::resu
     }
     let classifier = crate::boolean::PointClassifier::new(model, product).map_err(failed)?;
     let mut kept = Vec::new();
+    let mut points = Vec::new();
     let mut counted = 0.0;
     for &cell in &cells {
         // (A sliver with no point found inside it left out: the volumes adding up below tell
@@ -396,6 +527,7 @@ fn resolved_split(model: &mut Model, product: Shape, at_once: bool) -> std::resu
             None => point_within(model, cell).map_err(failed)?,
         };
         let Some(p) = found else { continue };
+        points.push((cell, p));
         let winding = classifier.winding(p).ok_or_else(|| failed(Error::Failed("how often a sweep winds round a point of it".into())))?;
         counted += winding as f64 * volume_of(model, cell);
         if winding >= 1 {
@@ -403,10 +535,17 @@ fn resolved_split(model: &mut Model, product: Shape, at_once: bool) -> std::resu
         }
     }
     let whole = volume_of(model, product);
-    if !((counted - whole).abs() <= 1e-6 * whole.abs()) {
-        return Err((Error::Failed(format!("a sweep running into itself: its pieces, as often as it winds round them, hold {counted}, not its {whole}")), counted < whole));
+    if (counted - whole).abs() <= 1e-6 * whole.abs() {
+        return super::super::joined(model, &kept).map_err(failed);
     }
-    super::super::joined(model, &kept).map_err(failed)
+    let covered: Vec<Shape> = points.iter().filter(|(_, p)| cover.covers(*p)).map(|(c, _)| *c).collect();
+    if !covered.is_empty() {
+        let joined = super::super::joined(model, &covered).map_err(failed)?;
+        if bounds_sweep(model, joined, cover).map_err(failed)? {
+            return Ok(joined);
+        }
+    }
+    Err((Error::Failed(format!("a sweep running into itself: its pieces, as often as it winds round them, hold {counted}, not its {whole}, and those the body covers are not bounded where it sweeps")), counted < whole))
 }
 
 /// The swept solid of `solid` (unplaced; changed) under motions one after another, each steady
@@ -463,14 +602,6 @@ fn staged_sweep(model: &mut Model, solid: Shape, stages: &[Steady], junctions: V
         folds += split_folds(model, &faces, &s, steady)?;
         sides.push(s);
     }
-    // (Where the surface an edge of `W`'s boundary sweeps folds, the motion turning past the
-    // direction along it, the product runs into itself: its sheets on either side of the fold
-    // meet along the fold's path, tangent there, and cross beyond it. Splitting the product
-    // where it crosses itself does not part sheets meeting so, and finds no piece of space
-    // after all the work of trying; so a fold is refused here, before the product is made.)
-    if folds > 0 {
-        return Err(Error::Failed(format!("a sweep folding over itself ({folds} fold{} where the motion turns past a sharp edge or characteristic curve of the tool): its sheets meet tangent along the fold, and are not parted", if folds == 1 { "" } else { "s" })));
-    }
     // (How far the body reaches from a turn's axis: the farthest corner of its box.)
     let reach = (0..8)
         .map(|i| {
@@ -487,25 +618,68 @@ fn staged_sweep(model: &mut Model, solid: Shape, stages: &[Steady], junctions: V
     // (A whole turn ends where it starts: its product holds the whole body, which `W` passes
     // over, and always runs into itself.)
     let whole = is_whole_turn(stages);
-    let runs_into_itself = whole || passes_back_into(model, solid, &faces, &sides, stages, &junctions)?;
+    // (Where the surface an edge of `W`'s boundary sweeps folds, the motion turning past the
+    // direction along it, the product runs into itself: its sheets on either side of the fold
+    // meet along the fold's path, tangent there, and cross beyond it, the sheet past the fold
+    // inside the swept set.)
+    let runs_into_itself = whole || folds > 0 || passes_back_into(model, solid, &faces, &sides, stages, &junctions)?;
     if runs_into_itself && resolution == Resolution::Deferred {
         return Ok(None);
     }
+    let places = junctions.clone();
+    let mut cover = Cover::new(model, solid, stages, &places)?;
+    // (Where it folds, the sheets past the folds left out: they lie inside the swept set, and
+    // meet the sheets before the folds tangent along the folds' paths, where the product's
+    // faces are not split apart.)
+    let inside = if folds > 0 { sheets_inside(model, solid, &faces, &sides, stages, &places, size)? } else { Default::default() };
     let mut builder = Builder::new(model, stages, junctions, size, reach)?;
-    let product = builder.product(&faces, &sides)?;
+    let product = builder.product(&faces, &sides, &inside)?;
     // (Where the split fails, the product as it is: a solid running into itself, its volume
     // counting what is covered twice twice, which a boolean operation with it may yet take
     // right. Not for a turn: its product, as it is, is a wrong solid (a ring turned nearly
     // whole holds 1208 where it sweeps 761), and a whole turn's holds the body's faces within
     // it.)
+    // (Nor where the product folds: as it is, it counts the sheets past a fold, inside the
+    // swept set, as bounding it.)
     if runs_into_itself {
-        match resolved(model, product) {
+        match resolved(model, product, &mut cover) {
             Ok(resolved) => return Ok(Some(resolved)),
+            Err(e) if folds > 0 => return Err(Error::Failed(format!("a sweep folding over itself ({folds} fold{} where the motion turns past a sharp edge or characteristic curve of the tool): {e}", if folds == 1 { "" } else { "s" }))),
             Err(e) if still_axis(stages).is_some() || resolution == Resolution::Strict => return Err(e),
             Err(_) => {}
         }
     }
     Ok(Some(product))
+}
+
+/// The edges bounding `W` whose sheets, over a stage, run into the body as they leave it
+/// (with the stage): the point midway along the edge, carried a little way (a hundredth of
+/// the body's size) along the stage at its start, is found inside the body as it stands a
+/// little later, or at the stage's end inside it as it stood a little before. Such a sheet
+/// (past a fold of the surface the edge's curve sweeps, or swept by a concave edge) is
+/// covered by the body there, and lies inside the swept set but for its sides.
+fn sheets_inside(model: &Model, solid: Shape, faces: &[Shape], sides: &[Vec<Side>], stages: &[Steady], junctions: &[Transform], size: f64) -> Result<std::collections::HashSet<(EdgeId, usize)>> {
+    let classifier = crate::boolean::PointClassifier::new(model, solid)?;
+    let mut inside = std::collections::HashSet::new();
+    for (k, stage) in stages.iter().enumerate() {
+        let place = |s: f64| stage.at(s) * junctions[k];
+        for (e, _) in boundary_edges(model, faces, &sides[k])? {
+            let Some((curve, a, b)) = model.edge_curve(Shape::from(e)) else { continue };
+            let p = curve.point(0.5 * (a + b));
+            // (A step along the stage carrying the point about a hundredth of the size.)
+            let mut step = 0.25;
+            while step > 1e-12 && p.transformed(&place(step)).distance(p.transformed(&place(0.0))) > 1e-2 * size {
+                step *= 0.5;
+            }
+            let early = p.transformed(&place(0.0)).transformed(&place(step).inverse());
+            let late = p.transformed(&place(1.0)).transformed(&place(1.0 - step).inverse());
+            use crate::boolean::PointLocation::Inside;
+            if classifier.locate(early) == Inside || classifier.locate(late) == Inside {
+                inside.insert((e, k));
+            }
+        }
+    }
+    Ok(inside)
 }
 
 /// The axis of a turn (one stage), whose points stand still.
@@ -772,7 +946,9 @@ impl<'m> Builder<'m> {
         (0..=8).all(|i| off_axis(axis, curve.point(first + (last - first) * i as f64 / 8.0)) <= tolerance::LINEAR.max(self.model[e].tolerance))
     }
 
-    fn product(&mut self, faces: &[Shape], sides: &[Vec<Side>]) -> Result<Shape> {
+    /// The product, but for the sheets the edges `inside` sweep over the stages given with
+    /// them (lying inside the swept set).
+    fn product(&mut self, faces: &[Shape], sides: &[Vec<Side>], inside: &std::collections::HashSet<(EdgeId, usize)>) -> Result<Shape> {
         let shell = self.model.new_empty(NodeKind::Shell);
         let n = self.stages.len();
         // The faces outside W where the motion starts.
@@ -784,7 +960,7 @@ impl<'m> Builder<'m> {
         for k in 0..n {
             // What the boundary of W sweeps over the stage.
             for (e, along) in boundary_edges(self.model, faces, &sides[k])? {
-                if self.along_axis(e) {
+                if self.along_axis(e) || inside.contains(&(e, k)) {
                     continue;
                 }
                 let face = self.side_face(e, along, k)?;

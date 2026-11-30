@@ -65,21 +65,27 @@
 //! on `W` counts positively (the map's Jacobian there has the sign of `V·n`), so the product's
 //! winding number about a point is the body at the start (1 inside) plus how many times `W`
 //! passes over it: at least 1 exactly where the point is swept. Where the product does not run
-//! into itself it is the swept solid. It does where the surface a boundary curve of `W` sweeps
-//! folds (the motion turning past the direction along the curve): the sheets either side of
-//! the fold meet tangent along its path and cross beyond it, and splitting the product where
-//! it crosses itself ([`crate::boolean::enclosed_solids`]) does not part them; so a fold is
-//! refused as soon as it is found, before the product is made. It also does where `W`, carried
-//! along, passes back into the body (a torus slid square to its axis passes its near side and
-//! then its far side over its hole; a sheet a concave edge sweeps runs into the body; a turn
-//! comes back over where it began). That is looked for at points of `W` along the motion (an
-//! overlap thinner than the samples' spacing goes unnoticed), and where found the product's
-//! faces are split where they cross ([`crate::boolean::enclosed_solids`]) and the pieces of
-//! space it winds round at least once are the swept solid, joined, where their volumes, each
-//! counted as often as the product winds round it, add up to the product's; where they do not
-//! (the split missing or misjudging pieces) the product is taken as it is. (A tool that is a
-//! union, as a ball on a stem, can instead be swept a piece at a time: the sweep of a union is
-//! the union of the sweeps.)
+//! into itself it is the swept solid. It does where `W`, carried along, passes back into the
+//! body (a torus slid square to its axis passes its near side and then its far side over its
+//! hole; a sheet a concave edge sweeps runs into the body; a turn comes back over where it
+//! began). That is looked for at points of `W` along the motion (an overlap thinner than the
+//! samples' spacing goes unnoticed), and where found the product's faces are split where they
+//! cross ([`crate::boolean::enclosed_solids`]) and the pieces of space it winds round at least
+//! once are the swept solid, joined, where their volumes, each counted as often as the product
+//! winds round it, add up to the product's. It also does where the surface a boundary curve of
+//! `W` sweeps folds (the motion turning past the direction along the curve, as a ball's
+//! characteristic circle does on a helix curving tighter than the ball): the curve is split at
+//! the fold, the sheet past it runs into the body as it leaves it and lies inside the swept
+//! set, and is left out (the sheets either side of a fold meet tangent along its path, where
+//! splitting the product does not part them). Where the volumes do not add up (a fold's
+//! sheets left out, sheets lying on one another, pieces missed), the pieces of space some place
+//! of the body covers are kept, by the body's places along the motion (in steps no longer than
+//! a point's distance from the body allows: see `product::Cover`), and joined where the
+//! boundary is checked to be the swept set's: at points on each face, a point just outside
+//! covered by no place of the body and one just inside by some. Where that fails the product
+//! is taken as it is, but for a turn and a fold (refused). (A tool that is a union, as a ball
+//! on a stem, can instead be swept a piece at a time: the sweep of a union is the union of the
+//! sweeps.)
 //!
 //! # Known in closed form
 //!
@@ -272,8 +278,14 @@ pub fn solid(model: &mut Model, tool: Shape, motion: &RigidMotion) -> Result<Sha
         Steady::Turn { axis, angle } if angle >= TAU => Steady::Turn { axis, angle: TAU },
         other => other,
     };
+    // (A torus whose product is not resolved: as under a general motion, the points within its
+    // tube's radius of what its core circle sweeps.)
+    let ring = canal::recognised(model, solids[0]);
     let placed = crate::modify::transform(model, solids[0], &start, Default::default())?;
-    product::sweep(model, placed, &steady)
+    match (product::sweep(model, placed, &steady), ring) {
+        (Err(refused), Some(ring)) => canal::sweep(model, ring, &|t: f64| motion.at(t)).unwrap_or(Err(refused)),
+        (swept, _) => swept,
+    }
 }
 
 /// The solid as a right prism on a polygon which `place` moves in the plane square to it (each

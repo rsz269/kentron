@@ -149,8 +149,21 @@ fn motions_beyond_the_product_are_refused() {
 /// on a grid fine enough for 1e-3.
 #[test]
 fn a_leaning_torus_pushed_down_against_its_columns() {
+    leaning_torus_pushed_down(35.0);
+}
+
+/// A torus leaning 65° pushed straight down: past 54.7° (tan² of the lean past (R − r)/r) its
+/// characteristic curves (where its surface runs upright) turn past the slide's direction,
+/// and the sheets they sweep fold over one another, the sheets past the folds inside what the
+/// torus sweeps; against its columns as at 35°.
+#[test]
+fn a_torus_leaning_past_its_fold_pushed_down() {
+    leaning_torus_pushed_down(65.0);
+}
+
+fn leaning_torus_pushed_down(lean: f64) {
     let mut model = Model::new();
-    let lean = 35f64.to_radians();
+    let lean = lean.to_radians();
     let a = Vector::new(lean.sin(), 0.0, lean.cos());
     let ring = Torus::new(3.0, 1.0).with_frame(Frame::from_z(Point::new(0.0, 0.0, 4.0), Direction::from_vector(a))).build(&mut model).unwrap();
     let swept = solid(&mut model, ring, &RigidMotion::Slide { by: Vector::new(0.0, 0.0, -8.0) }).unwrap();
@@ -185,34 +198,63 @@ fn a_leaning_torus_pushed_down_against_its_columns() {
                     crossings.push(0.5 * (l + r));
                 }
             }
-            let mut covered: Vec<(f64, f64)> = crossings.chunks(2).filter(|c| c.len() == 2).map(|c| (c[0] - 8.0, c[1])).collect();
-            covered.sort_by(|p, q| p.0.total_cmp(&q.0));
-            let mut end = f64::NEG_INFINITY;
-            for (lo, hi) in covered {
-                let start = lo.max(end);
-                if hi > start {
-                    total += hi - start;
-                }
-                end = end.max(hi);
-            }
+            let covered: Vec<(f64, f64)> = crossings.chunks(2).filter(|c| c.len() == 2).map(|c| (c[0] - 8.0, c[1])).collect();
+            total += union_length(covered);
         }
     }
     assert_close("volume", volume, total * h * h, 1e-3);
 }
 
-/// A torus leaning 65° pushed straight down: past 45° its characteristic curves (where its
-/// surface runs upright) turn past the slide's direction, and the sheets they sweep fold over
-/// one another. Refused as soon as the fold is found on the curves, before the product is made
-/// and split where it crosses itself (which found no piece, after 1 s here and 37 s for a
-/// spline bar screwed through a rod).
+/// The length of a union of intervals.
+fn union_length(mut intervals: Vec<(f64, f64)>) -> f64 {
+    intervals.sort_by(|p, q| p.0.total_cmp(&q.0));
+    let (mut total, mut end) = (0.0, f64::NEG_INFINITY);
+    for (lo, hi) in intervals {
+        let start = lo.max(end);
+        if hi > start {
+            total += hi - start;
+        }
+        end = end.max(hi);
+    }
+    total
+}
+
+/// A ball screwed two turns round a helix whose curvature is tighter than the ball (radius
+/// of curvature about 1.65, the ball's 2) and whose turns lie closer than its width: the
+/// sheets its characteristic circle sweeps fold along two helices, the sheet between them
+/// inside the swept set. Against the points within 2 of the helix, column by column (each
+/// vertical line meets the ball about each point of the helix, taken at fine steps, in an
+/// interval).
 #[test]
-fn a_fold_is_refused_before_the_product_is_made() {
+fn a_ball_screwed_round_a_helix_tighter_than_itself() {
     let mut model = Model::new();
-    let lean = 65f64.to_radians();
-    let ring = Torus::new(3.0, 1.0).with_frame(Frame::from_z(Point::new(0.0, 0.0, 4.0), Direction::new(lean.sin(), 0.0, lean.cos()))).build(&mut model).unwrap();
-    let refused = solid(&mut model, ring, &RigidMotion::Slide { by: Vector::new(0.0, 0.0, -8.0) });
-    let Err(Error::Failed(why)) = refused else { panic!("a fold refused, not {refused:?}") };
-    assert!(why.contains("folding over itself"), "{why}");
+    let (r, big, lead) = (2.0, 1.5, 3.0);
+    let ball = Sphere::new(r).with_frame(Frame::from_z(Point::new(big, 0.0, 0.0), Direction::Z)).build(&mut model).unwrap();
+    let swept = solid(&mut model, ball, &RigidMotion::Screw { axis: Axis::new(Point::ORIGIN, Direction::Z), lead, from: 0.0, to: 2.0 * TAU }).unwrap();
+    check(&model, swept);
+    let (volume, _) = measure(&model, swept);
+    let centres: Vec<Point> = (0..=4000).map(|k| 2.0 * TAU * k as f64 / 4000.0).map(|t| Point::new(big * t.cos(), big * t.sin(), lead * t / TAU)).collect();
+    let n = 200;
+    let reach = big + r;
+    let h = 2.0 * reach / n as f64;
+    let mut total = 0.0;
+    for i in 0..n {
+        for j in 0..n {
+            let (x, y) = (-reach + h * (i as f64 + 0.5), -reach + h * (j as f64 + 0.5));
+            let covered: Vec<(f64, f64)> = centres
+                .iter()
+                .filter_map(|c| {
+                    let d2 = (x - c.x).powi(2) + (y - c.y).powi(2);
+                    (d2 < r * r).then(|| {
+                        let s = (r * r - d2).sqrt();
+                        (c.z - s, c.z + s)
+                    })
+                })
+                .collect();
+            total += union_length(covered);
+        }
+    }
+    assert_close("volume", volume, total * h * h, 1e-3);
 }
 
 /// A torus slid square to its axis, far enough that its hole is passed over: it grazes the
