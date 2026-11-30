@@ -676,6 +676,9 @@ struct OldFace {
     nappe: f64,
     /// The face's parameter bounds.
     bounds: (f64, f64, f64, f64),
+    /// Whether its new surface is the old one moved rigidly (or kept), as in a face move:
+    /// not an offset or a draft.
+    rigid: bool,
 }
 
 /// The offset of every face of `shape` (by `distance`, or by its own in `own`) but those in
@@ -734,7 +737,7 @@ fn offset_faces(model: &mut Model, shape: Shape, distance: f64, own: &[(NodeId, 
         Ok(())
     };
     let scale = own.iter().map(|(_, d)| d.abs()).fold(distance.abs(), f64::max);
-    let mut moved = replace_surfaces(model, shape, &new_surface, &check, scale, false)?;
+    let mut moved = replace_surfaces(model, shape, &new_surface, &check, scale, false, false)?;
     moved.parting = parting.into_inner();
     Ok(moved)
 }
@@ -797,8 +800,11 @@ fn round_parting(model: &mut Model, shape: Shape, moved: &Moved, radius: f64) ->
 /// uses it and its surface, placed), keeping the topology: the vertices and edges found
 /// again where the new surfaces meet. `ordered`: a straight edge whose new vertices come in
 /// the other order fails it.
-pub(crate) fn with_surfaces(model: &mut Model, shape: Shape, new_surface: &dyn Fn(Shape, &Surface) -> Result<Surface>, ordered: bool) -> Result<Shape> {
-    let moved = replace_surfaces(model, shape, new_surface, &|_, _| Ok(()), 0.0, ordered)?;
+///
+/// `rigid`: every new surface is the old one moved rigidly or kept (a face move), so that an
+/// edge whose face is carried with it may be traced along that face's carried curve.
+pub(crate) fn with_surfaces(model: &mut Model, shape: Shape, new_surface: &dyn Fn(Shape, &Surface) -> Result<Surface>, ordered: bool, rigid: bool) -> Result<Shape> {
+    let moved = replace_surfaces(model, shape, new_surface, &|_, _| Ok(()), 0.0, ordered, rigid)?;
     rebuild(model, shape, &moved.faces, &moved.new_faces)
 }
 
@@ -813,6 +819,7 @@ fn replace_surfaces(
     check: &dyn Fn(&[OldFace], &[OldEdge]) -> Result<()>,
     scale: f64,
     ordered: bool,
+    rigid: bool,
 ) -> Result<Moved> {
     // Faces and their new surfaces.
     let mut faces: Vec<OldFace> = Vec::new();
@@ -827,7 +834,7 @@ fn replace_surfaces(
             _ => 0.0,
         };
         let bounds = model.face_uv_bounds(Shape { orientation: Orientation::Forward, ..face });
-        faces.push(OldFace { shape: face, surface, offset, nappe, bounds });
+        faces.push(OldFace { shape: face, surface, offset, nappe, bounds, rigid });
     }
     // Edges, with their uses by the faces; vertices.
     let mut vertices: Vec<(Shape, Point)> = Vec::new();
@@ -1451,7 +1458,9 @@ fn trace_edge(
         (s0, s1, along(k, s0).0.distance(a).max(along(k, s1).0.distance(b)))
     };
     let old = feet(None);
-    let reference = if old.2 <= tolerance {
+    // (Only where the faces were moved rigidly: an offset's or a draft's new surfaces are no
+    // face carried with its edge, and their edges are traced along the old curve.)
+    let reference = if old.2 <= tolerance || !edge.uses.iter().any(|u| faces[u.face].rigid) {
         None
     } else {
         (0..edge.uses.len()).find(|&k| {

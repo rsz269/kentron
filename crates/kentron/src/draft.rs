@@ -136,7 +136,7 @@ pub(crate) fn drafted(model: &mut Model, shape: Shape, direction: Direction, fac
             }
         }
     };
-    let drafted = crate::offset::shape::with_surfaces(model, shape, &new_surface, ordered)?;
+    let drafted = crate::offset::shape::with_surfaces(model, shape, &new_surface, ordered, false)?;
     // (A loop the draft moves over a seam: the seam moved off it.)
     crate::heal::move_crossed_seams(model, drafted)?;
     Ok(drafted)
@@ -202,7 +202,7 @@ pub fn move_faces(model: &mut Model, shape: Shape, faces: &[Shape], motion: &Tra
     }
     // (Where the surfaces round a moved face do not reach it, no vertex or edge is found:
     // the edit fails, as Draft_Modification fails it.)
-    let moved = crate::offset::shape::with_surfaces(model, shape, &new_surface, true).map_err(|e| match e {
+    let moved = crate::offset::shape::with_surfaces(model, shape, &new_surface, true, true).map_err(|e| match e {
         Error::InvalidInput(m) | Error::Failed(m) => Error::Failed(format!("the faces round the moved ones do not meet them: {m}")),
     })?;
     crate::heal::move_crossed_seams(model, moved)?;
