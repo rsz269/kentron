@@ -1312,6 +1312,43 @@ def figure_strip(rebuild):
     return figure
 
 
+def figure_hair_apart(rebuild):
+    """A sketch, not a model: boxes a hair apart, their vertices and edges just over the
+    classifying distance from each other."""
+    width, height = (WIDTH - 2 * MARGIN - GAP) / 2, 220
+    figure = Figure(WIDTH, TOP + height + 40, "A sketch of two boxes' corners a hair apart. Left: two vertices just over the classifying distance apart, each within it of the other's edge, so neither merges and a near-zero edge joins them. Right: in section across two top edges on one face, 5e-8 apart in the face but 1e-6 off it, so their distance is just over the classifying distance and they are not merged; the sliver between them is lost.")
+    # (In a panel's pixels: the classifying distance, 1e-6, drawn 70 wide.)
+    tol = 70.0
+    x, y = MARGIN, TOP
+    cy = height / 2 + 10
+    va, vb = (width / 2 - tol * 0.52, cy), (width / 2 + tol * 0.52, cy + 6)
+    drawing = '<path class="one" d="%s"/>\n' % path_data([(20, cy), va])
+    drawing += '<path class="two" d="%s"/>\n' % path_data([vb, (width - 20, cy + 6)])
+    for v in (va, vb):
+        drawing += '<circle class="dash" cx="%s" cy="%s" r="%s"/>\n' % (number(v[0]), number(v[1]), number(tol))
+        drawing += '<circle class="dot" cx="%s" cy="%s" r="3.5"/>\n' % (number(v[0]), number(v[1]))
+    drawing += '<path class="ink" d="%s"/>\n' % path_data([va, vb])
+    figure.panel(x, y, width, height, drawing, "Two vertices just over the distance apart", "84c5e4c9: 1.000001e-6 apart, each within 1e-6 of the other's edge", ("bad", "a near-zero edge joins them: the mesh does not close"))
+    figure.callout((x + width / 2, y + cy + 3), "edge of\nlength ~1e-6", (x + width / 2 + 10, y + 34), "start")
+    figure.callout((x + va[0] - tol * 0.7, y + cy - tol * 0.7), "1e-6 about\neach vertex", (x + 24, y + 34), "start")
+
+    x = MARGIN + width + GAP
+    face = 70.0
+    ea = (face, 70.0)
+    eb = (face + tol * 1.0, 70.0 + 18)
+    drawing = '<path class="one" d="%s"/>\n' % path_data([(face, height - 20), ea])
+    drawing += '<path class="two" d="%s"/>\n' % path_data([(eb[0], height - 20), eb])
+    drawing += '<circle class="dash" cx="%s" cy="%s" r="%s"/>\n' % (number(ea[0]), number(ea[1]), number(tol * 0.98))
+    for e in (ea, eb):
+        drawing += '<circle class="dot" cx="%s" cy="%s" r="3.5"/>\n' % (number(e[0]), number(e[1]))
+    drawing += '<path class="dash" d="%s"/>\n' % path_data([(face, eb[1]), eb])
+    figure.panel(x, y, width, height, drawing, "Two top edges on one face, in section", "b2a6bede: a's face at x = 0, b's 1e-6 off it", ("bad", "the 5e-8 sliver has no region: a face is missing"))
+    figure.callout((x + eb[0], y + eb[1]), "b's top edge: 5e-8 along the face,\n1e-6 off it: √(1e-12 + 2.5e-15) > 1e-6", (x + eb[0] + 26, y + 40), "start")
+    figure.callout((x + ea[0], y + ea[1]), "a's top edge", (x + 20, y + 30), "start")
+    figure.callout((x + face, y + height - 40), "a's face", (x + face + 18, y + height - 30), "start")
+    return figure
+
+
 def figure_copies(rebuild):
     """A diagram: the faces a solid with voids holds, where the voids are one box placed twice."""
     width, height = (WIDTH - 2 * MARGIN - GAP) / 2, 200

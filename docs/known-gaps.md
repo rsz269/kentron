@@ -224,6 +224,45 @@ where SMLib, OCCT and sampling all give the box back.
 
 ## Booleans
 
+### Boxes a hair apart, their corners just over the classifying distance from each other
+
+*Found 2026-11-30.*
+
+![A sketch of two boxes' corners a hair apart: two vertices just over the classifying distance apart joined by a near-zero edge; two top edges 5e-8 apart in a face but 1e-6 off it, not merged, the sliver between them lost](known-gaps/hair-apart.svg)
+
+Two boxes whose faces are 1e-8 to 1e-5 apart. Two of the conformance suite's
+`booleans/tolerance/box-faces-a-hair-apart` cases still fail; the other 38 pass:
+
+- **84c5e4c9: the mesh of a ∩ b is open (clause B23).** The B-rep is valid, but it has
+  near-zero edges: one with a range of 0, others about 1e-6 long. They come from vertices
+  1.000001e-6 apart. Each vertex lies within the classifying distance (1e-6) of the other's
+  edge, but the two are just over that distance from each other, so they are never merged.
+- **b2a6bede: a ∪ b, a ∩ b and b ∩ a are not closed (a ∩ b is 41.80, against an exact
+  62.70).** One pair of x-faces is 1e-6 apart, exactly the classifying distance, and the
+  other pair is 1e-5 apart, exactly the looser retry's distance. On a's face at x = 0, b's
+  top edge and a's top edge are 5e-8 apart within the face. Their 3D distance includes the
+  1e-6 offset from the face, √(1e-12 + 2.5e-15) > 1e-6, so neither the edges nor their end
+  vertices (about 1.0000017e-6 apart) are merged. The face is then split into a 5e-8 sliver,
+  `split_face_exact` finds no regions in it, and the face goes missing.
+
+- **Repro:** the case's boxes, both axis-aligned. 84c5e4c9: a 5.261331864251177 ×
+  3.4843622612766625 × 4.580383266685546 at the origin; b 5.261332865251177 ×
+  3.4843613112766625 × 4.580383166685546 at (−1e-9, 1e-6, 0). b2a6bede: a
+  4.266370500267566 × 4.757442155656715 × 3.0892308946410303; b 4.2663595002675665 ×
+  4.757442005656715 × 3.08923094464103 at (1e-6, 5e-8, −1e-7).
+- **Tried:**
+  - Merging the two ends of any piece shorter than the tolerance. It fixes 84c5e4c9 but
+    breaks the swapped union of aeecbbfa (also in this family).
+  - A vertex-merge radius of twice the classifying distance. It made things worse.
+- **Fixed on the way:** booleans used to loosen their operands' tolerances in place. A
+  repeated a ∩ b then gave a different volume, and an a ∩ b run after a failed a ∪ b came out
+  open. The operands are now left as they were. Also, the swapped retry now runs after a
+  first attempt that failed but built loosely.
+- **Needed:** decide whether two edges or vertices that both lie on a face coincide by their
+  distance within that face, not by their full 3D distance, which includes their offsets of
+  up to the classifying distance from the face. That touches vertex merging,
+  coincident-piece detection and face splitting.
+
 ### Gyroid lattice cells meeting at a corner
 
 *Found 2026-11-08.*
