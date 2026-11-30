@@ -493,11 +493,16 @@ fn volume_of(model: &Model, solid: Shape) -> f64 {
 /// mend.) An error where the pieces' volumes, each counted as often as the product winds
 /// round it, do not add up to the product's (pieces missed or misjudged).
 fn resolved(model: &mut Model, product: Shape, cover: &mut Cover) -> Result<Shape> {
-    match resolved_split(model, product, true, cover) {
+    let split = |model: &mut Model, cover: &mut Cover, once: bool| match resolved_split(model, product, true, once, cover) {
         Ok(resolved) => Ok(resolved),
-        Err((at_once, true)) => resolved_split(model, product, false, cover).map_err(|_| at_once),
+        Err((at_once, true)) => resolved_split(model, product, false, once, cover).map_err(|_| at_once),
         Err((at_once, false)) => Err(at_once),
-    }
+    };
+    // (Where that fails, again with sheets lying on one another counted once: as the cones
+    // and the hyperboloid the edges of a cube sweep turned whole about its diagonal, each swept
+    // alike by three or six of them, where the split of the faces finds pieces of space
+    // missing.)
+    split(model, cover, false).or_else(|e| if lying_on_one_another(model, product) { split(model, cover, true).map_err(|_| e) } else { Err(e) })
 }
 
 /// [`resolved`] with the faces split all at once or one after another; the error with
@@ -506,9 +511,11 @@ fn resolved(model: &mut Model, product: Shape, cover: &mut Cover) -> Result<Shap
 /// it and close no pieces of their own; sheets lying on one another are counted once), the
 /// pieces some place of the body covers, joined, where their boundary is checked to be the
 /// swept set's (see [`bounds_sweep`]).
-fn resolved_split(model: &mut Model, product: Shape, at_once: bool, cover: &mut Cover) -> std::result::Result<Shape, (Error, bool)> {
+fn resolved_split(model: &mut Model, product: Shape, at_once: bool, once: bool, cover: &mut Cover) -> std::result::Result<Shape, (Error, bool)> {
     let faces = model.unique_subshapes(product, NodeKind::Face);
     let failed = |e: Error| (e, false);
+    // (Sheets lying on one another, where asked for, counted once.)
+    let faces = if once { counted_once(model, faces).map_err(failed)? } else { faces };
     // (The volumes adding up below check the pieces.)
     let cells = if at_once { crate::boolean::enclosed_solids_at_once(model, &faces) } else { crate::boolean::enclosed_solids(model, &faces) }.map_err(failed)?;
     let cells = model.unique_subshapes(cells, NodeKind::Solid);
@@ -546,6 +553,126 @@ fn resolved_split(model: &mut Model, product: Shape, at_once: bool, cover: &mut 
         }
     }
     Err((Error::Failed(format!("a sweep running into itself: its pieces, as often as it winds round them, hold {counted}, not its {whole}, and those the body covers are not bounded where it sweeps")), counted < whole))
+}
+
+/// `faces` (of a product) with those lying on one another taken once where they overlap
+/// (sheets curves of the body sweep over one surface: the cones and the hyperboloid the edges
+/// of a cube sweep turned whole about its diagonal, a cone's rim halves turned about a line
+/// through its axis), for splitting them: of each such pair of faces of one elementary surface
+/// (a plane, sphere, cylinder, cone or torus), the first whole and the second off it, or, where
+/// their oriented normals are opposite on their common part (cancelling there), each off the
+/// other.
+fn counted_once(model: &mut Model, faces: Vec<Shape>) -> Result<Vec<Shape>> {
+    let elementary = |s: &Surface| matches!(s, Surface::Plane(_) | Surface::Sphere(_) | Surface::Cylinder(_) | Surface::Cone(_) | Surface::Torus(_));
+    let mut faces = faces;
+    let n = faces.len();
+    let mut i = 0;
+    while i < faces.len().min(n) {
+        let mut j = i + 1;
+        while j < faces.len().min(n) {
+            let (a, b) = (faces[i], faces[j]);
+            if let Some(opposite) = on_one_surface(model, a, b, &elementary)? {
+                let a_off = if opposite { crate::boolean::difference(model, a, b)? } else { a };
+                let b_off = crate::boolean::difference(model, b, a)?;
+                let (pa, pb) = (model.unique_subshapes(a_off, NodeKind::Face), model.unique_subshapes(b_off, NodeKind::Face));
+                // (Each kept facing as it was.)
+                let facing = |model: &Model, piece: Shape, like: Shape| if same_facing(model, piece, like).unwrap_or(true) { piece } else { piece.reversed() };
+                let pa: Vec<Shape> = pa.into_iter().map(|p| facing(model, p, a)).collect();
+                let pb: Vec<Shape> = pb.into_iter().map(|p| facing(model, p, b)).collect();
+                faces.remove(j);
+                faces.remove(i);
+                faces.extend(pa);
+                faces.extend(pb);
+                j = i + 1;
+                continue;
+            }
+            j += 1;
+        }
+        i += 1;
+    }
+    Ok(faces)
+}
+
+/// Whether two faces of `product` lie on one elementary surface of one kind, by points inside
+/// each found on the other's surface (overlapping or not).
+fn lying_on_one_another(model: &Model, product: Shape) -> bool {
+    let faces = model.unique_subshapes(product, NodeKind::Face);
+    let elementary = |s: &Surface| matches!(s, Surface::Plane(_) | Surface::Sphere(_) | Surface::Cylinder(_) | Surface::Cone(_) | Surface::Torus(_));
+    let found: Vec<(Shape, Surface, Vec<Point>, crate::math::BoundingBox)> = faces
+        .iter()
+        .filter_map(|&f| {
+            let s = model.surface(f)?.transformed(&f.placement);
+            elementary(&s).then(|| (f, s, inner_points(model, f, 3), crate::properties::bounding_box(model, f)))
+        })
+        .collect();
+    let on = |points: &[Point], s: &Surface, size: f64| !points.is_empty() && points.iter().all(|&p| crate::geometry::extrema::nearest_on_surface(p, s, None).2 <= 1e-9 * size.max(1.0));
+    for i in 0..found.len() {
+        for j in i + 1..found.len() {
+            let ((_, sa, pa, ba), (_, sb, pb, bb)) = (&found[i], &found[j]);
+            let size = (ba.max - ba.min).length().max((bb.max - bb.min).length());
+            if std::mem::discriminant(sa) == std::mem::discriminant(sb) && ba.distance_to_box(bb) <= 1e-9 * size && on(pa, sb, size) && on(pb, sa, size) {
+                return true;
+            }
+        }
+    }
+    false
+}
+
+/// Up to `n` points inside `face`, on a grid of its parameters staggered off its middle lines.
+fn inner_points(model: &Model, face: Shape, n: usize) -> Vec<Point> {
+    const N: usize = 5;
+    let (Some(surface), Some(polygons)) = (model.surface(face), contour::loop_polygons(model, face)) else { return Vec::new() };
+    let (u0, u1, v0, v1) = model.face_uv_bounds(face);
+    (0..N * N)
+        .map(|a| Point2::new(u0 + (u1 - u0) * ((a / N) as f64 + 0.37) / N as f64, v0 + (v1 - v0) * ((a % N) as f64 + 0.61) / N as f64))
+        .filter(|&q| contour::within(&polygons, q))
+        .take(n)
+        .map(|q| surface.point(q.x, q.y).transformed(&face.placement))
+        .collect()
+}
+
+/// The oriented normal of `face` at the point of its surface nearest `p`.
+fn oriented_normal(model: &Model, face: Shape, p: Point) -> Option<Vector> {
+    let surface = model.surface(face)?.transformed(&face.placement);
+    let (u, v, _) = crate::geometry::extrema::nearest_on_surface(p, &surface, None);
+    let (_, du, dv) = surface.d1(u, v);
+    let n = du.cross(dv);
+    (n.length() > 0.0).then(|| n.normalized() * if face.orientation == Orientation::Reversed { -1.0 } else { 1.0 })
+}
+
+/// Whether `piece` faces as `like` does at a point inside it.
+fn same_facing(model: &Model, piece: Shape, like: Shape) -> Option<bool> {
+    let p = *inner_points(model, piece, 1).first()?;
+    Some(oriented_normal(model, piece, p)?.dot(oriented_normal(model, like, p)?) > 0.0)
+}
+
+/// Where faces `a` and `b` lie on one elementary surface and overlap (points inside each found
+/// on the other's surface, and their common part, found by intersecting them, not empty):
+/// whether they face opposite ways there.
+fn on_one_surface(model: &mut Model, a: Shape, b: Shape, elementary: &dyn Fn(&Surface) -> bool) -> Result<Option<bool>> {
+    let (Some(sa), Some(sb)) = (model.surface(a).cloned(), model.surface(b).cloned()) else { return Ok(None) };
+    if !(elementary(&sa) && elementary(&sb)) || std::mem::discriminant(&sa) != std::mem::discriminant(&sb) {
+        return Ok(None);
+    }
+    let (ba, bb) = (crate::properties::bounding_box(model, a), crate::properties::bounding_box(model, b));
+    let size = (ba.max - ba.min).length().max((bb.max - bb.min).length());
+    if ba.distance_to_box(&bb) > 1e-9 * size {
+        return Ok(None);
+    }
+    let tol = 1e-9 * size.max(1.0);
+    let on = |model: &Model, points: &[Point], face: Shape| {
+        let s = model.surface(face).expect("a surface").transformed(&face.placement);
+        points.iter().all(|&p| crate::geometry::extrema::nearest_on_surface(p, &s, None).2 <= tol)
+    };
+    let (pa, pb) = (inner_points(model, a, 3), inner_points(model, b, 3));
+    if pa.is_empty() || pb.is_empty() || !on(model, &pa, b) || !on(model, &pb, a) {
+        return Ok(None);
+    }
+    let common = crate::boolean::intersection(model, a, b)?;
+    let Some(&piece) = model.unique_subshapes(common, NodeKind::Face).iter().max_by(|x, y| crate::properties::area(model, **x).mass.total_cmp(&crate::properties::area(model, **y).mass)) else { return Ok(None) };
+    let Some(&p) = inner_points(model, piece, 1).first() else { return Ok(None) };
+    let (Some(na), Some(nb)) = (oriented_normal(model, a, p), oriented_normal(model, b, p)) else { return Ok(None) };
+    Ok(Some(na.dot(nb) < 0.0))
 }
 
 /// The swept solid of `solid` (unplaced; changed) under motions one after another, each steady

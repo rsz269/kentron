@@ -82,8 +82,11 @@
 //! of the body covers are kept, by the body's places along the motion (in steps no longer than
 //! a point's distance from the body allows: see `product::Cover`), and joined where the
 //! boundary is checked to be the swept set's: at points on each face, a point just outside
-//! covered by no place of the body and one just inside by some. Where that fails the product
-//! is taken as it is, but for a turn and a fold (refused). (A tool that is a union, as a ball
+//! covered by no place of the body and one just inside by some. Where that fails and sheets
+//! lie on one another (faces of one elementary surface, as the cones and the hyperboloid a
+//! cube's edges sweep turned whole about its diagonal, each swept alike by three edges or
+//! six), all that again with each overlap taken once. Where that fails too the product is
+//! taken as it is, but for a turn and a fold (refused). (A tool that is a union, as a ball
 //! on a stem, can instead be swept a piece at a time: the sweep of a union is the union of the
 //! sweeps.)
 //!

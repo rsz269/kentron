@@ -652,25 +652,32 @@ fn a_rod_spun_about_a_line_through_it() {
 }
 
 /// A cube turned whole about its long diagonal: the three edges at each corner on the axis
-/// sweep one cone. Where its product is not split apart there, the sweep is refused, not
-/// returned running into itself; where it is, against the volume summed circle by circle.
+/// sweep one cone, the three lines along which the faces there run with the turn another, and
+/// the six edges skew to the axis one hyperboloid, each sheet lying on two others or five
+/// (split counted once). The solid of revolution of the cube's shadow about the diagonal: two
+/// cones and between them the hyperboloid of radius² 2 + 2h² at h along the diagonal, volume
+/// 8π/√3 and area 4π√(8/3) + 2π√(2/3)(√2 + asinh 1); and against the volume summed circle by
+/// circle.
 #[test]
 fn a_cube_turned_whole_about_its_diagonal() {
     let mut model = Model::new();
     let cube = Cuboid::new(2.0, 2.0, 2.0).with_frame(Frame::from_z(Point::new(-1.0, -1.0, -1.0), Direction::Z)).build(&mut model).unwrap();
     let diagonal = Direction::new(1.0, 1.0, 1.0);
     let whole = RigidMotion::Turn { axis: Axis::new(Point::ORIGIN, diagonal), from: 0.0, to: TAU };
-    if let Ok(swept) = solid(&mut model, cube, &whole) {
-        check(&model, swept);
-        let frame = Frame::from_z(Point::ORIGIN, diagonal);
-        let (x, y, z) = (Vector::from(frame.x()), Vector::from(frame.y()), Vector::from(frame.z()));
-        let inside = |p: Point| {
-            let r = x * p.x + y * p.y + z * p.z;
-            r.x.abs() <= 1.0 && r.y.abs() <= 1.0 && r.z.abs() <= 1.0
-        };
-        let half = 3f64.sqrt();
-        assert_close("volume", measure(&model, swept).0, turned_volume(&inside, TAU, 1.7, (-half, half), 300), 1e-3);
-    }
+    let swept = solid(&mut model, cube, &whole).unwrap();
+    check(&model, swept);
+    let (volume, area) = measure(&model, swept);
+    assert_close("volume", volume, 8.0 * PI / 3f64.sqrt(), 1e-9);
+    let third: f64 = 2.0 / 3.0;
+    assert_close("area", area, 4.0 * PI * (8.0f64 / 3.0).sqrt() + 2.0 * PI * third.sqrt() * (2f64.sqrt() + 1f64.asinh()), 1e-9);
+    let frame = Frame::from_z(Point::ORIGIN, diagonal);
+    let (x, y, z) = (Vector::from(frame.x()), Vector::from(frame.y()), Vector::from(frame.z()));
+    let inside = |p: Point| {
+        let r = x * p.x + y * p.y + z * p.z;
+        r.x.abs() <= 1.0 && r.y.abs() <= 1.0 && r.z.abs() <= 1.0
+    };
+    let half = 3f64.sqrt();
+    assert_close("volume", volume, turned_volume(&inside, TAU, 1.7, (-half, half), 300), 1e-3);
 }
 
 /// An end mill turned about a line through it parallel to its axis: the line pierces its flat
