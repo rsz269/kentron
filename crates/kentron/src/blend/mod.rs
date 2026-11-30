@@ -1405,11 +1405,13 @@ fn fillet_solid_edges_as(model: &mut Model, shape: Shape, edges: &[(Shape, f64)]
     for (p, at) in &meetings {
         match at.len() {
             1 => {}
-            // (More than three are left meeting as they cut each other.)
             3 => {
                 patches.extend(CornerPatch::of(&corners, at, *p)?);
                 fills.extend(concave_corner_fill(model, &corners, at, *p)?);
             }
+            // (More than three: closed by the ball touching all their faces where there is
+            // one, else left meeting as they cut each other.)
+            n if n > 3 => patches.extend(CornerPatch::of(&corners, at, *p)?),
             _ => {}
         }
     }
@@ -4334,10 +4336,11 @@ impl RadiusLaw {
     }
 }
 
-/// Where three convex edges filleted with the same radius meet: the fillets end on the
-/// ball touching the three faces. Each fillet stops at its cross-section through the
-/// ball's centre; between those planes, on the vertex's side, the solid keeps only the
-/// ball. The edge tools leave the region where the fillets overlap there (outside the ball,
+/// Where three convex edges filleted with the same radius meet (or more, each face between
+/// two of them, where one ball touches all their faces: an octahedron's corners, a square
+/// pyramid's apex): the fillets end on the ball touching the faces. Each fillet stops at
+/// its cross-section through the ball's centre; between those planes, on the vertex's side,
+/// the solid keeps only the ball. The edge tools leave the region where the fillets overlap there (outside the ball,
 /// which lies within each fillet); the tool cuts what remains between the planes outside
 /// the ball, up to past the vertex.
 struct CornerPatch {
@@ -4351,8 +4354,9 @@ struct CornerPatch {
 }
 
 impl CornerPatch {
-    /// `None` where the corner is not one such (concave edges, unequal radii, other than
-    /// three faces): the fillets are left meeting as they cut each other.
+    /// `None` where the corner is not one such (concave edges, unequal radii, fewer than
+    /// three faces, or more than three not all touched by one ball of the radius): the
+    /// fillets are left meeting as they cut each other.
     fn of(corners: &[(Corner, f64)], at: &[usize], vertex: Point) -> Result<Option<CornerPatch>> {
         let radius = corners[at[0]].1;
         let mut faces: Vec<(NodeId, Surface, f64)> = Vec::new();
@@ -4367,9 +4371,11 @@ impl CornerPatch {
                 }
             }
         }
-        let [a, b, c] = &faces[..] else {
+        // (More than three edges, each face between two of them: only where one ball
+        // touches every face, found below.)
+        if faces.len() < 3 || faces.len() != at.len() {
             return Ok(None);
-        };
+        }
         if faces.iter().any(|f| f.1.parameters(vertex).is_none()) {
             return Ok(None);
         }
@@ -4379,13 +4385,35 @@ impl CornerPatch {
             let (foot, du, dv) = surface.d1(u, v);
             (p - foot).dot(du.cross(dv).normalized()) * sign
         };
-        let residual = |p: Point| [distance(a, p) + radius, distance(b, p) + radius, distance(c, p) + radius];
-        // Newton from the centre for three planes square to each other.
         let normal_at = |face: &(NodeId, Surface, f64)| {
             let (u, v) = face.1.parameters(vertex).expect("an elementary surface");
             let (_, du, dv) = face.1.d1(u, v);
             du.cross(dv).normalized() * face.2
         };
+        // (Of more than three faces, the centre found from the three whose normals are
+        // furthest from lying on one plane; the others must then be touched too.)
+        let [a, b, c] = if faces.len() == 3 {
+            [&faces[0], &faces[1], &faces[2]]
+        } else {
+            let normals: Vec<Vector> = faces.iter().map(normal_at).collect();
+            let mut best = (0.0, [0, 1, 2]);
+            for i in 0..faces.len() {
+                for j in i + 1..faces.len() {
+                    for k in j + 1..faces.len() {
+                        let volume = normals[i].cross(normals[j]).dot(normals[k]).abs();
+                        if volume > best.0 {
+                            best = (volume, [i, j, k]);
+                        }
+                    }
+                }
+            }
+            if !(best.0 > 1e-6) {
+                return Ok(None);
+            }
+            best.1.map(|i| &faces[i])
+        };
+        let residual = |p: Point| [distance(a, p) + radius, distance(b, p) + radius, distance(c, p) + radius];
+        // Newton from the centre for three planes square to each other.
         let mut center = vertex - (normal_at(a) + normal_at(b) + normal_at(c)) * radius;
         let h = 1e-7 * radius.max(1.0);
         for _ in 0..50 {
@@ -4400,12 +4428,24 @@ impl CornerPatch {
                     [(g[0] - f[0]) / h, (g[1] - f[1]) / h, (g[2] - f[2]) / h]
                 })
                 .collect();
-            let step = solve3([columns[0], columns[1], columns[2]], f)
-                .ok_or_else(|| Error::InvalidInput("no ball touches the three faces at a corner".into()))?;
+            let Some(step) = solve3([columns[0], columns[1], columns[2]], f) else {
+                if faces.len() > 3 {
+                    return Ok(None);
+                }
+                return Err(Error::InvalidInput("no ball touches the three faces at a corner".into()));
+            };
             center = center - Vector::new(step[0], step[1], step[2]);
         }
         if residual(center).iter().any(|x| x.abs() > 1e-9 * radius.max(1.0)) {
+            if faces.len() > 3 {
+                return Ok(None);
+            }
             return Err(Error::InvalidInput("no ball touches the three faces at a corner".into()));
+        }
+        // (More than three: the ball touching all of them, else no patch; the fillets are
+        // left meeting as they cut each other.)
+        if faces.iter().any(|f| (distance(f, center) + radius).abs() > 1e-9 * radius.max(1.0)) {
+            return Ok(None);
         }
         // Each fillet's cross-section through the centre: square to a straight edge, through
         // the axis of a circular one, its normal towards the ball's part the corner keeps:
@@ -4413,7 +4453,7 @@ impl CornerPatch {
         // faces' normals together; the vertex's side only where the faces are square to one
         // another, and on the far side of a fillet's section where a face slopes back over
         // its edge, as a chamfer's at the end of an edge).
-        let inward = normal_at(a) + normal_at(b) + normal_at(c);
+        let inward = faces.iter().fold(Vector::new(0.0, 0.0, 0.0), |sum, f| sum + normal_at(f));
         let planes = at
             .iter()
             .map(|&i| {
@@ -6448,6 +6488,92 @@ mod tests {
         assert!((area - expected).abs() < 1e-9, "{area}");
     }
 
+    /// `points`' convex hull with every edge rounded by `radius`: the result, checked sound,
+    /// with its volume, area and the centres of its spherical faces.
+    fn hull_rounded(points: &[Point], radius: f64) -> (f64, f64, Vec<Point>) {
+        let mut model = Model::new();
+        let solid = convex_solid(&mut model, points).unwrap().unwrap();
+        let edges = model.unique_subshapes(solid, NodeKind::Edge);
+        let rounded = fillet(&mut model, solid, &edges, radius).unwrap();
+        let report = validity::check(&model, rounded);
+        assert!(report.problems.is_empty(), "{report:?}");
+        let spheres = model
+            .unique_subshapes(rounded, NodeKind::Face)
+            .into_iter()
+            .filter_map(|f| match model.face_surface(crate::topology::FaceId::try_from(f.node).unwrap()) {
+                Some(Surface::Sphere(s)) => Some(s.frame().origin()),
+                _ => None,
+            })
+            .collect();
+        (properties::volume(&model, rounded).mass, properties::area(&model, rounded).mass, spheres)
+    }
+
+    #[test]
+    fn rounded_octahedron_corners_are_patches_of_the_ball_touching_four_faces() {
+        // The octahedron |x| + |y| + |z| <= 10, all twelve edges rounded by 2: four rounds
+        // meet at each corner, and the octahedron having an inscribed sphere, the planes 2
+        // inside the four faces there meet in one point (at (10, 0, 0), (10 - 2√3, 0, 0)).
+        // The ball about it closes the corner, the rounds running into it: the solid is the
+        // octahedron shrunk by 2 grown by 2, its volume and area Steiner's.
+        let a = 10.0;
+        let tips = [Point::new(a, 0.0, 0.0), Point::new(-a, 0.0, 0.0), Point::new(0.0, a, 0.0), Point::new(0.0, -a, 0.0), Point::new(0.0, 0.0, a), Point::new(0.0, 0.0, -a)];
+        let (volume, area, spheres) = hull_rounded(&tips, 2.0);
+        let s = a - 2.0 * 3f64.sqrt();
+        let turn = 2f64.sqrt() * (1.0f64 / 3.0).acos();
+        let expected_volume = 4.0 / 3.0 * s.powi(3) + 8.0 * 3f64.sqrt() * s * s + 24.0 * turn * s + 32.0 * PI / 3.0;
+        let expected_area = 4.0 * 3f64.sqrt() * s * s + 24.0 * turn * s + 16.0 * PI;
+        assert!((volume - expected_volume).abs() < 1e-6, "{volume} {expected_volume}");
+        assert!((area - expected_area).abs() < 1e-6, "{area} {expected_area}");
+        assert_eq!(spheres.len(), 6);
+        for tip in tips {
+            let centre = Point::ORIGIN + (tip - Point::ORIGIN) * (s / a);
+            assert!(spheres.iter().any(|c| c.distance(centre) < 1e-9), "{spheres:?}");
+        }
+    }
+
+    #[test]
+    fn rounded_square_pyramid_apex_is_a_patch_of_the_ball_touching_four_faces() {
+        // The pyramid on the square (±10, ±10, 0) with its apex at (0, 0, 12), all eight edges
+        // rounded by 1.5. Its five faces touch one sphere, about (0, 0, ρ), ρ = 120/(10 +
+        // √244), so the solid is the pyramid shrunk towards that centre by (ρ - 1.5)/ρ grown
+        // by 1.5: at the apex as at the base's corners a patch of the ball touching the faces
+        // there, the four at the apex too. Steiner's volume and area: from the shrunk
+        // pyramid's volume, area, and its edges' lengths times half the angles they turn by.
+        let (h, r) = (12.0, 1.5);
+        let rho = 10.0 * h / (10.0 + (h * h + 100.0f64).sqrt());
+        let k = (rho - r) / rho;
+        // The shrunk pyramid: half its base's side, its height, its sides' slant height.
+        let (b, top) = (10.0 * k, h * k);
+        let slant = (b * b + top * top).sqrt();
+        let (side_x, side_y) = (Vector::new(top, 0.0, b) * (1.0 / slant), Vector::new(0.0, top, b) * (1.0 / slant));
+        let base_turn = PI - (top / b).atan();
+        let mean = 4.0 * 2.0 * b * base_turn / 2.0 + 4.0 * (2.0 * b * b + top * top).sqrt() * side_x.angle(side_y) / 2.0;
+        let shrunk_volume = 4.0 * b * b * top / 3.0;
+        let shrunk_area = 4.0 * b * b + 4.0 * b * slant;
+        let expected_volume = shrunk_volume + shrunk_area * r + mean * r * r + 4.0 / 3.0 * PI * r.powi(3);
+        let expected_area = shrunk_area + 2.0 * mean * r + 4.0 * PI * r * r;
+        let base = [(10.0, 10.0), (-10.0, 10.0), (-10.0, -10.0), (10.0, -10.0)].map(|(x, y)| Point::new(x, y, 0.0));
+        let (volume, area, spheres) = hull_rounded(&[base[0], base[1], base[2], base[3], Point::new(0.0, 0.0, h)], r);
+        assert!((volume - expected_volume).abs() < 1e-6, "{volume} {expected_volume}");
+        assert!((area - expected_area).abs() < 1e-6, "{area} {expected_area}");
+        assert_eq!(spheres.len(), 5);
+        let centre = Point::new(0.0, 0.0, rho + (h - rho) * k);
+        assert!(spheres.iter().any(|c| c.distance(centre) < 1e-9), "{spheres:?}");
+    }
+
+    #[test]
+    fn rounded_rectangular_pyramid_apex_has_no_ball_touching_its_four_faces() {
+        // The pyramid on the rectangle (±10, ±6, 0) with its apex at (0, 0, 12), all edges
+        // rounded by 1.5: no ball touches all four faces at the apex (the planes 1.5 inside
+        // them are not concurrent), so its rounds are left meeting as they cut each other
+        // there, as before; only the base's corners are patches of a ball.
+        let base = [(10.0, 6.0), (-10.0, 6.0), (-10.0, -6.0), (10.0, -6.0)].map(|(x, y)| Point::new(x, y, 0.0));
+        let (volume, _, spheres) = hull_rounded(&[base[0], base[1], base[2], base[3], Point::new(0.0, 0.0, 12.0)], 1.5);
+        assert_eq!(spheres.len(), 4);
+        assert!(spheres.iter().all(|c| c.z < 6.0), "{spheres:?}");
+        assert!((volume - 851.4455480353461).abs() < 1e-6, "{volume}");
+    }
+
     #[test]
     fn chamfered_cylinder_rim() {
         // The top rim of a unit cylinder: a cone; the revolved triangle (Pappus) cut away.
@@ -7808,3 +7934,4 @@ mod evolving_chamfer_tests {
         }
     }
 }
+
