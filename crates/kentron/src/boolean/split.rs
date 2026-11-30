@@ -405,6 +405,27 @@ impl Graph {
         let perimeter: f64 = region.polygons.iter().flat_map(|p| p.windows(2)).map(|w| (w[1][0] - w[0][0]).hypot(w[1][1] - w[0][1])).sum();
         let area: f64 = region.polygons.iter().map(|p| geom::signed_area(p)).sum();
         let width = 2.0 * area.abs() / perimeter;
+        // (Only a region wider than twice the classifying distance in space has an inside
+        // worth finding more exactly: one narrower lies within the tolerance of its boundary
+        // all across, which side it is taken for is the tolerance's to decide, and refining
+        // its arcs only costs, tens of thousands of samples an arc for a sliver of
+        // rounding's width. Its width in space: twice its area, by the surface's area
+        // element at a corner, over its polygons' length in space.)
+        let refinable = {
+            use crate::geometry::ParametricSurface;
+            let corner = region.polygons.iter().flatten().next().copied();
+            let element = corner.map_or(0.0, |c| {
+                let (_, du, dv) = face.surface.d1(c[0], c[1]);
+                du.cross(dv).length()
+            });
+            let length: f64 = region
+                .polygons
+                .iter()
+                .flat_map(|p| p.windows(2))
+                .map(|w| face.surface.point(w[0][0], w[0][1]).distance(face.surface.point(w[1][0], w[1][1])))
+                .sum();
+            length > 0.0 && 2.0 * area.abs() * element / length > 2.0 * on_tol()
+        };
         let mut polygons = Vec::with_capacity(region.loops.len());
         for lp in &region.loops {
             let mut points: Vec<Uv> = Vec::new();
@@ -433,15 +454,18 @@ impl Graph {
                 let mut uv = sampled(n);
                 // (The sag, from the curve's points halfway along each chord, falling as the
                 // square of the samples: as many more as bring it under a sixteenth of the
-                // width.)
+                // width, up to `DENSER` times more again. A halfway point further from its
+                // chord than the chord is long is no sag but a foot gone astray, across a
+                // seam or to another fold of the surface, and is passed over.)
                 let sag = (0..n)
-                    .map(|i| {
+                    .filter_map(|i| {
                         let p = face.unwrap(at(piece.first + (piece.last - piece.first) * (i as f64 + 0.5) / n as f64), uv[i]);
-                        geom::segment_distance((uv[i], uv[i + 1]), p)
+                        let d = geom::segment_distance((uv[i], uv[i + 1]), p);
+                        (d <= (uv[i + 1][0] - uv[i][0]).hypot(uv[i + 1][1] - uv[i][1])).then_some(d)
                     })
                     .fold(0.0, f64::max);
-                if width > 0.0 && sag > width / 16.0 && n < MOST {
-                    n = ((n as f64 * (16.0 * sag / width).sqrt()).ceil() as usize).min(MOST);
+                if refinable && sag > width / 16.0 && n < MOST {
+                    n = ((n as f64 * (16.0 * sag / width).sqrt()).ceil() as usize).min(n * DENSER).min(MOST);
                     uv = sampled(n);
                 }
                 let reach = 1e-6 * (end[0] - start[0]).hypot(end[1] - start[1]).max(1.0);
