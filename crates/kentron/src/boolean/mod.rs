@@ -656,16 +656,19 @@ fn run_with_sections(model: &mut Model, a: Shape, b: Shape, operation: Operation
         return first.map(|(r, s, _)| (r, s));
     }
     let crossing = |p: &crate::validity::Problem| p.kind == crate::validity::ProblemKind::SelfIntersection;
-    match crate::tolerance::with_loosened(true, || run_tolerant(model, a, b, operation)) {
-        Ok((r, s, _)) if crate::validity::check(model, r).errors().all(crossing) => return Ok((r, s)),
+    let loose = crate::tolerance::with_loosened(true, || run_tolerant(model, a, b, operation));
+    match &loose {
+        Ok((r, s, _)) if crate::validity::check(model, *r).errors().all(crossing) => return Ok((*r, s.clone())),
         _ => {}
     }
     // (A union or an intersection the other way round, the same operation: where the
     // operands meet in pieces about as small as the tolerance (walls of plates nearly
     // touching at a corner), which of them is traced first may decide whether the pieces
     // close up. Taken where its shells close. Only where the first was built, its shells
-    // left open: one that failed outright may take far longer the other way round.)
-    if matches!(operation, Operation::Union | Operation::Intersection) && first.is_ok() {
+    // left open, or built with the looser tolerances (as where faces a hair apart, about the
+    // tolerance, leave a section edge without a pcurve): one that failed outright may take
+    // far longer the other way round.)
+    if matches!(operation, Operation::Union | Operation::Intersection) && (first.is_ok() || loose.is_ok()) {
         if let Ok((r, s, true)) = run_tolerant(model, b, a, operation) {
             return Ok((r, s));
         }
