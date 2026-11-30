@@ -319,7 +319,7 @@ impl Input {
         }
         candidates.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)).then(a.2.cmp(&b.2)));
         let mut paired = vec![false; self.sections.len()];
-        for (_, s, t, same) in candidates {
+        for (deviation, s, t, same) in candidates {
             if paired[s] || paired[t] {
                 continue;
             }
@@ -327,16 +327,20 @@ impl Input {
             let (t0, t1) = if same { (self.sections[t].start, self.sections[t].end) } else { (self.sections[t].end, self.sections[t].start) };
             // Two edges of a face from one vertex (consecutive edges of its boundary, folding
             // back within the tolerance) are not a seam to close. (A vertex where an edge is
-            // cut is not the edge's own. Two faces' edges from one vertex are: the faces either
-            // side of a curve meeting the boundary there, as a crease's sides closing up where
-            // it ends in a smooth surface.)
+            // cut is not the edge's own.) Two faces' edges from one vertex are where they lie
+            // along each other within their own tolerances: the faces either side of a curve
+            // meeting the boundary there, as a crease's sides closing up where it ends in a
+            // smooth surface. (Not edges only within the sewing tolerance: a narrow wedge
+            // between two faces, left open.)
             let own = |section: usize, v: usize| {
                 let edge = &self.edges[self.sections[section].edge];
                 v == edge.start || v == edge.end
             };
-            let one_face = self.edges[self.sections[s].edge].face == self.edges[self.sections[t].edge].face;
-            if one_face && [(s0, t0), (s1, t1)].iter().any(|&(a, b)| a == b && own(s, a) && own(t, b)) {
-                continue;
+            if [(s0, t0), (s1, t1)].iter().any(|&(a, b)| a == b && own(s, a) && own(t, b)) {
+                let (es, et) = (&self.edges[self.sections[s].edge], &self.edges[self.sections[t].edge]);
+                if es.face == et.face || deviation > es.tolerance.max(et.tolerance) {
+                    continue;
+                }
             }
             let [a0, a1, b0, b1] = [s0, s1, t0, t1].map(|v| self.root(v));
             // Joining must not bring a section's two ends together (unless it is closed).

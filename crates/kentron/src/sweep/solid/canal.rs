@@ -1354,6 +1354,24 @@ fn trimmed(model: &mut Model, exact: &Exact, patches: &[Patch], sectors: usize, 
             kept.push(piece);
         }
     }
+    // (The edges cutting made, along the curves where the product runs through itself, are
+    // only as accurate as those curves are found: within the sewing tolerance. So that the
+    // two sides of a crease closing up where it ends in a smooth surface are sewn as one.)
+    let original: std::collections::HashSet<EdgeId> = patches.iter().flat_map(|p| model.unique_subshapes(p.face, NodeKind::Edge)).filter_map(|e| EdgeId::try_from(e.node).ok()).collect();
+    for &piece in &kept {
+        for edge in model.unique_subshapes(piece, NodeKind::Edge) {
+            let Ok(id) = EdgeId::try_from(edge.node) else { continue };
+            if !original.contains(&id) && model.tolerance(edge) < sewing {
+                model.set_edge_tolerance(id, sewing)?;
+                let (a, b) = model.edge_end_vertices(id);
+                for v in [a, b] {
+                    if model.tolerance(Shape::from(v)) < sewing {
+                        model.set_vertex_tolerance(v, sewing)?;
+                    }
+                }
+            }
+        }
+    }
     let sewn = crate::sew::sew(model, &kept, &crate::sew::SewOptions { tolerance: sewing, cutting: true, non_manifold: false })?;
     // (A connected body carried by a connected motion sweeps a connected solid: one shell
     // round it, the largest, and any others round voids within it.)
