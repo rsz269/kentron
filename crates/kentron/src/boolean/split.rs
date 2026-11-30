@@ -390,11 +390,21 @@ impl Graph {
 
     /// The interior point of a region of face `fi` too thin for its arcs' polylines (a strip
     /// narrower than their sag, as between two near-parallel cuts), taken again from the arcs
-    /// sampled `DENSER` times as densely from their exact geometry; none where an arc's
-    /// samples do not end where its polyline does (at a pole, say).
+    /// sampled `DENSER` times as densely from their exact geometry, and more densely still
+    /// where that leaves their chords' sag more than a part of the region's width (a ring
+    /// between circles a hundred-thousandth of their radius apart, whose chords at any
+    /// fixed density cut across it); none where an arc's samples do not end where its
+    /// polyline does (at a pole, say).
     pub fn thin_interior(&self, fi: usize, arcs: &[ArcOnFace], pieces: &[Piece], region: &Region) -> Option<Uv> {
         const DENSER: usize = 16;
+        // (At most this many samples to an arc: a sliver thinner than that allows keeps the
+        // point found at it.)
+        const MOST: usize = 1 << 16;
         let face = &self.faces[fi];
+        // The region's width, as twice its area over its perimeter.
+        let perimeter: f64 = region.polygons.iter().flat_map(|p| p.windows(2)).map(|w| (w[1][0] - w[0][0]).hypot(w[1][1] - w[0][1])).sum();
+        let area: f64 = region.polygons.iter().map(|p| geom::signed_area(p)).sum();
+        let width = 2.0 * area.abs() / perimeter;
         let mut polygons = Vec::with_capacity(region.loops.len());
         for lp in &region.loops {
             let mut points: Vec<Uv> = Vec::new();
@@ -411,11 +421,28 @@ impl Graph {
                         None => geom::uv_of(&face.surface, self.edges[piece.edge].point(t, &self.vertices)),
                     }
                 };
-                let n = (arc.uv.len() - 1).max(1) * DENSER;
-                let mut uv: Vec<Uv> = Vec::with_capacity(n + 1);
-                for i in 0..=n {
-                    let p = at(piece.first + (piece.last - piece.first) * i as f64 / n as f64);
-                    uv.push(face.unwrap(p, uv.last().copied().unwrap_or(start)));
+                let sampled = |n: usize| {
+                    let mut uv: Vec<Uv> = Vec::with_capacity(n + 1);
+                    for i in 0..=n {
+                        let p = at(piece.first + (piece.last - piece.first) * i as f64 / n as f64);
+                        uv.push(face.unwrap(p, uv.last().copied().unwrap_or(start)));
+                    }
+                    uv
+                };
+                let mut n = (arc.uv.len() - 1).max(1) * DENSER;
+                let mut uv = sampled(n);
+                // (The sag, from the curve's points halfway along each chord, falling as the
+                // square of the samples: as many more as bring it under a sixteenth of the
+                // width.)
+                let sag = (0..n)
+                    .map(|i| {
+                        let p = face.unwrap(at(piece.first + (piece.last - piece.first) * (i as f64 + 0.5) / n as f64), uv[i]);
+                        geom::segment_distance((uv[i], uv[i + 1]), p)
+                    })
+                    .fold(0.0, f64::max);
+                if width > 0.0 && sag > width / 16.0 && n < MOST {
+                    n = ((n as f64 * (16.0 * sag / width).sqrt()).ceil() as usize).min(MOST);
+                    uv = sampled(n);
                 }
                 let reach = 1e-6 * (end[0] - start[0]).hypot(end[1] - start[1]).max(1.0);
                 let gap = |p: Uv, q: Uv| (p[0] - q[0]).hypot(p[1] - q[1]);

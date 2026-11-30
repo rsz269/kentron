@@ -2018,7 +2018,7 @@ pub(super) fn interior_point_among<P: AsRef<[Uv]>>(polylines: &[P], obstacles: &
 }
 
 /// The distance from `p` to the segment `ab`.
-fn segment_distance((a, b): (Uv, Uv), p: Uv) -> f64 {
+pub(super) fn segment_distance((a, b): (Uv, Uv), p: Uv) -> f64 {
     let (ab, ap) = ([b[0] - a[0], b[1] - a[1]], [p[0] - a[0], p[1] - a[1]]);
     let len2 = ab[0] * ab[0] + ab[1] * ab[1];
     let t = if len2 > 0.0 { ((ap[0] * ab[0] + ap[1] * ab[1]) / len2).clamp(0.0, 1.0) } else { 0.0 };

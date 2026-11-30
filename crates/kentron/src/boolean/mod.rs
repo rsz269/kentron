@@ -4414,4 +4414,33 @@ mod tests {
         assert!((volumes[0] + volumes[1] - va - vb).abs() < 1e-6 * va, "{volumes:?}");
         assert!((volumes[2] + volumes[1] - va).abs() < 1e-6 * va, "{volumes:?}");
     }
+
+    /// Coaxial cylinders whose radii differ by 8.7e-6, far more than the tolerance: what
+    /// they share is the thinner over the shorter's height, not the thicker, and the union
+    /// and the difference add up with it. (The rings the thinner cuts from the thicker's
+    /// ends were once classified at a point inside the thinner, their polygons' chords
+    /// sagging across them: the shells left open, the walls were then taken as one at the
+    /// looser tolerances, the thicker kept.)
+    #[test]
+    fn coaxial_cylinders_a_hair_apart_share_the_thinner() {
+        let (ra, rb) = (8.660408038066599, 8.66039937765856);
+        let (za, ha, zb, hb) = (2.6692458560110586, 6.363076185912259, 2.6348493018163777, 11.856090603080887);
+        let mut model = Model::new();
+        let a = Cylinder::new(ra, ha).with_frame(Frame::from_z(Point::new(0.0, 0.0, za), Direction::Z)).build(&mut model).unwrap();
+        let b = Cylinder::new(rb, hb).with_frame(Frame::from_z(Point::new(0.0, 0.0, zb), Direction::Z)).build(&mut model).unwrap();
+        let common = intersection(&mut model, a, b).unwrap();
+        assert!(validity::check(&model, common).is_valid());
+        let h = (za + ha).min(zb + hb) - za.max(zb);
+        let (volume, area) = (properties::volume(&model, common).mass, properties::area(&model, common).mass);
+        let (v, s) = (PI * rb * rb * h, 2.0 * PI * rb * (h + rb));
+        assert!((volume - v).abs() < 1e-8 * v, "volume {volume}, expected {v}");
+        assert!((area - s).abs() < 1e-8 * s, "area {area}, expected {s}");
+        let (va, vb) = (PI * ra * ra * ha, PI * rb * rb * hb);
+        for (operation, expected) in [(union as fn(&mut Model, Shape, Shape) -> Result<Shape>, va + vb - v), (difference, va - v)] {
+            let result = operation(&mut model, a, b).unwrap();
+            assert!(validity::check(&model, result).is_valid());
+            let volume = properties::volume(&model, result).mass;
+            assert!((volume - expected).abs() < 1e-8 * expected, "volume {volume}, expected {expected}");
+        }
+    }
 }
