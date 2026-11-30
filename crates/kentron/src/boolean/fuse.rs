@@ -22,6 +22,24 @@ use super::split;
 /// done: with solids and other shapes together, or empty shapes, or where faces of shapes
 /// (not solids) lying on one another are not split alike there.
 pub(super) fn cells(model: &mut Model, shapes: &[Shape]) -> Result<Option<Vec<Cell>>> {
+    // (The shapes as they were, whatever the cells made of them.)
+    let pristine = super::pristine::Pristine::take(model, shapes);
+    let mut found = cells_on(model, shapes);
+    let mut roots: Vec<Shape> = match &found {
+        Ok(Some(cells)) => cells.iter().map(|c| c.shape).collect(),
+        _ => Vec::new(),
+    };
+    pristine.restore(model, &mut roots)?;
+    if let Ok(Some(cells)) = &mut found {
+        for (cell, root) in cells.iter_mut().zip(roots) {
+            cell.shape = root;
+        }
+    }
+    found
+}
+
+/// [`cells`], the shapes' vertices and edges made looser where the cells need it.
+fn cells_on(model: &mut Model, shapes: &[Shape]) -> Result<Option<Vec<Cell>>> {
     let n = shapes.len();
     if n < 2 || shapes.iter().any(|&s| super::is_empty(model, s)) {
         return Ok(None);

@@ -29,6 +29,12 @@ pub struct EvolvedOptions {
 #[doc(alias = "BRepOffsetAPI_MakeEvolved")]
 #[doc(alias = "BRepFill_AdvancedEvolved")]
 pub fn evolved(model: &mut Model, spine: Shape, profile: Shape, options: EvolvedOptions) -> Result<Shape> {
+    // (Its pieces, sharing their edges, cut and fused by one another: each boolean loosening
+    // the shared vertices and edges for the next.)
+    crate::boolean::in_place(|| evolved_in_place(model, spine, profile, options))
+}
+
+fn evolved_in_place(model: &mut Model, spine: Shape, profile: Shape, options: EvolvedOptions) -> Result<Shape> {
     let spine = match spine.kind() {
         NodeKind::Wire => spine,
         NodeKind::Face => *model.unique_subshapes(spine, NodeKind::Wire).first().ok_or_else(|| Error::InvalidInput("an evolved shape's spine face has no wire".into()))?,

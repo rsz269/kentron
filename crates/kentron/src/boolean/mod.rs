@@ -43,6 +43,8 @@ mod interference;
 mod intersect;
 mod march;
 mod mixed;
+mod pristine;
+pub(crate) use pristine::in_place;
 mod split;
 mod volume;
 
@@ -457,7 +459,11 @@ pub fn section(model: &mut Model, a: Shape, b: Shape) -> Result<Shape> {
         return combine(model, &[a], &[b], Combination::Section);
     }
     let graph = operands(model, a, b, false)?;
-    mixed::section(model, graph)
+    let pristine = pristine::Pristine::take(model, &[a, b]);
+    let found = mixed::section(model, graph);
+    let mut roots: Vec<Shape> = found.iter().copied().collect();
+    pristine.restore(model, &mut roots)?;
+    found.map(|_| roots[0])
 }
 
 /// [`union`], and the result's edges where the operands' faces meet.
@@ -686,6 +692,23 @@ fn run_tolerant(model: &mut Model, a: Shape, b: Shape, operation: Operation) -> 
 /// The operation on the operands' graph; `None` if far faces (with `use_far`) cannot be
 /// left out after all.
 fn run_graph(model: &mut Model, a: Shape, b: Shape, operation: Operation, use_far: bool) -> Result<Option<(Shape, Vec<Shape>, bool)>> {
+    // (The operands as they were, whatever the result made of them.)
+    let pristine = pristine::Pristine::take(model, &[a, b]);
+    let mut built = run_graph_on(model, a, b, operation, use_far);
+    let mut roots: Vec<Shape> = match &built {
+        Ok(Some((result, sections, _))) => std::iter::once(*result).chain(sections.iter().copied()).collect(),
+        _ => Vec::new(),
+    };
+    pristine.restore(model, &mut roots)?;
+    if let Ok(Some((result, sections, _))) = &mut built {
+        *result = roots[0];
+        sections.copy_from_slice(&roots[1..]);
+    }
+    built
+}
+
+/// [`run_graph`], the operands' vertices and edges made looser where the result needs it.
+fn run_graph_on(model: &mut Model, a: Shape, b: Shape, operation: Operation, use_far: bool) -> Result<Option<(Shape, Vec<Shape>, bool)>> {
     let placed_far = [0, 1].map(|k| operation.keeps(k, State::Outside).is_none());
     let mut graph = operands_placed(model, a, b, use_far, placed_far)?;
     if !graph.far.is_empty() && (graph.open != [false, false] || graph.dimension != [3, 3] || !graph.only_solids()) {
@@ -920,8 +943,12 @@ pub(crate) fn partition(model: &mut Model, a: Shape, b: Shape) -> Result<[Shape;
         }
     }
     let invalid_operands = |model: &Model| [a, b].iter().any(|&s| !crate::validity::check(model, s).is_valid());
-    let built = build::build_partition(model, &graph, &pieces, &arcs_of, &all, &cells, &invalid_operands)?;
-    Ok([built[0], built[1], built[2]])
+    let pristine = pristine::Pristine::take(model, &[a, b]);
+    let built = build::build_partition(model, &graph, &pieces, &arcs_of, &all, &cells, &invalid_operands);
+    let mut roots = built.as_ref().map_or_else(|_| Vec::new(), |b| b.clone());
+    pristine.restore(model, &mut roots)?;
+    built?;
+    Ok([roots[0], roots[1], roots[2]])
 }
 
 /// The regions of a face met by nothing, kept in the model.
