@@ -77,7 +77,15 @@ impl Curve2 {
                     None => BezierCurve::new(poles),
                 })
             }
-            other => todo!("placing a {other:?} in 3D"),
+            Curve2::Hyperbola(h) => Curve::Hyperbola(super::curve::Hyperbola::new(conic_frame(h.frame()), h.major_radius(), h.minor_radius())),
+            Curve2::Parabola(p) => Curve::Parabola(super::curve::Parabola::new(conic_frame(p.frame()), p.focal())),
+            Curve2::Trimmed(t) => {
+                let (first, last) = t.range();
+                Curve::Trimmed(super::curve::TrimmedCurve::new(t.basis().to_3d(frame), first, last))
+            }
+            // To the right of travel in the plane: the 3D offset along the plane's normal
+            // x × y (tangent × normal points right).
+            Curve2::Offset(o) => Curve::Offset(super::curve::OffsetCurve::new(o.basis().to_3d(frame), o.offset(), Direction::from_vector(x.cross(y)))),
         }
     }
 }
