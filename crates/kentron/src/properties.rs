@@ -383,15 +383,40 @@ fn face_volume_tensors(model: &Model, face: Shape) -> VolumeTensors {
 /// (`3/4 p`), signed by the face's orientation (a shell's volume and moment are the sums
 /// over its faces). Kept in the model for an unplaced face.
 pub(crate) fn face_volume_terms(model: &Model, face: Shape) -> (f64, Vector) {
+    // (A face whose terms are not kept yet: found with its volume tensors, in one pass, both
+    // kept. A solid checked is often measured too, its volume from the tensors.)
+    if let Ok(id) = FaceId::try_from(face.node) {
+        if face.placement == crate::math::Transform::IDENTITY && model.derived_if_kept::<FaceTerms>(face.node, model.face_fingerprint(id)).is_none() {
+            face_tensors(model, face);
+        }
+    }
     let (volume, moment, _) = face_terms(model, face);
     (volume, moment)
+}
+
+/// A face's volume terms and area moments as kept in the model (see [`face_terms`]).
+struct FaceTerms(f64, Vector, Moments);
+
+/// The volume terms and area moments of a face (see [`face_terms`]) and its volume tensors
+/// (see [`VolumeTensors`]), found in one pass over it.
+fn terms_and_tensors(model: &Model, face: Shape) -> (FaceTerms, VolumeTensors) {
+    let (mut volume, mut moment, mut area) = (0.0, Vector::new(0.0, 0.0, 0.0), Moments::default());
+    let mut tensors = VolumeTensors::default();
+    integrate_face(model, face, |p, n, weight| {
+        let q = p - Point::ORIGIN;
+        let m = q.dot(n) * weight / 3.0;
+        volume += m;
+        moment = moment + q * (0.75 * m);
+        area.add(p, n.length() * weight, 1.0, 1.0);
+        tensors.add(p, n, weight);
+    });
+    (FaceTerms(volume, moment, area), tensors.filled())
 }
 
 /// A face's volume terms (see [`face_volume_terms`]) and its area's moments (about its first
 /// sample: signed by the face's orientation, as is its area), found in one pass. Kept in the
 /// model for an unplaced face.
 fn face_terms(model: &Model, face: Shape) -> (f64, Vector, Moments) {
-    struct FaceTerms(f64, Vector, Moments);
     let compute = |f: Shape| {
         let (mut volume, mut moment, mut area) = (0.0, Vector::new(0.0, 0.0, 0.0), Moments::default());
         integrate_face(model, f, |p, n, weight| {
@@ -429,7 +454,16 @@ fn face_tensors(model: &Model, face: Shape) -> VolumeTensors {
         Ok(id) if face.placement == crate::math::Transform::IDENTITY => {
             let forward = Shape { orientation: Orientation::Forward, ..face };
             let sign = if face.orientation == Orientation::Reversed { -1.0 } else { 1.0 };
-            model.derived(face.node, model.face_fingerprint(id), || compute(forward)).signed(sign)
+            // (Its terms found in the same pass and kept too: a solid measured is often
+            // checked, its area taken, from them.)
+            let fingerprint = model.face_fingerprint(id);
+            model
+                .derived(face.node, fingerprint, || {
+                    let (terms, tensors) = terms_and_tensors(model, forward);
+                    model.keep_derived(face.node, fingerprint, std::sync::Arc::new(terms));
+                    tensors
+                })
+                .signed(sign)
         }
         _ => compute(face),
     }

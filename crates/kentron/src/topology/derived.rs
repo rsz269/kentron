@@ -93,6 +93,13 @@ impl Model {
         value
     }
 
+    /// The value of type `T` derived from `node` under `fingerprint` if one is kept, without
+    /// computing it.
+    pub(crate) fn derived_if_kept<T: Any + Send + Sync>(&self, node: NodeId, fingerprint: u64) -> Option<Arc<T>> {
+        let kept = self.derived.lock().get(&(node, TypeId::of::<T>())).filter(|(kept, _)| *kept == fingerprint).map(|(_, value)| value.clone());
+        kept.map(|value| value.downcast::<T>().expect("a derived value of its own type"))
+    }
+
     /// The value of type `T` kept for `node`, whatever fingerprint it was computed under:
     /// for values that only help find the next (a point to try first), or that hold their
     /// own fingerprints.
