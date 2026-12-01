@@ -40,8 +40,14 @@ pub(super) fn sweep(model: &mut Model, solid: Shape, steady: &Steady) -> Result<
             if let Some(swept) = staged(model, solid, steady, Resolution::Deferred)? {
                 return Ok(swept);
             }
-            if let Ok(swept) = by_turns(model, spare, steady) {
-                return Ok(swept);
+            match by_turns(model, spare, steady) {
+                Ok(swept) => return Ok(swept),
+                // (A turn's product folding over itself and not resolved: the whole screw's,
+                // every turn's sheets the same, folds alike, its sheets before the folds
+                // ending along the folds' paths unmatched as the turn's do, and fails alike,
+                // after splitting far more faces.)
+                Err(ByTurns::Stretch(e)) if is_fold_failure(&e) => return Err(e),
+                Err(_) => {}
             }
             return staged(model, spare, steady, Resolution::AsBefore).map(|s| s.expect("not deferred"));
         }
@@ -82,14 +88,28 @@ fn staged(model: &mut Model, solid: Shape, steady: &Steady, resolution: Resoluti
 /// would put every turn's faces against every other's that its boxes meet, many more and
 /// slower to find. The stretches are united by doubling ([`doubled`]). An error where a
 /// stretch's product is not resolved.
-fn by_turns(model: &mut Model, solid: Shape, steady: &Steady) -> Result<Shape> {
-    let Steady::Screw { axis, angle, rise } = *steady else { return Err(Error::Failed("by turns: not a screw".into())) };
+fn by_turns(model: &mut Model, solid: Shape, steady: &Steady) -> std::result::Result<Shape, ByTurns> {
+    let Steady::Screw { axis, angle, rise } = *steady else { return Err(ByTurns::Union(Error::Failed("by turns: not a screw".into()))) };
     // (A turn at most each: 21 turns' angle in radians may come out a hair past them.)
     let k = (angle / std::f64::consts::TAU * (1.0 - 1e-12)).ceil().max(1.0);
     let stretch = Steady::Screw { axis, angle: angle / k, rise: rise / k };
-    let tool = crate::modify::copy(model, solid, false)?;
-    let swept = staged(model, tool, &stretch, Resolution::Strict)?.expect("not deferred");
-    doubled(model, swept, k as usize, &|i| steady.at(i as f64 / k))
+    let tool = crate::modify::copy(model, solid, false).map_err(ByTurns::Union)?;
+    let swept = staged(model, tool, &stretch, Resolution::Strict).map_err(ByTurns::Stretch)?.expect("not deferred");
+    doubled(model, swept, k as usize, &|i| steady.at(i as f64 / k)).map_err(ByTurns::Union)
+}
+
+/// Why [`by_turns`] failed: a stretch's sweep, or the stretches' union.
+enum ByTurns {
+    Stretch(Error),
+    Union(Error),
+}
+
+/// The start of the error of a product folding over itself that is not resolved.
+const FOLDING: &str = "a sweep folding over itself";
+
+/// Whether `e` is that of a product folding over itself not resolved ([`FOLDING`]).
+fn is_fold_failure(e: &Error) -> bool {
+    matches!(e, Error::Failed(m) if m.starts_with(FOLDING))
 }
 
 /// The union of `n` copies of `piece`, the `i`th placed by `at(i)` (`at(i + j)` being `at(i)`
@@ -779,7 +799,7 @@ fn staged_sweep(model: &mut Model, solid: Shape, stages: &[Steady], junctions: V
     if runs_into_itself {
         match resolved(model, product, &mut cover) {
             Ok(resolved) => return Ok(Some(resolved)),
-            Err(e) if folds > 0 => return Err(Error::Failed(format!("a sweep folding over itself ({folds} fold{} where the motion turns past a sharp edge or characteristic curve of the tool): {e}", if folds == 1 { "" } else { "s" }))),
+            Err(e) if folds > 0 => return Err(Error::Failed(format!("{FOLDING} ({folds} fold{} where the motion turns past a sharp edge or characteristic curve of the tool): {e}", if folds == 1 { "" } else { "s" }))),
             Err(e) if still_axis(stages).is_some() || resolution == Resolution::Strict => return Err(e),
             Err(_) => {}
         }
