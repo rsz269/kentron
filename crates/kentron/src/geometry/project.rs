@@ -1064,7 +1064,6 @@ fn curve_on_plane_parameters(curve: &Curve, plane: &Plane) -> Option<Curve2> {
             let frame = Frame2::from_axes(uv(f.origin()), in_plane(f.x())?, in_plane(f.y())?)?;
             Some(Curve2::Hyperbola(crate::geometry::curve2::Hyperbola2::new(frame, c.major_radius(), c.minor_radius())))
         }
-        _ => None,
     }
 }
 

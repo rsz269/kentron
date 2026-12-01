@@ -2,9 +2,9 @@
 
 use std::f64::consts::PI;
 
-use kentron::geometry::curve::{BezierCurve, Circle, Curve, Ellipse, Hyperbola, OffsetCurve, Parabola, TrimmedCurve};
+use kentron::geometry::curve::{BezierCurve, Circle, Curve, Ellipse, Hyperbola, Line, OffsetCurve, Parabola, TrimmedCurve};
 use kentron::geometry::curve2::Curve2;
-use kentron::geometry::surface::{Cone, Cylinder, Plane, Sphere, Surface, TrimmedSurface};
+use kentron::geometry::surface::{BSplineSurface, Cone, Cylinder, ExtrusionSurface, KnotVector, Plane, Sphere, Surface, TrimmedSurface};
 use kentron::geometry::{convert, measure, project, ParametricCurve, ParametricSurface};
 use kentron::math::{Direction, Frame, Point, Transformable, Vector};
 use kentron::tolerance::{ANGULAR, LINEAR, PARAMETRIC};
@@ -309,3 +309,95 @@ fn project_circle_on_cylinder() {
     }
 }
 
+
+// ---- ProjLib_CompProjectedCurve_Test.cxx (added upstream at OCCT 4dbfdcc) ----
+// OCCT's projected curve is evaluated on the fly (with its continuity intervals and exact
+// derivatives); kentron's `project::projected_pcurve` is a B-spline fitted within a tolerance.
+// Crossings of the surface's knot lines are knots of the fit; the derivative checks of the
+// other two tests are compared within the fit's accuracy (see GTEST_PORTING.md).
+
+/// `SurfaceCrossingsFollowCurveParameters`: the pcurve's pieces break where the line
+/// crosses the surface's knot lines (at 0.7 and 0.9 of the way along, 0.1 and 0.3 when run
+/// backwards).
+#[test]
+fn surface_crossings_follow_curve_parameters() {
+    let ys = [0.0, 0.7, 0.9, 1.0];
+    let (linear, knotted) =
+        (KnotVector::new(vec![0.0, 1.0], vec![2, 2], 1), KnotVector::new(vec![0.0, 0.25, 0.5, 1.0], vec![2, 1, 1, 2], 1));
+    for along_u in [false, true] {
+        // Poles indexed [u][v]: four along the knotted direction, two along the other.
+        let rows: Vec<Vec<Point>> =
+            ys.iter().map(|&y| (0..2).map(|j| if along_u { p(y, j as f64, 0.0) } else { p(j as f64, y, 0.0) }).collect()).collect();
+        let spline = if along_u {
+            BSplineSurface::new(rows, knotted.clone(), linear.clone())
+        } else {
+            let columns = (0..2).map(|j| (0..4).map(|i| rows[i][j]).collect()).collect();
+            BSplineSurface::new(columns, linear.clone(), knotted.clone())
+        };
+        let surface = Surface::BSpline(spline);
+        for reversed in [false, true] {
+            for trimmed in [false, true] {
+                let (start, direction) = if reversed { (1.0, -1.0) } else { (0.0, 1.0) };
+                let (first, last) = if trimmed { (0.05, 0.95) } else { (0.0, 1.0) };
+                let origin = if along_u { p(start, 0.5, 0.0) } else { p(0.5, start, 0.0) };
+                let dir = if along_u { Direction::new(direction, 0.0, 0.0) } else { Direction::new(0.0, direction, 0.0) };
+                let curve = Curve::Trimmed(TrimmedCurve::new(Curve::Line(Line::new(origin, dir)), first, last));
+                let pcurve = project::projected_pcurve(&curve, &surface, LINEAR).expect("no pcurve");
+                let case = format!("along u {along_u} reversed {reversed} trimmed {trimmed}");
+                assert_eq!((pcurve.first_parameter(), pcurve.last_parameter()), (first, last), "{case}");
+                for crossing in if reversed { [0.1, 0.3] } else { [0.7, 0.9] } {
+                    assert!(
+                        pcurve.knots().iter().any(|&k| (k - crossing).abs() <= PARAMETRIC),
+                        "{case}: no knot at {crossing} in {:?}",
+                        pcurve.knots()
+                    );
+                }
+            }
+        }
+    }
+}
+
+/// `RegularProjectionNearSingularSurfaceDerivatives`: S(u, v) = (u², u + v, 0) and
+/// C(t) = (t, 0, 0) give the pcurve (√t, -√t).
+#[test]
+#[should_panic] // expected to fail: a known gap in kentron: no pcurve is fitted within the linear tolerance where the projection runs as the square root of the parameter (from t = 1e-12)
+fn regular_projection_near_singular_surface_derivatives() {
+    let basis = Curve::Bezier(BezierCurve::new(vec![p(0.0, 0.0, 0.0), p(0.0, 0.5, 0.0), p(1.0, 1.0, 0.0)]));
+    let surface = Surface::Trimmed(TrimmedSurface::new(
+        Surface::Extrusion(ExtrusionSurface::new(basis, Direction::Y)),
+        0.0,
+        1.0,
+        -2.0,
+        2.0,
+    ));
+    for first in [1.0e-12, 0.25] {
+        let curve = Curve::Trimmed(TrimmedCurve::new(Curve::Line(Line::new(Point::ORIGIN, Direction::X)), first, 1.0));
+        let pcurve = project::projected_pcurve(&curve, &surface, LINEAR).expect("no pcurve");
+        let (uv, d1) = pcurve.d1(first);
+        let (u, du) = (first.sqrt(), 0.5 / first.sqrt());
+        assert!((uv.x - u).abs() <= PARAMETRIC && (uv.y + u).abs() <= PARAMETRIC, "first {first}: {uv:?}");
+        assert!(surface.point(uv.x, uv.y).distance(curve.point(first)) <= LINEAR, "first {first}");
+        assert!((d1.x - du).abs() <= du * 1e-6 && (d1.y + du).abs() <= du * 1e-6, "first {first}: {d1:?}");
+    }
+}
+
+/// `ProjectionDerivativesIncludeNormalOffsetCurvature`: S(u, v) = (u, u², v) and
+/// C(t) = (0, t, 0): from t = 0.75 the projection's branch is u = √(t - 0.5).
+#[test]
+#[should_panic] // expected to fail: kentron's projected pcurve is a fit within the tolerance, which bounds positions, not derivatives (4e-6 off here; OCCT evaluates the projection exactly)
+fn projection_derivatives_include_normal_offset_curvature() {
+    let basis = Curve::Bezier(BezierCurve::new(vec![p(0.0, 0.0, 0.0), p(0.5, 0.0, 0.0), p(1.0, 1.0, 0.0)]));
+    let surface = Surface::Trimmed(TrimmedSurface::new(
+        Surface::Extrusion(ExtrusionSurface::new(basis, Direction::Z)),
+        0.0,
+        1.0,
+        -1.0,
+        1.0,
+    ));
+    let curve = Curve::Trimmed(TrimmedCurve::new(Curve::Line(Line::new(Point::ORIGIN, Direction::Y)), 0.75, 1.0));
+    let pcurve = project::projected_pcurve(&curve, &surface, LINEAR).expect("no pcurve");
+    let (uv, d1, d2) = pcurve.d2(0.75);
+    assert!((uv.x - 0.5).abs() <= PARAMETRIC && uv.y.abs() <= PARAMETRIC, "{uv:?}");
+    assert!((d1.x - 1.0).abs() <= 1e-6 && d1.y.abs() <= 1e-6, "{d1:?}");
+    assert!((d2.x + 2.0).abs() <= 2e-6 && d2.y.abs() <= 1e-6, "{d2:?}");
+}

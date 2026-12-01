@@ -101,3 +101,38 @@ fn line2d_native_unit_speed_is_preserved() {
     assert_near(measure::length_between2(&line, 3.0, 7.0), 4.0, 1.0e-10);
     assert_near(measure::parameter_at_length2(&line, 3.0, 1.0), 4.0, 1.0e-10);
 }
+
+// ---- GCPnts_TangentialDeflection_Test.cxx (added upstream at OCCT 4dbfdcc) ----
+// Kentron's deflection sampler is `sample::quasi_uniform_deflection`; the property tested (the
+// polyline passes within the linear deflection of a shallow corner) holds for it too. The 2D
+// half has no counterpart (the sampler takes 3D curves).
+
+/// `ShallowPolylineRespectsLinearDeflection`.
+#[test]
+fn shallow_polyline_respects_linear_deflection() {
+    let deflection = 0.01;
+    for height in [0.0, 0.005, 0.01, 0.02] {
+        let curve = Curve::BSpline(BSplineCurve::new(
+            vec![p(0.0, 0.0, 0.0), p(500.0, height, 0.0), p(1000.0, 0.0, 0.0)],
+            vec![0.0, 0.5, 1.0],
+            vec![2, 1, 2],
+            1,
+        ));
+        let samples = quasi_uniform_deflection(&curve, deflection).expect("no sampling");
+        let points = &samples.points;
+        assert!(points.len() >= 2);
+        assert!(points[0].distance(p(0.0, 0.0, 0.0)) <= LINEAR);
+        assert!(points[points.len() - 1].distance(p(1000.0, 0.0, 0.0)) <= LINEAR);
+        let peak = p(500.0, height, 0.0);
+        let distance = points
+            .windows(2)
+            .map(|w| {
+                let segment = w[1] - w[0];
+                let length2 = segment.dot(segment);
+                let t = if length2 == 0.0 { 0.0 } else { ((peak - w[0]).dot(segment) / length2).clamp(0.0, 1.0) };
+                peak.distance(w[0] + segment * t)
+            })
+            .fold(f64::INFINITY, f64::min);
+        assert!(distance <= deflection + LINEAR, "height {height}: {distance}");
+    }
+}
