@@ -3,6 +3,9 @@
 //! `Copy*` tests are not ported (geometry values are plain `Clone` data); see
 //! GTEST_PORTING.md for the other skipped files.
 
+mod adaptor3d_topol_tool;
+mod geom_adaptor;
+mod geom_adaptor_surface;
 mod geom_api_extrema_curve_curve;
 mod geom_api_interpolate;
 mod geom_bezier_curve;
@@ -11,8 +14,11 @@ mod geom_bspline_curve;
 mod geom_bspline_surface;
 mod geom_curve_eval;
 mod geom_elementary;
+mod geom_hash_geometry_appender;
 mod geom_offset_surface;
+mod geom_rectangular_trimmed_surface;
 mod geom_surface_eval;
+mod geom_trimmed_curve;
 
 use kentron::math::{Point, Vector};
 

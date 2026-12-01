@@ -1,10 +1,12 @@
 //! Hand translations of OCCT's TKMath GTests (src/FoundationClasses/TKMath/GTests).
 
+mod elslib;
 mod gp_ax3;
 mod gp_circ;
 mod gp_dir;
 mod gp_dir2d;
 mod gp_gtrsf;
+mod gp_hypr;
 mod gp_lin;
 mod gp_mat;
 mod gp_pln;
@@ -16,6 +18,9 @@ mod gp_trsf;
 mod gp_vec;
 mod gp_vec2d;
 mod gp_xyz;
+mod math_sys_linear_algebra;
+mod math_sys_newton;
+mod math_utils_domain;
 mod bvh_binned_builder;
 mod bvh_box;
 mod bvh_linear_builder;

@@ -3,6 +3,7 @@
 //! `Copy*` tests (copy constructors, `Copy()`, copy independence) are not ported: geometry
 //! values are plain `Clone` data in kentron.
 
+mod geom2d_adaptor;
 mod geom2d_api_inter_curve_curve;
 mod geom2d_bezier_curve;
 mod geom2d_bspline_curve;
