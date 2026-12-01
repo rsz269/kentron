@@ -648,6 +648,37 @@ edges are not straight, its strips the general B-splines.
   the screw, the profile's nearest point a curve projection), or the winding check in
   `boolean/classify.rs` made to take a sheet it now loses.
 
+### Products folding over themselves, open along the folds' paths
+
+*Found 2026-12-01.*
+
+No figure: `sweep::solid` has no pykentron binding, and the repro is a Rust probe.
+
+Where a curve bounding `W` sweeps a surface that folds (the motion turning past the direction
+along the curve), `split_folds` cuts the curve at the fold, and `staged_sweep` leaves the
+sheet past the fold out of the product (`sheets_inside`: it lies inside the swept set). But
+the fold point's path is an edge of both sheets, so without the sheet past the fold the
+product is open along it, and splitting it (`resolved`) drops every face that cannot be closed
+across it: no pieces. The screws of a spline bar are refused ("a sweep folding over itself
+(3 folds …): a sweep running into itself, not split into pieces").
+
+- **Repro:** brep-bench's `swept/spline-bar-screwed-through-rod` and its ten-times-larger
+  case (every other kernel there passes them); one turn of it, the screw from −90° to 270°,
+  fails alike in about 2.6 s.
+- **Evidence:** one turn's product, those sheets left out: 44 faces, 10 edges used once,
+  along the fold points' helices (radii 11.090 and 11.231), not valid. With them kept: 52
+  faces, every edge used twice, valid, but split one face after another (the split all at
+  once, `fuse::cells`, gives nothing for these faces) still leaves 6 faces unclosed.
+- **Tried** (2026-12-01; patch in kentron-local `fold-experiment-2026-12-01.patch`): keeping
+  the sheets past the folds; leaving out sections lying along both faces' boundaries, or
+  along one face's edge where the other is tangent to it (the sheets either side of a fold
+  touch along its path and are found meeting in dozens of fragments); splitting coincident
+  B-spline edges of the two operands at each other's split points (`pave_coincident` takes
+  lines, circles and ellipses only). Faces 11 loose → 6.
+- **Needed:** the union one sheet after another to take an operand's edge and the
+  accumulated union's copy of it, lying on one another whole as a general B-spline, as one
+  edge (split alike, built once); then the remaining fragments of the tangent sections.
+
 ## STEP
 
 ### A B-spline face closed but not periodic, its rims crossing the closing
