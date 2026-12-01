@@ -53,6 +53,10 @@ Library (import tools/brute.py, or run it):
   pcurve): the most the normals part (tangency, G1), and the most their normal curvatures
   differ across the edge and along it (curvature continuity, G2). Each face's normal and
   curvatures as it faces in the shape.
+- `ball_centres(pre, result, r, areas, n)`: for the faces of `result` of the given areas (a
+  fillet's), at a grid of points inside each, the distances less `r` from the centre of the
+  ball of radius `r` touching the face there to the two nearest faces of `pre`: zero for the
+  surface a ball rolling between two faces of `pre` sweeps.
 - `wire_offset(wire, distance, n)`: a planar wire's offset with round joins (and ends), as
   the boundary of its points within `distance` (shapely's buffer of the wire sampled `n`
   times an edge): around an open wire, outwards (inwards for a negative distance) from the
@@ -87,6 +91,13 @@ CLI:
         the smooth edges' tangency and curvature jumps ([`seams`]), edge by edge, worst
         first: those whose faces' normals part by less than RAD (0.01) at their middles;
         only edges within d of x, y, z if given
+    brute.py centres PRE.brep R.brep --r=R --faces=A1,A2,... [--n=NU,NV]
+        a fillet face's own check: at points of a grid strictly inside each face of R whose
+        area is one of A1, A2, ... (to 0.05), the ball of radius R touching the face there
+        (its centre at R along the normal, on whichever side puts it nearer R from PRE's
+        faces), and its centre's distances to the two nearest faces of PRE, less R: both
+        zero where the face is the surface a ball of radius R rolling between those two
+        faces sweeps; a third face nearer shows as one more negative.
     brute.py holds PRE.brep R.brep... --box=x0,y0,z0,x1,y1,z1 --r=R [--h=H]
         a fillet whose corners are left to the kernel (as where a round of the edge is
         tighter than the ball, which no ball of radius R rolls round touching both faces):
@@ -784,6 +795,67 @@ def seams(shape, n=24, smooth=1e-2, near=None):
     return rows
 
 
+def ball_centres(pre, result, r, areas, n=(9, 7)):
+    """For each face of `result` whose area is within 0.05 of one of `areas`: its area and
+    rows (along its second parameter) of, at each point of an `n` grid strictly inside its
+    parameter box that lies on the face, the distances less `r` from the centre of the ball
+    of radius `r` touching the face there (along its normal, to the side where the centre's
+    second nearest face of `pre` is nearer `r`) to the two nearest faces of `pre` (None off
+    the face)."""
+    from OCP.BRepAdaptor import BRepAdaptor_Surface
+    from OCP.BRepBuilderAPI import BRepBuilderAPI_MakeVertex
+    from OCP.BRepClass import BRepClass_FaceClassifier
+    from OCP.BRepExtrema import BRepExtrema_DistShapeShape
+    from OCP.BRepGProp import BRepGProp
+    from OCP.GProp import GProp_GProps
+    from OCP.TopAbs import TopAbs_IN
+    from OCP.gp import gp_Pnt, gp_Pnt2d
+
+    supports = faces(pre)
+
+    def nearest(c):
+        v = BRepBuilderAPI_MakeVertex(gp_Pnt(*c)).Vertex()
+        return sorted(BRepExtrema_DistShapeShape(v, f).Value() for f in supports)[:2]
+
+    out = []
+    for face in faces(result):
+        props = GProp_GProps()
+        BRepGProp.SurfaceProperties_s(face, props)
+        if not any(abs(props.Mass() - a) < 0.05 for a in areas):
+            continue
+        s = BRepAdaptor_Surface(face)
+        us = np.linspace(s.FirstUParameter(), s.LastUParameter(), n[0] + 2)[1:-1]
+        vs = np.linspace(s.FirstVParameter(), s.LastVParameter(), n[1] + 2)[1:-1]
+        rows = []
+        for v in vs:
+            row = []
+            for u in us:
+                frame = _face_frame(face, (u, v))
+                if frame is None or BRepClass_FaceClassifier(face, gp_Pnt2d(u, v), 1e-7).State() != TopAbs_IN:
+                    row.append(None)
+                    continue
+                p, normal, _ = frame
+                found = [[d - r for d in nearest(p + side * r * normal)] for side in (1.0, -1.0)]
+                row.append(min(found, key=lambda d: abs(d[1])))
+            rows.append(row)
+        out.append((props.Mass(), rows))
+    return out
+
+
+def _centres(argv):
+    args = [a for a in argv if not a.startswith("--")]
+    opts = dict(a[2:].split("=", 1) for a in argv if a.startswith("--"))
+    n = tuple(int(x) for x in opts.get("n", "9,7").split(","))
+    areas = [float(a) for a in opts["faces"].split(",")]
+    for area, rows in ball_centres(load(args[0]), load(args[1]), float(opts["r"]), areas, n):
+        print(f"face of area {area:.6g}: nearest two faces of PRE from the ball's centre, less R")
+        for row in rows:
+            print("  " + " ".join("      --      " if d is None else f"{d[0]:+.4f}/{d[1]:+.4f}" for d in row))
+        both = [abs(x) for row in rows for d in row if d is not None for x in d]
+        second = [abs(d[1]) for row in rows for d in row if d is not None]
+        print(f"  the second nearest off R by at most {max(second):.2e} ({len(second)} points), either by {max(both):.2e}")
+
+
 def _seams(argv):
     args = [a for a in argv if not a.startswith("--")]
     opts = dict(a[2:].split("=", 1) for a in argv if a.startswith("--"))
@@ -935,6 +1007,8 @@ def main(argv):
             print(line, flush=True)
     elif cmd == "seams":
         _seams(rest)
+    elif cmd == "centres":
+        _centres(rest)
     elif cmd == "wire":
         from OCP.GProp import GProp_GProps
         from OCP.BRepGProp import BRepGProp
