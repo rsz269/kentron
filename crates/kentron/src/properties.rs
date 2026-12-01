@@ -245,15 +245,137 @@ pub fn volume_with(model: &Model, shape: Shape, options: Options) -> MassPropert
     }
     // Sum of the cones from a fixed apex to each surface element: a cone over the element
     // `N du dv` at `q` (from the apex) has volume `q·N/3`, its centroid at `3/4 q` and its
-    // second moment `3/5 q qᵀ` times its volume.
+    // second moment `3/5 q qᵀ` times its volume. The apex is the first face's reference
+    // point (near the shape, for rounding), each face's share from its moments about its own
+    // (kept in the model: see [`VolumeTensors`]).
     let mut moments = Moments::default();
     for face in faces(model, shape, options) {
-        integrate_face(model, face, |p, n, weight| {
-            let q = p - *moments.origin.get_or_insert(p);
-            moments.add(p, q.dot(n) * weight / 3.0, 0.75, 0.6);
-        });
+        let tensors = face_volume_tensors(model, face);
+        let Some(r) = tensors.reference else { continue };
+        let apex = *moments.origin.get_or_insert(r);
+        tensors.add_cones(apex, &mut moments);
     }
     moments.properties()
+}
+
+/// A face's moments of `p ⊗ N` (`N = S_u × S_v`, signed by the face's orientation) about a
+/// point of it, `q = p − reference`: `∫N`, `∫q_i N_k`, `∫q_i q_j N_k`, and `∫q_i q_j (q·N)`.
+/// From them, the volume a shell's faces bound and its first and second moments about any
+/// apex follow exactly (see [`Self::add_cones`]), so that a face's integrals are found once
+/// whatever apex a shape's volume is taken from.
+#[derive(Clone, Copy, Debug, Default)]
+struct VolumeTensors {
+    reference: Option<Point>,
+    n: [f64; 3],
+    qn: [[f64; 3]; 3],
+    qqn: [[[f64; 3]; 3]; 3],
+    qq_qn: [[f64; 3]; 3],
+}
+
+impl VolumeTensors {
+    /// Adds the sample `p` with normal `n` and weight `w`.
+    fn add(&mut self, p: Point, n: Vector, w: f64) {
+        let r = *self.reference.get_or_insert(p);
+        let q = [p.x - r.x, p.y - r.y, p.z - r.z];
+        let n = [n.x * w, n.y * w, n.z * w];
+        let qn = q[0] * n[0] + q[1] * n[1] + q[2] * n[2];
+        for i in 0..3 {
+            self.n[i] += n[i];
+            for k in 0..3 {
+                self.qn[i][k] += q[i] * n[k];
+            }
+            // (Symmetric in i and j: the upper half, filled in when read.)
+            for j in i..3 {
+                let qq = q[i] * q[j];
+                for k in 0..3 {
+                    self.qqn[i][j][k] += qq * n[k];
+                }
+                self.qq_qn[i][j] += qq * qn;
+            }
+        }
+    }
+
+    /// The tensors with their lower halves (in i and j) filled from the upper ones.
+    fn filled(mut self) -> VolumeTensors {
+        for i in 0..3 {
+            for j in 0..i {
+                self.qqn[i][j] = self.qqn[j][i];
+                self.qq_qn[i][j] = self.qq_qn[j][i];
+            }
+        }
+        self
+    }
+
+    /// The tensors times `sign`.
+    fn signed(mut self, sign: f64) -> VolumeTensors {
+        for i in 0..3 {
+            self.n[i] *= sign;
+            for j in 0..3 {
+                self.qn[i][j] *= sign;
+                self.qq_qn[i][j] *= sign;
+                for k in 0..3 {
+                    self.qqn[i][j][k] *= sign;
+                }
+            }
+        }
+        self
+    }
+
+    /// The tensors of the face moved by the rigid motion `t` (no scaling, no reflection):
+    /// each index turned with it, the reference moved.
+    fn moved(&self, t: &crate::math::Transform) -> VolumeTensors {
+        let col: [Vector; 3] = std::array::from_fn(|c| Vector::new(f64::from(c == 0), f64::from(c == 1), f64::from(c == 2)).transformed(t));
+        let rot = |row: usize, c: usize| col[c][row];
+        let mut out = VolumeTensors { reference: self.reference.map(|r| r.transformed(t)), ..Default::default() };
+        for i in 0..3 {
+            out.n[i] = (0..3).map(|a| rot(i, a) * self.n[a]).sum();
+            for j in 0..3 {
+                out.qn[i][j] = (0..3).map(|a| (0..3).map(|b| rot(i, a) * rot(j, b) * self.qn[a][b]).sum::<f64>()).sum();
+                out.qq_qn[i][j] = (0..3).map(|a| (0..3).map(|b| rot(i, a) * rot(j, b) * self.qq_qn[a][b]).sum::<f64>()).sum();
+                for k in 0..3 {
+                    out.qqn[i][j][k] = (0..3).map(|a| (0..3).map(|b| (0..3).map(|c| rot(i, a) * rot(j, b) * rot(k, c) * self.qqn[a][b][c]).sum::<f64>()).sum::<f64>()).sum();
+                }
+            }
+        }
+        out
+    }
+
+    /// Adds the face's cones from `apex` to `moments` (whose origin is the apex), as
+    /// [`Moments::add`] with factors 3/4 and 3/5 would sample by sample: with `p − apex =
+    /// q + d`, `d = reference − apex`, each integrand expanded in powers of `q`.
+    fn add_cones(&self, apex: Point, moments: &mut Moments) {
+        let Some(r) = self.reference else { return };
+        let d = [r.x - apex.x, r.y - apex.y, r.z - apex.z];
+        let dot = |a: [f64; 3], b: [f64; 3]| a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+        // ∫q·N, ∫q_i (q·N), ∫q_i (d·N), ∫q_i q_j (d·N).
+        let q_n = self.qn[0][0] + self.qn[1][1] + self.qn[2][2];
+        let q_qn: [f64; 3] = std::array::from_fn(|i| (0..3).map(|k| self.qqn[i][k][k]).sum());
+        let q_dn: [f64; 3] = std::array::from_fn(|i| (0..3).map(|k| self.qn[i][k] * d[k]).sum());
+        let qq_dn = |i: usize, j: usize| (0..3).map(|k| self.qqn[i][j][k] * d[k]).sum::<f64>();
+        let d_n = dot(d, self.n);
+        // ∫ (q + d)·N, ∫ (q + d)_i ((q + d)·N), ∫ (q + d)_i (q + d)_j ((q + d)·N).
+        let v = q_n + d_n;
+        let w: [f64; 3] = std::array::from_fn(|i| q_qn[i] + q_dn[i] + d[i] * q_n + d[i] * d_n);
+        let volume = v / 3.0;
+        moments.measure += volume;
+        moments.first = moments.first + Vector::new(w[0], w[1], w[2]) * (0.75 / 3.0);
+        for i in 0..3 {
+            for j in 0..3 {
+                let s = self.qq_qn[i][j] + qq_dn(i, j) + d[j] * (q_qn[i] + q_dn[i]) + d[i] * (q_qn[j] + q_dn[j]) + d[i] * d[j] * v;
+                moments.second[i][j] += 0.6 / 3.0 * s;
+            }
+        }
+    }
+}
+
+/// A face occurrence's [`VolumeTensors`]: of a face placed without reflecting or scaling it,
+/// its unplaced face's (kept in the model), moved; else found for it as placed.
+fn face_volume_tensors(model: &Model, face: Shape) -> VolumeTensors {
+    let t = face.placement;
+    if t == crate::math::Transform::IDENTITY || (t.scale_factor() - 1.0).abs() > 1e-12 || t.is_negative() {
+        return face_tensors(model, face);
+    }
+    face_tensors(model, Shape { placement: crate::math::Transform::IDENTITY, ..face }).moved(&t)
 }
 
 /// A face's terms of the volume a closed shell bounds and of its first moment: `∫∫ p·N / 3`
@@ -290,6 +412,24 @@ fn face_terms(model: &Model, face: Shape) -> (f64, Vector, Moments) {
                 FaceTerms(v, m, a)
             });
             (sign * kept.0, kept.1 * sign, kept.2.signed(sign))
+        }
+        _ => compute(face),
+    }
+}
+
+/// A face's [`VolumeTensors`] as its shell uses it (signed by its orientation). Kept in the
+/// model for an unplaced face.
+fn face_tensors(model: &Model, face: Shape) -> VolumeTensors {
+    let compute = |f: Shape| {
+        let mut tensors = VolumeTensors::default();
+        integrate_face(model, f, |p, n, weight| tensors.add(p, n, weight));
+        tensors.filled()
+    };
+    match FaceId::try_from(face.node) {
+        Ok(id) if face.placement == crate::math::Transform::IDENTITY => {
+            let forward = Shape { orientation: Orientation::Forward, ..face };
+            let sign = if face.orientation == Orientation::Reversed { -1.0 } else { 1.0 };
+            model.derived(face.node, model.face_fingerprint(id), || compute(forward)).signed(sign)
         }
         _ => compute(face),
     }
@@ -728,7 +868,14 @@ fn integrate_face_refined(model: &Model, face: Shape, refine: usize, mut sample:
                 }
                 breaks.dedup_by(|a, b| (*a - *b).abs() <= 1e-15 * (1.0 + a.abs()));
             }
-            let mut stretches: Vec<(f64, f64)> = Vec::new();
+            // (Each with whether its Gauss rule may be the 3-point one: a stretch of a polyline
+            // (a pcurve of degree 1, its segments straight in (u, v)) short in angle, a
+            // thirty-second of a full piece's, which the 3-point rule integrates as closely as
+            // the 10-point one does a full piece (its error falling as the sixth power of the
+            // length), and exactly on a plane (polynomials of degree 4 at most along a segment):
+            // a section's pcurve fitted as a polyline within 1e-7 has thousands of segments.)
+            let polyline = matches!(&pcurve, Curve2::BSpline(b) if b.degree() == 1);
+            let mut stretches: Vec<(f64, f64, bool)> = Vec::new();
             for w in breaks.windows(2) {
                 let (s0, s1) = (w[0], w[1]);
                 let (a, b) = (pcurve.point(s0), pcurve.point(s1));
@@ -757,21 +904,22 @@ fn integrate_face_refined(model: &Model, face: Shape, refine: usize, mut sample:
                             }
                             let n = pieces(span);
                             let step = (b - a) / n as f64;
-                            stretches.extend((0..n).map(|k| (a + step * k as f64, step)));
+                            let short = polyline && span <= MAX_ANGLE_STEP / 32.0;
+                            stretches.extend((0..n).map(|k| (a + step * k as f64, step, short)));
                         }
                         continue;
                     }
                 };
                 let n = pieces(span);
                 let step = (s1 - s0) / n as f64;
-                stretches.extend((0..n).map(|k| (s0 + step * k as f64, step)));
+                stretches.extend((0..n).map(|k| (s0 + step * k as f64, step, false)));
             }
             // On a plane the integrands are polynomials: of degree 3 at most in u (a cone's
             // second moments), and with a straight pcurve of degree 4 at most along it, which
             // Gauss rules of 2 and 3 points integrate exactly.
             let outer_rule: &[(f64, f64)] = if planar && matches!(pcurve, Curve2::Line(_)) { &GAUSS_LEGENDRE_3 } else { &GAUSS_LEGENDRE };
-            for (start, step) in stretches {
-                for &(node, w) in outer_rule {
+            for (start, step, short) in stretches {
+                for &(node, w) in if short { &GAUSS_LEGENDRE_3[..] } else { outer_rule } {
                     let t = start + step * (node + 1.0) / 2.0;
                     let (uv, duv) = pcurve.d1(t);
                     if let Some(rule) = ruled_v {
@@ -2333,6 +2481,29 @@ mod tests {
 
     fn inertia_about(props: &MassProperties, axis: Vector) -> f64 {
         (0..3).map(|r| (0..3).map(|c| axis[r] * props.inertia[(r, c)] * axis[c]).sum::<f64>()).sum()
+    }
+
+    /// A placed (turned and moved) cylinder's volume, centre and inertia, from its unplaced
+    /// faces' kept volume tensors turned with it, as the cylinder transformed (its geometry moved) has them;
+    /// and again (the tensors kept), the same.
+    #[test]
+    fn placed_solid_properties_from_kept_tensors() {
+        use crate::math::{Axis, Direction, Transform};
+        use crate::primitives::Cylinder;
+        let mut model = Model::new();
+        let cylinder = Cylinder::new(2.0, 7.0).build(&mut model).unwrap();
+        let t = Transform::translation(Vector::new(3.0, -1.0, 2.0)) * Transform::rotation(Axis::new(Point::ORIGIN, Direction::new(1.0, 2.0, 2.0)), 0.7);
+        let placed = volume(&model, cylinder.moved(&t));
+        let built = crate::modify::transform(&mut model, cylinder, &t, Default::default()).unwrap();
+        assert_eq!(built.placement, Transform::IDENTITY);
+        let built = volume(&model, built);
+        assert!(near(placed.mass, built.mass), "{placed:?} {built:?}");
+        assert!(placed.center_of_mass.distance(built.center_of_mass) <= 1e-9, "{placed:?} {built:?}");
+        for axis in [Vector::new(1.0, 0.0, 0.0), Vector::new(0.0, 1.0, 0.0), Vector::new(0.3, -0.4, 0.866)] {
+            assert!(near(inertia_about(&placed, axis), inertia_about(&built, axis)), "{placed:?} {built:?}");
+        }
+        let again = volume(&model, cylinder.moved(&t));
+        assert_eq!(again.mass, placed.mass);
     }
 
     #[test]

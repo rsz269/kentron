@@ -2085,11 +2085,23 @@ impl Section {
                 let mut first_fit: Option<(crate::geometry::curve::BSplineCurve, f64)> = None;
                 // (A free-form section's first fit, where it would have stood before.)
                 let mut stood: Option<crate::geometry::curve::BSplineCurve> = None;
+                // (A section of exact points refined where its fit strays: the parameters of
+                // the next fit, its points as before and the middles of the stretches between
+                // them where the fit strayed too far, so that a section bending sharply
+                // somewhere (equal cylinders on square axes just missing each other, their
+                // section's branches all but meeting) is not sampled as densely everywhere.)
+                let mut refined: Option<Vec<f64>> = None;
+                let mut spent = 0;
                 let curve = loop {
-                    let mut params: Vec<f64> = (0..=n).map(|i| along.as_ref().map_or(t0 + (t1 - t0) * i as f64 / n as f64, |f| f(i as f64 / n as f64))).collect();
+                    let mut params: Vec<f64> = match refined.take() {
+                        Some(params) => params,
+                        None => (0..=n).map(|i| along.as_ref().map_or(t0 + (t1 - t0) * i as f64 / n as f64, |f| f(i as f64 / n as f64))).collect(),
+                    };
+                    let count = params.len() - 1;
+                    spent += count + 1;
                     let mut points: Vec<Point> = params.iter().map(|&t| self.point(t)).collect();
                     points[0] = a;
-                    points[n] = b;
+                    points[count] = b;
                     // Points that coincide (a stretch where the samples bunch up, or a sample
                     // next to the end vertex it was merged into) are one.
                     let spacing = on_tol().max(1e-9 * (1.0 + a.distance(b)));
@@ -2169,6 +2181,8 @@ impl Section {
                     // (A traced section's error: how far the curve strays from both surfaces
                     // between its samples. Its points between them, found only as far as they
                     // converge, are no measure.)
+                    // (Each stretch's error, for the exact points' refinement.)
+                    let mut strays: Vec<f64> = Vec::new();
                     let error = match self {
                         Section::Sampled(_, _, t) => {
                             let m = kept.len().max(2) * 2;
@@ -2179,15 +2193,33 @@ impl Section {
                                 })
                                 .fold(0.0, f64::max)
                         }
-                        _ => kept_params
-                            .windows(2)
-                            .map(|w| geom::project_among(&as_curve, c0, c1, Some(&samples), self.point(0.5 * (w[0] + w[1]))).1)
-                            .fold(0.0, f64::max),
+                        _ => {
+                            strays = kept_params.windows(2).map(|w| geom::project_among(&as_curve, c0, c1, Some(&samples), self.point(0.5 * (w[0] + w[1]))).1).collect();
+                            strays.iter().copied().fold(0.0, f64::max)
+                        }
                     };
                     let exact = matches!(self, Section::Sampled(_, _, t) if !geom::freeform(&t.base) && !geom::freeform(&t.other));
                     let close_enough = if exact { error <= 0.5 * on_tol() } else { (n == 48 && error <= 0.5 * on_tol()) || error <= 0.1 * on_tol() };
-                    if error <= 1e-9 * size || n >= 3072 || (traced && close_enough) {
+                    if error <= 1e-9 * size || count >= 3072 || (traced && close_enough) {
                         break curve;
+                    }
+                    if !traced && strays.len() + 1 == kept_params.len() {
+                        let mut next = Vec::with_capacity(2 * kept_params.len());
+                        for (w, &e) in kept_params.windows(2).zip(&strays) {
+                            next.push(w[0]);
+                            if e > 1e-9 * size {
+                                next.push(0.5 * (w[0] + w[1]));
+                            }
+                        }
+                        next.push(t1);
+                        // (No more than doubling would give, and more than this fit's points,
+                        // else the points merged as coinciding stay as few and the refinement
+                        // makes no way: the next fit uniform. All the fits' samples together
+                        // no more than doubling up to its cap would take.)
+                        if next.len() > count + 1 && next.len() <= 2 * count + 1 && spent + next.len() <= 2 * 3072 {
+                            refined = Some(next);
+                            continue;
+                        }
                     }
                     // (Refined only while that converges, the error at least halving with each
                     // doubling, to a few hundred samples: else the best fit stands, the
