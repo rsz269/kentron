@@ -45,7 +45,6 @@ ported_from:
   repo: https://github.com/Open-Cascade-SAS/OCCT
   git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/moddata_2/bug278_1
-expect: not_done
 build:
   - a: {load: {brep: "OCC278a.brep"}}
   - result: {face: {wire: a}}
@@ -59,7 +58,6 @@ ported_from:
   repo: https://github.com/Open-Cascade-SAS/OCCT
   git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/moddata_2/bug278_2
-expect: not_done
 build:
   - a: {load: {brep: "OCC278b.brep"}}
   - result: {face: {wire: a}}
@@ -73,7 +71,6 @@ ported_from:
   repo: https://github.com/Open-Cascade-SAS/OCCT
   git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/moddata_2/bug278_3
-expect: not_done
 faulty: required
 build:
   - a: {load: {brep: "OCC278c.brep"}}

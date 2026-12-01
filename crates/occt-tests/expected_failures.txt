@@ -186,7 +186,6 @@ tests/bugs/modalg_1/buc60532_2
 tests/bugs/modalg_1/buc60555_2
 tests/bugs/modalg_1/buc60555_3
 tests/bugs/modalg_1/buc60585_2
-tests/bugs/modalg_1/buc60635
 tests/bugs/modalg_1/buc60703_1
 tests/bugs/modalg_1/buc60703_2
 tests/bugs/modalg_1/buc60703_3
@@ -630,9 +629,6 @@ tests/bugs/moddata_2/bug25
 tests/bugs/moddata_2/bug258_1
 tests/bugs/moddata_2/bug258_2
 tests/bugs/moddata_2/bug2755
-tests/bugs/moddata_2/bug278_1
-tests/bugs/moddata_2/bug278_2
-tests/bugs/moddata_2/bug278_3
 tests/bugs/moddata_2/bug308
 tests/bugs/moddata_2/bug354_1
 tests/bugs/moddata_2/bug360
