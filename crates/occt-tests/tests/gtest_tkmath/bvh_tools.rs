@@ -321,3 +321,85 @@ fn ray_box_intersection_negative_time() {
     let (_, leave) = ray(&unit(), pt(0.5, 0.5, 0.5), Vector::new(1.0, 0.0, 0.0)).expect("a hit");
     assert!(leave >= 0.0);
 }
+
+// ---- Tests added upstream at OCCT 4dbfdcc ----
+// The projection's region (inner, edge, vertex) and edge indices, the single-precision and
+// the 4D cases have no counterpart; 2D cases are put in the plane z = 0.
+
+#[test]
+fn nearly_collinear_triangle_retains_edge_projection() {
+    // A cone generator from the NIST ctc02 model: the point is on edge 0-2 to within
+    // coordinate rounding.
+    let nodes = [
+        pt(-237.95444513009758, 229.57512022543935, -252.59822976488073),
+        pt(-237.48239400627401, 228.90000000000001, -253.0),
+        pt(-239.21324812696042, 231.37544082661105, -251.52684247122957),
+    ];
+    let q = pt(-238.49393212875307, 230.34668619737005, -252.13906378188733);
+    for first in 0..3 {
+        for direction in [2, 1] {
+            let (second, third) = ((first + direction) % 3, (first + 2 * direction) % 3);
+            let projection = closest_point_on_triangle(q, nodes[first], nodes[second], nodes[third]);
+            assert!((projection - q).length() <= 1e-10, "order {first} {second} {third}: {projection:?}");
+        }
+    }
+}
+
+#[test]
+fn thin_triangle_preserves_interior_projection() {
+    for height in [1e-6, 1e-9, 1e-12] {
+        let projection = closest_point_on_triangle(
+            pt(0.5, height / 2.0, 1.0),
+            pt(0.0, 0.0, 0.0),
+            pt(1.0, 0.0, 0.0),
+            pt(0.5, height, 0.0),
+        );
+        occt_tests::assert_double_eq!(projection.x, 0.5);
+        assert_near!(projection.y, height / 2.0, height * 1e-12);
+        assert_eq!(projection.z, 0.0, "height {height}");
+    }
+}
+
+/// `ProjectionAcceptsIndependentOptionalOutputs`: the projections onto a vertex and an edge.
+#[test]
+fn projection_accepts_independent_optional_outputs() {
+    let (a, b, c) = triangle();
+    assert_eq!(closest_point_on_triangle(pt(-1.0, -1.0, 0.0), a, b, c), a);
+    let edge = closest_point_on_triangle(pt(0.5, -1.0, 0.0), a, b, c);
+    occt_tests::assert_double_eq!(edge.x, 0.5);
+    assert_eq!(edge.y, 0.0);
+}
+
+/// `ThinTriangleFloatAndTwoDimensions`, double-precision part.
+#[test]
+fn thin_triangle_two_dimensions() {
+    let q = pt(0.5, 5e-13, 0.0);
+    let projection = closest_point_on_triangle(q, pt(0.0, 0.0, 0.0), pt(1.0, 0.0, 0.0), pt(0.5, 1e-12, 0.0));
+    occt_tests::assert_double_eq!(projection.x, q.x);
+    occt_tests::assert_double_eq!(projection.y, q.y);
+}
+
+#[test]
+fn thin_triangle_interior_near_edge_keeps_coordinates() {
+    for scale in [1e-8, 1.0, 1e16] {
+        let q = pt(0.5 * scale, 1e-24 * scale, 0.0);
+        let projection = closest_point_on_triangle(
+            q,
+            pt(0.0, 0.0, 0.0),
+            pt(scale, 0.0, 0.0),
+            pt(0.5 * scale, 1e-8 * scale, 0.0),
+        );
+        occt_tests::assert_double_eq!(projection.x, q.x);
+        occt_tests::assert_double_eq!(projection.y, q.y);
+    }
+}
+
+/// `ThinTrianglePlaneProjectionInThreeAndFourDimensions`, 3D part.
+#[test]
+fn thin_triangle_plane_projection_in_three_dimensions() {
+    let q = pt(0.5, 1e-24, 0.0);
+    let projection = closest_point_on_triangle(q, pt(0.0, 0.0, 0.0), pt(1.0, 0.0, 0.0), pt(0.5, 1e-8, 0.0));
+    occt_tests::assert_double_eq!(projection.x, q.x);
+    occt_tests::assert_double_eq!(projection.y, q.y);
+    assert_eq!(projection.z, 0.0);
+}

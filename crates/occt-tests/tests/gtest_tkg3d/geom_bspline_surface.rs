@@ -294,7 +294,7 @@ fn locate() {
 /// `PeriodicTrimUsesInteriorSeamDerivative`. The batch-evaluation (GeomGridEval) parts are
 /// not ported.
 #[test]
-#[ignore = "known gap: a trim of a periodic B-spline surface ending on a knot evaluates its derivatives there from beyond the trim"]
+#[should_panic] // expected to fail: known gap: a trim of a periodic B-spline surface ending on a knot evaluates its derivatives there from beyond the trim
 fn periodic_trim_uses_interior_seam_derivative() {
     for along_u in [true, false] {
         let corners = [p(1.0, 0.0, 0.0), p(0.0, 1.0, 0.0), p(-1.0, 0.0, 0.0), p(0.0, -1.0, 0.0)];

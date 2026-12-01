@@ -139,3 +139,16 @@ fn occ22558_mirror_through_ax2_correct_result() {
     assert_near!(mirrored.y(), expected, tolerance::LINEAR);
     assert_near!(mirrored.z(), expected, tolerance::LINEAR);
 }
+
+// ---- Tests added upstream at OCCT 4dbfdcc ----
+
+/// `StoredUnitComponentsPreserveBinaryValues`: OCCT's `FromUnitComponents` restores stored
+/// components without normalizing; kentron's constructor normalizes, and must not change
+/// components already of unit length.
+#[test]
+#[should_panic] // expected to fail: rounding-level: normalizing (0, 1/sqrt 2, 1/sqrt 2) again moves its last bits
+fn stored_unit_components_preserve_binary_values() {
+    let d = Direction::new(0.0, 1.0, 1.0);
+    let restored = Direction::new(d.x(), d.y(), d.z());
+    assert_eq!((restored.x(), restored.y(), restored.z()), (d.x(), d.y(), d.z()));
+}

@@ -130,7 +130,7 @@ fn assert_close(actual: f64, expected: f64, tolerance: f64, case: &str) {
 }
 
 #[test]
-#[ignore = "rounding-level: OCCT forms the residual in compensated arithmetic, kentron in plain double precision (surface parameters 2^30)"]
+#[should_panic] // expected to fail: rounding-level: OCCT forms the residual in compensated arithmetic, kentron in plain double precision (surface parameters 2^30)
 fn composition_retains_shifted_surface_parameters() {
     let large_origin = 1073741824.0;
     for origin in [0.0, large_origin, -large_origin] {
@@ -258,7 +258,7 @@ fn rational_spline_residual(
 }
 
 #[test]
-#[ignore = "rounding-level: OCCT forms the residual in compensated arithmetic, kentron in plain double precision (1e-18 absolute)"]
+#[should_panic] // expected to fail: rounding-level: OCCT forms the residual in compensated arithmetic, kentron in plain double precision (1e-18 absolute)
 fn rational_spline_residual_at_large_coordinates() {
     for origin in [0.0, 1000.0, -1000.0, 1.0e6] {
         for offset in [0.0, 1.0e-6, -1.0e-6] {
@@ -269,7 +269,7 @@ fn rational_spline_residual_at_large_coordinates() {
 }
 
 #[test]
-#[ignore = "rounding-level: OCCT forms the residual in compensated arithmetic, kentron in plain double precision (surface parameters 1e8 and more)"]
+#[should_panic] // expected to fail: rounding-level: OCCT forms the residual in compensated arithmetic, kentron in plain double precision (surface parameters 1e8 and more)
 fn rational_pcurve_residual_at_large_parameters() {
     for uv_origin in [1.0e8, -1.0e8, 1.0e12] {
         for offset in [0.0, 2f64.powi(-20), -(2f64.powi(-20))] {
@@ -280,7 +280,7 @@ fn rational_pcurve_residual_at_large_parameters() {
 }
 
 #[test]
-#[ignore = "rounding-level: OCCT forms the residual in compensated arithmetic, kentron in plain double precision (coordinates 1e12)"]
+#[should_panic] // expected to fail: rounding-level: OCCT forms the residual in compensated arithmetic, kentron in plain double precision (coordinates 1e12)
 fn spline_residual_preserves_small_endpoint_at_large_coordinate_span() {
     for offset in [1.0e-6, -1.0e-6] {
         let (deviation, expected) = rational_spline_residual(1.0e12, offset, 0.0, false, -1.0e12);
@@ -289,7 +289,7 @@ fn spline_residual_preserves_small_endpoint_at_large_coordinate_span() {
 }
 
 #[test]
-#[ignore = "rounding-level: OCCT forms the residual in compensated arithmetic, kentron in plain double precision (peak within 1e-9 of a 1e-6 residual at coordinates 1000)"]
+#[should_panic] // expected to fail: rounding-level: OCCT forms the residual in compensated arithmetic, kentron in plain double precision (peak within 1e-9 of a 1e-6 residual at coordinates 1000)
 fn spline_residual_finds_interior_maximum() {
     let mut curve_poles =
         vec![p(0.0, 0.0, 1000.0), p(0.5, 0.0, 1000.0 + 2.0e-6), p(1.0, 0.0, 1000.0)];
@@ -379,7 +379,7 @@ fn dense_nonuniform_knots_preserve_narrow_maximum() {
 }
 
 #[test]
-#[ignore = "rounding-level: OCCT forms the residual in compensated arithmetic, kentron in plain double precision (peak within 1e-9 of a 1e-6 residual at coordinates 1e6)"]
+#[should_panic] // expected to fail: rounding-level: OCCT forms the residual in compensated arithmetic, kentron in plain double precision (peak within 1e-9 of a 1e-6 residual at coordinates 1e6)
 fn spline_residual_with_translated_parameters() {
     for uv_origin in [0.0, 1.0e8, -1.0e8] {
         for mixed_term in [0.0, 0.5] {
@@ -423,7 +423,7 @@ fn spline_residual_with_translated_parameters() {
 }
 
 #[test]
-#[ignore = "rounding-level: OCCT forms the residual in compensated arithmetic, kentron in plain double precision (coordinates 1e12)"]
+#[should_panic] // expected to fail: rounding-level: OCCT forms the residual in compensated arithmetic, kentron in plain double precision (coordinates 1e12)
 fn affine_spline_residual_across_knot_spans() {
     for uv_origin in [0.0, 1.0e8, -1.0e8] {
         let knots = [0.0, 1.0, 2.0, 3.0];
@@ -454,7 +454,7 @@ fn affine_spline_residual_across_knot_spans() {
 }
 
 #[test]
-#[ignore = "rounding-level: OCCT forms the residual in compensated arithmetic, kentron in plain double precision (1e-14 relative at coordinates 1000)"]
+#[should_panic] // expected to fail: rounding-level: OCCT forms the residual in compensated arithmetic, kentron in plain double precision (1e-14 relative at coordinates 1000)
 fn spline_maximum_across_degrees_and_parameter_ranges() {
     for mixed_term in [0.0, 0.5] {
         for degree in [3usize, 7, 15, 25] {
@@ -517,7 +517,7 @@ fn spline_maximum_across_degrees_and_parameter_ranges() {
 }
 
 #[test]
-#[ignore = "coordinates of 1e307: kentron's surface evaluation overflows"]
+#[should_panic] // expected to fail: coordinates of 1e307: kentron's surface evaluation overflows
 fn matching_splines_with_large_constant_coordinate() {
     let surface_poles = (0..3)
         .map(|u| (0..3).map(|v| p(1.0e307, 0.5 * u as f64, 0.5 * v as f64)).collect())
@@ -540,7 +540,7 @@ fn matching_splines_with_large_constant_coordinate() {
 }
 
 #[test]
-#[ignore = "rounding-level: OCCT forms the residual in compensated arithmetic, kentron in plain double precision (poles 1e300 against unit coordinates)"]
+#[should_panic] // expected to fail: rounding-level: OCCT forms the residual in compensated arithmetic, kentron in plain double precision (poles 1e300 against unit coordinates)
 fn spline_residual_with_scaled_endpoint_contributions() {
     for (degree, span, pole, tolerance) in
         [(25usize, 1.0e13, 1.0e300, 1.0e-28), (2, 1.0e200, 1.0e308, 1.0e-106)]
@@ -568,7 +568,7 @@ fn spline_residual_with_scaled_endpoint_contributions() {
 }
 
 #[test]
-#[ignore = "rounding-level: OCCT forms the residual in compensated arithmetic, kentron in plain double precision (coordinates 1e12)"]
+#[should_panic] // expected to fail: rounding-level: OCCT forms the residual in compensated arithmetic, kentron in plain double precision (coordinates 1e12)
 fn spline_residual_across_surface_patches() {
     let surface_knots = [0.0, 1.0, 2.0, 3.0];
     let surface_mults = [3, 1, 1, 3];
@@ -637,7 +637,7 @@ fn spline_residual_across_surface_patches() {
 }
 
 #[test]
-#[ignore = "rounding-level: OCCT forms the residual in compensated arithmetic, kentron in plain double precision (coordinates 1e12)"]
+#[should_panic] // expected to fail: rounding-level: OCCT forms the residual in compensated arithmetic, kentron in plain double precision (coordinates 1e12)
 fn rational_surface_residual_across_knot_spans() {
     for inner_knots in [false, true] {
         let pole_count = if inner_knots { 5 } else { 3 };
@@ -728,7 +728,7 @@ fn rational_surface_residual_across_knot_spans() {
 }
 
 #[test]
-#[ignore = "poles of the largest double and evaluation at v = 2^64 with degree 25: kentron's surface evaluation overflows"]
+#[should_panic] // expected to fail: poles of the largest double and evaluation at v = 2^64 with degree 25: kentron's surface evaluation overflows
 fn surface_residual_preserves_end_span_extrapolation() {
     let curve = Curve::BSpline(spline(vec![p(0.0, 0.0, 0.0); 2], &[0.0, 1.0], &[2, 2], 1));
     for v in [0.0, 2.0] {
@@ -837,7 +837,7 @@ fn bezier_maximum_within_trimmed_range() {
 }
 
 #[test]
-#[ignore = "rounding-level: OCCT forms the residual in compensated arithmetic, kentron in plain double precision (one ulp at coordinates 1e12)"]
+#[should_panic] // expected to fail: rounding-level: OCCT forms the residual in compensated arithmetic, kentron in plain double precision (one ulp at coordinates 1e12)
 fn curve_residual_preserves_end_span_continuation() {
     let gap = 0.125;
     let curve_knots = [1.0, 2.0];

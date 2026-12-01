@@ -315,7 +315,7 @@ fn generic_adaptor_preserves_short_native_bspline_domain() {
 }
 
 #[test]
-#[ignore = "known gap: extrema within the absolute parametric tolerance (1e-9) of a domain end are put at the end, and this domain is 1e-12 long"]
+#[should_panic] // expected to fail: known gap: extrema within the absolute parametric tolerance (1e-9) of a domain end are put at the end, and this domain is 1e-12 long
 fn generic_adaptor_preserves_short_native_bspline_domain_tiny() {
     short_native_bspline_domain(&[1.0e-12]);
 }

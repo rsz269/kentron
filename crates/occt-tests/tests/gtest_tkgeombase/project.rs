@@ -68,7 +68,7 @@ fn cone_hyperbola_projection_preserves_parameters() {
 }
 
 #[test]
-#[ignore = "known gap: kentron's fit of the pcurve fails within 5e-5 where the hyperbola reaches 6e5 from the cone's apex"]
+#[should_panic] // expected to fail: known gap: kentron's fit of the pcurve fails within 5e-5 where the hyperbola reaches 6e5 from the cone's apex
 fn cone_hyperbola_projection_preserves_parameters_far() {
     cone_hyperbola_projection(&[9.0]);
 }
