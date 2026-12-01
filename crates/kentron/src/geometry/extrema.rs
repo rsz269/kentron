@@ -867,7 +867,13 @@ where
         if seam && kept.first().is_some_and(|k| k.0 == first) {
             kept.retain(|k| k.0 != last);
         }
+        // The curve's typical speed (its sampled length over the range searched).
+        let length: f64 = samples.windows(2).map(|w| geometry.point_distance(w[0], w[1])).sum();
+        let speed = length / (b - a);
         for (t, kind) in kept {
+            if !geometry.is_foot(t, speed, tolerance) {
+                continue;
+            }
             let curvature = geometry.slope_derivative(t);
             let (is_minimum, is_maximum) = if let Some(minimum) = kind {
                 (minimum, !minimum)
@@ -950,6 +956,23 @@ where
         let (c, d1, d2) = self.curve.d2(t);
         let d1 = C::Point::vector_coords(d1);
         dot(d1, d1) + dot(minus(c.coords(), self.q), C::Point::vector_coords(d2))
+    }
+
+    /// Whether a root of the slope at `t` is the foot of a perpendicular. Where the curve's
+    /// first derivative vanishes (as at an end whose last two poles coincide) the slope is
+    /// zero whatever the point: there the line to the point must be perpendicular (within
+    /// `tolerance`) to the curve's own tangent, the direction of its first derivative that
+    /// does not vanish. `speed` is the curve's typical speed, against which a derivative
+    /// counts as vanishing.
+    fn is_foot(&self, t: f64, speed: f64, tolerance: f64) -> bool {
+        let (c, d1, d2, d3) = self.curve.d3(t);
+        let norm = |d: [f64; 3]| dot(d, d).sqrt();
+        if norm(C::Point::vector_coords(d1)) > 1e-9 * speed {
+            return true;
+        }
+        let Some(d) = [d2, d3].map(C::Point::vector_coords).into_iter().find(|&d| norm(d) > 0.0) else { return true };
+        let r = minus(c.coords(), self.q);
+        dot(r, d).abs() <= tolerance * norm(d)
     }
 
     fn extremum(&self, t: f64, is_minimum: bool, is_maximum: bool) -> PointExtremum<C::Point> {
