@@ -72,6 +72,8 @@ table maps OCCT concepts to kentron ones; it grows as tests are ported. Types al
 | `GeomConvert_ApproxCurve` / `Geom2dConvert_ApproxCurve` | `convert::approximate_curve` / `approximate_curve2` (`CurveApproximationOptions`) |
 | `GeomConvert_CompCurveToBSplineCurve` / `Geom2dConvert_CompCurveToBSplineCurve` | `convert::Concatenation<P>` (`add`, `result`, `clear`) |
 | `GeomProjLib::ProjectOnPlane` | `project::curve_on_plane` |
+| `GeomProjLib::Curve2d` | `project::projected_pcurve` (a B-spline fit within a tolerance; `None` if it cannot be met) |
+| `Geom_BSplineCurve::IsG1`, `Geom2d_BSplineCurve::IsG1` | `BSplineCurve::is_g1` |
 | `ProjLib_Cone`, `ProjLib_Cylinder`, ... | `project::analytic_pcurve` |
 | `ProjLib_ComputeApproxOnPolarSurface`, `ProjLib_ComputeApprox` | `project::pcurve`, `project::pcurve_on_range`, `project::polyline_pcurve_on_range` |
 | `ElSLib::Parameters` | `parameters` on `Plane`, `Cylinder`, `Cone`, `Sphere`, `Torus`, and `Surface::parameters` |
