@@ -637,6 +637,251 @@ struct SampleGrid {
     boxes: Vec<(Point, Point)>,
     /// The block the last scan found the nearest sample in, scanned first.
     last: std::sync::atomic::AtomicUsize,
+    /// The control points bounding the surface over each cell of the grid
+    /// ([`cell_hulls`]), found when first needed.
+    hulls: std::sync::OnceLock<Option<CellHulls>>,
+}
+
+/// For each cell of a B-spline surface's sample grid (row by row along u), the control
+/// points of the surface restricted to the cell, whose convex hull holds the surface there,
+/// and a ball holding them.
+struct CellHulls {
+    /// The poles of the surface with the grid's parameters as knots, row by row along u,
+    /// `columns` in a row.
+    poles: Vec<Point>,
+    columns: usize,
+    /// Each cell's poles: those in rows and columns `rows.0..=rows.1`, `cols.0..=cols.1`;
+    /// its ball's centre and radius.
+    cells: Vec<Cell>,
+}
+
+struct Cell {
+    rows: (usize, usize),
+    cols: (usize, usize),
+    centre: Point,
+    radius: f64,
+}
+
+impl CellHulls {
+    /// The poles of cell `k`.
+    fn points(&self, k: usize) -> impl Iterator<Item = Point> + '_ {
+        let Cell { rows, cols, .. } = self.cells[k];
+        (rows.0..=rows.1).flat_map(move |i| self.poles[i * self.columns + cols.0..=i * self.columns + cols.1].iter().copied())
+    }
+}
+
+impl CellHulls {
+    /// Whether the line through `origin` along unit `d` (`e1`, `e2` unit and across it, the
+    /// three square) may pass within `margin` of the surface over cell `k`: of its ball,
+    /// then of the box of its points seen along the line.
+    fn near_line(&self, k: usize, origin: Point, d: Vector, e1: Vector, e2: Vector, margin: f64) -> bool {
+        let Cell { centre, radius, .. } = self.cells[k];
+        let q = centre - origin;
+        if (q - d * q.dot(d)).length() > radius + margin {
+            return false;
+        }
+        let (mut lo, mut hi) = ([f64::INFINITY; 2], [f64::NEG_INFINITY; 2]);
+        let mut seen: Vec<[f64; 2]> = Vec::new();
+        for p in self.points(k) {
+            let q = p - origin;
+            let (a, b) = (q.dot(e1), q.dot(e2));
+            lo = [lo[0].min(a), lo[1].min(b)];
+            hi = [hi[0].max(a), hi[1].max(b)];
+            seen.push([a, b]);
+        }
+        if !(lo[0] - margin <= 0.0 && hi[0] + margin >= 0.0 && lo[1] - margin <= 0.0 && hi[1] + margin >= 0.0) {
+            return false;
+        }
+        // (Then of their convex hull seen along the line: the line misses it where one of
+        // the hull's sides has the line farther than `margin` outside it.)
+        // (Sides between points as good as one, as rounding leaves the copies of a pole,
+        // point any way: passed over, the hull taken larger.)
+        let shortest = 1e-6 * (hi[0] - lo[0]).max(hi[1] - lo[1]);
+        !convex_hull_2d(&mut seen).windows(2).any(|w| {
+            let (a, b) = (w[0], w[1]);
+            let (ex, ey) = (b[0] - a[0], b[1] - a[1]);
+            let length = ex.hypot(ey);
+            // (Counter-clockwise: the line (the origin) is outside where it lies right of
+            // the side, by more than the margin.)
+            length > shortest && (ex * (0.0 - a[1]) - ey * (0.0 - a[0])) / length < -margin
+        })
+    }
+}
+
+/// The convex hull of `points` (reordered), counter-clockwise, its first point again at
+/// its end (monotone chain); all of them in a line, its ends.
+fn convex_hull_2d(points: &mut [[f64; 2]]) -> Vec<[f64; 2]> {
+    points.sort_by(|a, b| a[0].total_cmp(&b[0]).then(a[1].total_cmp(&b[1])));
+    let cross = |o: [f64; 2], a: [f64; 2], b: [f64; 2]| (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+    let chain = |points: &mut dyn Iterator<Item = [f64; 2]>| {
+        let mut chain: Vec<[f64; 2]> = Vec::new();
+        for p in points {
+            while chain.len() >= 2 && cross(chain[chain.len() - 2], chain[chain.len() - 1], p) <= 0.0 {
+                chain.pop();
+            }
+            chain.push(p);
+        }
+        chain
+    };
+    let mut lower = chain(&mut points.iter().copied());
+    let mut upper = chain(&mut points.iter().rev().copied());
+    lower.pop();
+    upper.pop();
+    lower.extend(upper);
+    if let Some(&first) = lower.first() {
+        lower.push(first);
+    }
+    lower
+}
+
+/// The B-spline (flat knots `flat`, degree `degree`) with `poles` (homogeneous) and the
+/// knots `added` (in order) inserted: its flat knots and poles (knot refinement, inserting
+/// them all in one pass).
+fn refine_knots(flat: &[f64], degree: usize, poles: &[[f64; 4]], added: &[f64]) -> (Vec<f64>, Vec<[f64; 4]>) {
+    if added.is_empty() {
+        return (flat.to_vec(), poles.to_vec());
+    }
+    let p = degree;
+    let n = poles.len() - 1;
+    let m = n + p + 1;
+    let r = added.len() - 1;
+    // The span holding u: flat[k] <= u < flat[k + 1], p <= k <= n.
+    let span = |u: f64| flat[..=n].partition_point(|&t| t <= u).saturating_sub(1).clamp(p, n);
+    let a = span(added[0]);
+    let b = span(added[r]) + 1;
+    let mut q = vec![[0.0; 4]; n + r + 2];
+    let mut knots = vec![0.0; m + r + 2];
+    q[..=a - p].copy_from_slice(&poles[..=a - p]);
+    for j in b - 1..=n {
+        q[j + r + 1] = poles[j];
+    }
+    knots[..=a].copy_from_slice(&flat[..=a]);
+    for j in b + p..=m {
+        knots[j + r + 1] = flat[j];
+    }
+    let mut i = b + p - 1;
+    let mut k = b + p + r;
+    for j in (0..=r).rev() {
+        while added[j] <= flat[i] && i > a {
+            q[k - p - 1] = poles[i - p - 1];
+            knots[k] = flat[i];
+            k -= 1;
+            i -= 1;
+        }
+        q[k - p - 1] = q[k - p];
+        for l in 1..=p {
+            let ind = k - p + l;
+            let alpha = knots[k + l] - added[j];
+            if alpha.abs() == 0.0 {
+                q[ind - 1] = q[ind];
+            } else {
+                let alpha = alpha / (knots[k + l] - flat[i - p + l]);
+                q[ind - 1] = std::array::from_fn(|c| alpha * q[ind - 1][c] + (1.0 - alpha) * q[ind][c]);
+            }
+        }
+        knots[k] = added[j];
+        k -= 1;
+    }
+    (knots, q)
+}
+
+/// [`CellHulls`] of a B-spline surface over its `nu` by `nv` grid of cells: the surface
+/// with the grid's parameters inserted as knots (to the degree), each cell's points those
+/// whose basis functions are not nought over it. `None` for other surfaces, and rational
+/// ones with weights not all positive (whose points need not hold them).
+fn cell_hulls(surface: &Surface, nu: usize, nv: usize) -> Option<CellHulls> {
+    let Surface::BSpline(b) = surface else { return None };
+    if b.weights().is_some_and(|w| w.iter().flatten().any(|&w| !(w > 0.0))) {
+        return None;
+    }
+    let (u0, u1, v0, v1) = surface.bounds();
+    if !(u0 < u1 && v0 < v1) || nu == 0 || nv == 0 {
+        return None;
+    }
+    let mut s = b.clone();
+    s.segment(u0, u1, v0, v1);
+    let at = |lo: f64, hi: f64, i: usize, n: usize| lo + (hi - lo) * i as f64 / n as f64;
+    let (p, q) = (s.u_degree(), s.v_degree());
+    let flat = |knots: &[f64], mults: &[usize]| -> Vec<f64> { knots.iter().zip(mults).flat_map(|(&k, &m)| std::iter::repeat_n(k, m)).collect() };
+    let (fu, fv) = (flat(s.u_knots(), s.u_multiplicities()), flat(s.v_knots(), s.v_multiplicities()));
+    let (np, nq) = (s.u_pole_count(), s.v_pole_count());
+    let poles = s.poles();
+    if fu.len() != np + p + 1 || fv.len() != nq + q + 1 || poles.len() != np || poles.iter().any(|row| row.len() != nq) {
+        return None;
+    }
+    // The grid's parameters, each as knot to the degree (less the times it is a knot).
+    let added = |flat: &[f64], lo: f64, hi: f64, n: usize, degree: usize| -> Vec<f64> {
+        (1..n)
+            .flat_map(|i| {
+                let x = at(lo, hi, i, n);
+                let have = flat.iter().filter(|&&k| k == x).count();
+                std::iter::repeat_n(x, degree.saturating_sub(have))
+            })
+            .collect()
+    };
+    let (xu, xv) = (added(&fu, u0, u1, nu, p), added(&fv, v0, v1, nv, q));
+    // Homogeneous poles, refined along u (each column), then along v (each row).
+    let weight = |i: usize, j: usize| s.weights().map_or(1.0, |w| w[i][j]);
+    let columns: Vec<Vec<[f64; 4]>> = (0..nq)
+        .map(|j| {
+            (0..np)
+                .map(|i| {
+                    let (pt, w) = (poles[i][j], weight(i, j));
+                    [pt.x * w, pt.y * w, pt.z * w, w]
+                })
+                .collect()
+        })
+        .collect();
+    let mut fu2 = fu.clone();
+    let columns: Vec<Vec<[f64; 4]>> = columns
+        .iter()
+        .map(|c| {
+            let (knots, refined) = refine_knots(&fu, p, c, &xu);
+            fu2 = knots;
+            refined
+        })
+        .collect();
+    let np2 = columns[0].len();
+    let mut fv2 = fv.clone();
+    let rows: Vec<Vec<[f64; 4]>> = (0..np2)
+        .map(|i| {
+            let row: Vec<[f64; 4]> = columns.iter().map(|c| c[i]).collect();
+            let (knots, refined) = refine_knots(&fv, q, &row, &xv);
+            fv2 = knots;
+            refined
+        })
+        .collect();
+    let nq2 = rows[0].len();
+    let (fu, fv, np, nq) = (fu2, fv2, np2, nq2);
+    let poles: Vec<Point> = rows.iter().flat_map(|row| row.iter().map(|h| Point::new(h[0] / h[3], h[1] / h[3], h[2] / h[3]))).collect();
+    if fu.len() != np + p + 1 || fv.len() != nq + q + 1 {
+        return None;
+    }
+    // The poles over [a, b]: those of the spans from the one holding a to the one holding
+    // the points just before b.
+    let range = |flat: &[f64], degree: usize, count: usize, a: f64, b: f64| -> (usize, usize) {
+        let first = flat.partition_point(|&k| k <= a).saturating_sub(1).clamp(degree, count - 1);
+        let last = flat.partition_point(|&k| k < b).saturating_sub(1).clamp(degree, count - 1);
+        (first - degree, last.max(first))
+    };
+    let urs: Vec<(usize, usize)> = (0..nu).map(|i| range(&fu, p, np, at(u0, u1, i, nu), at(u0, u1, i + 1, nu))).collect();
+    let vrs: Vec<(usize, usize)> = (0..nv).map(|j| range(&fv, q, nq, at(v0, v1, j, nv), at(v0, v1, j + 1, nv))).collect();
+    let mut hulls = CellHulls { poles, columns: nq, cells: Vec::with_capacity(nu * nv) };
+    for &rows in &urs {
+        for &cols in &vrs {
+            hulls.cells.push(Cell { rows, cols, centre: Point::ORIGIN, radius: 0.0 });
+            let k = hulls.cells.len() - 1;
+            let mut bx = crate::math::BoundingBox::EMPTY;
+            hulls.points(k).for_each(|pt| bx.add_point(pt));
+            let centre = Point::new(0.5 * (bx.min.x + bx.max.x), 0.5 * (bx.min.y + bx.max.y), 0.5 * (bx.min.z + bx.max.z));
+            let radius = hulls.points(k).map(|pt| pt.distance(centre)).fold(0.0, f64::max);
+            if !radius.is_finite() {
+                return None;
+            }
+            (hulls.cells[k].centre, hulls.cells[k].radius) = (centre, radius);
+        }
+    }
+    Some(hulls)
 }
 
 /// The samples in a block of [`SampleGrid::boxes`].
@@ -656,7 +901,7 @@ impl SampleGrid {
                 })
             })
             .collect();
-        SampleGrid { samples, x, y, z, boxes, last: std::sync::atomic::AtomicUsize::new(0) }
+        SampleGrid { samples, x, y, z, boxes, last: std::sync::atomic::AtomicUsize::new(0), hulls: std::sync::OnceLock::new() }
     }
 
     /// [`Self::nearest`] among all the samples, the same one found: the block of the last
@@ -1091,9 +1336,15 @@ fn patch_ray_hits(surface: &Surface, origin: Point, direction: Vector) -> Option
     let (u0, u1, v0, v1) = surface.bounds();
     let starts: Vec<(f64, f64, f64)> = with_samples(surface, |grid| {
         let at = |i: usize, j: usize| grid.samples[i * (nv + 1) + j];
+        // (Where the patch over a cell provably stays away from the ray, by more than a
+        // graze is told at, none of the cell's starts.)
+        let hulls = grid.hulls.get_or_init(|| cell_hulls(surface, nu, nv)).as_ref().filter(|h| h.cells.len() == nu * nv);
         let mut starts = Vec::new();
         for i in 0..nu {
             for j in 0..nv {
+                if hulls.is_some_and(|h| !h.near_line(i * nv + j, origin, d, e1, e2, 100.0 * on_tol())) {
+                    continue;
+                }
                 let corners = [at(i, j), at(i + 1, j), at(i, j + 1), at(i + 1, j + 1)];
                 let (mut lo, mut hi) = ([f64::INFINITY; 2], [f64::NEG_INFINITY; 2]);
                 let mut size = 0.0f64;

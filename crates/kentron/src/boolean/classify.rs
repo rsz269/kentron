@@ -74,6 +74,12 @@ impl Graph {
                 touching |= geom::signed_distance(&face.surface, p).abs() <= on_tol() && face.locate(p, &self.edges, &self.vertices) != Location::Outside;
                 continue;
             }
+            // (Farther than the usual distance, off it either way: its normal, costly on a
+            // free-form face, not needed.)
+            let distance = geom::signed_distance(&face.surface, p).abs();
+            if distance > on_tol() {
+                continue;
+            }
             // (On it within the usual distance where the piece lies along it (faces a little
             // apart taken as one); across it, as a sliver of a face standing on the other,
             // within a few times the tolerances of the faces' edges, at least the linear
@@ -81,7 +87,7 @@ impl Graph {
             let n = face.outward_normal(p);
             let along = outward.dot(n).abs() >= 0.9 * outward.length() * n.length();
             let near = if along { on_tol() } else { (3.0 * face.drift.max(drift).max(geom::TOL)).min(on_tol()) };
-            if geom::signed_distance(&face.surface, p).abs() <= near
+            if distance <= near
                 && face.locate(p, &self.edges, &self.vertices) != Location::Outside
             {
                 return if outward.dot(face.outward_normal(p)) > 0.0 { State::OnSame } else { State::OnOpposite };
