@@ -252,18 +252,42 @@ pub fn curve_on_surface_deviation(
         surface.point(q.x, q.y).distance(curve.point(t))
     };
     let (lo, hi) = (t1.min(t2), t1.max(t2));
-    // Samples, then golden-section refinement around each local maximum.
+    // Samples, then golden-section refinement around each local maximum. The samples
+    // include both curves' knots inside the range, where a narrow deviation (a short span
+    // between close knots) may peak unseen by evenly spaced samples.
     const N: usize = 256;
-    let ts: Vec<f64> = (0..=N).map(|i| lo + (hi - lo) * i as f64 / N as f64).collect();
+    let mut ts: Vec<f64> = (0..=N).map(|i| lo + (hi - lo) * i as f64 / N as f64).collect();
+    let in_range = |breaks: Vec<f64>, period: Option<f64>, ts: &mut Vec<f64>| {
+        for b in breaks {
+            match period.filter(|&p| p > 0.0) {
+                Some(p) => {
+                    let mut t = b + ((lo - b) / p).ceil() * p;
+                    while t < hi {
+                        if t > lo {
+                            ts.push(t);
+                        }
+                        t += p;
+                    }
+                }
+                None if b > lo && b < hi => ts.push(b),
+                None => {}
+            }
+        }
+    };
+    in_range(curve.breaks(), curve.period().filter(|_| curve.is_periodic()), &mut ts);
+    in_range(pcurve.breaks(), pcurve.period().filter(|_| pcurve.is_periodic()), &mut ts);
+    ts.sort_by(f64::total_cmp);
+    ts.dedup();
+    let n = ts.len() - 1;
     let ds: Vec<f64> = ts.iter().map(|&t| distance(t)).collect();
     let mut best = CurveDeviation { max_distance: ds[0], parameter: ts[0] };
-    for i in 0..=N {
+    for i in 0..=n {
         let left = if i > 0 { ds[i - 1] } else { f64::NEG_INFINITY };
-        let right = if i < N { ds[i + 1] } else { f64::NEG_INFINITY };
+        let right = if i < n { ds[i + 1] } else { f64::NEG_INFINITY };
         if ds[i] < left || ds[i] < right {
             continue;
         }
-        let (mut a, mut b) = (ts[i.saturating_sub(1)], ts[(i + 1).min(N)]);
+        let (mut a, mut b) = (ts[i.saturating_sub(1)], ts[(i + 1).min(n)]);
         let g = 0.5 * (5f64.sqrt() - 1.0);
         for _ in 0..60 {
             let (x1, x2) = (b - g * (b - a), a + g * (b - a));
@@ -281,7 +305,7 @@ pub fn curve_on_surface_deviation(
             let (cp, dc) = curve.d1(t);
             (sp - cp).dot(su * dq.x + sv * dq.y - dc)
         };
-        let (mut lo, mut hi) = (ts[i.saturating_sub(1)], ts[(i + 1).min(N)]);
+        let (mut lo, mut hi) = (ts[i.saturating_sub(1)], ts[(i + 1).min(n)]);
         if slope(lo) > 0.0 && slope(hi) < 0.0 {
             for _ in 0..200 {
                 let m = 0.5 * (lo + hi);

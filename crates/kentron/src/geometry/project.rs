@@ -3,7 +3,7 @@
 use crate::math::{AffineTransform, AffineTransformable, Direction, Direction2, Frame, Frame2, Matrix3, Point, Point2, Vector, Vector2};
 use crate::tolerance::ANGULAR;
 
-use super::curve::{Circle, Curve, Ellipse, Hyperbola, Line, Parabola, TrimmedCurve};
+use super::curve::{Circle, Curve, Ellipse, Hyperbola, Line, OffsetCurve, Parabola, TrimmedCurve};
 use super::{ParametricCurve, ParametricSurface};
 use super::curve2::{BSplineCurve2, Circle2, Curve2, Ellipse2, Line2};
 use super::surface::{Cone, Cylinder, Plane, Sphere, Surface, Torus};
@@ -137,6 +137,13 @@ fn project_affine(curve: &Curve, map: &AffineTransform) -> Option<(Curve, (f64, 
         }
         Curve::BSpline(b) => Some((Curve::BSpline(b.affine_transformed(map)), (1.0, 0.0))),
         Curve::Bezier(b) => Some((Curve::Bezier(b.affine_transformed(map)), (1.0, 0.0))),
+        // Projected along its offset direction onto a plane across it, an offset curve is
+        // the offset of its projected basis: the offset vector, across the direction, is
+        // kept, and so is the cross product of the tangent with the direction.
+        Curve::Offset(o) if is_orthogonal_projection_along(map, o.direction()) => {
+            let (basis, reparametrization) = project_affine(o.basis(), map)?;
+            Some((Curve::Offset(OffsetCurve::new(basis, o.offset(), o.direction())), reparametrization))
+        }
         other => {
             let (a, b) = (other.first_parameter(), other.last_parameter());
             if !(a.is_finite() && b.is_finite() && a.abs() < 1e50 && b.abs() < 1e50) {
@@ -149,6 +156,14 @@ fn project_affine(curve: &Curve, map: &AffineTransform) -> Option<(Curve, (f64, 
             Some((Curve::BSpline(bspline.affine_transformed(map)), (1.0, 0.0)))
         }
     }
+}
+
+/// Whether `map` (on vectors) is the orthogonal projection along `d`: `d` is sent to zero
+/// and vectors across it are kept.
+fn is_orthogonal_projection_along(map: &AffineTransform, d: Direction) -> bool {
+    let frame = Frame::from_z(Point::ORIGIN, d);
+    let kept = |e: Direction| (map.transform_vector(Vector::from(e)) - Vector::from(e)).length() <= ANGULAR;
+    map.transform_vector(Vector::from(d)).length() <= ANGULAR && kept(frame.x()) && kept(frame.y())
 }
 
 /// The ellipse (or circle) `o + a cos t + b sin t`, and the parameter change to its

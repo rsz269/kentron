@@ -4,9 +4,10 @@
 
 use std::f64::consts::PI;
 
-use kentron::geometry::curve2::{Circle2, Curve2, Ellipse2, Hyperbola2, Line2, Parabola2};
+use kentron::geometry::curve2::{BSplineCurve2, Circle2, Curve2, Ellipse2, Hyperbola2, Line2, Parabola2, TrimmedCurve2};
+use kentron::geometry::ParametricCurve;
 use kentron::geometry::props::{
-    curvature_extrema2, curvature_features2, curve_point2, inflections2, CurvatureFeatureKind,
+    curvature_extrema2, curvature_features2, curve_point2, inflections2, CurvatureFeature, CurvatureFeatureKind,
 };
 use kentron::math::{Direction2, Frame2};
 use kentron::tolerance::{LINEAR, PARAMETRIC};
@@ -147,4 +148,162 @@ fn parabola_vertex_only() {
     assert_eq!(extrema.len(), 1);
     assert_near(extrema[0].parameter, 0.0, PARAMETRIC);
     assert_eq!(extrema[0].kind, CurvatureFeatureKind::MinRadius);
+}
+
+// ---- GeomLProp_CurAndInf2d, tests added upstream at OCCT 4dbfdcc ----
+
+fn kinds_at(features: &[CurvatureFeature], t: f64) -> Vec<CurvatureFeatureKind> {
+    features.iter().filter(|f| f.parameter == t).map(|f| f.kind).collect()
+}
+
+/// `CurvatureSearchUsesIntervalDerivativeSides`. OCCT searches each knot span with its
+/// internal `GeomLProp_NumericCurInf2d`; here the curve is trimmed to the span.
+#[test]
+fn curvature_search_uses_interval_derivative_sides() {
+    let curve = Curve2::BSpline(BSplineCurve2::new_periodic(
+        vec![p2(0.0, 0.0), p2(1.0, 2.0), p2(2.0, 0.0)],
+        vec![0.0, 1.0, 2.0, 3.0],
+        vec![1; 4],
+        2,
+    ));
+    // Each quadratic span has one curvature maximum, where d1 · d2 is zero.
+    for (i, expected) in [0.5, 1.0 + 7.0 / 13.0, 2.0 + 6.0 / 13.0].into_iter().enumerate() {
+        let span = Curve2::Trimmed(TrimmedCurve2::new(curve.clone(), i as f64, i as f64 + 1.0));
+        let extrema = curvature_extrema2(&span);
+        assert_eq!(extrema.len(), 1, "span {i}: {extrema:?}");
+        assert_near(extrema[0].parameter, expected, PARAMETRIC);
+        assert_eq!(extrema[0].kind, CurvatureFeatureKind::MinRadius);
+    }
+    // The curvature is smallest at the knots, where its derivative jumps.
+    let extrema = curvature_extrema2(&curve);
+    for knot in [1.0, 2.0] {
+        assert_eq!(kinds_at(&extrema, knot), [CurvatureFeatureKind::MaxRadius], "knot {knot}: {extrema:?}");
+    }
+}
+
+#[test]
+fn curvature_maximum_at_c2_knot() {
+    for sign in [-1.0, 1.0] {
+        for origin in [0.0, 0.37, 100.0] {
+            for right_cubic in [1.0, 4.0, 10.0] {
+                let span: f64 = 0.1;
+                let y = [
+                    span * span - span.powi(3),
+                    span * span / 3.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    span * span / 3.0,
+                    span * span - right_cubic * span.powi(3),
+                ];
+                let poles = (0..7).map(|i| p2((i as f64 - 3.0) * span / 3.0, sign * y[i])).collect();
+                let mut bspline = BSplineCurve2::new(
+                    poles,
+                    vec![origin - span, origin, origin + span],
+                    vec![4, 3, 4],
+                    3,
+                );
+                assert!(bspline.remove_knot(1, 1, 1.0e-12));
+                let extrema = curvature_extrema2(&Curve2::BSpline(bspline));
+                let at_knot: Vec<_> =
+                    extrema.iter().filter(|f| (f.parameter - origin).abs() <= PARAMETRIC).collect();
+                let case = format!("sign {sign} origin {origin} right cubic {right_cubic}: {extrema:?}");
+                assert_eq!(at_knot.len(), 1, "{case}");
+                assert_eq!(at_knot[0].parameter, origin, "{case}");
+                assert_eq!(at_knot[0].kind, CurvatureFeatureKind::MinRadius, "{case}");
+            }
+        }
+    }
+}
+
+#[test]
+fn inflections_with_affine_parameters() {
+    for scale in [1.0, 1000.0] {
+        let poles = vec![
+            p2(-scale, 0.0),
+            p2(-2.0 * scale / 3.0, scale / 3.0),
+            p2(0.0, -scale / 3.0),
+            p2(2.0 * scale / 3.0, scale / 3.0),
+            p2(scale, 0.0),
+        ];
+        for origin in [0.0, 2000000.0] {
+            for span in [1.0, 200.0] {
+                let mut curve = Curve2::BSpline(BSplineCurve2::new(
+                    poles.clone(),
+                    vec![origin - span, origin, origin + span],
+                    vec![4, 1, 4],
+                    3,
+                ));
+                for reversed in [false, true] {
+                    if reversed {
+                        curve.reverse();
+                    }
+                    let inflections = inflections2(&curve);
+                    let case = format!("scale {scale} origin {origin} span {span} reversed {reversed}: {inflections:?}");
+                    assert_eq!(inflections.len(), 2, "{case}");
+                    assert!(((inflections[0] - origin) / span + 1.0 / 3.0).abs() <= LINEAR, "{case}");
+                    assert!(((inflections[1] - origin) / span - 1.0 / 3.0).abs() <= LINEAR, "{case}");
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn concavity_changes_between_circular_arcs() {
+    let poles = vec![
+        p2(0.0, 0.0),
+        p2(1.0, 0.0),
+        p2(1.0, 1.0),
+        p2(1.0, 2.0),
+        p2(0.0, 2.0),
+        p2(-1.0, 2.0),
+        p2(-1.0, 3.0),
+        p2(-1.0, 4.0),
+        p2(0.0, 4.0),
+        p2(1.0, 4.0),
+        p2(1.0, 5.0),
+        p2(1.0, 6.0),
+        p2(0.0, 6.0),
+    ];
+    let weights = (0..13).map(|i| if i % 2 == 1 { 0.5f64.sqrt() } else { 1.0 }).collect::<Vec<_>>();
+    let mut mults = vec![2; 7];
+    mults[0] = 3;
+    mults[6] = 3;
+    for origin in [0.0, 2000000.0] {
+        for span in [1.0, 200.0] {
+            let knots: Vec<f64> = (0..7).map(|i| origin + span * i as f64).collect();
+            for reversed in [false, true] {
+                let mut curve = Curve2::BSpline(
+                    BSplineCurve2::new(poles.clone(), knots.clone(), mults.clone(), 2).with_weights(weights.clone()),
+                );
+                if reversed {
+                    curve.reverse();
+                }
+                let inflections = inflections2(&curve);
+                let case = format!("origin {origin} span {span} reversed {reversed}");
+                assert_eq!(inflections, [origin + 2.0 * span, origin + 4.0 * span], "{case}");
+            }
+        }
+    }
+}
+
+#[test]
+fn smooth_inflections_surround_concavity_jump() {
+    // Two cubic S curves meeting with the same tangent and opposite signed curvature.
+    let curve = Curve2::BSpline(BSplineCurve2::new(
+        vec![p2(0.0, 0.0), p2(1.0, 1.0), p2(2.0, -1.0), p2(3.0, 0.0), p2(4.0, 1.0), p2(5.0, -1.0), p2(6.0, 0.0)],
+        vec![0.0, 0.5, 1.0],
+        vec![4, 3, 4],
+        3,
+    ));
+    let inflections = inflections2(&curve);
+    assert_eq!(inflections.len(), 3, "{inflections:?}");
+    assert_near(inflections[0], 0.25, PARAMETRIC);
+    assert_eq!(inflections[1], 0.5);
+    assert_near(inflections[2], 0.75, PARAMETRIC);
+    let features = curvature_features2(&curve);
+    for t in &inflections {
+        assert!(kinds_at(&features, *t).contains(&CurvatureFeatureKind::Inflection));
+    }
 }

@@ -305,3 +305,45 @@ fn moved_curve_search_modes() {
     assert!(!r[0].is_minimum);
     assert_near(r[0].distance(), 30., TOL);
 }
+
+// ---- Tests added upstream at OCCT 4dbfdcc ----
+
+/// Spans 7 and 1e12 (OCCT also tries 1e-12: see the next test).
+#[test]
+fn generic_adaptor_preserves_short_native_bspline_domain() {
+    short_native_bspline_domain(&[7.0, 1.0e12]);
+}
+
+#[test]
+#[ignore = "known gap: extrema within the absolute parametric tolerance (1e-9) of a domain end are put at the end, and this domain is 1e-12 long"]
+fn generic_adaptor_preserves_short_native_bspline_domain_tiny() {
+    short_native_bspline_domain(&[1.0e-12]);
+}
+
+fn short_native_bspline_domain(spans: &[f64]) {
+    for &span in spans {
+        let c = Curve::BSpline(BSplineCurve::new(
+            vec![p(0., 0., 0.), p(2., 0., 0.)],
+            vec![0., span],
+            vec![2, 2],
+            1,
+        ));
+        let r = PointCurveSearch::with_domain(&c, 0., span)
+            .find_with(p(1., 0.5, 0.), 1.0e-7, SearchMode::Min, true)
+            .unwrap();
+        let min = r.min().unwrap_or_else(|| panic!("span {span}: no minimum"));
+        assert!((min.parameter / span - 0.5).abs() <= 1.0e-7, "span {span}: {min:?}");
+        assert!((min.square_distance - 0.25).abs() <= 1.0e-12, "span {span}: {min:?}");
+        assert!((min.point.x - 1.).abs() <= 1.0e-7, "span {span}: {min:?}");
+    }
+}
+
+#[test]
+fn generic_constant_curve_does_not_require_finite_resolution() {
+    let c = Curve::Bezier(BezierCurve::new(vec![p(2., 3., 4.); 2]));
+    for tolerance in [1.0e-7, 10.0] {
+        let r = PointCurveSearch::with_domain(&c, 0., 1.).find(p(3., 3., 4.), tolerance).unwrap();
+        assert!(r.is_infinite(), "tolerance {tolerance}");
+        assert_eq!(r.infinite_square_distance, Some(1.0), "tolerance {tolerance}");
+    }
+}

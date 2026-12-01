@@ -5,10 +5,11 @@ use std::f64::consts::PI;
 use kentron::geometry::curve::{BSplineCurve, Circle, Curve, Line, TrimmedCurve};
 use kentron::geometry::measure;
 use kentron::geometry::sample::quasi_uniform_deflection;
-use kentron::math::{Direction, Frame};
+use kentron::geometry::curve2::{Curve2, Line2};
+use kentron::math::{Direction, Direction2, Frame};
 use kentron::tolerance::LINEAR;
 
-use crate::{assert_near, p};
+use crate::{assert_near, p, p2};
 
 fn x_line() -> Curve {
     Curve::Line(Line::new(p(0.0, 0.0, 0.0), Direction::X))
@@ -86,4 +87,17 @@ fn quasi_uniform_deflection_stable_point_counts() {
         assert_eq!(sampling.points.len(), expected, "deflection {deflection}");
         assert!(sampling.deflection <= deflection, "deflection {deflection}");
     }
+}
+
+// Tests added upstream at OCCT 4dbfdcc. Not ported: `TransformedLine_UsesNativeParameterSpeed`
+// and `TransformedLine_LargeNativeSpeedHasFiniteLength` (OCCT's transformed-curve adaptor keeps
+// the untransformed parameter; a transformed kentron line is reparametrized), and the
+// `GCPnts_UniformAbscissa` parts (no counterpart in kentron).
+
+/// `Line2d_NativeUnitSpeedIsPreserved`.
+#[test]
+fn line2d_native_unit_speed_is_preserved() {
+    let line = Curve2::Line(Line2::new(p2(2.0, 3.0), Direction2::new(1.0, 2.0)));
+    assert_near(measure::length_between2(&line, 3.0, 7.0), 4.0, 1.0e-10);
+    assert_near(measure::parameter_at_length2(&line, 3.0, 1.0), 4.0, 1.0e-10);
 }

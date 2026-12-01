@@ -22,20 +22,43 @@ fn roots(curve: &Curve2, f: &dyn Fn(f64) -> f64) -> Vec<(f64, f64)> {
     // A periodic curve is sampled half a step off, so that roots at its origin fall
     // between samples.
     let shift = if period.is_some() { -0.5 * h } else { 0.0 };
-    let ts: Vec<f64> = (0..=N).map(|i| a + shift + h * i as f64).collect();
+    let (lo, hi) = (a + shift, b + shift);
+    let mut ts: Vec<f64> = (0..=N).map(|i| lo + h * i as f64).collect();
+    // The knots are sampled too: `f` (from derivatives) may jump there, changing sign at
+    // the knot itself, where a root is then reported exactly.
+    let mut knots: Vec<f64> = Vec::new();
+    for k in curve.breaks() {
+        match period.filter(|&p| p > 0.0) {
+            Some(p) => {
+                let mut t = k + ((lo - k) / p).ceil() * p;
+                while t < hi {
+                    if t > lo {
+                        knots.push(t);
+                    }
+                    t += p;
+                }
+            }
+            None if k > lo && k < hi => knots.push(k),
+            None => {}
+        }
+    }
+    ts.extend(&knots);
+    ts.sort_by(f64::total_cmp);
+    ts.dedup();
+    let n = ts.len() - 1;
     let fs: Vec<f64> = ts.iter().map(|&t| f(t)).collect();
     let scale = fs.iter().fold(0.0f64, |m, v| m.max(v.abs()));
     if !(scale > 1e-12) {
         return Vec::new();
     }
     let mut out: Vec<(f64, f64)> = Vec::new();
-    for i in 0..=N {
+    for i in 0..=n {
         // A root right at a sample (where the sign changes across it).
-        if fs[i] == 0.0 && i > 0 && i < N && fs[i - 1] * fs[i + 1] < 0.0 {
+        if fs[i] == 0.0 && i > 0 && i < n && fs[i - 1] * fs[i + 1] < 0.0 {
             out.push((ts[i], h));
             continue;
         }
-        if i == N {
+        if i == n {
             break;
         }
         let (f0, f1) = (fs[i], fs[i + 1]);
@@ -56,7 +79,15 @@ fn roots(curve: &Curve2, f: &dyn Fn(f64) -> f64) -> Vec<(f64, f64)> {
                 t = m;
             }
         }
-        let mut root = 0.5 * (s + t);
+        // Converged onto an end of a curve that is not periodic: `f` there is evaluated
+        // beyond a knot at the end (a trimmed B-spline's), on the side the curve does not
+        // run, and its sign change is no root.
+        let near = |x: f64, e: f64| (x - e).abs() <= 4.0 * f64::EPSILON * e.abs().max(1.0);
+        if period.is_none() && ((s == a && near(t, a)) || (t == b && near(s, b))) {
+            continue;
+        }
+        // Converged onto a knot: the sign changes there.
+        let mut root = knots.iter().copied().find(|&k| s <= k && k <= t).unwrap_or(0.5 * (s + t));
         if let Some(p) = period {
             root = a + (root - a).rem_euclid(p);
             if (root - (a + p)).abs() <= 1e-12 * p {
