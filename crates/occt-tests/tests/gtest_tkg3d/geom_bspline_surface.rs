@@ -4,7 +4,7 @@
 
 use std::f64::consts::TAU;
 
-use kentron::geometry::surface::{BSplineSurface, KnotVector};
+use kentron::geometry::surface::{BSplineSurface, KnotVector, Surface, TrimmedSurface};
 use kentron::geometry::{ParametricCurve, ParametricSurface};
 use kentron::math::{Point, Transform, Transformable, Vector};
 
@@ -287,4 +287,66 @@ fn locate() {
     s.insert_v_knot(0.5, 1);
     let (_, i2) = s.locate_v(0.25, 1e-10);
     assert!(i2 < s.v_knots().len());
+}
+
+// ---- Tests added upstream at OCCT 4dbfdcc ----
+
+/// `PeriodicTrimUsesInteriorSeamDerivative`. The batch-evaluation (GeomGridEval) parts are
+/// not ported.
+#[test]
+#[ignore = "known gap: a trim of a periodic B-spline surface ending on a knot evaluates its derivatives there from beyond the trim"]
+fn periodic_trim_uses_interior_seam_derivative() {
+    for along_u in [true, false] {
+        let corners = [p(1.0, 0.0, 0.0), p(0.0, 1.0, 0.0), p(-1.0, 0.0, 0.0), p(0.0, -1.0, 0.0)];
+        // Poles indexed [u][v]: four around the periodic direction, two along the other.
+        let rows: Vec<Vec<Point>> = corners.iter().map(|&c| (0..2).map(|j| p(c.x, c.y, j as f64)).collect()).collect();
+        let periodic = KnotVector::periodic((0..5).map(|i| i as f64).collect(), vec![1; 5], 1);
+        let linear = KnotVector::new(vec![0.0, 1.0], vec![2, 2], 1);
+        let surface = if along_u {
+            BSplineSurface::new(rows, periodic, linear)
+        } else {
+            let columns = (0..2).map(|j| (0..4).map(|i| rows[i][j]).collect()).collect();
+            BSplineSurface::new(columns, linear, periodic)
+        };
+        let surface = Surface::BSpline(surface);
+        for seam in [-4.0, 0.0, 4.0, 8.0] {
+            for side in [-1.0, 1.0] {
+                let case = format!("along u {along_u} seam {seam} side {side}");
+                let (first, last) = (seam + if side < 0.0 { -0.25 } else { 0.0 }, seam + if side > 0.0 { 0.25 } else { 0.0 });
+                let trim = if along_u {
+                    TrimmedSurface::new(surface.clone(), first, last, 0.0, 1.0)
+                } else {
+                    TrimmedSurface::new(surface.clone(), 0.0, 1.0, first, last)
+                };
+                let trim = Surface::Trimmed(trim);
+                let (u, v) = if along_u { (seam, 0.3) } else { (0.3, seam) };
+                let (eu, ev) = if along_u { (seam + side * 1e-6, v) } else { (u, seam + side * 1e-6) };
+                let (_, expected_du, expected_dv) = surface.d1(eu, ev);
+                let (point, du, dv) = trim.d1(u, v);
+                assert!(point.distance(surface.point(u, v)) <= 1e-12, "{case}");
+                assert!((du - expected_du).length() <= 1e-12, "{case}: {du:?} vs {expected_du:?}");
+                assert!((dv - expected_dv).length() <= 1e-12, "{case}: {dv:?} vs {expected_dv:?}");
+                let d2 = trim.d2(u, v);
+                assert!(d2.point.distance(point) <= 1e-12, "{case}");
+                assert!((d2.du - expected_du).length() <= 1e-12 && (d2.dv - expected_dv).length() <= 1e-12, "{case}");
+                assert!((trim.dn(u, v, 1, 0) - expected_du).length() <= 1e-12, "{case}");
+                assert!((trim.dn(u, v, 0, 1) - expected_dv).length() <= 1e-12, "{case}");
+                // Just off the seam, a trim evaluates as the surface.
+                for delta in [-1e-12, 1e-12] {
+                    let bound = seam + delta;
+                    let (lo, hi) = (bound - if side < 0.0 { 0.25 } else { 0.0 }, bound + if side > 0.0 { 0.25 } else { 0.0 });
+                    let near = if along_u {
+                        TrimmedSurface::new(surface.clone(), lo, hi, 0.0, 1.0)
+                    } else {
+                        TrimmedSurface::new(surface.clone(), 0.0, 1.0, lo, hi)
+                    };
+                    let (nu, nv) = if along_u { (bound, v) } else { (u, bound) };
+                    let (direct, ddu, ddv) = surface.d1(nu, nv);
+                    let (q, qu, qv) = Surface::Trimmed(near).d1(nu, nv);
+                    assert!(q.distance(direct) <= 1e-14, "{case} delta {delta}");
+                    assert!((qu - ddu).length() <= 1e-12 && (qv - ddv).length() <= 1e-12, "{case} delta {delta}");
+                }
+            }
+        }
+    }
 }

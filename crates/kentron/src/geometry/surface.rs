@@ -1185,7 +1185,10 @@ impl OffsetSurface {
         let usable = |r: f64| (r.abs() > crate::tolerance::LINEAR).then_some(r);
         Some(match basis {
             Surface::Plane(plane) => {
-                let shift = Vector::from(plane.normal()) * d;
+                // Along ∂u × ∂v = x × y (opposite to the frame's z for a left-handed frame,
+                // as after reversing one parameter).
+                let f = plane.frame();
+                let shift = Vector::from(f.x()).cross(Vector::from(f.y())) * d;
                 Surface::Plane(Plane::from_frame(plane.frame().transformed(&Transform::translation(shift))))
             }
             Surface::Cylinder(c) => {

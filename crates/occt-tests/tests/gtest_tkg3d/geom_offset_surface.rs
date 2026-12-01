@@ -174,3 +174,30 @@ fn dn_cylinder() {
         }
     }
 }
+
+// ---- Tests added upstream at OCCT 4dbfdcc ----
+
+#[test]
+fn plane_offset_uses_original_directed_uv_normal() {
+    for u_reversed in [false, true] {
+        for v_reversed in [false, true] {
+            for distance in [-0.25, 0.25] {
+                let mut plane = Surface::Plane(Plane::new(p(1.0, 2.0, 3.0), Direction::new(1.0, 2.0, 3.0)));
+                if u_reversed {
+                    plane.u_reverse();
+                }
+                if v_reversed {
+                    plane.v_reverse();
+                }
+                let (point, du, dv) = plane.d1(0.375, -0.625);
+                let normal = du.cross(dv).normalized();
+                let expected = point + normal * distance;
+                let offset = OffsetSurface::new(plane.clone(), distance);
+                let case = format!("u reversed {u_reversed} v reversed {v_reversed} distance {distance}");
+                let equivalent = offset.equivalent_surface().expect("no equivalent surface");
+                assert!(equivalent.point(0.375, -0.625).distance(expected) <= 1e-12, "{case}");
+                assert!(Surface::Offset(offset).point(0.375, -0.625).distance(expected) <= 1e-12, "{case}");
+            }
+        }
+    }
+}

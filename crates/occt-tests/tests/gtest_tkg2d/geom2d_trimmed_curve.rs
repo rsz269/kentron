@@ -101,3 +101,15 @@ fn degenerate_curves_can_be_trimmed() {
     let t = TrimmedCurve2::new(point_circle, 0.0, PI);
     assert_point2_near(t.point(1.0), p2(0.0, 0.0), TOL);
 }
+
+// ---- Tests added upstream at OCCT 4dbfdcc ----
+
+/// `CopyPreservesAuthoredPeriodicRange`: a clone keeps a range before the circle's origin.
+#[test]
+fn copy_preserves_authored_periodic_range() {
+    let trim = TrimmedCurve2::new(circle(), -1.2, -0.2);
+    let copy = trim.clone();
+    assert_eq!(copy.first_parameter(), -1.2);
+    assert_eq!(copy.last_parameter(), -0.2);
+    assert!(copy.point(-0.7).distance(trim.point(-0.7)) <= 1e-12);
+}

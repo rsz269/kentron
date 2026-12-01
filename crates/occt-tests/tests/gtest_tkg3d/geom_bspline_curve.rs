@@ -6,6 +6,7 @@
 use kentron::geometry::curve::BSplineCurve;
 use kentron::geometry::{Continuity, KnotDistribution, ParametricCurve};
 use kentron::math::{Point, Transform, Transformable, Vector};
+use kentron::tolerance::ANGULAR;
 
 use crate::{assert_point_near, p};
 
@@ -216,4 +217,111 @@ fn is_equal() {
 fn closed_curve() {
     let c = BSplineCurve::new(vec![p(0.0, 0.0, 0.0), p(1.0, 1.0, 0.0), p(2.0, 0.0, 0.0), p(0.0, 0.0, 0.0)], vec![0.0, 1.0], vec![4, 4], 3);
     assert!(c.is_closed());
+}
+
+// ---- Tests added upstream at OCCT 4dbfdcc ----
+
+/// The point of a (rational) B-spline at `t` by the Cox–de Boor recursion over its flat
+/// knots, spans half-open on the right (the last one closed): an evaluation independent of
+/// kentron's.
+fn cox_de_boor_point(c: &BSplineCurve, t: f64) -> Point {
+    let flat = c.flat_knots();
+    let p = c.degree();
+    let n = c.poles().len();
+    let last_span = (0..flat.len() - 1).rev().find(|&i| flat[i] < flat[i + 1]).unwrap();
+    let basis = |i: usize| -> f64 {
+        // N_{i,0}, raised to degree p.
+        let mut values: Vec<f64> = (0..=p)
+            .map(|j| {
+                let k = i + j;
+                let inside = flat[k] <= t && t < flat[k + 1];
+                if inside || (k == last_span && t == flat[k + 1]) { 1.0 } else { 0.0 }
+            })
+            .collect();
+        for d in 1..=p {
+            for j in 0..=p - d {
+                let k = i + j;
+                let left = if flat[k + d] > flat[k] { (t - flat[k]) / (flat[k + d] - flat[k]) * values[j] } else { 0.0 };
+                let right = if flat[k + d + 1] > flat[k + 1] {
+                    (flat[k + d + 1] - t) / (flat[k + d + 1] - flat[k + 1]) * values[j + 1]
+                } else {
+                    0.0
+                };
+                values[j] = left + right;
+            }
+        }
+        values[0]
+    };
+    let (mut sum, mut weight) = (Vector::new(0.0, 0.0, 0.0), 0.0);
+    for i in 0..n {
+        let b = basis(i) * c.weight(i);
+        sum = sum + (c.pole(i) - Point::ORIGIN) * b;
+        weight += b;
+    }
+    Point::ORIGIN + sum * (1.0 / weight)
+}
+
+/// `FlatKnotsMatchCompressedKnots`: OCCT compares its evaluation over flat knots with the
+/// one over knots and multiplicities (both internal); here the point is compared with an
+/// independent Cox–de Boor evaluation, and the derivatives of every entry point with one
+/// another, at and next to the knots.
+#[test]
+fn flat_knots_match_compressed_knots() {
+    let poles: Vec<Point> = (0..10).map(|i| {
+        let x = i as f64;
+        p(x, x.sin(), 0.25 * x * x)
+    }).collect();
+    let weights: Vec<f64> = (1..=10).map(|i| 1.0 + 0.1 * (i % 3) as f64).collect();
+    let c = BSplineCurve::new(poles, vec![0.0, 0.2, 0.5, 0.75, 1.0], vec![4, 1, 2, 3, 4], 3).with_weights(weights);
+    let parameters = [
+        0.0, 0.1, 0.2f64.next_down(), 0.2, 0.2f64.next_up(), 0.5f64.next_down(), 0.5, 0.75f64.next_down(), 0.75, 0.9, 1.0,
+    ];
+    for t in parameters {
+        let reference = cox_de_boor_point(&c, t);
+        let (point, d1, d2, d3) = c.d3(t);
+        assert_point_near(c.point(t), reference, 1e-12);
+        assert_point_near(point, reference, 1e-12);
+        let (p1, e1) = c.d1(t);
+        let (p2, f1, f2) = c.d2(t);
+        assert_point_near(p1, reference, 1e-12);
+        assert_point_near(p2, reference, 1e-12);
+        for (a, b) in [(e1, d1), (f1, d1), (f2, d2), (c.dn(t, 1), d1), (c.dn(t, 2), d2), (c.dn(t, 3), d3)] {
+            assert!((a - b).length() <= 1e-12, "t = {t}: {a:?} vs {b:?}");
+        }
+    }
+}
+
+/// The part added to `PeriodicCurve`: OCCT compares with its other evaluation path; here
+/// the point and derivatives are compared with those a period away, inside the knot range.
+#[test]
+fn periodic_curve_evaluates_outside_its_knot_range() {
+    let c = pentagon();
+    for t in [-0.1f64, 0.0, 0.2, 0.5, 1.0, 1.1] {
+        let inside = t - t.div_euclid(1.0);
+        let (q, d1, d2, d3) = c.d3(t);
+        let (r, e1, e2, e3) = c.d3(inside);
+        assert_point_near(q, r, 1e-12);
+        // (The cubic's third derivative jumps at the knots, 0.0, 0.2 and 1.0 among these.)
+        let at_knot = [0.0, 0.2, 1.0].contains(&t);
+        for (a, b) in [(d1, e1), (d2, e2)].into_iter().chain((!at_knot).then_some((d3, e3))) {
+            assert!((a - b).length() <= 1e-12 * b.length().max(1.0), "t = {t}: {a:?} vs {b:?}");
+        }
+    }
+}
+
+#[test]
+fn is_g1_translated_periodic_intervals_and_seam() {
+    let square = BSplineCurve::new_periodic(
+        vec![p(0.0, 0.0, 0.0), p(4.0, 0.0, 0.0), p(4.0, 4.0, 0.0), p(0.0, 4.0, 0.0)],
+        (0..5).map(|i| i as f64).collect(),
+        vec![1; 5],
+        1,
+    );
+    for shift in [-8.0, 0.0, 4.0, 12.0] {
+        assert!(square.is_g1(shift + 0.25, shift + 0.75, ANGULAR), "shift {shift}");
+        assert!(!square.is_g1(shift + 0.25, shift + 1.75, ANGULAR), "shift {shift}");
+        assert!(!square.is_g1(shift + 3.75, shift + 4.25, ANGULAR), "shift {shift}");
+        assert!(!square.is_g1(shift, shift, ANGULAR), "shift {shift}");
+        assert!(!square.is_g1(shift + 0.25, shift + 8.25, ANGULAR), "shift {shift}");
+    }
 }

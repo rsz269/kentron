@@ -6,7 +6,7 @@
 //! `PointRejectsZeroIndex`, `Init_NullHandle_RaisesException` (no 1-based index or null
 //! curves).
 
-use kentron::geometry::curve2::{BSplineCurve2, Circle2, Curve2, Ellipse2, Line2, TrimmedCurve2};
+use kentron::geometry::curve2::{BSplineCurve2, BezierCurve2, Circle2, Curve2, Ellipse2, Line2, TrimmedCurve2};
 use kentron::geometry::{extrema, intersect, ParametricCurve};
 use kentron::math::{Direction2, Frame2};
 use kentron::tolerance;
@@ -104,4 +104,57 @@ fn tangent_circles_touch() {
     // Sorted by distance: the touching pair comes first.
     assert!(isolated[0].distance <= tolerance::PARAMETRIC);
     assert_point2_near(isolated[0].p1, isolated[0].p2, tolerance::PARAMETRIC);
+}
+
+// ---- Tests added upstream at OCCT 4dbfdcc ----
+
+/// `TangentRationalEndpointHasOneConnectedZone`: two rational cubics tangent at their common
+/// end. Kentron reports points only (no segments), each checked on both curves.
+#[test]
+fn tangent_rational_endpoint_has_one_connected_zone() {
+    let rational = |poles: Vec<kentron::math::Point2>, w: f64| {
+        BSplineCurve2::new(poles, vec![0.0, 1.0], vec![4, 4], 3).with_weights(vec![1.0, w, w, 1.0])
+    };
+    let mut c1 = Curve2::BSpline(rational(
+        vec![p2(-29.0, 0.0), p2(-29.0, 36.62477607), p2(6.91354767, 43.8074856), p2(21.0, 10.0)],
+        0.46407742343,
+    ));
+    let mut c2 = Curve2::BSpline(rational(
+        vec![p2(27.22131518, 10.0), p2(12.63802245, 49.69764077), p2(-29.0, 42.29154892), p2(-29.0, 0.0)],
+        0.45007993394,
+    ));
+    for reversed in [false, true] {
+        if reversed {
+            c1.reverse();
+            c2.reverse();
+        }
+        for swapped in [false, true] {
+            let (a, b) = if swapped { (&c2, &c1) } else { (&c1, &c2) };
+            let tolerance = 1.0e-10;
+            let points = intersect::curves2(a, b, tolerance);
+            let case = format!("reversed {reversed} swapped {swapped}: {points:?}");
+            assert!(!points.is_empty(), "{case}");
+            for x in &points {
+                assert!(a.point(x.t1).distance(b.point(x.t2)) <= tolerance, "{case}");
+            }
+        }
+    }
+}
+
+/// `StationaryEndpointUsesSecondDerivative`: a quadratic whose first derivative nearly
+/// vanishes at its start, crossing a line there. Kentron reports no transitions; the point
+/// and its place at the curve's start (its end when reversed) are checked.
+#[test]
+fn stationary_endpoint_uses_second_derivative() {
+    for reversed in [false, true] {
+        let mut curve = Curve2::Bezier(BezierCurve2::new(vec![p2(0.0, 0.0), p2(-f64::EPSILON, f64::EPSILON), p2(1.0, 0.0)]));
+        if reversed {
+            curve.reverse();
+        }
+        let line = Curve2::Bezier(BezierCurve2::new(vec![p2(-1.0, -1.0), p2(1.0, 1.0)]));
+        let points = intersect::curves2(&curve, &line, tolerance::LINEAR);
+        assert_eq!(points.len(), 1, "reversed {reversed}: {points:?}");
+        assert!(points[0].point.distance(p2(0.0, 0.0)) <= tolerance::LINEAR);
+        assert_eq!(points[0].t1, if reversed { 1.0 } else { 0.0 }, "reversed {reversed}");
+    }
 }

@@ -161,3 +161,34 @@ fn degree_limit() {
     assert!(BezierCurve::try_new(poles(29)).is_none());
     occt_tests::assert_panics!(BezierCurve::new(poles(29)));
 }
+
+// ---- Tests added upstream at OCCT 4dbfdcc ----
+
+#[test]
+fn insert_pole_after_grows_to_the_constructor_limit() {
+    // MAX_DEGREE bounds the degree: MAX_DEGREE + 1 poles are legal, as for a new curve.
+    let max_poles = BezierCurve::<Point>::MAX_DEGREE + 1;
+    let all: Vec<Point> = (1..=max_poles).map(|i| p(i as f64, 0.0, 0.0)).collect();
+    assert!(BezierCurve::try_new(all.clone()).is_some());
+    let mut c = BezierCurve::new(all[..max_poles - 1].to_vec());
+    c.insert_pole_after(max_poles - 2, all[max_poles - 1]);
+    assert_eq!(c.poles().len(), max_poles);
+    assert_eq!(c.degree(), BezierCurve::<Point>::MAX_DEGREE);
+    assert!((c.end_point().x - max_poles as f64).abs() <= 1e-7);
+    occt_tests::assert_panics!(c.insert_pole_after(max_poles - 1, all[max_poles - 1]));
+}
+
+/// `WeightArrayBounds` (OCCT's arrays with independent lower bounds have no counterpart; the
+/// rationality and the evaluation are checked).
+#[test]
+fn weight_array_bounds() {
+    let poles = vec![p(0.0, 0.0, 0.0), p(1.0, 1.0, 0.0), p(2.0, 0.0, 0.0)];
+    let c = BezierCurve::rational(poles.clone(), vec![1.0, 1.0, 2.0]);
+    assert!(c.is_rational());
+    assert_eq!(c.weight(2), 2.0);
+    assert_point_near(c.point(0.5), p(1.2, 0.4, 0.0), 1e-14);
+    // Equal weights: OCCT reports a polynomial curve; kentron keeps the weights given and
+    // reports them (see GTEST_PORTING.md). The curve is the polynomial one either way.
+    let polynomial = BezierCurve::rational(poles, vec![2.0; 3]);
+    assert_point_near(polynomial.point(0.5), p(1.0, 0.5, 0.0), 1e-14);
+}

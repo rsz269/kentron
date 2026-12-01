@@ -90,12 +90,24 @@ impl<P: ControlPoint> BSplineCurve<P> {
     /// the poles either side in line with it, within `angular` radians. False at a knot of
     /// higher multiplicity.
     #[doc(alias = "Geom_BSplineCurve::IsG1")]
+    ///
+    /// A periodic curve's knots count at every period inside the range. An empty range is
+    /// not G1.
     pub fn is_g1(&self, first: f64, last: f64, angular: f64) -> bool {
+        if !(first < last) {
+            return false;
+        }
         let n = self.poles.len();
         let scale = self.poles.iter().map(|p| p.coords().iter().fold(0.0f64, |m, x| m.max(x.abs()))).fold(1.0f64, f64::max);
+        let period = self.knots[self.knots.len() - 1] - self.knots[0];
         for (i, (&k, &m)) in self.knots.iter().zip(&self.multiplicities).enumerate() {
             let inner = self.periodic || (i > 0 && i + 1 < self.knots.len());
-            if !inner || k <= first || k >= last || m < self.degree {
+            if !inner || m < self.degree {
+                continue;
+            }
+            // The knot's first occurrence after `first` (a periodic curve's).
+            let k = if self.periodic { k + ((first - k) / period).floor() * period + period } else { k };
+            if k <= first || k >= last {
                 continue;
             }
             if m > self.degree {

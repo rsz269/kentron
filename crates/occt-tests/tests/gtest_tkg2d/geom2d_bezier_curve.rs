@@ -162,3 +162,20 @@ fn linear_curve() {
     assert_eq!(c.degree(), 1);
     assert_point2_near(c.point(0.5), p2(1.5, 2.0), 1e-10);
 }
+
+// ---- Tests added upstream at OCCT 4dbfdcc ----
+
+/// OCCT does not check the refusal past the limit in 2D (a release build skips it); kentron
+/// refuses in 2D as in 3D.
+#[test]
+fn insert_pole_after_grows_to_the_constructor_limit() {
+    let max_poles = BezierCurve2::MAX_DEGREE + 1;
+    let all: Vec<_> = (1..=max_poles).map(|i| p2(i as f64, 0.0)).collect();
+    assert!(BezierCurve2::try_new(all.clone()).is_some());
+    let mut c = BezierCurve2::new(all[..max_poles - 1].to_vec());
+    c.insert_pole_after(max_poles - 2, all[max_poles - 1]);
+    assert_eq!(c.poles().len(), max_poles);
+    assert_eq!(c.degree(), BezierCurve2::MAX_DEGREE);
+    assert!((c.end_point().x - max_poles as f64).abs() <= 1e-7);
+    occt_tests::assert_panics!(c.insert_pole_after(max_poles - 1, all[max_poles - 1]));
+}
