@@ -349,6 +349,7 @@ fn face_mesh(model: &Model, face: Shape, options: MeshOptions) -> Result<Option<
     let scaled = |p: Point2| Point2::new(p.x * scale.0, p.y * scale.1);
     // Interior points on a grid, away from the boundary.
     let polygons: Vec<Vec<Point2>> = loops.iter().map(|l| l.iter().map(|n| scaled(n.uv)).collect()).collect();
+    let index = PolygonIndex::new(&polygons);
     let mut inside: Vec<Point2> = Vec::new();
     if steps.0 > 1 || steps.1 > 1 {
         let (su, sv) = (scale.0 * (hi.x - lo.x) / steps.0 as f64, scale.1 * (hi.y - lo.y) / steps.1 as f64);
@@ -357,7 +358,7 @@ fn face_mesh(model: &Model, face: Shape, options: MeshOptions) -> Result<Option<
             for j in 0..=steps.1 {
                 let uv = Point2::new(lo.x + (hi.x - lo.x) * i as f64 / steps.0 as f64, lo.y + (hi.y - lo.y) * j as f64 / steps.1 as f64);
                 let q = scaled(uv);
-                if inside_polygons(&polygons, q) && distance_to_polygons(&polygons, q) > clearance {
+                if index.inside(q) && index.farther_than(q, clearance) {
                     inside.push(uv);
                 }
             }
@@ -397,7 +398,7 @@ fn face_mesh(model: &Model, face: Shape, options: MeshOptions) -> Result<Option<
         .collect();
     loop {
         triangles = cdt.as_ref().map_or_else(Vec::new, Cdt::triangles);
-        let inside_face = triangles_inside(&triangles, &all, &polygons, &boundary_edges);
+        let inside_face = triangles_inside(&triangles, &all, &index, &boundary_edges);
         let mut keep = inside_face.into_iter();
         triangles.retain(|_| keep.next().expect("one per triangle"));
         rounds += 1;
@@ -434,7 +435,7 @@ fn face_mesh(model: &Model, face: Shape, options: MeshOptions) -> Result<Option<
                 // Not on (or right by) the boundary, whose nodes are shared with the
                 // neighbouring faces.
                 let length = all[a].distance(all[b]);
-                if on_surface.distance(chord) > options.deflection && distance_to_polygons(&polygons, scaled(mid)) > 0.01 * length {
+                if on_surface.distance(chord) > options.deflection && index.farther_than(scaled(mid), 0.01 * length) {
                     new_points.push(mid);
                 }
             }
@@ -490,7 +491,7 @@ fn face_mesh(model: &Model, face: Shape, options: MeshOptions) -> Result<Option<
 /// Which of `triangles` (over `points`) lie inside `polygons`: by their middles, except that
 /// a flat one (whose middle may come out either side of a boundary it lies along) goes with
 /// a neighbour across a side that is not on the boundary.
-fn triangles_inside(triangles: &[[usize; 3]], points: &[Point2], polygons: &[Vec<Point2>], boundary_edges: &FastSet<(usize, usize)>) -> Vec<bool> {
+fn triangles_inside(triangles: &[[usize; 3]], points: &[Point2], polygons: &PolygonIndex, boundary_edges: &FastSet<(usize, usize)>) -> Vec<bool> {
     let flat = |t: &[usize; 3]| {
         let (a, b, c) = (points[t[0]], points[t[1]], points[t[2]]);
         let longest = a.distance(b).max(b.distance(c)).max(c.distance(a));
@@ -501,7 +502,7 @@ fn triangles_inside(triangles: &[[usize; 3]], points: &[Point2], polygons: &[Vec
         .map(|t| {
             (!flat(t)).then(|| {
                 let c = Point2::new((points[t[0]].x + points[t[1]].x + points[t[2]].x) / 3.0, (points[t[0]].y + points[t[1]].y + points[t[2]].y) / 3.0);
-                inside_polygons(polygons, c)
+                polygons.inside(c)
             })
         })
         .collect();
@@ -539,7 +540,7 @@ fn triangles_inside(triangles: &[[usize; 3]], points: &[Point2], polygons: &[Vec
         .map(|(known, t)| {
             known.unwrap_or_else(|| {
                 let c = Point2::new((points[t[0]].x + points[t[1]].x + points[t[2]].x) / 3.0, (points[t[0]].y + points[t[1]].y + points[t[2]].y) / 3.0);
-                inside_polygons(polygons, c)
+                polygons.inside(c)
             })
         })
         .collect()
@@ -656,6 +657,112 @@ fn metric(surface: &Surface, lo: Point2, hi: Point2, options: MeshOptions) -> ((
         nu = nu.max(2);
     }
     ((su, sv), (nu, nv))
+}
+
+/// A face's boundary polygons with their segments bucketed in a grid of cells: for the
+/// even-odd rule, each row's segments across its heights; for distances, each cell's
+/// segments whose boxes meet it. The same answers as [`inside_polygons`] and
+/// [`distance_to_polygons`] give, from the segments that can matter (a large face's boundary
+/// has thousands, and as many points are placed against it).
+struct PolygonIndex {
+    segments: Vec<(Point2, Point2)>,
+    lo: Point2,
+    cell: (f64, f64),
+    n: usize,
+    /// Row `r`'s segments: `rows[r]`; cell `(i, j)`'s: `cells[j * n + i]`.
+    rows: Vec<Vec<u32>>,
+    cells: Vec<Vec<u32>>,
+}
+
+impl PolygonIndex {
+    fn new(polygons: &[Vec<Point2>]) -> PolygonIndex {
+        let segments: Vec<(Point2, Point2)> = polygons
+            .iter()
+            .flat_map(|poly| {
+                let n = poly.len();
+                (0..n).map(move |i| (poly[i], poly[(i + 1) % n]))
+            })
+            .collect();
+        let (mut lo, mut hi) = (Point2::new(f64::INFINITY, f64::INFINITY), Point2::new(f64::NEG_INFINITY, f64::NEG_INFINITY));
+        for &(a, _) in &segments {
+            lo = Point2::new(lo.x.min(a.x), lo.y.min(a.y));
+            hi = Point2::new(hi.x.max(a.x), hi.y.max(a.y));
+        }
+        let n = ((segments.len() as f64).sqrt() * 0.5).ceil().clamp(1.0, 512.0) as usize;
+        let extent = (hi.x - lo.x).max(hi.y - lo.y);
+        let size = |w: f64| if w > 0.0 { w / n as f64 } else { extent.max(1.0) };
+        let cell = (size(hi.x - lo.x), size(hi.y - lo.y));
+        let mut index = PolygonIndex { segments, lo, cell, n, rows: vec![Vec::new(); n], cells: vec![Vec::new(); n * n] };
+        if !(lo.x.is_finite() && lo.y.is_finite() && hi.x.is_finite() && hi.y.is_finite()) {
+            // (Every segment in every row and cell: the brute answer.)
+            for k in 0..index.segments.len() as u32 {
+                index.rows.iter_mut().for_each(|r| r.push(k));
+                index.cells.iter_mut().for_each(|c| c.push(k));
+            }
+            return index;
+        }
+        for k in 0..index.segments.len() {
+            let (a, b) = index.segments[k];
+            let (i0, i1) = (index.column(a.x.min(b.x)), index.column(a.x.max(b.x)));
+            let (j0, j1) = (index.row(a.y.min(b.y)), index.row(a.y.max(b.y)));
+            for j in j0..=j1 {
+                index.rows[j].push(k as u32);
+                for i in i0..=i1 {
+                    index.cells[j * n + i].push(k as u32);
+                }
+            }
+        }
+        index
+    }
+
+    fn column(&self, x: f64) -> usize {
+        let c = ((x - self.lo.x) / self.cell.0).floor();
+        if c.is_nan() { 0 } else { c.clamp(0.0, (self.n - 1) as f64) as usize }
+    }
+
+    fn row(&self, y: f64) -> usize {
+        let r = ((y - self.lo.y) / self.cell.1).floor();
+        if r.is_nan() { 0 } else { r.clamp(0.0, (self.n - 1) as f64) as usize }
+    }
+
+    /// [`inside_polygons`]: the segments a horizontal line through `p` can cross are those
+    /// whose heights span its, all in its row.
+    fn inside(&self, p: Point2) -> bool {
+        let mut inside = false;
+        for &k in &self.rows[self.row(p.y)] {
+            let (a, b) = self.segments[k as usize];
+            if (a.y > p.y) != (b.y > p.y) {
+                let x = a.x + (p.y - a.y) / (b.y - a.y) * (b.x - a.x);
+                if x > p.x {
+                    inside = !inside;
+                }
+            }
+        }
+        inside
+    }
+
+    /// Whether [`distance_to_polygons`] is more than `d`: no segment within `d`, of those in
+    /// the cells meeting the square `p ± d` (widened a little for rounding).
+    fn farther_than(&self, p: Point2, d: f64) -> bool {
+        let margin = 1e-9 * (self.cell.0.max(self.cell.1) * self.n as f64 + p.x.abs() + p.y.abs() + d.abs());
+        let r = d + margin;
+        let (i0, i1) = (self.column(p.x - r), self.column(p.x + r));
+        let (j0, j1) = (self.row(p.y - r), self.row(p.y + r));
+        for j in j0..=j1 {
+            for i in i0..=i1 {
+                for &k in &self.cells[j * self.n + i] {
+                    let (a, b) = self.segments[k as usize];
+                    let ab = b - a;
+                    let len2 = ab.dot(ab);
+                    let t = if len2 > 0.0 { ((p - a).dot(ab) / len2).clamp(0.0, 1.0) } else { 0.0 };
+                    if p.distance(a + ab * t) <= d {
+                        return false;
+                    }
+                }
+            }
+        }
+        true
+    }
 }
 
 /// Even-odd rule over all loops.
@@ -1052,7 +1159,7 @@ mod tests {
         let polygon = points.to_vec();
         let boundary: FastSet<(usize, usize)> = (0..4).flat_map(|i| [(i, (i + 1) % 4), ((i + 1) % 4, i)]).collect();
         let triangles = [[2, 0, 1], [3, 0, 2]];
-        assert_eq!(triangles_inside(&triangles, &points, &[polygon], &boundary), vec![true, true]);
+        assert_eq!(triangles_inside(&triangles, &points, &PolygonIndex::new(&[polygon]), &boundary), vec![true, true]);
     }
 
     fn closed(triangles: &[[u32; 3]]) -> bool {
@@ -1129,6 +1236,40 @@ mod tests {
             let requested = model.face_mesh(face).unwrap().requested().unwrap();
             let expected = if matches!(model.surface(face), Some(Surface::Cylinder(_))) { (0.01 + 0.01 + 0.002) / 3.0 } else { 0.01 };
             assert!((requested - expected).abs() <= 1e-9, "{requested} != {expected}");
+        }
+    }
+
+    /// The boundary's index answers as going through all its segments: inside a ring with a
+    /// notch and a hole of many sides, and as near it as given.
+    #[test]
+    fn a_polygon_index_answers_as_all_the_segments_do() {
+        let outer: Vec<Point2> = (0..400)
+            .map(|k| {
+                let a = std::f64::consts::TAU * k as f64 / 400.0;
+                let r = if (100..120).contains(&k) { 3.0 } else { 10.0 + (5.0 * a).sin() };
+                Point2::new(r * a.cos(), r * a.sin())
+            })
+            .collect();
+        let hole: Vec<Point2> = (0..90).rev().map(|k| {
+            let a = std::f64::consts::TAU * k as f64 / 90.0;
+            Point2::new(1.0 + 2.0 * a.cos(), -1.0 + 1.5 * a.sin())
+        }).collect();
+        let polygons = vec![outer, hole];
+        let index = PolygonIndex::new(&polygons);
+        let mut seed = 0x9e37_79b9_7f4a_7c15u64;
+        let mut next = || {
+            seed ^= seed << 13;
+            seed ^= seed >> 7;
+            seed ^= seed << 17;
+            (seed >> 11) as f64 / (1u64 << 53) as f64 * 2.0 - 1.0
+        };
+        for _ in 0..20000 {
+            let p = Point2::new(13.0 * next(), 13.0 * next());
+            assert_eq!(index.inside(p), inside_polygons(&polygons, p), "{p:?}");
+            let d = distance_to_polygons(&polygons, p);
+            for r in [0.0, 0.01, 0.3, d, 0.999 * d, 1.001 * d, 5.0, 40.0] {
+                assert_eq!(index.farther_than(p, r), d > r, "{p:?} {r}");
+            }
         }
     }
 }
