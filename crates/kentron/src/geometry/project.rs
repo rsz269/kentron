@@ -813,19 +813,56 @@ pub(crate) fn pcurve_on_range_from(curve: &Curve, surface: &Surface, first: f64,
     // How far the curve is off the surface at the samples.
     let mut offset: f64 = 0.0;
     let mut intervals = 8;
-    while intervals <= 1024 {
-        let params: Vec<f64> = (0..=intervals).map(|i| first + (last - first) * i as f64 / intervals as f64).collect();
+    // (Past the uniform doublings, where the tightest tolerance in reach is still not met
+    // (the curve turning sharply in one place, as a section of equal cylinders just missing
+    // each other where its branches all but meet, the fit's error only halving with each
+    // doubling): middles added only where the fit strays further than that tolerance, while
+    // the samples stay fewer than eight times the uniform ones' and the error keeps falling.
+    // `refined` the stretches given a middle, `kept` each sample's place in the last ones.)
+    let mut last_params: Vec<f64> = Vec::new();
+    let mut strays: Vec<f64> = Vec::new();
+    let mut refined: Option<Vec<bool>> = None;
+    let mut last_error = f64::INFINITY;
+    loop {
+        let (params, kept): (Vec<f64>, Vec<Option<usize>>) = match &refined {
+            None => {
+                let params: Vec<f64> = (0..=intervals).map(|i| first + (last - first) * i as f64 / intervals as f64).collect();
+                let kept = (0..=intervals).map(|i| (!raw.is_empty() && i % 2 == 0).then_some(i / 2)).collect();
+                (params, kept)
+            }
+            Some(split) => {
+                let (mut params, mut kept) = (Vec::new(), Vec::new());
+                for (k, w) in last_params.windows(2).enumerate() {
+                    params.push(w[0]);
+                    kept.push(Some(k));
+                    if split[k] {
+                        params.push(0.5 * (w[0] + w[1]));
+                        kept.push(None);
+                    }
+                }
+                params.push(last_params[last_params.len() - 1]);
+                kept.push(Some(last_params.len() - 1));
+                (params, kept)
+            }
+        };
+        // (A middle's point: the curve's at it, found when the last fit was checked there.)
+        let middle_of = |i: usize| -> usize {
+            match &refined {
+                None => i / 2,
+                Some(_) => kept[..i].iter().rev().find_map(|k| *k).unwrap_or(0),
+            }
+        };
         let mut next: Vec<Point2> = Vec::with_capacity(params.len());
         let mut next_gaps: Vec<f64> = Vec::with_capacity(params.len());
         let mut next_free: Vec<(bool, bool)> = Vec::with_capacity(params.len());
         for (i, &t) in params.iter().enumerate() {
-            let (uv, off) = match raw.is_empty() {
-                false if i % 2 == 0 => {
-                    next_free.push(free[i / 2]);
-                    (raw[i / 2], gaps[i / 2])
+            let (uv, off) = match kept[i] {
+                Some(k) => {
+                    next_free.push(free[k]);
+                    (raw[k], gaps[k])
                 }
-                _ => {
-                    let p = if raw.is_empty() { curve.point(t) } else { middles[i / 2] };
+                None => {
+                    let p = if raw.is_empty() { curve.point(t) } else { middles[middle_of(i)] };
                     let found = match (next.last(), next_gaps.last()) {
                         (Some(q), Some(&gap)) => followed_along(surface, &collapse, circular.as_ref(), curve, (params[i - 1], (q.x, q.y), gap), (t, p), FOLLOWING_HALVINGS),
                         _ => first_foot_from(curve, surface, first, last, start),
@@ -878,6 +915,7 @@ pub(crate) fn pcurve_on_range_from(curve: &Curve, surface: &Surface, first: f64,
             return first_reached(reached);
         };
         middles.clear();
+        strays.clear();
         let mut error: f64 = 0.0;
         for w in params.windows(2) {
             let t = 0.5 * (w[0] + w[1]);
@@ -885,7 +923,9 @@ pub(crate) fn pcurve_on_range_from(curve: &Curve, surface: &Surface, first: f64,
             let q = curve.point(t);
             middles.push(q);
             let d = surface.point(p.x, p.y).distance(q);
-            error = if d.is_nan() { f64::INFINITY } else { error.max(d) };
+            let d = if d.is_nan() { f64::INFINITY } else { d };
+            strays.push(d);
+            error = error.max(d);
         }
         if error <= loosest {
             for (k, &tolerance) in tolerances.iter().enumerate() {
@@ -895,10 +935,28 @@ pub(crate) fn pcurve_on_range_from(curve: &Curve, surface: &Surface, first: f64,
             }
         }
         // Done once the tightest tolerance still in reach is met.
-        if tolerances.iter().zip(&reached).find(|(&tolerance, _)| in_reach(tolerance)).is_some_and(|(_, r)| r.is_some()) {
+        let Some((&tightest, met)) = tolerances.iter().zip(&reached).find(|(&tolerance, _)| in_reach(tolerance)) else { break };
+        if met.is_some() {
             break;
         }
-        intervals *= 2;
+        if refined.is_none() && intervals < 1024 {
+            intervals *= 2;
+            continue;
+        }
+        // (Only stretches straying further than the curve is off the surface, twice over: no
+        // fit gets nearer than that. And only while the error falls, by at least a quarter a
+        // round.)
+        if refined.is_some() && !(error <= 0.75 * last_error) {
+            break;
+        }
+        last_error = error;
+        let split: Vec<bool> = strays.iter().map(|&d| d > tightest.max(2.0 * offset)).collect();
+        let added = split.iter().filter(|&&s| s).count();
+        if added == 0 || params.len() + added > 8 * 1024 + 1 {
+            break;
+        }
+        last_params = params;
+        refined = Some(split);
     }
     first_reached(reached)
 }
