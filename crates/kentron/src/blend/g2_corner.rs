@@ -301,10 +301,22 @@ impl CornerSupport {
 
     /// `Σ p(ν_j, ν_l)`: the three sections' regions in their planes.
     pub(crate) fn sections(&self, n: [f64; 3]) -> Support3 {
+        self.sections_of(&self.pairs(n))
+    }
+
+    /// The section's support at the three pairs of `n`'s components, `(ν_j, ν_l)` with
+    /// `j = i + 1`, `l = i + 2` for `i` = 0, 1, 2: what [`Self::sections`] sums, and the inner
+    /// ones of [`Self::set_back`] (each the same pair).
+    fn pairs(&self, n: [f64; 3]) -> [Support; 3] {
+        std::array::from_fn(|i| self.section.support(n[(i + 1) % 3], n[(i + 2) % 3]))
+    }
+
+    /// [`Self::sections`] from the supports at the pairs ([`Self::pairs`]).
+    fn sections_of(&self, pairs: &[Support; 3]) -> Support3 {
         let mut out = Support3::zero();
         for i in 0..3 {
             let (j, l) = ((i + 1) % 3, (i + 2) % 3);
-            let s = self.section.support(n[j], n[l]);
+            let s = &pairs[i];
             out.value += s.value;
             out.point[j] += s.point[0];
             out.point[l] += s.point[1];
@@ -320,10 +332,16 @@ impl CornerSupport {
 
     /// `Φ = ⅓ Σ p(p(ν_a, ν_b), ν_c)` over the three turns of the axes, by the chain rule.
     pub(crate) fn set_back(&self, n: [f64; 3]) -> Support3 {
+        self.set_back_of(n, &self.pairs(n))
+    }
+
+    /// [`Self::set_back`] from the supports at the pairs ([`Self::pairs`]): the inner one at
+    /// `(ν_a, ν_b)`, `b = a + 1`, is the pair of `i = a + 2`.
+    fn set_back_of(&self, n: [f64; 3], pairs: &[Support; 3]) -> Support3 {
         let mut out = Support3::zero();
         for i in 0..3 {
             let (a, b, c) = (i, (i + 1) % 3, (i + 2) % 3);
-            let inner = self.section.support(n[a], n[b]);
+            let inner = pairs[(i + 2) % 3];
             let outer = self.section.support(inner.value, n[c]);
             out.value += outer.value / 3.0;
             out.point[a] += outer.point[0] * inner.point[0] / 3.0;
@@ -364,9 +382,11 @@ impl CornerSupport {
     /// `g` at the inward normal `n` (all components positive), with its gradient (the
     /// boundary point whose normal is `n`) and Hessian.
     pub(crate) fn at(&self, n: [f64; 3]) -> Support3 {
+        // (The pairs' supports found once for both terms.)
+        let pairs = self.pairs(n);
         let mut out = Support3::zero();
-        out.add_scaled(self.radius, &self.sections(n));
-        out.add_scaled(self.setback - 2.0 * self.radius, &self.set_back(n));
+        out.add_scaled(self.radius, &self.sections_of(&pairs));
+        out.add_scaled(self.setback - 2.0 * self.radius, &self.set_back_of(n, &pairs));
         out
     }
 
@@ -916,6 +936,21 @@ fn inside_polygon(outline: &[[f64; 2]], x: [f64; 2]) -> bool {
     inside
 }
 
+/// `Σ x_i y_i`, summed eight ways at once (the factorization's inner loop: independent sums
+/// keep the multiplications in flight, where one sum waits on each addition before).
+fn dot_product(x: &[f64], y: &[f64]) -> f64 {
+    let (xs, ys) = (x.chunks_exact(8), y.chunks_exact(8));
+    let (xr, yr) = (xs.remainder(), ys.remainder());
+    let mut sums = [0.0f64; 8];
+    for (a, b) in xs.zip(ys) {
+        for k in 0..8 {
+            sums[k] += a[k] * b[k];
+        }
+    }
+    let tail: f64 = xr.iter().zip(yr).map(|(a, b)| a * b).sum();
+    ((sums[0] + sums[1]) + (sums[2] + sums[3])) + ((sums[4] + sums[5]) + (sums[6] + sums[7])) + tail
+}
+
 /// Solves the symmetric positive definite system whose upper band (`a[k][d]` the entry at
 /// row `k`, column `k + d`) is given, by Cholesky's factorization in the band, row by row:
 /// `L` lower with `L Lᵀ = A`, each row's entries in the band in one slice, so that each entry
@@ -932,7 +967,7 @@ fn banded_cholesky_solve(a: Vec<Vec<f64>>, mut b: Vec<f64>, band: usize) -> Opti
             let mut sum = a[j][k - j];
             let from = first.max(j.saturating_sub(band));
             let (row_k, row_j) = (&l[k * w + (from + band - k)..k * w + (j + band - k)], &l[j * w + (from + band - j)..j * w + band]);
-            sum -= row_k.iter().zip(row_j).map(|(x, y)| x * y).sum::<f64>();
+            sum -= dot_product(row_k, row_j);
             if j == k {
                 if !(sum > 0.0) {
                     return None;
