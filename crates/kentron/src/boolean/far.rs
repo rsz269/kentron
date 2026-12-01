@@ -168,7 +168,12 @@ fn compute(model: &Model, face: Shape, output: Surface) -> Option<Arc<FaceData>>
             };
             let (start, _) = model.edge_vertices(edge_shape);
             let start = model.point(start);
-            let bbox = graph::Edge::sampled_box(curve.as_ref(), first, last, start);
+            // (An unplaced edge's box as the model keeps it: a face cut again and again keeps
+            // most of its edges.)
+            let bbox = match &curve {
+                Some(c) if coedge.placement == crate::math::Transform::IDENTITY => graph::model_edge_box(model, edge, Some(c), first, last, start),
+                _ => graph::Edge::sampled_box(curve.as_ref(), first, last, start),
+            };
             let along = model[coedge_id].orientation.compose(wire.orientation) == Orientation::Forward;
             pcurves.push((pcurve, first, last));
             edges.push(BoundaryEdge { edge, curve, first, last, start, bbox, along });

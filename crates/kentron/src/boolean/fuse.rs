@@ -79,7 +79,7 @@ fn cells_on(model: &mut Model, shapes: &[Shape]) -> Result<Option<Vec<Cell>>> {
         let face = &graph.faces[fi];
         let scale = face.bbox.0.distance(face.bbox.1);
         let exact = |i: usize, t: f64| graph.arc_point(fi, &arcs[i], &pieces, t);
-        for region in split::split_face_exact(arcs, &pieces, &face.polylines, scale, false, Some(&exact)) {
+        for region in split::split_face_exact(arcs, &pieces, &face.polylines, scale, false, Some(&exact), None) {
             let p = geom::surface_point(&face.surface, region.interior);
             let mut on: Vec<usize> = graph
                 .index()
@@ -223,7 +223,7 @@ fn solid_cells(model: &mut Model, shapes: &[Shape]) -> Result<Option<Vec<Cell>>>
         let face = &graph.faces[fi];
         let scale = face.bbox.0.distance(face.bbox.1);
         let exact = |i: usize, t: f64| graph.arc_point(fi, &arcs[i], &pieces, t);
-        for region in split::split_face_exact(arcs, &pieces, &face.polylines, scale, false, Some(&exact)) {
+        for region in split::split_face_exact(arcs, &pieces, &face.polylines, scale, false, Some(&exact), None) {
             kept.push(Kept { face: fi, region, flip: false, far: false });
         }
     }

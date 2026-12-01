@@ -89,10 +89,24 @@ impl Model {
             }
         }
         let value = Arc::new(compute());
+        self.keep_derived(node, fingerprint, value.clone());
+        value
+    }
+
+    /// The value of type `T` kept for `node`, whatever fingerprint it was computed under:
+    /// for values that only help find the next (a point to try first), or that hold their
+    /// own fingerprints.
+    pub(crate) fn derived_kept<T: Any + Send + Sync>(&self, node: NodeId) -> Option<Arc<T>> {
+        let kept = self.derived.lock().get(&(node, TypeId::of::<T>())).map(|(_, value)| value.clone());
+        kept.map(|value| value.downcast::<T>().expect("a derived value of its own type"))
+    }
+
+    /// Keeps `value` as the value of type `T` derived from `node` under `fingerprint`.
+    pub(crate) fn keep_derived<T: Any + Send + Sync>(&self, node: NodeId, fingerprint: u64, value: Arc<T>) {
         let old = {
             let mut entries = self.derived.lock();
             let old = if entries.len() >= CAPACITY { std::mem::take(&mut *entries) } else { Default::default() };
-            entries.insert(key, (fingerprint, value.clone()));
+            entries.insert((node, TypeId::of::<T>()), (fingerprint, value as Arc<dyn Any + Send + Sync>));
             old
         };
         // (Dropped with the lock released, and a full cache's many values on a thread of
@@ -100,7 +114,6 @@ impl Model {
         if !old.is_empty() {
             std::thread::spawn(move || drop(old));
         }
-        value
     }
 
     /// A slot's index and how often what it is was edited (not its meshes), mixed into

@@ -9,6 +9,39 @@ use crate::geometry::ParametricCurve;
 use super::geom::{self, Uv, on_tol};
 use super::graph::{Graph, Location};
 
+/// Regions' interior points kept in the model from one split of a face to the next, each
+/// under an edge of the operand bounding the region (the least of its outer loop's): a face
+/// cut again and again (a plate drilled hole after hole) is split each time into regions
+/// mostly as before.
+pub(super) struct KeptInteriors<'a> {
+    pub model: &'a crate::topology::Model,
+    /// For each arc on the face, the operand's edge it runs along, if any.
+    pub edges: Vec<Option<crate::topology::EdgeId>>,
+}
+
+/// The points last found for regions under one edge: the hashes of what each was found
+/// from ([`geom::interior_inputs_hashes`]) and the point, the latest first.
+struct Interiors(Vec<(u64, u64, Uv)>);
+
+impl KeptInteriors<'_> {
+    /// A region's interior point: the one found before from the same polylines and
+    /// obstacles, else found again, trying first the point last found under the same edge
+    /// (the region's earlier self, before its last cut).
+    fn interior(&self, edge: crate::topology::EdgeId, polygons: &[Vec<Uv>], obstacles: &geom::Obstacles) -> Uv {
+        let (hash, check) = geom::interior_inputs_hashes(polygons, obstacles);
+        let before = self.model.derived_kept::<Interiors>(edge.into());
+        if let Some(&(_, _, p)) = before.as_ref().and_then(|b| b.0.iter().find(|e| e.0 == hash && e.1 == check)) {
+            return p;
+        }
+        let hint = before.as_ref().and_then(|b| b.0.first()).map(|e| e.2);
+        let p = geom::interior_point_hinted(polygons, obstacles, hint);
+        // (A few, for an edge bounding regions of several faces.)
+        let list: Vec<(u64, u64, Uv)> = std::iter::once((hash, check, p)).chain(before.iter().flat_map(|b| b.0.iter().copied()).take(3)).collect();
+        self.model.keep_derived(edge.into(), hash, std::sync::Arc::new(Interiors(list)));
+        p
+    }
+}
+
 /// A stretch of an edge between consecutive split points.
 pub(super) struct Piece {
     pub edge: usize,
@@ -661,7 +694,7 @@ impl Graph {
 /// sides) are kept as slits: loops along the arc and back, within the region holding them,
 /// so that a later operation meeting them splits there (as OCCT's internal edges).
 pub(super) fn split_face<P: AsRef<[Uv]>>(arcs: &[ArcOnFace], pieces: &[Piece], face_polylines: &[P], uv_scale: f64, keep_slits: bool) -> Vec<Region> {
-    split_face_exact(arcs, pieces, face_polylines, uv_scale, keep_slits, None)
+    split_face_exact(arcs, pieces, face_polylines, uv_scale, keep_slits, None, None)
 }
 
 /// A point of an arc (by its index) in the face's (u, v) at a parameter of its piece's edge,
@@ -670,7 +703,7 @@ pub(super) type ArcPoint<'a> = &'a (dyn Fn(usize, f64) -> Option<Uv> + Sync);
 
 /// [`split_face`], the arcs' points found exactly by `exact` where their polylines cannot
 /// tell their order (arcs leaving a node tangent to one another).
-pub(super) fn split_face_exact<P: AsRef<[Uv]>>(arcs: &[ArcOnFace], pieces: &[Piece], face_polylines: &[P], uv_scale: f64, keep_slits: bool, exact: Option<ArcPoint>) -> Vec<Region> {
+pub(super) fn split_face_exact<P: AsRef<[Uv]>>(arcs: &[ArcOnFace], pieces: &[Piece], face_polylines: &[P], uv_scale: f64, keep_slits: bool, exact: Option<ArcPoint>, kept: Option<&KeptInteriors>) -> Vec<Region> {
     // Nodes: arc ends, merged when they are the same vertex at the same (u, v).
     let eps = 1e-7 * uv_scale.max(1.0);
     let mut nodes: Vec<(usize, Uv)> = Vec::new();
@@ -886,7 +919,10 @@ pub(super) fn split_face_exact<P: AsRef<[Uv]>>(arcs: &[ArcOnFace], pieces: &[Pie
     let obstacles: Vec<&[Uv]> = arcs.iter().map(|a| a.uv.as_slice()).collect();
     let obstacles = geom::Obstacles::new(&obstacles);
     for r in &mut regions {
-        r.interior = geom::interior_point_among(&r.polygons, &obstacles);
+        r.interior = match kept.and_then(|k| Some((k, r.loops[0].iter().filter_map(|&(a, _)| k.edges[a]).min()?))) {
+            Some((k, edge)) => k.interior(edge, &r.polygons, &obstacles),
+            None => geom::interior_point_among(&r.polygons, &obstacles),
+        };
     }
     // Within the face: its point inside the face's boundary, or running along an arc of that
     // boundary the way the face does, the face on its left. (A region thinner than the
@@ -1272,5 +1308,33 @@ mod tests {
         let boundary = vec![vec![[0.0, 0.0], [4.0, 0.0], [4.0, 1.0], [0.0, 1.0], [0.0, 0.0]]];
         let regions = split_face(&arcs, &pieces, &boundary, 4.0, false);
         assert_eq!(regions.len(), 2);
+    }
+
+    /// A plate drilled hole after hole: each cut's regions take their points from the last
+    /// cut's, kept in the model under the operands' edges, and the result is as exact as the
+    /// plate drilled through all at once.
+    #[test]
+    fn a_plate_drilled_hole_by_hole_keeps_its_regions_points() {
+        use crate::math::{Direction, Frame, Point};
+        use crate::primitives::{Cuboid, Cylinder};
+        let (n, pitch, r, t) = (4, 2.0, 0.6, 1.5);
+        let mut model = crate::topology::Model::new();
+        let mut plate = Cuboid::new(n as f64 * pitch, n as f64 * pitch, t).build(&mut model).unwrap();
+        for i in 0..n {
+            for j in 0..n {
+                let at = Point::new((i as f64 + 0.5) * pitch, (j as f64 + 0.5) * pitch, -1.0);
+                let frame = Frame::new(at, Direction::new(0.0, 0.0, 1.0), Direction::new(1.0, 0.0, 0.0));
+                let hole = Cylinder::new(r, t + 2.0).with_frame(frame).build(&mut model).unwrap();
+                plate = crate::boolean::difference(&mut model, plate, hole).unwrap();
+            }
+        }
+        let holes = (n * n) as f64 * std::f64::consts::PI * r * r;
+        let want = ((n as f64 * pitch).powi(2) - holes) * t;
+        let v = crate::properties::volume(&model, plate).mass;
+        assert!((v - want).abs() < 1e-6 * want, "{v}, not {want}");
+        assert!(crate::validity::check(&model, plate).is_valid());
+        // (Points kept under the plate's edges, for the regions of its top and bottom.)
+        let kept = model.unique_subshapes(plate, crate::topology::NodeKind::Edge).into_iter().filter(|e| crate::topology::EdgeId::try_from(e.node).is_ok_and(|id| model.derived_kept::<Interiors>(id.into()).is_some())).count();
+        assert!(kept >= 2, "{kept}");
     }
 }

@@ -2160,13 +2160,48 @@ impl<'a> Obstacles<'a> {
     }
 }
 
-/// [`interior_point_avoiding`], with the obstacles indexed.
-pub(super) fn interior_point_among<P: AsRef<[Uv]>>(polylines: &[P], obstacles: &Obstacles) -> Uv {
-    // Only obstacles meeting the region's box can cut it.
-    let region_box = polylines.iter().fold(([f64::INFINITY; 2], [f64::NEG_INFINITY; 2]), |(lo, hi), p| {
+/// The box of a region's polylines.
+fn region_box<P: AsRef<[Uv]>>(polylines: &[P]) -> (Uv, Uv) {
+    polylines.iter().fold(([f64::INFINITY; 2], [f64::NEG_INFINITY; 2]), |(lo, hi), p| {
         let (a, b) = polyline_box(p.as_ref());
         ([lo[0].min(a[0]), lo[1].min(a[1])], [hi[0].max(b[0]), hi[1].max(b[1])])
-    });
+    })
+}
+
+/// Two independent hashes of everything [`interior_point_among`] reads for a region: its
+/// polylines and the obstacles meeting its box, to the bit. A point found for the same
+/// hashes is the point it would find again.
+pub(super) fn interior_inputs_hashes<P: AsRef<[Uv]>>(polylines: &[P], obstacles: &Obstacles) -> (u64, u64) {
+    let step = |h: u64, x: u64, k: u64| (h.rotate_left(23) ^ x).wrapping_mul(k);
+    let (k0, k1) = (0x9e37_79b9_7f4a_7c15, 0xc2b2_ae3d_27d4_eb4f);
+    let (mut a, mut b) = (0x243f_6a88_85a3_08d3u64, 0x1319_8a2e_0370_7344u64);
+    let met = obstacles.meeting(region_box(polylines));
+    for (part, list) in [(1u64, polylines.iter().map(|p| p.as_ref()).collect::<Vec<_>>()), (2, met)] {
+        (a, b) = (step(a, part, k0), step(b, part, k1));
+        for p in list {
+            (a, b) = (step(a, p.len() as u64, k0), step(b, p.len() as u64, k1));
+            for q in p {
+                for x in [q[0].to_bits(), q[1].to_bits()] {
+                    (a, b) = (step(a, x, k0), step(b, x.rotate_left(29), k1));
+                }
+            }
+        }
+    }
+    (a, b)
+}
+
+/// [`interior_point_avoiding`], with the obstacles indexed.
+pub(super) fn interior_point_among<P: AsRef<[Uv]>>(polylines: &[P], obstacles: &Obstacles) -> Uv {
+    interior_point_hinted(polylines, obstacles, None)
+}
+
+/// [`interior_point_among`], trying `hint` first: taken where it lies inside the region and
+/// as clear of the boundary and the obstacles as a point found after the evenly spaced lines
+/// must be (a region's point from the last time it was split, its boundary since cut a
+/// little more, as a plate's face drilled hole after hole).
+pub(super) fn interior_point_hinted<P: AsRef<[Uv]>>(polylines: &[P], obstacles: &Obstacles, hint: Option<Uv>) -> Uv {
+    // Only obstacles meeting the region's box can cut it.
+    let region_box = region_box(polylines);
     let obstacles = obstacles.meeting(region_box);
     // The boundary's segments, then the obstacles': one list, seen in its two parts.
     let mut segments: Vec<(Uv, Uv)> = polylines.iter().flat_map(|p| p.as_ref().windows(2).map(|w| (w[0], w[1]))).collect();
@@ -2177,9 +2212,11 @@ pub(super) fn interior_point_among<P: AsRef<[Uv]>>(polylines: &[P], obstacles: &
     // grid (worth building for many) after.
     let grid: std::cell::OnceCell<SegmentGrid> = std::cell::OnceCell::new();
     let queries = std::cell::Cell::new(0usize);
+    // (Very many segments, the grid after a few queries: a long search would make most of its
+    // queries through them all.)
     let clearance = |p: Uv| {
         queries.set(queries.get() + 1);
-        if queries.get() <= 16 {
+        if queries.get() <= if segments.len() < 4096 { 16 } else { 4 } {
             return segments.iter().map(|&s| segment_distance(s, p)).fold(f64::INFINITY, f64::min);
         }
         grid.get_or_init(|| SegmentGrid::new(&segments)).distance(&segments, p)
@@ -2198,6 +2235,11 @@ pub(super) fn interior_point_among<P: AsRef<[Uv]>>(polylines: &[P], obstacles: &
     // is wider than it is, and it is searched as any other.)
     let (width, height) = (region_box.1[0] - region_box.0[0], region_box.1[1] - region_box.0[1]);
     let narrow = if width.min(height) < 0.02 * width.max(height) { 0.45 * width.min(height) } else { f64::INFINITY };
+    if let Some(p) = hint {
+        if p[0] >= region_box.0[0] && p[0] <= region_box.1[0] && p[1] >= lo && p[1] <= hi && inside_polylines(polylines, p) && clearance(p) >= (1e-3 * size).min(narrow) {
+            return p;
+        }
+    }
     let mut best = ([0.0, lo], -1.0);
     let (mut xs, mut cuts_all, mut cuts) = (Vec::new(), Vec::new(), Vec::new());
     let mut try_line = |boundary: &[(Uv, Uv)], blocking: &[(Uv, Uv)], y: f64, best: &mut (Uv, f64)| {
@@ -2228,9 +2270,40 @@ pub(super) fn interior_point_among<P: AsRef<[Uv]>>(polylines: &[P], obstacles: &
     // stopping at a point well clear of the boundary (any such point will do): on most
     // regions they find one; the lines through every slab (between consecutive vertex
     // heights) are needed only for narrow ones.
+    let line_y = |i: u32| lo + (hi - lo) * (i as f64 + 0.123_456_7) / 32.0;
+    // (Many segments, each line against only those across its height, found once for all the
+    // lines: a face pierced by hundreds of holes has thousands of segments, few at any one
+    // height. The same crossings, so the same point. After the first few lines, which on most
+    // regions find one.)
+    let on_lines = |list: &[(Uv, Uv)]| {
+        let mut lines: Vec<Vec<(Uv, Uv)>> = vec![Vec::new(); 32];
+        let scale = if hi > lo { 32.0 / (hi - lo) } else { 0.0 };
+        for &(a, b) in list {
+            let (low, high) = (a[1].min(b[1]), a[1].max(b[1]));
+            let (first, last) = if scale > 0.0 {
+                (((low - lo) * scale - 0.123_456_7).floor() - 1.0, ((high - lo) * scale - 0.123_456_7).ceil() + 1.0)
+            } else {
+                (0.0, 31.0)
+            };
+            for i in first.max(0.0) as u32..=last.min(31.0).max(0.0) as u32 {
+                let y = line_y(i);
+                if (a[1] > y) != (b[1] > y) {
+                    lines[i as usize].push((a, b));
+                }
+            }
+        }
+        lines
+    };
+    let mut bucketed: Option<(Vec<Vec<(Uv, Uv)>>, Vec<Vec<(Uv, Uv)>>)> = None;
     for k in 1..32u32 {
         let i = k.reverse_bits() >> 27;
-        try_line(boundary, blocking, lo + (hi - lo) * (i as f64 + 0.123_456_7) / 32.0, &mut best);
+        if k == 5 && segments.len() >= 512 {
+            bucketed = Some((on_lines(boundary), on_lines(blocking)));
+        }
+        match &bucketed {
+            Some((b, o)) => try_line(&b[i as usize], &o[i as usize], line_y(i), &mut best),
+            None => try_line(boundary, blocking, line_y(i), &mut best),
+        }
         if best.1 >= (0.05 * size).min(narrow) {
             return best.0;
         }
