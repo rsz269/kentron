@@ -3,7 +3,7 @@ case: A1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/shape_type_i/A1
 build:
   - s: {cylinder: {radius: 5, height: 15}}
@@ -15,7 +15,7 @@ case: A2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/shape_type_i/A2
 build:
   - s: {cylinder: {radius: 5, height: 15}}
@@ -27,7 +27,7 @@ case: A3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/shape_type_i/A3
 build:
   - s: {cone: {r1: 10, r2: 5, height: 20}}
@@ -39,7 +39,7 @@ case: A4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/shape_type_i/A4
 build:
   - s: {cone: {r1: 10, r2: 5, height: 20}}
@@ -51,10 +51,11 @@ case: A5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/shape_type_i/A5
 notes:
-  - "kentron deviation: OCCT's reference volume (3.57246e+19) is not a volume of this shape (the source's is 78.5398): OCCT's offset fails. Checked against the exact offset (the full solid of revolution offset, cut by the 90\u00b0 wedge's side planes moved out, integrated over the angle): 284.998. Expected value is kentron's: 284.998."
+  - "OCCT TODO OCC23068 (ALL): Error : The volume of result shape is"
+skip: "known failure in OCCT: OCC23068"
 build:
   - s: {cone: {r1: 5, r2: 0, height: 12, angle: 90}}
   - s: {rotate: {shape: s, axis: {origin: [0, 0, 0], direction: [0, 0, 1]}, angle: 90}}
@@ -66,7 +67,7 @@ case: A6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/shape_type_i/A6
 build:
   - s: {cone: {r1: 5, r2: 0, height: 12, angle: 90}}
@@ -79,7 +80,7 @@ case: A7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/shape_type_i/A7
 notes:
   - "OCCT TODO OCC23068 (ALL): Error : The volume of result shape "
@@ -94,7 +95,7 @@ case: A8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/shape_type_i/A8
 notes:
   - "kentron deviation: kentron's volume 45.6182 differs from OCCT's 47.0723."
@@ -108,7 +109,7 @@ case: A9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/shape_type_i/A9
 notes:
   - "kentron deviation: OCCT's reference volume (2.96865e+14) is not a volume of this shape (the source's is 3488.84): OCCT's offset fails. Checked against the exact offset (the full solid of revolution offset, cut by the 90\u00b0 wedge's side planes moved out, integrated over the angle): 5052.96. Expected value is kentron's: 5052.96."
@@ -123,7 +124,7 @@ case: B1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/shape_type_i/B1
 build:
   - s: {sphere: {radius: 15, latitudes: [-90, 60], angle: 90}}
@@ -136,7 +137,7 @@ case: B2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/shape_type_i/B2
 notes:
   - "OCCT TODO OCC23068 (ALL): Error : The volume of result shape "
@@ -152,7 +153,7 @@ case: B3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/shape_type_i/B3
 notes:
   - "OCCT TODO OCC23068 (ALL): Faulty shapes in variables faulty_1 to faulty_"
@@ -170,7 +171,7 @@ case: B4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/shape_type_i/B4
 notes:
   - "kentron deviation: OCCT's reference volume (1.77778e+14) is not a volume of this shape (the source's is 3534.29): OCCT's offset fails. Checked against the exact offset (the full solid of revolution offset, cut by the 90\u00b0 wedge's side planes moved out, integrated over the angle): 5124.48. Expected value is kentron's: 5124.48."
@@ -185,7 +186,7 @@ case: B5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/shape_type_i/B5
 build:
   - s: {sphere: {radius: 15, angle: 90}}
@@ -198,7 +199,7 @@ case: B6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/shape_type_i/B6
 notes:
   - "OCCT TODO OCC23068 (ALL): Error: bsection of the result and s is not equal to zero."
@@ -213,7 +214,7 @@ case: B7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/shape_type_i/B7
 notes:
   - "OCCT TODO OCC23068 (ALL): Error : The volume of result shape"
@@ -229,7 +230,7 @@ case: B8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/shape_type_i/B8
 notes:
   - "OCCT TODO OCC23068 (ALL): result is not a topological shape"
@@ -246,7 +247,7 @@ case: B9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/shape_type_i/B9
 build:
   - s: {torus: {major: 10, minor: 10, tube: [0, 45]}}
@@ -258,7 +259,7 @@ case: C1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/shape_type_i/C1
 build:
   - s: {torus: {major: 20, minor: 5, angle: 90}}
@@ -270,7 +271,7 @@ case: C2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/shape_type_i/C2
 build:
   - s: {torus: {major: 20, minor: 5, angle: 90}}
@@ -282,7 +283,7 @@ case: C3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/shape_type_i/C3
 notes:
   - "OCCT TODO OCC23068 (ALL): Error : The volume of result shape "
@@ -297,7 +298,7 @@ case: C4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/shape_type_i/C4
 build:
   - s: {torus: {major: 20, minor: 5, angle: 270}}
@@ -309,7 +310,7 @@ case: C6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/shape_type_i/C6
 build:
   - w1: {ellipse: {center: [0, 0, 0], major: 15, minor: 10}}
@@ -327,7 +328,7 @@ case: C7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/shape_type_i/C7
 notes:
   - "OCCT TODO OCC25406 (ALL): Error: bsection of the result and s is not equal to zero"
@@ -349,7 +350,7 @@ case: C8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/shape_type_i/C8
 notes:
   - "OCCT TODO OCC23068 (ALL): Error : The volume of result shape is"
@@ -372,7 +373,7 @@ case: C9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/shape_type_i/C9
 notes:
   - "kentron deviation: The source is a pipe along a curved spine other than a circle, which kentron does not make yet."
@@ -393,7 +394,7 @@ case: D1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/shape_type_i/D1
 notes:
   - "kentron deviation: The source is a pipe along a curved spine other than a circle, which kentron does not make yet."
@@ -414,7 +415,7 @@ case: D2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/shape_type_i/D2
 build:
   - s: {cone: {r1: 5, r2: 0, height: 12}}
@@ -426,7 +427,7 @@ case: D3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/shape_type_i/D3
 build:
   - s: {cone: {r1: 5, r2: 0, height: 12}}
@@ -438,7 +439,7 @@ case: D4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/shape_type_i/D4
 build:
   - s: {sphere: {radius: 15, latitudes: [-90, 60]}}
@@ -450,7 +451,7 @@ case: D5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/shape_type_i/D5
 build:
   - s: {sphere: {radius: 15, latitudes: [-90, 60]}}
@@ -462,7 +463,7 @@ case: D6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/shape_type_i/D6
 notes:
   - "OCCT TODO OCC24156 (MacOS): An exception was caught"
@@ -483,7 +484,7 @@ case: D7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/shape_type_i/D7
 notes:
   - "OCCT TODO OCC24156 (MacOS): An exception was caught"
@@ -504,7 +505,7 @@ case: E1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/shape_type_i/E1
 build:
   - s: {torus: {major: 20, minor: 5}}
@@ -516,7 +517,7 @@ case: E2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/shape_type_i/E2
 build:
   - s: {torus: {major: 20, minor: 5}}
@@ -528,7 +529,7 @@ case: E3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/shape_type_i/E3
 build:
   - s: {sphere: {radius: 15}}
@@ -540,7 +541,7 @@ case: E4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/shape_type_i/E4
 build:
   - s: {sphere: {radius: 15}}
@@ -552,7 +553,7 @@ case: E6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/shape_type_i/E6
 build:
   - s: {box: {size: [10, 10, 10]}}
@@ -564,7 +565,7 @@ case: E7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/shape_type_i/E7
 build:
   - s: {box: {size: [10, 10, 10]}}
@@ -576,7 +577,7 @@ case: E8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/shape_type_i/E8
 build:
   - s: {wedge: {size: [4, 10, 10], top: [2, 2, 7, 7]}}
@@ -588,7 +589,7 @@ case: E9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/shape_type_i/E9
 build:
   - s: {wedge: {size: [4, 10, 10], top: [2, 2, 7, 7]}}
@@ -600,7 +601,7 @@ case: F1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/shape_type_i/F1
 build:
   - s: {cylinder: {radius: 5, height: 10, angle: 90}}
@@ -613,7 +614,7 @@ case: F2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/shape_type_i/F2
 build:
   - s: {cylinder: {radius: 5, height: 10, angle: 90}}
@@ -626,7 +627,7 @@ case: F3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/shape_type_i/F3
 build:
   - s: {cylinder: {radius: 5, height: 10, angle: 270}}
@@ -638,7 +639,7 @@ case: F4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/shape_type_i/F4
 build:
   - s: {cone: {r1: 9, r2: 4, height: 15, angle: 90}}
@@ -651,7 +652,7 @@ case: F5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/shape_type_i/F5
 build:
   - s: {cone: {r1: 9, r2: 4, height: 15, angle: 90}}
@@ -664,7 +665,7 @@ case: F6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/shape_type_i/F6
 notes:
   - "OCCT TODO OCC23068 (ALL): result is not a topological shape"
@@ -681,7 +682,7 @@ case: F7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/shape_type_i/F7
 build:
   - s: {torus: {major: 10, minor: 10, tube: [0, 45], angle: 90}}
@@ -693,7 +694,7 @@ case: F8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/shape_type_i/F8
 build:
   - s: {torus: {major: 10, minor: 10, tube: [0, 45], angle: 90}}
@@ -705,7 +706,7 @@ case: F9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/shape_type_i/F9
 build:
   - s: {torus: {major: 10, minor: 10, tube: [0, 45], angle: 270}}
@@ -717,7 +718,7 @@ case: G1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/shape_type_i/G1
 build:
   - s: {torus: {major: 10, minor: 10, tube: [0, 45], angle: 270}}
@@ -729,7 +730,7 @@ case: G2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/shape_type_i/G2
 notes:
   - "OCCT TODO OCC24156 (MacOS): An exception was caught"
@@ -749,7 +750,7 @@ case: G3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/shape_type_i/G3
 notes:
   - "OCCT TODO OCC24156 (MacOS): An exception was caught"
@@ -769,7 +770,7 @@ case: G4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/shape_type_i/G4
 notes:
   - "OCCT TODO OCC24156 (MacOS): An exception was caught"
@@ -789,7 +790,7 @@ case: G5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/shape_type_i/G5
 build:
   - w: {circle: {center: [-20, 0, 0], radius: 20}}
@@ -806,7 +807,7 @@ case: G6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/shape_type_i/G6
 build:
   - w: {circle: {center: [-20, 0, 0], radius: 20}}

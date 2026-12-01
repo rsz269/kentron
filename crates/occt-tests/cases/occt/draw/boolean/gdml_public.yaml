@@ -3,7 +3,7 @@ case: A7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/gdml_public/A7
 build:
   - result: {compound: {of: []}}
@@ -27,7 +27,7 @@ case: B1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/gdml_public/B1
 build:
   - result: {compound: {of: []}}
@@ -51,7 +51,7 @@ case: C4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/gdml_public/C4
 build:
   - result: {compound: {of: []}}

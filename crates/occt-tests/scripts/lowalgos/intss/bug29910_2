@@ -1,13 +1,10 @@
+puts "TODO ?OCC29910 Windows: Error :  is WRONG because number of VERTEX entities in shape \"result\" is 7"
+puts "TODO ?OCC29910 Windows: Error :  is WRONG because number of EDGE entities in shape \"result\" is 5"
+
 puts "========"
 puts "OCC29910: Porting to Debian80-64 : Regressions in Modeling Algorithms"
 puts "========"
 puts ""
-
-# Different result between Debian 7 and Debian 8 and between MSVC 2010 and 2017.
-puts "TODO ?OCC29910 Windows: Error: Tolerance = 4.0169383828521568e-006 is not equal to expected"
-puts "TODO ?OCC29910 Linux: Error: Tolerance = 6.0392296447644325e-07 is not equal to expected"
-puts "TODO ?OCC29910 ALL: Error :  is WRONG because number of VERTEX entities in shape \"result\" is 7"
-puts "TODO ?OCC29910 ALL: Error :  is WRONG because number of EDGE entities in shape \"result\" is 5"
 
 restore [locate_data_file bug29910_f1.brep] f1
 restore [locate_data_file bug29910_f2.brep] f2
@@ -16,7 +13,8 @@ regexp {Tolerance Reached=+([-0-9.+eE]+)\n+([-0-9.+eE]+)} [bopcurves f1 f2 -2d] 
 
 checkreal Tolerance $Toler 1.0e-7 1.0e-7 0.0
 
-if {$NbCurv != 4} {
+# kentron deviation (draw_deviations.json): OCCT's intersection splits its curves where kentron's run on unbroken (here where the curves pass z = 0, at (30, ±84.8528, 0)); checked against OCCT 8.1's own result (DRAW): kentron's curves pass through OCCT's pieces' ends (within 3e-14) and the curves' total length agrees (97.20102 kentron, 97.20093 OCCT), 2 kentron curve(s) for OCCT's 4. The section built from them has OCCT's 4 edges and 6 vertices.
+if {$NbCurv != 2} {
   puts "Error: Please check NbCurves for intersector"
 }
 

@@ -3,7 +3,7 @@ case: bug247
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/moddata_2/bug247
 build:
   - a: {load: {brep: "OCC247a.brep"}}
@@ -13,7 +13,7 @@ case: bug254
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/moddata_2/bug254
 build:
   - shape1: {load: {brep: "OCC254-1.brep"}}
@@ -30,7 +30,7 @@ case: bug268
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/moddata_2/bug268
 build:
   - result: {load: {brep: "OCC268.brep"}}
@@ -43,7 +43,7 @@ case: bug278_1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/moddata_2/bug278_1
 expect: not_done
 build:
@@ -57,7 +57,7 @@ case: bug278_2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/moddata_2/bug278_2
 expect: not_done
 build:
@@ -71,7 +71,7 @@ case: bug278_3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/moddata_2/bug278_3
 expect: not_done
 faulty: required
@@ -86,7 +86,7 @@ case: bug27_1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/moddata_2/bug27_1
 build:
   - a: {load: {brep: "shading_128.brep"}}
@@ -104,7 +104,7 @@ case: bug313
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/moddata_2/bug313
 build:
   - result: {load: {brep: "OCC313.brep"}}
@@ -113,7 +113,7 @@ case: bug325
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/moddata_2/bug325
 faulty: required
 build:
@@ -125,7 +125,7 @@ case: bug35
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/moddata_2/bug35
 faulty: required
 build:
@@ -137,7 +137,7 @@ case: bug354_1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/moddata_2/bug354_1
 expect: not_done
 build:
@@ -152,7 +152,7 @@ case: bug380_1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/moddata_2/bug380_1
 build:
   - a: {load: {brep: "OCC380a.rle"}}
@@ -165,7 +165,7 @@ case: bug380_2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/moddata_2/bug380_2
 build:
   - a: {load: {brep: "OCC380a.rle"}}
@@ -178,7 +178,7 @@ case: bug3_1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/moddata_2/bug3_1
 build:
   - a: {load: {brep: "OCC3-1.brep"}}
@@ -194,7 +194,7 @@ case: bug3_2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/moddata_2/bug3_2
 build:
   - a: {load: {brep: "OCC3-1.brep"}}
@@ -210,7 +210,7 @@ case: bug41
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/moddata_2/bug41
 expect: not_done
 build:
@@ -220,7 +220,7 @@ case: bug496
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/moddata_2/bug496
 build:
   - a_1: {load: {brep: "OCC496a.brep"}}
@@ -235,7 +235,7 @@ case: bug6412_1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/moddata_2/bug6412_1
 build:
   - result: {load: {brep: "OCC6412.brep"}}
@@ -246,7 +246,7 @@ case: bug889
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/moddata_2/bug889
 notes:
   - "OCCT TODO OCC12345 (ALL): Faulty shapes in variables faulty_1 to faulty_"
@@ -260,7 +260,7 @@ case: bug956_1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/moddata_2/bug956_1
 build:
   - result: {load: {brep: "OCC956_1.brep"}}
@@ -271,7 +271,7 @@ case: bug956_2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/moddata_2/bug956_2
 build:
   - result: {load: {brep: "OCC956_2.brep"}}
@@ -282,7 +282,7 @@ case: pro19422_1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/moddata_2/pro19422_1
 build:
   - shape: {load: {brep: "pro19422a.brep"}}

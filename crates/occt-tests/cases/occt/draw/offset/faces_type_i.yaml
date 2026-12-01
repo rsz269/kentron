@@ -3,7 +3,7 @@ case: A1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/A1
 build:
   - s: {cylinder: {radius: 5, height: 15}}
@@ -16,7 +16,7 @@ case: A2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/A2
 build:
   - s: {cylinder: {radius: 5, height: 15}}
@@ -29,7 +29,7 @@ case: A3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/A3
 build:
   - s: {cylinder: {radius: 5, height: 15}}
@@ -43,7 +43,7 @@ case: A4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/A4
 build:
   - s: {cylinder: {radius: 5, height: 15}}
@@ -57,7 +57,7 @@ case: A5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/A5
 build:
   - s: {cone: {r1: 10, r2: 5, height: 20}}
@@ -70,7 +70,7 @@ case: A6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/A6
 build:
   - s: {cone: {r1: 10, r2: 5, height: 20}}
@@ -83,7 +83,7 @@ case: A7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/A7
 build:
   - s: {cone: {r1: 10, r2: 5, height: 20}}
@@ -97,7 +97,7 @@ case: A8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/A8
 build:
   - s: {cone: {r1: 10, r2: 5, height: 20}}
@@ -111,7 +111,7 @@ case: A9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/A9
 notes:
   - "OCCT TODO CR23530 (ALL): Faulty shapes in variables faulty_1 to faulty_"
@@ -129,7 +129,7 @@ case: B1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/B1
 build:
   - s: {cone: {r1: 5, r2: 0, height: 12, angle: 90}}
@@ -143,7 +143,7 @@ case: B2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/B2
 notes:
   - "OCCT TODO OCC23068 (ALL): Faulty shapes in variables faulty_1 to faulty_"
@@ -162,7 +162,7 @@ case: B3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/B3
 notes:
   - "OCCT TODO OCC26556 (ALL): Error : The volume"
@@ -180,7 +180,7 @@ case: B4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/B4
 notes:
   - "kentron deviation: OCCT's offset builds no wall here: its result is the source solid itself (volume 235.619), as OCCT 8.1's. Checked against the exact wall from Pappus' theorem on the profile and its offset, the moved side plane integrated over the angle: 168.393. Expected value is kentron's: 168.393."
@@ -195,7 +195,7 @@ case: B5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/B5
 notes:
   - "kentron deviation: OCCT's offset builds no wall here: its result is the source solid itself (volume 235.619), as OCCT 8.1's. Checked against the exact wall from Pappus' theorem on the profile and its offset (a quarter or three quarters of the solids of revolution, the moved side planes integrated over the angle where one moves): 282.0365. kentron's wall measures 282.046, 3.4e-5 over: its outer cone face is 5e-5 too large. Expected value: 282.04."
@@ -211,7 +211,7 @@ case: B6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/B6
 notes:
   - "OCCT TODO OCC23068 (ALL): Error : The area of face "
@@ -229,7 +229,7 @@ case: B7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/B7
 build:
   - s: {sphere: {radius: 15, latitudes: [-90, 60], angle: 90}}
@@ -243,7 +243,7 @@ case: B8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/B8
 notes:
   - "OCCT TODO OCC23068 (ALL): Faulty shapes in variables faulty_1 to faulty_"
@@ -262,7 +262,7 @@ case: B9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/B9
 notes:
   - "OCCT TODO OCC23068 (ALL): Faulty shapes in variables faulty_1 to faulty_"
@@ -281,7 +281,7 @@ case: C1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/C1
 notes:
   - "OCCT TODO OCC23068 (ALL): Error : The area of face "
@@ -298,7 +298,7 @@ case: C2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/C2
 notes:
   - "kentron deviation: OCCT's offset builds no wall here: its result is the source solid itself (volume 10466.5), as OCCT 8.1's. Checked against the exact wall from Pappus' theorem on the profile and its offset, the moved side plane integrated over the angle: 2270.441. Expected value is kentron's: 2270.44."
@@ -313,7 +313,7 @@ case: C3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/C3
 notes:
   - "OCCT TODO OCC23748 (ALL): ERROR. offsetperform operation not done."
@@ -332,7 +332,7 @@ case: C4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/C4
 notes:
   - "OCCT TODO OCC23068 (ALL): Faulty shapes in variables faulty_1 to faulty_"
@@ -350,7 +350,7 @@ case: C5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/C5
 notes:
   - "OCCT TODO OCC23068 (ALL): Error : The area of face "
@@ -367,7 +367,7 @@ case: C6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/C6
 build:
   - s: {sphere: {radius: 15, angle: 90}}
@@ -381,7 +381,7 @@ case: C7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/C7
 notes:
   - "OCCT TODO OCC23748 (ALL): ERROR. offsetperform operation not done."
@@ -401,7 +401,7 @@ case: C8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/C8
 notes:
   - "OCCT TODO OCC25406 (ALL): Error : The volume of result shape is"
@@ -424,7 +424,7 @@ case: D1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/D1
 notes:
   - "kentron deviation: OCCT's offset builds no wall here: its result is the source solid itself (volume 10602.9), as OCCT 8.1's. Checked against the exact wall from Pappus' theorem on the profile and its offset, the moved side plane integrated over the angle: 2289.70. Expected value is kentron's: 2289.7."
@@ -439,7 +439,7 @@ case: D2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/D2
 notes:
   - "OCCT TODO OCC23748 (ALL): ERROR. offsetperform operation not done."
@@ -458,7 +458,7 @@ case: D3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/D3
 notes:
   - "OCCT TODO OCC23748 (ALL): ERROR. offsetperform operation not done."
@@ -477,7 +477,7 @@ case: D4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/D4
 notes:
   - "OCCT TODO OCC23068 (ALL): ERROR. offsetperform operation not done."
@@ -495,7 +495,7 @@ case: D5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/D5
 build:
   - s: {torus: {major: 10, minor: 10, tube: [0, 45]}}
@@ -508,7 +508,7 @@ case: D6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/D6
 build:
   - s: {torus: {major: 10, minor: 10, tube: [0, 45]}}
@@ -522,7 +522,7 @@ case: D7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/D7
 notes:
   - "OCCT TODO OCC24156 (MacOS): An exception was caught"
@@ -543,7 +543,7 @@ case: D8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/D8
 build:
   - s: {torus: {major: 20, minor: 5, angle: 90}}
@@ -556,7 +556,7 @@ case: D9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/D9
 build:
   - s: {torus: {major: 20, minor: 5, angle: 90}}
@@ -569,7 +569,7 @@ case: E1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/E1
 build:
   - s: {torus: {major: 20, minor: 5, angle: 90}}
@@ -583,7 +583,7 @@ case: E2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/E2
 build:
   - s: {torus: {major: 20, minor: 5, angle: 90}}
@@ -597,7 +597,7 @@ case: E3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/E3
 build:
   - s: {torus: {major: 20, minor: 5, angle: 270}}
@@ -610,7 +610,7 @@ case: E4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/E4
 build:
   - s: {torus: {major: 20, minor: 5, angle: 270}}
@@ -623,7 +623,7 @@ case: E5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/E5
 build:
   - s: {torus: {major: 20, minor: 5, angle: 270}}
@@ -637,7 +637,7 @@ case: E6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/E6
 build:
   - s: {torus: {major: 20, minor: 5, angle: 270}}
@@ -651,7 +651,7 @@ case: E7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/E7
 notes:
   - "OCCT TODO CR23530 (ALL): Faulty shapes in variables faulty_1 to faulty_"
@@ -674,7 +674,7 @@ case: E8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/E8
 notes:
   - "kentron deviation: OCCT's offset builds no wall here: its result is the source solid itself (volume 4385.14), as OCCT 8.1's. Checked against the exact wall from Pappus' theorem on the profile and its offset, the moved side plane integrated over the angle: 1364.271. Expected value is kentron's: 1364.27."
@@ -695,10 +695,13 @@ case: E9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/E9
 notes:
   - "kentron deviation: OCCT's offset builds no wall here: its result is the source solid itself (volume 4385.14), as OCCT 8.1's. Checked against the exact wall from Pappus' theorem on the profile and its offset (a quarter or three quarters of the solids of revolution, the moved side planes integrated over the angle where one moves): 1330.998. Expected value is kentron's: 1331."
+  - "OCCT TODO ?OCC000000 (All): ERROR. offsetperform operation not done."
+  - "OCCT TODO ?OCC000000 (All): Error: The command cannot be built"
+  - "OCCT TODO ?OCC000000 (All): Error : The offset cannot be built."
 build:
   - w1: {ellipse: {center: [0, 0, 0], major: 15, minor: 10}}
   - w1: {edge: {curve: w1, range: [0, "pi/2"]}}
@@ -717,10 +720,13 @@ case: F1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/F1
 notes:
   - "kentron deviation: OCCT's offset builds no wall here: its result is the source solid itself (volume 4385.14), as OCCT 8.1's. Checked against the exact wall from Pappus' theorem on the profile and its offset (a quarter or three quarters of the solids of revolution, the moved side planes integrated over the angle where one moves): 1102.905. Expected value is kentron's: 1102.91."
+  - "OCCT TODO ?OCC000000 (All): ERROR. offsetperform operation not done."
+  - "OCCT TODO ?OCC000000 (All): Error: The command cannot be built"
+  - "OCCT TODO ?OCC000000 (All): Error : The offset cannot be built."
 build:
   - w1: {ellipse: {center: [0, 0, 0], major: 15, minor: 10}}
   - w1: {edge: {curve: w1, range: [0, "pi/2"]}}
@@ -739,7 +745,7 @@ case: F2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/F2
 notes:
   - "OCCT TODO CR23530 (ALL): Faulty shapes in variables faulty_1 to faulty_"
@@ -762,7 +768,7 @@ case: F3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/F3
 notes:
   - "kentron deviation: OCCT's offset builds no wall here: its result is the source solid itself (volume 13155.4), as OCCT 8.1's. The exact wall (Pappus' theorem on the profile and its offset, the moved side plane integrated over the angle) is 3570.082; kentron fails: the boolean cutting the offset revolution along its seam plane misses (docs/known-gaps.md)."
@@ -784,7 +790,7 @@ case: F4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/F4
 notes:
   - "kentron deviation: OCCT's offset builds no wall here: its result is the source solid itself (volume 13155.4), as OCCT 8.1's. Checked against the exact wall from Pappus' theorem on the profile and its offset (a quarter or three quarters of the solids of revolution, the moved side planes integrated over the angle where one moves): 3992.995. Expected value is kentron's: 3992.99."
@@ -806,10 +812,13 @@ case: F5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/F5
 notes:
   - "kentron deviation: OCCT's offset builds no wall here: its result is the source solid itself (volume 13155.4), as OCCT 8.1's. Checked against the exact wall from Pappus' theorem on the profile and its offset (a quarter or three quarters of the solids of revolution, the moved side planes integrated over the angle where one moves): 3308.716. Expected value is kentron's: 3308.72."
+  - "OCCT TODO ?OCC000000 (All): ERROR. offsetperform operation not done."
+  - "OCCT TODO ?OCC000000 (All): Error: The command cannot be built"
+  - "OCCT TODO ?OCC000000 (All): Error : The offset cannot be built."
 build:
   - w1: {ellipse: {center: [0, 0, 0], major: 15, minor: 10}}
   - w1: {edge: {curve: w1, range: [0, "pi/2"]}}
@@ -828,7 +837,7 @@ case: F6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/F6
 notes:
   - "kentron deviation: OCCT's expected volume is its integration's at the precision checkprops asks (1e-4), which differs on this offset from its own at its default precision: 925.617 against 911.426 (DRAW). kentron's, 911.747, is within 0.04% of the latter, and a fine triangulation of kentron's result converges on it (911.36 at a deflection of 0.002)."
@@ -850,7 +859,7 @@ case: F7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/F7
 notes:
   - "kentron deviation: The source is a pipe along a curved spine other than a circle, which kentron does not make yet."
@@ -872,7 +881,7 @@ case: F8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/F8
 notes:
   - "kentron deviation: OCCT's expected volume is its integration's at the precision checkprops asks (1e-4), which differs on this offset from its own at its default precision: 811.465 against 798.643 (DRAW). kentron's, 798.566, is within 0.01% of the latter, and a fine triangulation of kentron's result converges on it (798.25 at a deflection of 0.002)."
@@ -895,7 +904,7 @@ case: F9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/F9
 notes:
   - "kentron deviation: The source is a pipe along a curved spine other than a circle, which kentron does not make yet."
@@ -918,7 +927,7 @@ case: G1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/G1
 build:
   - s: {cone: {r1: 5, r2: 0, height: 12}}
@@ -931,7 +940,7 @@ case: G2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/G2
 build:
   - s: {cone: {r1: 5, r2: 0, height: 12}}
@@ -944,7 +953,7 @@ case: G3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/G3
 build:
   - s: {sphere: {radius: 15, latitudes: [-90, 60]}}
@@ -957,7 +966,7 @@ case: G4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/G4
 build:
   - s: {sphere: {radius: 15, latitudes: [-90, 60]}}
@@ -970,7 +979,7 @@ case: G5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/G5
 notes:
   - "OCCT TODO OCC24156 (MacOS): An exception was caught"
@@ -992,7 +1001,7 @@ case: G6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/G6
 build:
   - s: {box: {size: [10, 10, 10]}}
@@ -1005,7 +1014,7 @@ case: G7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/G7
 build:
   - s: {box: {size: [10, 10, 10]}}
@@ -1018,7 +1027,7 @@ case: G8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/G8
 build:
   - s: {box: {size: [10, 10, 10]}}
@@ -1032,7 +1041,7 @@ case: G9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/G9
 build:
   - s: {box: {size: [10, 10, 10]}}
@@ -1046,7 +1055,7 @@ case: H1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/H1
 build:
   - s: {box: {size: [10, 10, 10]}}
@@ -1060,7 +1069,7 @@ case: H2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/H2
 build:
   - s: {wedge: {size: [4, 10, 10], top: [2, 2, 7, 7]}}
@@ -1073,7 +1082,7 @@ case: H3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/H3
 build:
   - s: {wedge: {size: [4, 10, 10], top: [2, 2, 7, 7]}}
@@ -1086,7 +1095,7 @@ case: H4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/H4
 build:
   - s: {wedge: {size: [4, 10, 10], top: [2, 2, 7, 7]}}
@@ -1100,7 +1109,7 @@ case: H5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/H5
 build:
   - s: {wedge: {size: [4, 10, 10], top: [2, 2, 7, 7]}}
@@ -1114,7 +1123,7 @@ case: H6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/H6
 build:
   - s: {wedge: {size: [4, 10, 10], top: [2, 2, 7, 7]}}
@@ -1128,7 +1137,7 @@ case: H7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/H7
 build:
   - s: {wedge: {size: [4, 10, 10], top: [2, 2, 7, 7]}}
@@ -1142,7 +1151,7 @@ case: H8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/H8
 build:
   - s: {cylinder: {radius: 5, height: 10, angle: 90}}
@@ -1156,7 +1165,7 @@ case: H9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/H9
 build:
   - s: {cylinder: {radius: 5, height: 10, angle: 90}}
@@ -1170,7 +1179,7 @@ case: I1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/I1
 build:
   - s: {cylinder: {radius: 5, height: 10, angle: 90}}
@@ -1185,7 +1194,7 @@ case: I2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/I2
 build:
   - s: {cylinder: {radius: 5, height: 10, angle: 90}}
@@ -1200,7 +1209,7 @@ case: I3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/I3
 build:
   - s: {cylinder: {radius: 5, height: 10, angle: 90}}
@@ -1215,7 +1224,7 @@ case: I4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/I4
 build:
   - s: {cylinder: {radius: 5, height: 10, angle: 90}}
@@ -1230,7 +1239,7 @@ case: I5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/I5
 notes:
   - "kentron deviation: OCCT's offset builds no wall here: its result is the source solid itself (volume 589.049), as OCCT 8.1's. Checked against the exact wall from Pappus' theorem on the profile and its offset (a quarter or three quarters of the solids of revolution, the moved side planes integrated over the angle where one moves): 319.119. Expected value is kentron's: 319.119."
@@ -1245,7 +1254,7 @@ case: I6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/I6
 build:
   - s: {cylinder: {radius: 5, height: 10, angle: 270}}
@@ -1259,7 +1268,7 @@ case: I7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/I7
 build:
   - s: {cylinder: {radius: 5, height: 10, angle: 270}}
@@ -1273,7 +1282,7 @@ case: I8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/I8
 build:
   - s: {cone: {r1: 9, r2: 4, height: 15, angle: 90}}
@@ -1287,7 +1296,7 @@ case: I9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/I9
 build:
   - s: {cone: {r1: 9, r2: 4, height: 15, angle: 90}}
@@ -1301,7 +1310,7 @@ case: J1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/J1
 build:
   - s: {cone: {r1: 9, r2: 4, height: 15, angle: 90}}
@@ -1316,7 +1325,7 @@ case: J2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/J2
 build:
   - s: {cone: {r1: 9, r2: 4, height: 15, angle: 90}}
@@ -1331,7 +1340,7 @@ case: J3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/J3
 build:
   - s: {cone: {r1: 9, r2: 4, height: 15, angle: 90}}
@@ -1346,7 +1355,7 @@ case: J4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/J4
 build:
   - s: {cone: {r1: 9, r2: 4, height: 15, angle: 90}}
@@ -1361,7 +1370,7 @@ case: J5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/J5
 notes:
   - "kentron deviation: OCCT's offset builds no wall here: its result is the source solid itself (volume 1566.87), as OCCT 8.1's. Checked against the exact wall from Pappus' theorem on the profile and its offset (a quarter or three quarters of the solids of revolution, the moved side planes integrated over the angle where one moves): 680.874. Expected value is kentron's: 680.874."
@@ -1376,7 +1385,7 @@ case: J6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/J6
 build:
   - s: {cone: {r1: 9, r2: 4, height: 15, angle: 270}}
@@ -1390,7 +1399,7 @@ case: J7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/J7
 notes:
   - "OCCT TODO OCC23748 (ALL): ERROR. offsetperform operation not done."
@@ -1409,7 +1418,7 @@ case: J8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/J8
 build:
   - s: {cone: {r1: 9, r2: 4, height: 15, angle: 270}}
@@ -1423,7 +1432,7 @@ case: J9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/J9
 build:
   - s: {torus: {major: 10, minor: 10, tube: [0, 45], angle: 90}}
@@ -1436,7 +1445,7 @@ case: K1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/K1
 build:
   - s: {torus: {major: 10, minor: 10, tube: [0, 45], angle: 90}}
@@ -1449,7 +1458,7 @@ case: K2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/K2
 build:
   - s: {torus: {major: 10, minor: 10, tube: [0, 45], angle: 90}}
@@ -1463,7 +1472,7 @@ case: K3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/K3
 build:
   - s: {torus: {major: 10, minor: 10, tube: [0, 45], angle: 90}}
@@ -1477,7 +1486,7 @@ case: K4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/K4
 build:
   - s: {torus: {major: 10, minor: 10, tube: [0, 45], angle: 90}}
@@ -1491,7 +1500,7 @@ case: K5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/K5
 build:
   - s: {torus: {major: 10, minor: 10, tube: [0, 45], angle: 90}}
@@ -1505,7 +1514,7 @@ case: K6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/K6
 notes:
   - "kentron deviation: OCCT's offset builds no wall here: its result is the source solid itself (volume 6083.13), as OCCT 8.1's. Checked against the exact wall from Pappus' theorem on the profile and its offset (a quarter or three quarters of the solids of revolution, the moved side planes integrated over the angle where one moves): 2247.096. Expected value is kentron's: 2247.1."
@@ -1520,7 +1529,7 @@ case: K7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/K7
 build:
   - s: {torus: {major: 10, minor: 10, tube: [0, 45], angle: 270}}
@@ -1534,7 +1543,7 @@ case: K8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/K8
 build:
   - s: {torus: {major: 10, minor: 10, tube: [0, 45], angle: 270}}
@@ -1548,7 +1557,7 @@ case: K9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/K9
 build:
   - s: {torus: {major: 10, minor: 10, tube: [0, 45], angle: 270}}
@@ -1562,7 +1571,7 @@ case: L1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/L1
 notes:
   - "OCCT TODO OCC24156 (MacOS): An exception was caught"
@@ -1583,7 +1592,7 @@ case: L2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/L2
 notes:
   - "OCCT TODO OCC24156 (MacOS): An exception was caught"
@@ -1604,7 +1613,7 @@ case: L3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/L3
 notes:
   - "kentron deviation: The reference (340.505) is not what OCCT computes today: DRAW (OCCT 8.1) gives 330.767 for this offset; kentron's result (330.761) agrees with it."
@@ -1627,7 +1636,7 @@ case: L4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/L4
 notes:
   - "kentron deviation: The reference (246.795) is not what OCCT computes today: DRAW (OCCT 8.1) gives 252.145 for this offset; kentron's result (252.168) agrees with it."
@@ -1650,7 +1659,7 @@ case: L5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/L5
 notes:
   - "kentron deviation: The reference (352.331) is not what OCCT computes today: DRAW (OCCT 8.1) gives 347.376 for this offset; kentron's result (347.466) agrees with it."
@@ -1673,7 +1682,7 @@ case: L6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/L6
 notes:
   - "OCCT TODO OCC24156 (MacOS): An exception was caught"
@@ -1695,7 +1704,7 @@ case: L7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/L7
 notes:
   - "OCCT TODO OCC24156 (MacOS): An exception was caught"
@@ -1716,7 +1725,7 @@ case: L8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/L8
 notes:
   - "OCCT TODO OCC24156 (MacOS): An exception was caught"
@@ -1737,7 +1746,7 @@ case: L9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/L9
 notes:
   - "OCCT TODO OCC24156 (MacOS): An exception was caught"
@@ -1759,7 +1768,7 @@ case: M1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/M1
 notes:
   - "OCCT TODO OCC24156 (MacOS): An exception was caught"
@@ -1781,7 +1790,7 @@ case: M2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/M2
 build:
   - w1: {bezier: {poles: [[0, 0, 0], [20, 0, 0], [20, 5, 0], [25, 10, 0], [10, 20, 0]]}}
@@ -1800,7 +1809,7 @@ case: M3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/M3
 notes:
   - "OCCT TODO OCC24156 (MacOS): An exception was caught"
@@ -1822,7 +1831,7 @@ case: M4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/M4
 build:
   - w: {circle: {center: [-20, 0, 0], radius: 20}}
@@ -1840,7 +1849,7 @@ case: M5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/M5
 build:
   - w: {circle: {center: [-20, 0, 0], radius: 20}}
@@ -1858,7 +1867,7 @@ case: M6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/M6
 notes:
   - "kentron deviation: OCCT's offset builds no wall here: its result is the source solid itself (volume 785.398), as OCCT 8.1's. Checked against the exact wall from the profile (the pipe is the triangle revolved 72 degrees about the arc's axis) and its offset, integrated over the angle the moved end caps add: 274.0713. Expected value is kentron's: 274.071."
@@ -1879,7 +1888,7 @@ case: M7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/M7
 build:
   - w: {circle: {center: [-20, 0, 0], radius: 20}}
@@ -1898,7 +1907,7 @@ case: M8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/M8
 notes:
   - "kentron deviation: OCCT's offset builds no wall here: its result is the source solid itself (volume 785.398), as OCCT 8.1's. Checked against the exact wall from the profile (the pipe is the triangle revolved 72 degrees about the arc's axis) and its offset, integrated over the angle the moved end caps add: 712.8260. Expected value is kentron's: 712.826."
@@ -1919,7 +1928,7 @@ case: M9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/faces_type_i/M9
 build:
   - w: {circle: {center: [-20, 0, 0], radius: 20}}

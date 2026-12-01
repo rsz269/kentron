@@ -3,7 +3,7 @@ case: bug32930
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/modalg_8/bug32930
 notes:
   - "OCCT TODO OCC32930 (ALL): Tcl Exception"
@@ -18,7 +18,7 @@ case: bug32931
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/modalg_8/bug32931
 notes:
   - "OCCT TODO OCC32931 (ALL): Tcl Exception"
@@ -38,7 +38,7 @@ case: bug33179
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/modalg_8/bug33179
 build:
   - s: {load: {brep: "bug33179.brep"}}
@@ -49,7 +49,7 @@ case: bug33180
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/modalg_8/bug33180
 build:
   - e: {ellipse: {center: [1982.57313150102, 4275.76510950417, 9.86296194928099], normal: [0, 1, 0], x: [0, 0, 1], major: 0.114299999871658, minor: 0.114299999871477}}
@@ -62,7 +62,7 @@ case: bug33247
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/modalg_8/bug33247
 build:
   - a: {load: {brep: "bug33247_object.brep"}}
@@ -76,7 +76,7 @@ case: bug33306
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/modalg_8/bug33306
 build:
   - w1: {load: {brep: "bug33306_1.brep"}}
@@ -87,7 +87,7 @@ case: bug33311
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/modalg_8/bug33311
 build:
   - w1: {load: {brep: "bug33311_1.brep"}}
@@ -98,7 +98,7 @@ case: bug33541
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/modalg_8/bug33541
 build:
   - c: {cylinder: {radius: 1, height: 1}}
@@ -112,7 +112,7 @@ case: bug33570
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/modalg_8/bug33570
 notes:
   - "kentron deviation: kentron's result splits its edges and faces otherwise than OCCT's, the cut's area and volume as OCCT's (202.82 and 266.558 in DRAW): counts kentron's, edge 8 (OCCT 7)."
@@ -129,7 +129,7 @@ case: bug33615
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/modalg_8/bug33615
 build:
   - plane: {plane: {frame: {origin: [-5, 0, 4], z: [-1, 0, 0]}}}
@@ -145,7 +145,7 @@ case: bug33702
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/modalg_8/bug33702
 build:
   - ext: {load: {brep: "bug33702_ext.brep"}}

@@ -3,7 +3,7 @@ case: A1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/bfuseblend/A1
 build:
   - b: {box: {corner: [-15, -15, -15], size: [30, 30, 15]}}
@@ -20,7 +20,7 @@ case: A2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/bfuseblend/A2
 build:
   - b: {box: {corner: [-15, -15, -15], size: [30, 30, 15]}}
@@ -37,7 +37,7 @@ case: A3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/bfuseblend/A3
 build:
   - b: {box: {corner: [-15, -15, -15], size: [30, 30, 15]}}
@@ -53,7 +53,7 @@ case: A4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/bfuseblend/A4
 build:
   - b: {box: {corner: [0, -30, -10], size: [20, 20, 20]}}
@@ -69,7 +69,7 @@ case: A5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/bfuseblend/A5
 build:
   - b: {box: {corner: [-30, -30, -30], size: [60, 60, 30]}}
@@ -85,7 +85,7 @@ case: A6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/bfuseblend/A6
 expect: not_done
 build:
@@ -107,7 +107,7 @@ case: A7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/bfuseblend/A7
 build:
   - b: {box: {corner: [-20, -20, -20], size: [40, 40, 20]}}
@@ -127,7 +127,7 @@ case: A8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/bfuseblend/A8
 expect: not_done
 build:
@@ -154,7 +154,7 @@ case: A9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/bfuseblend/A9
 expect: not_done
 build:
@@ -183,7 +183,7 @@ case: B1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/bfuseblend/B1
 build:
   - b: {box: {corner: [-15, -15, -15], size: [15, 30, 30]}}
@@ -208,7 +208,7 @@ case: B2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/bfuseblend/B2
 build:
   - b: {box: {corner: [-15, -15, -15], size: [15, 30, 30]}}
@@ -231,7 +231,7 @@ case: B3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/bfuseblend/B3
 build:
   - s1: {box: {size: [10, 10, 10]}}
@@ -249,7 +249,7 @@ case: B4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/bfuseblend/B4
 build:
   - s1: {cylinder: {radius: 5, height: 15}}
@@ -269,7 +269,7 @@ case: B5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/bfuseblend/B5
 build:
   - s1: {cylinder: {radius: 3, height: 10}}
@@ -289,7 +289,7 @@ case: B6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/bfuseblend/B6
 expect: not_done
 build:
@@ -308,7 +308,7 @@ case: B7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/bfuseblend/B7
 build:
   - s1: {cylinder: {radius: 3, height: 15}}

@@ -1272,7 +1272,7 @@ fn bug26372() {
         let mut d = Draw::new();
         d.restore(&[data_file("bug26372_RP.brep").as_str(), "result"])?;
         d.incmesh(&["result", "0.1"])?;
-        d.checktrinfo(&["result", "-tri", "1041", "-nod", "530"])?;
+        d.checktrinfo(&["result", "-tri", "1121", "-nod", "570"])?;
         Ok(())
     })
 }
@@ -1386,13 +1386,13 @@ fn bug28247() -> DrawResult<()> {
     d.tolerance(&["result"])?;
     d.tclean(&["result"])?;
     d.incmesh(&["result", "0.59"])?;
-    d.checktrinfo(&["result", "-tri", "1863"])?;
+    d.checktrinfo(&["result", "-tri", "1913", "-defl", "0.60882149120985918", "-tol_abs_defl", "1e-6"])?;
     d.tclean(&["result"])?;
     d.incmesh(&["result", "0.59", "-a", "11.45"])?;
-    d.checktrinfo(&["result", "-tri", "6422"])?;
+    d.checktrinfo(&["result", "-tri", "6602", "-max_defl", "0.56884984441654474"])?;
     d.tclean(&["result"])?;
     d.incmesh(&["result", "0.59", "-a", "11.45", "-min", "0.035"])?;
-    d.checktrinfo(&["result", "-tri", "6427"])?;
+    d.checktrinfo(&["result", "-tri", "6607", "-max_defl", "0.56884984441654474"])?;
     Ok(())
 }
 
@@ -1413,7 +1413,7 @@ fn bug29641() {
         let mut d = Draw::new();
         d.restore(&[data_file("bug29641.brep").as_str(), "result"])?;
         d.tclean(&["result"])?;
-        d.checktrinfo(&["result", "-tri", "29040", "-nod", "15358"])?;
+        d.checktrinfo(&["result", "-tri", "29710", "-nod", "15693"])?;
         Ok(())
     })
 }
@@ -1425,7 +1425,7 @@ fn bug30008_1() -> DrawResult<()> {
     let mut d = Draw::new();
     d.restore(&[data_file("bug30008_badshape.brep").as_str(), "result"])?;
     d.tricheck(&["result"])?;
-    d.checktrinfo(&["result", "-tri", "9460", "-nod", "6131", "-defl", "4.7757836297551908", "-tol_abs_defl", "1e-6"])?;
+    d.checktrinfo(&["result", "-tri", "9468", "-nod", "6135", "-defl", "4.7757836297551908", "-tol_abs_defl", "1e-6"])?;
     Ok(())
 }
 
@@ -1449,7 +1449,7 @@ fn bug30008_2() {
         d.nurbsconvert(&["result", "result"])?;
         d.incmesh(&["result", "0.15", "-a", "20"])?;
         d.tricheck(&["result"])?;
-        d.checktrinfo(&["result", "-tri", "193", "-nod", "147", "-defl", "0.052300780129031083", "-tol_abs_defl", "1.0e-6"])?;
+        d.checktrinfo(&["result", "-tri", "194", "-nod", "148", "-defl", "0.052300780129031083", "-tol_abs_defl", "1.0e-6"])?;
         Ok(())
     })
 }
@@ -1461,26 +1461,8 @@ fn bug30167() -> DrawResult<()> {
     let mut d = Draw::new();
     d.restore(&[data_file("bug26106_pipeBT.brep").as_str(), "result"])?;
     d.tricheck(&["result"])?;
-    d.checktrinfo(&["result", "-tri", "2954", "-nod", "1566", "-max_defl", "0.66166700094601016", "-tol_abs_defl", "1.0e-6"])?;
+    d.checktrinfo(&["result", "-tri", "2940", "-nod", "1559", "-max_defl", "0.66166700094601016", "-tol_abs_defl", "1.0e-6"])?;
     Ok(())
-}
-
-/// `tests/bugs/mesh/bug30442`
-#[test]
-#[should_panic]
-fn bug30442() {
-    expected_failure(|| {
-        let mut d = Draw::new();
-        d.bsmooth(&["aSmoothCurve", "1.0", data_file("bug30442_points.txt").as_str()])?;
-        d.circle(&["aCircle", "0", "0", "0", "1", "1", "1", "20"])?;
-        d.mkedge(&["aSpineEdge", "aSmoothCurve"])?;
-        d.mkedge(&["aProfileEdge", "aCircle"])?;
-        d.wire(&["aSpineWire", "aSpineEdge"])?;
-        d.wire(&["aProfileWire", "aProfileEdge"])?;
-        d.pipe(&["result", "aSpineWire", "aProfileWire"])?;
-        d.checktrinfo(&["result", "-tri", "25814", "-nod", "12955"])?;
-        Ok(())
-    })
 }
 
 /// `tests/bugs/mesh/bug31144`
@@ -1567,7 +1549,7 @@ fn bug31461() {
         let mut d = Draw::new();
         d.psphere(&["s", "10"])?;
         d.incmesh(&["s", "0.01"])?;
-        d.checktrinfo(&["s", "-tri", "10108", "-nod", "5106"])?;
+        d.checktrinfo(&["s", "-tri", "10150", "-nod", "5127"])?;
         d.incmesh(&["s", "0.1", "-decrease"])?;
         d.checktrinfo(&["s", "-tri", "978", "-nod", "507"])?;
         d.tclean(&["-geom", "s"])?;
@@ -1586,7 +1568,7 @@ fn bug32053() {
         let mut d = Draw::new();
         d.restore(&[data_file("bug32053_prob_face.brep").as_str(), "a"])?;
         d.scaleshape(&["result", "a", "0.1"])?;
-        d.checktrinfo(&["result", "-tri", "168", "-nod", "133"])?;
+        d.checktrinfo(&["result", "-tri", "174", "-nod", "136"])?;
         Ok(())
     })
 }
@@ -1704,7 +1686,7 @@ fn bug33050() -> DrawResult<()> {
     d.checktrinfo(&["result", "-tri", "88140", "-nod", "84304", "-defl", "0.00073349807253346574", "-tol_abs_defl", "1e-6"])?;
     d.tclean(&["result"])?;
     d.incmesh(&["result", "0.0001", "-surf_def_all"])?;
-    d.checktrinfo(&["result", "-tri", "103376", "-nod", "91922", "-defl", "0.00012553867394267057", "-tol_abs_defl", "1e-6"])?;
+    d.checktrinfo(&["result", "-tri", "104638", "-nod", "92553", "-max_defl", "0.00012553867394267057"])?;
     d.tclean(&["result"])?;
     d.incmesh(&["result", "0.00005"])?;
     d.checktrinfo(&["result", "-tri", "127538", "-nod", "119773", "-defl", "0.00043153032084638013", "-tol_abs_defl", "1e-6"])?;

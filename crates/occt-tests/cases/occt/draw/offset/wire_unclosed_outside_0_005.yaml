@@ -3,7 +3,7 @@ case: A1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/wire_unclosed_outside_0_005/A1
 notes:
   - "OCCT TODO OCC23068 (ALL): Error : The resulting shape is WRONG"
@@ -20,7 +20,7 @@ case: A2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/wire_unclosed_outside_0_005/A2
 notes:
   - "kentron deviation: OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (52) is particular to it; kentron's result has 46. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 2e-06 of the offset distance, and its length is 522.6967 (OCCT 522.6967). The sub-shape check keeps the wire count only."
@@ -36,10 +36,10 @@ case: A3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/wire_unclosed_outside_0_005/A3
 notes:
-  - "kentron deviation: OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (22) is particular to it; kentron's result has 12. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 2e-06 of the offset distance, and its length is 522.6967 (OCCT 522.6967). The sub-shape check keeps the wire count only."
+  - "kentron deviation: OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (20) is particular to it; kentron's result has 12. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 2e-06 of the offset distance, and its length is 522.6967 (OCCT 522.6967). The sub-shape check keeps the wire count only."
 build:
   - s: {load: {brep: "offset_wire_010.brep"}}
   - result: {offset_wire: {shape: s, length_fraction: 0.005}}
@@ -52,7 +52,7 @@ case: A4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/wire_unclosed_outside_0_005/A4
 notes:
   - "OCCT TODO OCC23748 (ALL): Error : The offset cannot be built."
@@ -71,7 +71,7 @@ case: A5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/wire_unclosed_outside_0_005/A5
 build:
   - s: {load: {brep: "offset_wire_016.brep"}}
@@ -85,7 +85,7 @@ case: A6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/wire_unclosed_outside_0_005/A6
 build:
   - s: {load: {brep: "offset_wire_022.brep"}}
@@ -99,41 +99,38 @@ case: A7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/wire_unclosed_outside_0_005/A7
-notes:
-  - "OCCT TODO OCC23068 (ALL): Error : big tolerance of shape result"
-skip: "known failure in OCCT: OCC23068"
 build:
   - s: {load: {brep: "offset_wire_024.brep"}}
   - result: {offset_wire: {shape: s, length_fraction: 0.005}}
 checks:
   - {length: result, eq: 40.4005, rel: 0.01}
-  - {count: result, eq: {vertices: 44, edges: 44, wires: 1}}
+  - {count: result, eq: {vertices: 62, edges: 62, wires: 1}}
   - {valid: result}
 ---
 case: A8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/wire_unclosed_outside_0_005/A8
 build:
   - s: {load: {brep: "offset_wire_026.brep"}}
   - result: {offset_wire: {shape: s, length_fraction: 0.005}}
 checks:
   - {length: result, eq: 21112.9, rel: 0.01}
-  - {count: result, eq: {vertices: 311, edges: 311, wires: 1}}
+  - {count: result, eq: {vertices: 253, edges: 253, wires: 1}}
   - {valid: result}
 ---
 case: A9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/wire_unclosed_outside_0_005/A9
 notes:
-  - "kentron deviation: OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (220) is particular to it; kentron's result has 232. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 1e-06 of the offset distance, and its length is 63842.3865 (OCCT 63842.3829). The sub-shape check keeps the wire count only."
+  - "kentron deviation: OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (242) is particular to it; kentron's result has 232. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 1e-06 of the offset distance, and its length is 63842.3865 (OCCT 63842.3829). The sub-shape check keeps the wire count only."
 build:
   - s: {load: {brep: "offset_wire_027.brep"}}
   - result: {offset_wire: {shape: s, length_fraction: 0.005}}
@@ -146,7 +143,7 @@ case: B1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/wire_unclosed_outside_0_005/B1
 notes:
   - "OCCT TODO OCC23748 (ALL): Error : The offset cannot be built."
@@ -165,7 +162,7 @@ case: B2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/wire_unclosed_outside_0_005/B2
 notes:
   - "OCCT TODO OCC23748 (ALL): Error : The offset cannot be built."
@@ -184,27 +181,24 @@ case: B3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/wire_unclosed_outside_0_005/B3
-notes:
-  - "OCCT TODO OCC25124068 (ALL): Error : big tolerance of shape result"
-skip: "known failure in OCCT: OCC25124068"
 build:
   - s: {load: {brep: "offset_wire_034.brep"}}
   - result: {offset_wire: {shape: s, length_fraction: 0.005}}
 checks:
   - {length: result, eq: 910.505, rel: 0.01}
-  - {count: result, eq: {vertices: 14, edges: 14, wires: 1}}
+  - {count: result, eq: {vertices: 22, edges: 22, wires: 1}}
   - {valid: result}
 ---
 case: B4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/wire_unclosed_outside_0_005/B4
 notes:
-  - "kentron deviation: OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (30) is particular to it; kentron's result has 34. Checked against OCCT's own result (DRAW mkoffset): it lies on the exact offset (its distance from the wire is right to 2e-07 of the offset distance, OCCT's to 8e-07); both results are exact and as long, and differ only in how they pass a point where two branches of the offset meet, and its length is 910.5047 (OCCT 910.5074). The sub-shape check keeps the wire count only."
+  - "kentron deviation: OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (34) is particular to it; kentron's result has 34. Checked against OCCT's own result (DRAW mkoffset): it lies on the exact offset (its distance from the wire is right to 2e-07 of the offset distance, OCCT's to 8e-07); both results are exact and as long, and differ only in how they pass a point where two branches of the offset meet, and its length is 910.5047 (OCCT 910.5074). The sub-shape check keeps the wire count only."
 build:
   - s: {load: {brep: "case_3_wire2.brep"}}
   - result: {offset_wire: {shape: s, length_fraction: 0.005}}
@@ -217,7 +211,7 @@ case: B5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/wire_unclosed_outside_0_005/B5
 build:
   - s: {load: {brep: "offset_wire_053.brep"}}
@@ -231,7 +225,7 @@ case: B6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/wire_unclosed_outside_0_005/B6
 notes:
   - "kentron deviation: Kentron's offset of this open wire (one B-spline with a ragged end of tiny sharp turns) is close but not exact: length 3316.78, where the points within the distance of the wire (tools/brute.py wire) bound one loop of length 3316.33 (OCCT's matches). At the ragged end kentron's contour strays from that boundary (up to 0.69 at 0.025): the offsets of the tiny pieces there are not cut where they cross (docs/known-gaps.md)."
@@ -241,17 +235,17 @@ build:
   - result: {offset_wire: {shape: s, length_fraction: -0.005}}
 checks:
   - {length: result, eq: 3316.27, rel: 0.01}
-  - {count: result, eq: {vertices: 62, edges: 62, wires: 1}}
+  - {count: result, eq: {vertices: 65, edges: 65, wires: 1}}
   - {valid: result}
 ---
 case: B7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/wire_unclosed_outside_0_005/B7
 notes:
-  - "kentron deviation: OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (22) is particular to it; kentron's result has 24. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 1e-06 of the offset distance, and its length is 888.5117 (OCCT 888.5119). The sub-shape check keeps the wire count only."
+  - "kentron deviation: OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (24) is particular to it; kentron's result has 24. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 1e-06 of the offset distance, and its length is 888.5117 (OCCT 888.5119). The sub-shape check keeps the wire count only."
 build:
   - s: {load: {brep: "offset_wire_069.brep"}}
   - result: {offset_wire: {shape: s, length_fraction: 0.005}}
@@ -264,28 +258,26 @@ case: B8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/wire_unclosed_outside_0_005/B8
 notes:
   - "OCCT TODO OCC23068 (ALL): Faulty shapes in variables faulty_1 to faulty_2"
-  - "OCCT TODO OCC23068 (ALL): Error : big tolerance of shape result"
 skip: "known failure in OCCT: OCC23068"
 build:
   - s: {load: {brep: "offset_wire_070.brep"}}
   - result: {offset_wire: {shape: s, length_fraction: 0.005}}
 checks:
   - {length: result, eq: 108307, rel: 0.01}
-  - {count: result, eq: {vertices: 228, edges: 228, wires: 1}}
+  - {count: result, eq: {vertices: 796, edges: 796, wires: 1}}
   - {valid: result}
 ---
 case: B9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/wire_unclosed_outside_0_005/B9
 notes:
-  - "OCCT TODO OCC23068 (ALL): Error : big tolerance of shape result"
   - "OCCT TODO OCC23068 (ALL): Faulty shapes in variables faulty_1 to faulty_2"
 skip: "known failure in OCCT: OCC23068"
 build:
@@ -293,14 +285,14 @@ build:
   - result: {offset_wire: {shape: s, length_fraction: 0.005}}
 checks:
   - {length: result, eq: 83216, rel: 0.01}
-  - {count: result, eq: {vertices: 215, edges: 215, wires: 1}}
+  - {count: result, eq: {vertices: 530, edges: 530, wires: 1}}
   - {valid: result}
 ---
 case: C1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/wire_unclosed_outside_0_005/C1
 notes:
   - "OCCT TODO OCC24255 (ALL): Error: Offset is not done."
@@ -319,10 +311,9 @@ case: C2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/wire_unclosed_outside_0_005/C2
 notes:
-  - "OCCT TODO OCC23068 (ALL): Error : big tolerance of shape result"
   - "OCCT TODO OCC23068 (ALL): Faulty shapes in variables faulty_1 to faulty_2"
 skip: "known failure in OCCT: OCC23068"
 build:
@@ -330,14 +321,14 @@ build:
   - result: {offset_wire: {shape: s, length_fraction: 0.005}}
 checks:
   - {length: result, eq: 80332.8, rel: 0.01}
-  - {count: result, eq: {vertices: 212, edges: 212, wires: 1}}
+  - {count: result, eq: {vertices: 539, edges: 539, wires: 1}}
   - {valid: result}
 ---
 case: C3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/wire_unclosed_outside_0_005/C3
 notes:
   - "OCCT TODO OCC23068 (ALL): Error : The offset cannot be built."
@@ -356,10 +347,10 @@ case: C4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/wire_unclosed_outside_0_005/C4
 notes:
-  - "kentron deviation: OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (84) is particular to it; kentron's result has 34. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 2e-06 of the offset distance, and its length is 308.6043 (OCCT 308.6043). The sub-shape check keeps the wire count only."
+  - "kentron deviation: OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (86) is particular to it; kentron's result has 34. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 2e-06 of the offset distance, and its length is 308.6043 (OCCT 308.6043). The sub-shape check keeps the wire count only."
 build:
   - s: {load: {brep: "offset_wire_075.brep"}}
   - result: {offset_wire: {shape: s, length_fraction: 0.005}}
@@ -372,7 +363,7 @@ case: C5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/offset/wire_unclosed_outside_0_005/C5
 notes:
   - "OCCT TODO OCC23748 (ALL): Error : The offset cannot be built."

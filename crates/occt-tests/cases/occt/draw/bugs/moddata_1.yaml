@@ -3,7 +3,7 @@ case: buc60637
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/moddata_1/buc60637
 build:
   - result: {load: {brep: "buc60637a.brep"}}
@@ -14,7 +14,7 @@ case: buc60667
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/moddata_1/buc60667
 expect: not_done
 build:
@@ -26,7 +26,7 @@ case: buc60755
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/moddata_1/buc60755
 notes:
   - "OCCT TODO OCC12345 (ALL): Faulty shapes in variables faulty_1 to faulty_"
@@ -43,7 +43,7 @@ case: buc60769
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/moddata_1/buc60769
 build:
   - result: {load: {brep: "buc60769a.brep"}}
@@ -54,7 +54,7 @@ case: buc60895
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/moddata_1/buc60895
 build:
   - result: {load: {brep: "BUC60895.brep"}}
@@ -67,7 +67,7 @@ case: buc61006
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/moddata_1/buc61006
 faulty: required
 build:
@@ -79,7 +79,7 @@ case: bug10604_1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/moddata_1/bug10604_1
 build:
   - b1: {load: {brep: "OCC10604-1.brep"}}
@@ -94,7 +94,7 @@ case: bug10604_2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/moddata_1/bug10604_2
 build:
   - b1: {load: {brep: "OCC10604-1.brep"}}
@@ -109,7 +109,7 @@ case: bug10604_3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/moddata_1/bug10604_3
 build:
   - b1: {load: {brep: "OCC10604-1.brep"}}
@@ -124,7 +124,7 @@ case: bug10604_4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/moddata_1/bug10604_4
 build:
   - b1: {load: {brep: "OCC10604-1.brep"}}
@@ -139,7 +139,7 @@ case: bug10604_5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/moddata_1/bug10604_5
 build:
   - b1: {load: {brep: "OCC10604-1.brep"}}
@@ -155,7 +155,7 @@ case: bug126
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/moddata_1/bug126
 build:
   - sh1: {load: {brep: "OCC126-1.brep"}}
@@ -170,7 +170,7 @@ case: bug134_1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/moddata_1/bug134_1
 build:
   - sh: {load: {brep: "OCC134-1.brep"}}
@@ -184,7 +184,7 @@ case: bug134_2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/moddata_1/bug134_2
 build:
   - sh: {load: {brep: "OCC134-2.brep"}}
@@ -198,7 +198,7 @@ case: bug135
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/moddata_1/bug135
 build:
   - sh: {load: {brep: "OCC135.brep"}}
@@ -215,7 +215,7 @@ case: bug151_1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/moddata_1/bug151_1
 build:
   - sh1: {load: {brep: "OCC3-1.brep"}}
@@ -231,7 +231,7 @@ case: bug151_2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/moddata_1/bug151_2
 build:
   - sh1: {load: {brep: "OCC3-1.brep"}}
@@ -247,7 +247,7 @@ case: bug161
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/moddata_1/bug161
 faulty: required
 build:
@@ -259,7 +259,7 @@ case: bug164_1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/moddata_1/bug164_1
 build:
   - sh1: {load: {brep: "OCC164-1.brep"}}
@@ -275,7 +275,7 @@ case: bug164_2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/moddata_1/bug164_2
 build:
   - sh1: {load: {brep: "OCC164-1.brep"}}
@@ -291,7 +291,7 @@ case: bug183_1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/moddata_1/bug183_1
 build:
   - b1: {load: {brep: "f1"}}
@@ -307,7 +307,7 @@ case: bug183_2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/moddata_1/bug183_2
 build:
   - b1: {load: {brep: "so1"}}
@@ -323,7 +323,7 @@ case: bug183_3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/moddata_1/bug183_3
 build:
   - b1: {load: {brep: "so1"}}
@@ -339,7 +339,7 @@ case: bug183_4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/moddata_1/bug183_4
 build:
   - b1: {load: {brep: "so1"}}
@@ -355,7 +355,7 @@ case: bug183_5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/moddata_1/bug183_5
 build:
   - b1: {load: {brep: "so4"}}
@@ -371,7 +371,7 @@ case: bug187
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/moddata_1/bug187
 build:
   - result: {load: {brep: "OCC187_from_bug_description.brep"}}
@@ -380,35 +380,41 @@ case: bug211_1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/moddata_1/bug211_1
+notes:
+  - "kentron deviation: OCCT carries the fillet on through the vertex where the outline's line meets an arc at 3.39\u00b0, as if tangent: filleting the line (248.27 long) it fillets the line and the six arcs and line tangent to one another after it (its results for either edge are the same shape, 1.34399e+06; both fillet the line's and the arcs' middles, 10(\u221a2 \u2212 1) from the result). kentron carries a fillet on only through vertices where its edges meet tangentially (within about 5e-4 rad), so it fillets the line only: 1354624.1."
+expect: not_done
 build:
   - a: {load: {brep: "OCC211.brep"}}
   - a_24: {select: {of: a, edge: [-213.525350287, -14.2868234347, 300.0], length: 248.265668802}}
   - result: {fillet: {shape: a, edges: [{edge: a_24, radius: 10}]}}
 checks:
   - {valid: result}
-  - {area: result, eq: 1343990.0, rel: 0.01}
+  - {area: result, eq: 1343990.0, rel: 0.0001}
 ---
 case: bug211_2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/moddata_1/bug211_2
+notes:
+  - "kentron deviation: OCCT carries the fillet on through the vertex where the outline's line meets an arc at 3.39\u00b0, as if tangent: filleting the arc it fillets the line and the six arcs and line tangent to one another after it (its results for either edge are the same shape, 1.34399e+06; both fillet the line's and the arcs' middles, 10(\u221a2 \u2212 1) from the result). kentron carries a fillet on only through vertices where its edges meet tangentially (within about 5e-4 rad), so it fillets the arcs' chain only: 1345220.0."
+expect: not_done
 build:
   - a: {load: {brep: "OCC211.brep"}}
   - a_4: {select: {of: a, edge: [-15.4366949006, 63.7942137011, 300.0], length: 498.033047116}}
   - result: {fillet: {shape: a, edges: [{edge: a_4, radius: 10}]}}
 checks:
   - {valid: result}
-  - {area: result, eq: 1343990.0, rel: 0.01}
+  - {area: result, eq: 1343990.0, rel: 0.0001}
 ---
 case: bug217
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/moddata_1/bug217
 build:
   - b: {box: {corner: [-5, -5, -5], size: [10, 10, 10]}}
@@ -422,7 +428,7 @@ case: bug22043
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/moddata_1/bug22043
 faulty: required
 build:
@@ -434,7 +440,7 @@ case: bug22529
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/moddata_1/bug22529
 build:
   - result: {load: {brep: "OCC22529.brep"}}
@@ -446,7 +452,7 @@ case: bug22726
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/moddata_1/bug22726
 build:
   - result: {load: {brep: "OCC22726-b211.brep"}}
@@ -457,7 +463,7 @@ case: bug22761
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/moddata_1/bug22761
 build:
   - result: {load: {brep: "OCC22761-TransmissionTestModel5-notfixed.brep"}}
@@ -470,7 +476,7 @@ case: bug54
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/moddata_1/bug54
 notes:
   - "OCCT TODO OCC12345 (ALL): Faulty shapes in variables faulty_1 to faulty_"

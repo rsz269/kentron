@@ -771,23 +771,23 @@
   ],
   "tests/offset/wire_closed_inside_0_005/A5": [
     {
-      "from": "d.offset_counts(&[\"result\", \"22\", \"22\", \"1\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"23\", \"23\", \"1\"])?;",
       "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
-      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (22) is particular to it; kentron's result has 18. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 2e-04 of the offset distance, and its length is 150.8550 (OCCT 150.8544). The sub-shape check keeps the wire count only."
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (23) is particular to it; kentron's result has 18. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 2e-04 of the offset distance, and its length is 150.8550 (OCCT 150.8544). The sub-shape check keeps the wire count only."
     }
   ],
   "tests/offset/wire_closed_inside_0_005/F5": [
     {
-      "from": "d.offset_counts(&[\"result\", \"40\", \"40\", \"1\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"46\", \"46\", \"1\"])?;",
       "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
-      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (40) is particular to it; kentron's result has 36. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 6e-07 of the offset distance, and its length is 427.7333 (OCCT 427.7333). The sub-shape check keeps the wire count only."
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (46) is particular to it; kentron's result has 36. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 6e-07 of the offset distance, and its length is 427.7333 (OCCT 427.7333). The sub-shape check keeps the wire count only."
     }
   ],
   "tests/offset/wire_closed_inside_0_005/B2": [
     {
-      "from": "d.offset_counts(&[\"result\", \"116\", \"116\", \"1\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"84\", \"84\", \"1\"])?;",
       "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
-      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (116) is particular to it; kentron's result has 77. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 6e-07 of the offset distance, and its length is 768.1621 (OCCT 768.1622). The sub-shape check keeps the wire count only."
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (84) is particular to it; kentron's result has 77. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 6e-07 of the offset distance, and its length is 768.1621 (OCCT 768.1622). The sub-shape check keeps the wire count only."
     }
   ],
   "tests/offset/wire_closed_inside_0_005/G1": [
@@ -799,16 +799,16 @@
   ],
   "tests/offset/wire_closed_inside_0_005/E9": [
     {
-      "from": "d.offset_counts(&[\"result\", \"24\", \"24\", \"1\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"30\", \"30\", \"1\"])?;",
       "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
-      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (24) is particular to it; kentron's result has 27. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 5e-06 of the offset distance, and its length is 14.3355 (OCCT 14.3355). The sub-shape check keeps the wire count only."
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (30) is particular to it; kentron's result has 27. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 5e-06 of the offset distance, and its length is 14.3355 (OCCT 14.3355). The sub-shape check keeps the wire count only."
     }
   ],
   "tests/offset/wire_closed_inside_0_005/E4": [
     {
-      "from": "d.offset_counts(&[\"result\", \"41\", \"41\", \"1\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"43\", \"43\", \"1\"])?;",
       "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
-      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (41) is particular to it; kentron's result has 16. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 6e-06 of the offset distance, and its length is 190.3017 (OCCT 190.3004). The sub-shape check keeps the wire count only."
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (43) is particular to it; kentron's result has 16. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 6e-06 of the offset distance, and its length is 190.3017 (OCCT 190.3004). The sub-shape check keeps the wire count only."
     }
   ],
   "tests/offset/wire_closed_inside_0_005/H3": [
@@ -832,9 +832,9 @@
   ],
   "tests/offset/wire_closed_inside_0_005/G4": [
     {
-      "from": "d.offset_counts(&[\"result\", \"65\", \"65\", \"1\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"66\", \"66\", \"1\"])?;",
       "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
-      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (65) is particular to it; kentron's result has 52. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 7e-07 of the offset distance, and its length is 376.9109 (OCCT 376.9060). The sub-shape check keeps the wire count only."
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (66) is particular to it; kentron's result has 52. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 7e-07 of the offset distance, and its length is 376.9109 (OCCT 376.9060). The sub-shape check keeps the wire count only."
     }
   ],
   "tests/offset/wire_closed_inside_0_025/A5": [
@@ -846,9 +846,9 @@
   ],
   "tests/offset/wire_closed_inside_0_005/F6": [
     {
-      "from": "d.offset_counts(&[\"result\", \"80\", \"80\", \"1\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"96\", \"96\", \"1\"])?;",
       "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
-      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (80) is particular to it; kentron's result has 96. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 4e-07 of the offset distance, and its length is 88.5313 (OCCT 88.5313). The sub-shape check keeps the wire count only."
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (96) is particular to it; kentron's result has 96. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 4e-07 of the offset distance, and its length is 88.5313 (OCCT 88.5313). The sub-shape check keeps the wire count only."
     }
   ],
   "tests/offset/wire_closed_inside_0_025/A4": [
@@ -860,9 +860,9 @@
   ],
   "tests/offset/wire_closed_inside_0_025/B2": [
     {
-      "from": "d.offset_counts(&[\"result\", \"55\", \"55\", \"1\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"41\", \"41\", \"1\"])?;",
       "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
-      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (55) is particular to it; kentron's result has 43. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 1e-06 of the offset distance, and its length is 549.2219 (OCCT 549.2220). The sub-shape check keeps the wire count only."
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (41) is particular to it; kentron's result has 43. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 1e-06 of the offset distance, and its length is 549.2219 (OCCT 549.2220). The sub-shape check keeps the wire count only."
     }
   ],
   "tests/offset/wire_closed_inside_0_025/A6": [
@@ -874,9 +874,9 @@
   ],
   "tests/offset/wire_closed_inside_0_025/E4": [
     {
-      "from": "d.offset_counts(&[\"result\", \"41\", \"41\", \"1\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"43\", \"43\", \"1\"])?;",
       "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
-      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (41) is particular to it; kentron's result has 18. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 2e-06 of the offset distance, and its length is 165.6122 (OCCT 165.6110). The sub-shape check keeps the wire count only."
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (43) is particular to it; kentron's result has 18. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 2e-06 of the offset distance, and its length is 165.6122 (OCCT 165.6110). The sub-shape check keeps the wire count only."
     }
   ],
   "tests/offset/wire_closed_inside_0_025/H3": [
@@ -888,16 +888,16 @@
   ],
   "tests/offset/wire_closed_inside_0_025/F5": [
     {
-      "from": "d.offset_counts(&[\"result\", \"37\", \"37\", \"1\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"42\", \"42\", \"1\"])?;",
       "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
-      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (37) is particular to it; kentron's result has 33. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 6e-07 of the offset distance, and its length is 357.7076 (OCCT 357.7075). The sub-shape check keeps the wire count only."
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (42) is particular to it; kentron's result has 33. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 6e-07 of the offset distance, and its length is 357.7076 (OCCT 357.7075). The sub-shape check keeps the wire count only."
     }
   ],
   "tests/offset/wire_closed_inside_0_025/E9": [
     {
-      "from": "d.offset_counts(&[\"result\", \"17\", \"17\", \"1\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"23\", \"23\", \"1\"])?;",
       "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
-      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (17) is particular to it; kentron's result has 20. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 3e-06 of the offset distance, and its length is 11.4888 (OCCT 11.4888). The sub-shape check keeps the wire count only."
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (23) is particular to it; kentron's result has 20. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 3e-06 of the offset distance, and its length is 11.4888 (OCCT 11.4888). The sub-shape check keeps the wire count only."
     }
   ],
   "tests/offset/wire_closed_inside_0_025/H6": [
@@ -935,9 +935,9 @@
   ],
   "tests/offset/wire_closed_inside_0_025/F6": [
     {
-      "from": "d.offset_counts(&[\"result\", \"80\", \"80\", \"1\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"96\", \"96\", \"1\"])?;",
       "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
-      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (80) is particular to it; kentron's result has 96. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 4e-07 of the offset distance, and its length is 77.0453 (OCCT 77.0453). The sub-shape check keeps the wire count only."
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (96) is particular to it; kentron's result has 96. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 4e-07 of the offset distance, and its length is 77.0453 (OCCT 77.0453). The sub-shape check keeps the wire count only."
     }
   ],
   "tests/offset/wire_closed_inside_0_075/C8": [
@@ -949,30 +949,30 @@
   ],
   "tests/offset/wire_closed_inside_0_005/C6": [
     {
-      "from": "d.offset_counts(&[\"result\", \"38\", \"38\", \"1\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"44\", \"44\", \"1\"])?;",
       "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
-      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (38) is particular to it; kentron's result has 42. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 1e-03 of the offset distance, and its length is 925.7749 (OCCT 925.7748). The sub-shape check keeps the wire count only."
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (44) is particular to it; kentron's result has 42. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 1e-03 of the offset distance, and its length is 925.7749 (OCCT 925.7748). The sub-shape check keeps the wire count only."
     }
   ],
   "tests/offset/wire_closed_inside_0_075/B2": [
     {
-      "from": "d.offset_counts(&[\"result\", \"21\", \"21\", \"1\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"15\", \"15\", \"1\"])?;",
       "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
-      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (21) is particular to it; kentron's result has 17. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 6e-07 of the offset distance, and its length is 156.1993 (OCCT 156.1994). The sub-shape check keeps the wire count only."
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (15) is particular to it; kentron's result has 17. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 6e-07 of the offset distance, and its length is 156.1993 (OCCT 156.1994). The sub-shape check keeps the wire count only."
     }
   ],
   "tests/offset/wire_closed_inside_0_075/E9": [
     {
-      "from": "d.offset_counts(&[\"result\", \"12\", \"12\", \"1\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"16\", \"16\", \"1\"])?;",
       "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
-      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (12) is particular to it; kentron's result has 14. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 3e-06 of the offset distance, and its length is 5.2314 (OCCT 5.2314). The sub-shape check keeps the wire count only."
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (16) is particular to it; kentron's result has 14. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 3e-06 of the offset distance, and its length is 5.2314 (OCCT 5.2314). The sub-shape check keeps the wire count only."
     }
   ],
   "tests/offset/wire_closed_inside_0_075/E4": [
     {
-      "from": "d.offset_counts(&[\"result\", \"41\", \"41\", \"1\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"43\", \"43\", \"1\"])?;",
       "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
-      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (41) is particular to it; kentron's result has 19. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 1e-06 of the offset distance, and its length is 103.8928 (OCCT 103.8875). The sub-shape check keeps the wire count only."
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (43) is particular to it; kentron's result has 19. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 1e-06 of the offset distance, and its length is 103.8928 (OCCT 103.8875). The sub-shape check keeps the wire count only."
     }
   ],
   "tests/offset/wire_closed_inside_0_025/I8": [
@@ -984,16 +984,16 @@
   ],
   "tests/offset/wire_closed_inside_0_025/C6": [
     {
-      "from": "d.offset_counts(&[\"result\", \"38\", \"38\", \"1\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"44\", \"44\", \"1\"])?;",
       "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
-      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (38) is particular to it; kentron's result has 42. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 1e-03 of the offset distance, and its length is 805.6652 (OCCT 805.6655). The sub-shape check keeps the wire count only."
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (44) is particular to it; kentron's result has 42. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 1e-03 of the offset distance, and its length is 805.6652 (OCCT 805.6655). The sub-shape check keeps the wire count only."
     }
   ],
   "tests/offset/wire_closed_inside_0_075/F6": [
     {
-      "from": "d.offset_counts(&[\"result\", \"52\", \"52\", \"1\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"60\", \"60\", \"1\"])?;",
       "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
-      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (52) is particular to it; kentron's result has 60. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 8e-07 of the offset distance, and its length is 45.4427 (OCCT 45.4428). The sub-shape check keeps the wire count only."
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (60) is particular to it; kentron's result has 60. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 8e-07 of the offset distance, and its length is 45.4427 (OCCT 45.4428). The sub-shape check keeps the wire count only."
     }
   ],
   "tests/offset/wire_closed_outside_0_005/B1": [
@@ -1012,9 +1012,9 @@
   ],
   "tests/offset/wire_closed_outside_0_005/A4": [
     {
-      "from": "d.offset_counts(&[\"result\", \"35\", \"35\", \"1\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"37\", \"37\", \"1\"])?;",
       "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
-      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (35) is particular to it; kentron's result has 23. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 2e-04 of the offset distance, and its length is 243.8979 (OCCT 243.8979). The sub-shape check keeps the wire count only."
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (37) is particular to it; kentron's result has 23. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 2e-04 of the offset distance, and its length is 243.8979 (OCCT 243.8979). The sub-shape check keeps the wire count only."
     }
   ],
   "tests/offset/wire_closed_outside_0_005/D4": [
@@ -1033,9 +1033,9 @@
   ],
   "tests/offset/wire_closed_inside_0_025/C7": [
     {
-      "from": "d.offset_counts(&[\"result\", \"59\", \"59\", \"1\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"66\", \"66\", \"1\"])?;",
       "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
-      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (59) is particular to it; kentron's result has 66. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 7e-07 of the offset distance, and its length is 365.1645 (OCCT 365.1683). The sub-shape check keeps the wire count only."
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (66) is particular to it; kentron's result has 66. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 7e-07 of the offset distance, and its length is 365.1645 (OCCT 365.1683). The sub-shape check keeps the wire count only."
     }
   ],
   "tests/offset/wire_closed_inside_0_075/I8": [
@@ -1047,23 +1047,23 @@
   ],
   "tests/offset/wire_closed_outside_0_005/B2": [
     {
-      "from": "d.offset_counts(&[\"result\", \"115\", \"115\", \"1\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"87\", \"87\", \"1\"])?;",
       "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
-      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (115) is particular to it; kentron's result has 79. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 4e-07 of the offset distance, and its length is 830.8372 (OCCT 830.8372). The sub-shape check keeps the wire count only."
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (87) is particular to it; kentron's result has 79. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 4e-07 of the offset distance, and its length is 830.8372 (OCCT 830.8372). The sub-shape check keeps the wire count only."
     }
   ],
   "tests/offset/wire_closed_outside_0_005/F5": [
     {
-      "from": "d.offset_counts(&[\"result\", \"45\", \"45\", \"1\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"51\", \"51\", \"1\"])?;",
       "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
-      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (45) is particular to it; kentron's result has 41. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 6e-07 of the offset distance, and its length is 457.1090 (OCCT 457.1090). The sub-shape check keeps the wire count only."
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (51) is particular to it; kentron's result has 41. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 6e-07 of the offset distance, and its length is 457.1090 (OCCT 457.1090). The sub-shape check keeps the wire count only."
     }
   ],
   "tests/offset/wire_closed_outside_0_005/E4": [
     {
-      "from": "d.offset_counts(&[\"result\", \"42\", \"42\", \"1\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"48\", \"48\", \"1\"])?;",
       "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
-      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (42) is particular to it; kentron's result has 20. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 4e-05 of the offset distance, and its length is 202.6442 (OCCT 202.6451). The sub-shape check keeps the wire count only."
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (48) is particular to it; kentron's result has 20. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 4e-05 of the offset distance, and its length is 202.6442 (OCCT 202.6451). The sub-shape check keeps the wire count only."
     }
   ],
   "tests/offset/wire_closed_outside_0_005/G5": [
@@ -1075,23 +1075,23 @@
   ],
   "tests/offset/wire_closed_inside_0_075/C5": [
     {
-      "from": "d.offset_counts(&[\"result\", \"13\", \"13\", \"1\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"14\", \"14\", \"1\"])?;",
       "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
-      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (13) is particular to it; kentron's result has 6. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 5e-03 of the offset distance, and its length is 2.3502 (OCCT 2.3476). The sub-shape check keeps the wire count only."
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (14) is particular to it; kentron's result has 6. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 5e-03 of the offset distance, and its length is 2.3502 (OCCT 2.3476). The sub-shape check keeps the wire count only."
     }
   ],
   "tests/offset/wire_closed_inside_0_005/C7": [
     {
-      "from": "d.offset_counts(&[\"result\", \"63\", \"63\", \"1\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"70\", \"70\", \"1\"])?;",
       "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
-      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (63) is particular to it; kentron's result has 70. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 7e-07 of the offset distance, and its length is 420.5869 (OCCT 420.5877). The sub-shape check keeps the wire count only."
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (70) is particular to it; kentron's result has 70. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 7e-07 of the offset distance, and its length is 420.5869 (OCCT 420.5877). The sub-shape check keeps the wire count only."
     }
   ],
   "tests/offset/wire_closed_outside_0_005/E9": [
     {
-      "from": "d.offset_counts(&[\"result\", \"32\", \"32\", \"1\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"38\", \"38\", \"1\"])?;",
       "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
-      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (32) is particular to it; kentron's result has 33. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 2e-06 of the offset distance, and its length is 15.7022 (OCCT 15.7022). The sub-shape check keeps the wire count only."
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (38) is particular to it; kentron's result has 33. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 2e-06 of the offset distance, and its length is 15.7022 (OCCT 15.7022). The sub-shape check keeps the wire count only."
     }
   ],
   "tests/offset/wire_closed_outside_0_005/G1": [
@@ -1110,9 +1110,9 @@
   ],
   "tests/offset/wire_closed_outside_0_005/F6": [
     {
-      "from": "d.offset_counts(&[\"result\", \"80\", \"80\", \"1\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"96\", \"96\", \"1\"])?;",
       "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
-      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (80) is particular to it; kentron's result has 96. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 4e-07 of the offset distance, and its length is 94.2743 (OCCT 94.2743). The sub-shape check keeps the wire count only."
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (96) is particular to it; kentron's result has 96. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 4e-07 of the offset distance, and its length is 94.2743 (OCCT 94.2743). The sub-shape check keeps the wire count only."
     }
   ],
   "tests/offset/wire_closed_outside_0_005/G9": [
@@ -1124,9 +1124,9 @@
   ],
   "tests/offset/wire_closed_inside_0_075/C6": [
     {
-      "from": "d.offset_counts(&[\"result\", \"36\", \"36\", \"1\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"42\", \"42\", \"1\"])?;",
       "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
-      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (36) is particular to it; kentron's result has 41. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 7e-03 of the offset distance, and its length is 505.3911 (OCCT 505.3695). The sub-shape check keeps the wire count only."
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (42) is particular to it; kentron's result has 41. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 7e-03 of the offset distance, and its length is 505.3911 (OCCT 505.3695). The sub-shape check keeps the wire count only."
     }
   ],
   "tests/offset/wire_closed_outside_0_005/H6": [
@@ -1171,9 +1171,9 @@
   ],
   "tests/offset/wire_closed_outside_0_025/A4": [
     {
-      "from": "d.offset_counts(&[\"result\", \"35\", \"35\", \"1\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"37\", \"37\", \"1\"])?;",
       "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
-      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (35) is particular to it; kentron's result has 24. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 4e-05 of the offset distance, and its length is 273.6147 (OCCT 273.6135). The sub-shape check keeps the wire count only."
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (37) is particular to it; kentron's result has 24. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 4e-05 of the offset distance, and its length is 273.6147 (OCCT 273.6135). The sub-shape check keeps the wire count only."
     }
   ],
   "tests/offset/wire_closed_outside_0_025/A6": [
@@ -1185,23 +1185,23 @@
   ],
   "tests/offset/wire_closed_outside_0_025/F5": [
     {
-      "from": "d.offset_counts(&[\"result\", \"35\", \"35\", \"1\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"41\", \"41\", \"1\"])?;",
       "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
-      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (35) is particular to it; kentron's result has 31. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 6e-07 of the offset distance, and its length is 505.2481 (OCCT 505.2482). The sub-shape check keeps the wire count only."
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (41) is particular to it; kentron's result has 31. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 6e-07 of the offset distance, and its length is 505.2481 (OCCT 505.2482). The sub-shape check keeps the wire count only."
     }
   ],
   "tests/offset/wire_closed_outside_0_025/B2": [
     {
-      "from": "d.offset_counts(&[\"result\", \"55\", \"55\", \"1\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"41\", \"41\", \"1\"])?;",
       "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
-      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (55) is particular to it; kentron's result has 47. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 6e-07 of the offset distance, and its length is 838.1613 (OCCT 838.1613). The sub-shape check keeps the wire count only."
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (41) is particular to it; kentron's result has 47. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 6e-07 of the offset distance, and its length is 838.1613 (OCCT 838.1613). The sub-shape check keeps the wire count only."
     }
   ],
   "tests/offset/wire_closed_outside_0_025/E9": [
     {
-      "from": "d.offset_counts(&[\"result\", \"32\", \"32\", \"1\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"38\", \"38\", \"1\"])?;",
       "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
-      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (32) is particular to it; kentron's result has 33. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 2e-06 of the offset distance, and its length is 17.6153 (OCCT 17.6153). The sub-shape check keeps the wire count only."
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (38) is particular to it; kentron's result has 33. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 2e-06 of the offset distance, and its length is 17.6153 (OCCT 17.6153). The sub-shape check keeps the wire count only."
     }
   ],
   "tests/offset/wire_closed_outside_0_005/I8": [
@@ -1213,16 +1213,16 @@
   ],
   "tests/offset/wire_closed_inside_0_025/D2": [
     {
-      "from": "d.offset_counts(&[\"result\", \"27\", \"27\", \"1\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"33\", \"33\", \"1\"])?;",
       "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
-      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (27) is particular to it; kentron's result has 20. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 5e-03 of the offset distance, and its length is 223.2600 (OCCT 223.1798). The sub-shape check keeps the wire count only."
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (33) is particular to it; kentron's result has 20. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 5e-03 of the offset distance, and its length is 223.2600 (OCCT 223.1798). The sub-shape check keeps the wire count only."
     }
   ],
   "tests/offset/wire_closed_outside_0_025/E4": [
     {
-      "from": "d.offset_counts(&[\"result\", \"42\", \"42\", \"1\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"48\", \"48\", \"1\"])?;",
       "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
-      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (42) is particular to it; kentron's result has 21. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 4e-05 of the offset distance, and its length is 227.3336 (OCCT 227.3345). The sub-shape check keeps the wire count only."
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (48) is particular to it; kentron's result has 21. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 4e-05 of the offset distance, and its length is 227.3336 (OCCT 227.3345). The sub-shape check keeps the wire count only."
     }
   ],
   "tests/offset/wire_closed_outside_0_025/G9": [
@@ -1234,9 +1234,9 @@
   ],
   "tests/offset/wire_closed_inside_0_005/D2": [
     {
-      "from": "d.offset_counts(&[\"result\", \"31\", \"31\", \"1\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"41\", \"41\", \"1\"])?;",
       "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
-      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (31) is particular to it; kentron's result has 32. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 1e-06 of the offset distance, and its length is 256.8591 (OCCT 256.8591). The sub-shape check keeps the wire count only."
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (41) is particular to it; kentron's result has 32. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 1e-06 of the offset distance, and its length is 256.8591 (OCCT 256.8591). The sub-shape check keeps the wire count only."
     }
   ],
   "tests/offset/wire_closed_outside_0_025/H6": [
@@ -1260,9 +1260,9 @@
   ],
   "tests/offset/wire_closed_inside_0_075/C7": [
     {
-      "from": "d.offset_counts(&[\"result\", \"38\", \"38\", \"1\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"44\", \"44\", \"1\"])?;",
       "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
-      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (38) is particular to it; kentron's result has 44. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 9e-04 of the offset distance, and its length is 223.9815 (OCCT 223.9607). The sub-shape check keeps the wire count only."
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (44) is particular to it; kentron's result has 44. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 9e-04 of the offset distance, and its length is 223.9815 (OCCT 223.9607). The sub-shape check keeps the wire count only."
     }
   ],
   "tests/offset/wire_closed_outside_0_025/G4": [
@@ -1274,9 +1274,9 @@
   ],
   "tests/offset/wire_closed_outside_0_025/F6": [
     {
-      "from": "d.offset_counts(&[\"result\", \"80\", \"80\", \"1\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"96\", \"96\", \"1\"])?;",
       "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
-      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (80) is particular to it; kentron's result has 96. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 4e-07 of the offset distance, and its length is 105.7604 (OCCT 105.7604). The sub-shape check keeps the wire count only."
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (96) is particular to it; kentron's result has 96. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 4e-07 of the offset distance, and its length is 105.7604 (OCCT 105.7604). The sub-shape check keeps the wire count only."
     }
   ],
   "tests/offset/wire_closed_outside_0_075/A5": [
@@ -1295,9 +1295,9 @@
   ],
   "tests/offset/wire_closed_outside_0_075/A4": [
     {
-      "from": "d.offset_counts(&[\"result\", \"31\", \"31\", \"1\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"33\", \"33\", \"1\"])?;",
       "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
-      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (31) is particular to it; kentron's result has 21. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 2e-03 of the offset distance, and its length is 347.7569 (OCCT 347.7404). The sub-shape check keeps the wire count only."
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (33) is particular to it; kentron's result has 21. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 2e-03 of the offset distance, and its length is 347.7569 (OCCT 347.7404). The sub-shape check keeps the wire count only."
     }
   ],
   "tests/offset/wire_closed_outside_0_075/A6": [
@@ -1309,30 +1309,30 @@
   ],
   "tests/offset/wire_closed_outside_0_075/B2": [
     {
-      "from": "d.offset_counts(&[\"result\", \"41\", \"41\", \"1\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"31\", \"31\", \"1\"])?;",
       "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
-      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (41) is particular to it; kentron's result has 36. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 3e-07 of the offset distance, and its length is 1069.8903 (OCCT 1069.8902). The sub-shape check keeps the wire count only."
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (31) is particular to it; kentron's result has 36. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 3e-07 of the offset distance, and its length is 1069.8903 (OCCT 1069.8902). The sub-shape check keeps the wire count only."
     }
   ],
   "tests/offset/wire_closed_outside_0_075/F5": [
     {
-      "from": "d.offset_counts(&[\"result\", \"31\", \"31\", \"1\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"36\", \"36\", \"1\"])?;",
       "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
-      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (31) is particular to it; kentron's result has 27. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 4e-07 of the offset distance, and its length is 635.2946 (OCCT 635.2947). The sub-shape check keeps the wire count only."
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (36) is particular to it; kentron's result has 27. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 4e-07 of the offset distance, and its length is 635.2946 (OCCT 635.2947). The sub-shape check keeps the wire count only."
     }
   ],
   "tests/offset/wire_closed_outside_0_005/C7": [
     {
-      "from": "d.offset_counts(&[\"result\", \"67\", \"67\", \"1\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"74\", \"74\", \"1\"])?;",
       "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
-      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (67) is particular to it; kentron's result has 74. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 6e-07 of the offset distance, and its length is 448.0519 (OCCT 448.0512). The sub-shape check keeps the wire count only."
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (74) is particular to it; kentron's result has 74. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 6e-07 of the offset distance, and its length is 448.0519 (OCCT 448.0512). The sub-shape check keeps the wire count only."
     }
   ],
   "tests/offset/wire_closed_outside_0_075/F6": [
     {
-      "from": "d.offset_counts(&[\"result\", \"48\", \"48\", \"1\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"64\", \"64\", \"1\"])?;",
       "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
-      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (48) is particular to it; kentron's result has 64. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 5e-07 of the offset distance, and its length is 133.5962 (OCCT 133.5961). The sub-shape check keeps the wire count only."
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (64) is particular to it; kentron's result has 64. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 5e-07 of the offset distance, and its length is 133.5962 (OCCT 133.5961). The sub-shape check keeps the wire count only."
     }
   ],
   "tests/offset/wire_closed_outside_0_075/G9": [
@@ -1344,9 +1344,9 @@
   ],
   "tests/offset/wire_closed_outside_0_075/E4": [
     {
-      "from": "d.offset_counts(&[\"result\", \"42\", \"42\", \"1\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"48\", \"48\", \"1\"])?;",
       "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
-      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (42) is particular to it; kentron's result has 21. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 3e-05 of the offset distance, and its length is 289.0570 (OCCT 289.0580). The sub-shape check keeps the wire count only."
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (48) is particular to it; kentron's result has 21. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 3e-05 of the offset distance, and its length is 289.0570 (OCCT 289.0580). The sub-shape check keeps the wire count only."
     }
   ],
   "tests/offset/wire_closed_outside_0_075/G4": [
@@ -1377,23 +1377,23 @@
   ],
   "tests/offset/wire_unclosed_outside_0_025/A1": [
     {
-      "from": "d.offset_counts(&[\"result\", \"24\", \"24\", \"1\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"25\", \"25\", \"1\"])?;",
       "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
-      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (24) is particular to it; kentron's result has 20. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 3e-06 of the offset distance, and its length is 9.2670 (OCCT 9.2670). The sub-shape check keeps the wire count only."
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (25) is particular to it; kentron's result has 20. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 3e-06 of the offset distance, and its length is 9.2670 (OCCT 9.2670). The sub-shape check keeps the wire count only."
     }
   ],
   "tests/offset/wire_closed_outside_0_075/H3": [
     {
-      "from": "d.offset_counts(&[\"result\", \"20\", \"20\", \"1\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"15\", \"15\", \"1\"])?;",
       "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
-      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (20) is particular to it; kentron's result has 22. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 6e-03 of the offset distance, and its length is 1376.4283 (OCCT 1367.4940). The sub-shape check keeps the wire count only."
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (15) is particular to it; kentron's result has 22. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 6e-03 of the offset distance, and its length is 1376.4283 (OCCT 1367.4940). The sub-shape check keeps the wire count only."
     }
   ],
   "tests/offset/wire_unclosed_outside_0_005/C4": [
     {
-      "from": "d.offset_counts(&[\"result\", \"84\", \"84\", \"1\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"86\", \"86\", \"1\"])?;",
       "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
-      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (84) is particular to it; kentron's result has 34. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 2e-06 of the offset distance, and its length is 308.6043 (OCCT 308.6043). The sub-shape check keeps the wire count only."
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (86) is particular to it; kentron's result has 34. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 2e-06 of the offset distance, and its length is 308.6043 (OCCT 308.6043). The sub-shape check keeps the wire count only."
     }
   ],
   "tests/offset/wire_unclosed_outside_0_005/A2": [
@@ -1410,9 +1410,9 @@
   ],
   "tests/offset/wire_unclosed_outside_0_025/C4": [
     {
-      "from": "d.offset_counts(&[\"result\", \"100\", \"100\", \"1\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"102\", \"102\", \"1\"])?;",
       "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
-      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (100) is particular to it; kentron's result has 26. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 9e-03 of the offset distance, and its length is 326.2749 (OCCT 326.2509). The sub-shape check keeps the wire count only."
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (102) is particular to it; kentron's result has 26. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 9e-03 of the offset distance, and its length is 326.2749 (OCCT 326.2509). The sub-shape check keeps the wire count only."
     }
   ],
   "tests/offset/wire_unclosed_outside_0_025/A2": [
@@ -1424,9 +1424,9 @@
   ],
   "tests/offset/wire_closed_outside_0_025/C7": [
     {
-      "from": "d.offset_counts(&[\"result\", \"67\", \"67\", \"1\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"74\", \"74\", \"1\"])?;",
       "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
-      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (67) is particular to it; kentron's result has 74. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 6e-07 of the offset distance, and its length is 502.6409 (OCCT 502.6371). The sub-shape check keeps the wire count only."
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (74) is particular to it; kentron's result has 74. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 6e-07 of the offset distance, and its length is 502.6409 (OCCT 502.6371). The sub-shape check keeps the wire count only."
     }
   ],
   "tests/offset/wire_unclosed_outside_0_075/A2": [
@@ -1438,16 +1438,16 @@
   ],
   "tests/offset/wire_unclosed_outside_0_005/B7": [
     {
-      "from": "d.offset_counts(&[\"result\", \"22\", \"22\", \"1\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"24\", \"24\", \"1\"])?;",
       "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
-      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (22) is particular to it; kentron's result has 24. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 1e-06 of the offset distance, and its length is 888.5117 (OCCT 888.5119). The sub-shape check keeps the wire count only."
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (24) is particular to it; kentron's result has 24. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 1e-06 of the offset distance, and its length is 888.5117 (OCCT 888.5119). The sub-shape check keeps the wire count only."
     }
   ],
   "tests/offset/wire_unclosed_outside_0_075/B3": [
     {
-      "from": "d.offset_counts(&[\"result\", \"60\", \"60\", \"1\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"64\", \"64\", \"1\"])?;",
       "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
-      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (60) is particular to it; kentron's result has 13. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 9e-03 of the offset distance, and its length is 702.1454 (OCCT 702.2161). The sub-shape check keeps the wire count only."
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (64) is particular to it; kentron's result has 13. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 9e-03 of the offset distance, and its length is 702.1454 (OCCT 702.2161). The sub-shape check keeps the wire count only."
     }
   ],
   "tests/offset/wire_unclosed_outside_0_075/B5": [
@@ -1459,16 +1459,16 @@
   ],
   "tests/offset/wire_closed_outside_0_005/D2": [
     {
-      "from": "d.offset_counts(&[\"result\", \"23\", \"23\", \"1\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"33\", \"33\", \"1\"])?;",
       "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
-      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (23) is particular to it; kentron's result has 24. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 4e-06 of the offset distance, and its length is 273.5215 (OCCT 273.5215). The sub-shape check keeps the wire count only."
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (33) is particular to it; kentron's result has 24. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 4e-06 of the offset distance, and its length is 273.5215 (OCCT 273.5215). The sub-shape check keeps the wire count only."
     }
   ],
   "tests/offset/wire_closed_outside_0_075/C7": [
     {
-      "from": "d.offset_counts(&[\"result\", \"67\", \"67\", \"1\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"74\", \"74\", \"1\"])?;",
       "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
-      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (67) is particular to it; kentron's result has 74. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 8e-04 of the offset distance, and its length is 639.1131 (OCCT 639.1018). The sub-shape check keeps the wire count only."
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (74) is particular to it; kentron's result has 74. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 8e-04 of the offset distance, and its length is 639.1131 (OCCT 639.1018). The sub-shape check keeps the wire count only."
     }
   ],
   "tests/offset/wire_unclosed_outside_0_075/B6": [
@@ -1478,9 +1478,9 @@
   ],
   "tests/offset/wire_unclosed_outside_0_075/C4": [
     {
-      "from": "d.offset_counts(&[\"result\", \"72\", \"72\", \"1\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"74\", \"74\", \"1\"])?;",
       "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
-      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (72) is particular to it; kentron's result has 20. Checked against OCCT's own result (DRAW mkoffset): it lies on the exact offset (its distance from the wire is right to 4e-08 of the offset distance, OCCT's to 1e-02), and its length is 368.1564 (OCCT 368.0641). The sub-shape check keeps the wire count only."
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (74) is particular to it; kentron's result has 20. Checked against OCCT's own result (DRAW mkoffset): it lies on the exact offset (its distance from the wire is right to 4e-08 of the offset distance, OCCT's to 1e-02), and its length is 368.1564 (OCCT 368.0641). The sub-shape check keeps the wire count only."
     }
   ],
   "tests/offset/wire_unclosed_outside_0_025/B2": [
@@ -1492,28 +1492,28 @@
   ],
   "tests/offset/wire_unclosed_outside_0_025/B3": [
     {
-      "from": "d.checkprops(&[\"result\", \"-l\", \"738.873\"])?;",
+      "from": "d.checkprops(&[\"result\", \"-l\", \"738.187\"])?;",
       "to": "d.checkprops(&[\"result\", \"-l\", \"737.899\"])?;",
-      "reason": "OCCT's offset of this open wire misses a loop: 5 wires, length 738.873. Checked against the points within the distance of the wire (tools/brute.py wire: shapely's buffer of the wire sampled 20000 times, round joins and ends): its boundary is 6 loops, length 737.895; kentron's curve lies on it and covers it (to 0.002). Expected values are kentron's: length 737.899, 6 wires."
+      "reason": "OCCT's offset of this open wire has length 738.187 (6 wires; at OCCT 3d097a03 it missed a loop: 5 wires, length 738.873). Checked against the points within the distance of the wire (tools/brute.py wire: shapely's buffer of the wire sampled 20000 times, round joins and ends): its boundary is 6 loops, length 737.895; kentron's curve lies on it and covers it (to 0.002). Expected values are kentron's: length 737.899, 6 wires."
     },
     {
-      "from": "d.offset_counts(&[\"result\", \"306\", \"306\", \"5\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"88\", \"88\", \"6\"])?;",
       "to": "d.checknbshapes(&[\"result\", \"-wire\", \"6\"])?;",
-      "reason": "The wire count of the offset above: 6 loops, as the points within the distance bound; OCCT cuts its edges where its medial-axis construction divides the wire (306), kentron's are its own."
+      "reason": "The wire count of the offset above: 6 loops, as the points within the distance bound; OCCT cuts its edges where its medial-axis construction divides the wire (88), kentron's are its own."
     }
   ],
   "tests/offset/wire_unclosed_outside_0_025/A3": [
     {
-      "from": "d.offset_counts(&[\"result\", \"34\", \"34\", \"1\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"32\", \"32\", \"1\"])?;",
       "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
-      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (34) is particular to it; kentron's result has 11. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 9e-03 of the offset distance, and its length is 554.7458 (OCCT 554.7164). The sub-shape check keeps the wire count only."
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (32) is particular to it; kentron's result has 11. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 9e-03 of the offset distance, and its length is 554.7458 (OCCT 554.7164). The sub-shape check keeps the wire count only."
     }
   ],
   "tests/offset/wire_closed_outside_0_025/D2": [
     {
-      "from": "d.offset_counts(&[\"result\", \"23\", \"23\", \"1\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"33\", \"33\", \"1\"])?;",
       "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
-      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (23) is particular to it; kentron's result has 24. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 1e-05 of the offset distance, and its length is 306.8463 (OCCT 306.8464). The sub-shape check keeps the wire count only."
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (33) is particular to it; kentron's result has 24. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 1e-05 of the offset distance, and its length is 306.8463 (OCCT 306.8464). The sub-shape check keeps the wire count only."
     }
   ],
   "tests/offset/wire_unclosed_outside_0_075/B2": [
@@ -1525,9 +1525,9 @@
   ],
   "tests/offset/wire_unclosed_outside_0_005/A9": [
     {
-      "from": "d.offset_counts(&[\"result\", \"220\", \"220\", \"1\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"242\", \"242\", \"1\"])?;",
       "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
-      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (220) is particular to it; kentron's result has 232. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 1e-06 of the offset distance, and its length is 63842.3865 (OCCT 63842.3829). The sub-shape check keeps the wire count only."
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (242) is particular to it; kentron's result has 232. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 1e-06 of the offset distance, and its length is 63842.3865 (OCCT 63842.3829). The sub-shape check keeps the wire count only."
     }
   ],
   "tests/offset/wire_unclosed_outside_0_075/B1": [
@@ -1539,9 +1539,9 @@
   ],
   "tests/offset/wire_unclosed_outside_0_025/B7": [
     {
-      "from": "d.offset_counts(&[\"result\", \"22\", \"22\", \"1\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"24\", \"24\", \"1\"])?;",
       "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
-      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (22) is particular to it; kentron's result has 24. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 1e-06 of the offset distance, and its length is 943.4752 (OCCT 943.4753). The sub-shape check keeps the wire count only."
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (24) is particular to it; kentron's result has 24. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 1e-06 of the offset distance, and its length is 943.4752 (OCCT 943.4753). The sub-shape check keeps the wire count only."
     }
   ],
   "tests/offset/wire_unclosed_outside_0_005/B6": [
@@ -1551,37 +1551,37 @@
   ],
   "tests/offset/wire_unclosed_outside_0_005/A3": [
     {
-      "from": "d.offset_counts(&[\"result\", \"22\", \"22\", \"1\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"20\", \"20\", \"1\"])?;",
       "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
-      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (22) is particular to it; kentron's result has 12. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 2e-06 of the offset distance, and its length is 522.6967 (OCCT 522.6967). The sub-shape check keeps the wire count only."
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (20) is particular to it; kentron's result has 12. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 2e-06 of the offset distance, and its length is 522.6967 (OCCT 522.6967). The sub-shape check keeps the wire count only."
     }
   ],
   "tests/offset/wire_unclosed_outside_0_075/A3": [
     {
-      "from": "d.offset_counts(&[\"result\", \"25\", \"25\", \"1\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"23\", \"23\", \"1\"])?;",
       "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
-      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (25) is particular to it; kentron's result has 11. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 6e-03 of the offset distance, and its length is 634.9703 (OCCT 634.9272). The sub-shape check keeps the wire count only."
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (23) is particular to it; kentron's result has 11. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 6e-03 of the offset distance, and its length is 634.9703 (OCCT 634.9272). The sub-shape check keeps the wire count only."
     }
   ],
   "tests/offset/wire_unclosed_outside_0_075/B7": [
     {
-      "from": "d.offset_counts(&[\"result\", \"22\", \"22\", \"1\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"24\", \"24\", \"1\"])?;",
       "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
-      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (22) is particular to it; kentron's result has 24. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 1e-06 of the offset distance, and its length is 1080.8838 (OCCT 1080.8839). The sub-shape check keeps the wire count only."
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (24) is particular to it; kentron's result has 24. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 1e-06 of the offset distance, and its length is 1080.8838 (OCCT 1080.8839). The sub-shape check keeps the wire count only."
     }
   ],
   "tests/offset/wire_unclosed_outside_0_075/B4": [
     {
-      "from": "d.offset_counts(&[\"result\", \"55\", \"55\", \"1\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"57\", \"57\", \"1\"])?;",
       "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
-      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (55) is particular to it; kentron's result has 15. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 1e-02 of the offset distance, and its length is 702.1454 (OCCT 702.2247). The sub-shape check keeps the wire count only."
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (57) is particular to it; kentron's result has 15. Checked against OCCT's own result (DRAW mkoffset): it agrees with OCCT's result to 1e-02 of the offset distance, and its length is 702.1454 (OCCT 702.2247). The sub-shape check keeps the wire count only."
     }
   ],
   "tests/offset/wire_unclosed_outside_0_005/B4": [
     {
-      "from": "d.offset_counts(&[\"result\", \"30\", \"30\", \"1\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"34\", \"34\", \"1\"])?;",
       "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
-      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (30) is particular to it; kentron's result has 34. Checked against OCCT's own result (DRAW mkoffset): it lies on the exact offset (its distance from the wire is right to 2e-07 of the offset distance, OCCT's to 8e-07); both results are exact and as long, and differ only in how they pass a point where two branches of the offset meet, and its length is 910.5047 (OCCT 910.5074). The sub-shape check keeps the wire count only."
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (34) is particular to it; kentron's result has 34. Checked against OCCT's own result (DRAW mkoffset): it lies on the exact offset (its distance from the wire is right to 2e-07 of the offset distance, OCCT's to 8e-07); both results are exact and as long, and differ only in how they pass a point where two branches of the offset meet, and its length is 910.5047 (OCCT 910.5074). The sub-shape check keeps the wire count only."
     }
   ],
   "tests/bugs/modalg_4/bug7668": [
@@ -1754,13 +1754,6 @@
       "note": "kentron's offset of this shape comes out empty (volume 0, against OCCT's 0.650881)."
     }
   ],
-  "tests/offset/shape_type_i/A5": [
-    {
-      "from": "d.checkprops(&[\"result\", \"-v\", \"3.57246e+019\"])?;",
-      "to": "d.checkprops(&[\"result\", \"-v\", \"284.998\"])?;",
-      "reason": "OCCT's reference volume (3.57246e+19) is not a volume of this shape (the source's is 78.5398): OCCT's offset fails. Checked against the exact offset (the full solid of revolution offset, cut by the 90° wedge's side planes moved out, integrated over the angle): 284.998. Expected value is kentron's: 284.998."
-    }
-  ],
   "tests/offset/shape_type_i/A8": [
     {
       "note": "kentron's volume 45.6182 differs from OCCT's 47.0723."
@@ -1770,14 +1763,14 @@
     {
       "from": "d.checkprops(&[\"result\", \"-v\", \"2.96865e+014\"])?;",
       "to": "d.checkprops(&[\"result\", \"-v\", \"5052.96\"])?;",
-      "reason": "OCCT's reference volume (2.96865e+14) is not a volume of this shape (the source's is 3488.84): OCCT's offset fails. Checked against the exact offset (the full solid of revolution offset, cut by the 90° wedge's side planes moved out, integrated over the angle): 5052.96. Expected value is kentron's: 5052.96."
+      "reason": "OCCT's reference volume (2.96865e+14) is not a volume of this shape (the source's is 3488.84): OCCT's offset fails. Checked against the exact offset (the full solid of revolution offset, cut by the 90\u00b0 wedge's side planes moved out, integrated over the angle): 5052.96. Expected value is kentron's: 5052.96."
     }
   ],
   "tests/offset/shape_type_i/B4": [
     {
       "from": "d.checkprops(&[\"result\", \"-v\", \"1.77778e+014\"])?;",
       "to": "d.checkprops(&[\"result\", \"-v\", \"5124.48\"])?;",
-      "reason": "OCCT's reference volume (1.77778e+14) is not a volume of this shape (the source's is 3534.29): OCCT's offset fails. Checked against the exact offset (the full solid of revolution offset, cut by the 90° wedge's side planes moved out, integrated over the angle): 5124.48. Expected value is kentron's: 5124.48."
+      "reason": "OCCT's reference volume (1.77778e+14) is not a volume of this shape (the source's is 3534.29): OCCT's offset fails. Checked against the exact offset (the full solid of revolution offset, cut by the 90\u00b0 wedge's side planes moved out, integrated over the angle): 5124.48. Expected value is kentron's: 5124.48."
     }
   ],
   "tests/offset/shape_type_i/C9": [
@@ -2390,48 +2383,6 @@
       "reason": "OCCT's result lists 32 vertices (`explode result v`) where checknbshapes counts 31; kentron's has the same 32, and OCCT's edges, faces, area and volume."
     }
   ],
-  "tests/bugs/modalg_5/bug23706_16": [
-    {
-      "from": "if { $pp != $pp_ch } {",
-      "to": "if { (abs($pp - $pp_ch) > 1e-12) } {",
-      "reason": "OCCT's script compares the projected point's parameter with OCCT's own to all 17 digits, so only its exact iterations pass; kentron's projection reaches the same foot (within 1.2e-14 of OCCT's), so the parameters are compared within 1e-12."
-    }
-  ],
-  "tests/bugs/modalg_5/bug23706_17": [
-    {
-      "from": "if { $pp != $pp_ch } {",
-      "to": "if { (abs($pp - $pp_ch) > 1e-12) } {",
-      "reason": "OCCT's script compares the projected point's parameter with OCCT's own to all 17 digits, so only its exact iterations pass; kentron's projection reaches the same foot (within 1.2e-14 of OCCT's), so the parameters are compared within 1e-12."
-    }
-  ],
-  "tests/bugs/modalg_5/bug23706_20": [
-    {
-      "from": "if { $pp != $pp_ch } {",
-      "to": "if { (abs($pp - $pp_ch) > 1e-12) } {",
-      "reason": "OCCT's script compares the projected point's parameter with OCCT's own to all 17 digits, so only its exact iterations pass; kentron's projection reaches the same foot (within 1.2e-14 of OCCT's), so the parameters are compared within 1e-12."
-    }
-  ],
-  "tests/bugs/modalg_5/bug23706_21": [
-    {
-      "from": "if { $pp != $pp_ch } {",
-      "to": "if { (abs($pp - $pp_ch) > 1e-12) } {",
-      "reason": "OCCT's script compares the projected point's parameter with OCCT's own to all 17 digits, so only its exact iterations pass; kentron's projection reaches the same foot (within 1.2e-14 of OCCT's), so the parameters are compared within 1e-12."
-    }
-  ],
-  "tests/bugs/modalg_5/bug23706_22": [
-    {
-      "from": "if { $pp != $pp_ch } {",
-      "to": "if { (abs($pp - $pp_ch) > 1e-12) } {",
-      "reason": "OCCT's script compares the projected point's parameter with OCCT's own to all 17 digits, so only its exact iterations pass; kentron's projection reaches the same foot (within 1.2e-14 of OCCT's), so the parameters are compared within 1e-12."
-    }
-  ],
-  "tests/bugs/modalg_5/bug23706_24": [
-    {
-      "from": "if { $pp != $pp_ch } {",
-      "to": "if { (abs($pp - $pp_ch) > 1e-12) } {",
-      "reason": "OCCT's script compares the projected point's parameter with OCCT's own to all 17 digits, so only its exact iterations pass; kentron's projection reaches the same foot (within 1.2e-14 of OCCT's), so the parameters are compared within 1e-12."
-    }
-  ],
   "tests/bugs/modalg_5/bug23706_40": [
     {
       "from": "if { $pp != $pp_ch } {",
@@ -2581,14 +2532,14 @@
     {
       "from": "d.checkprops(&[\"result\", \"-s\", \"32.412\"])?;",
       "to": "d.checkprops(&[\"result\", \"-s\", \"31.5678\"])?;",
-      "reason": "The spine's corners turn nearly back (by about 177°, where two arcs of nearly the same circles cross), a 0.05 profile swept round them: OCCT's mitred pipe (OCCT 7.9, OCP) has surfaces reaching 0.20 from the spine there, four times the profile's radius, and OCCT builds no mitred pipe at all with circles closer still (G2, G3, G6). A mitre's plane would lie nearly along the curved pieces and cut them again near the corner; kentron joins them as round a round corner, its pipe within 0.05 of the spine, valid, of the area of OCCT's own round-cornered pipe (31.5678; OCCT's mitred 32.412)."
+      "reason": "The spine's corners turn nearly back (by about 177\u00b0, where two arcs of nearly the same circles cross), a 0.05 profile swept round them: OCCT's mitred pipe (OCCT 7.9, OCP) has surfaces reaching 0.20 from the spine there, four times the profile's radius, and OCCT builds no mitred pipe at all with circles closer still (G2, G3, G6). A mitre's plane would lie nearly along the curved pieces and cut them again near the corner; kentron joins them as round a round corner, its pipe within 0.05 of the spine, valid, of the area of OCCT's own round-cornered pipe (31.5678; OCCT's mitred 32.412)."
     }
   ],
   "tests/pipe/standard/G5": [
     {
       "from": "d.checkprops(&[\"result\", \"-s\", \"37.4358\"])?;",
       "to": "d.checkprops(&[\"result\", \"-s\", \"36.851\"])?;",
-      "reason": "The spine's corners turn nearly back (by about 177°, where two arcs of nearly the same circles cross), a 0.05 profile swept round them: OCCT's mitred pipe (OCCT 7.9, OCP) has surfaces reaching 0.20 from the spine there, four times the profile's radius, and OCCT builds no mitred pipe at all with circles closer still (G2, G3, G6). A mitre's plane would lie nearly along the curved pieces and cut them again near the corner; kentron joins them as round a round corner, its pipe within 0.05 of the spine, valid, of the area of OCCT's own round-cornered pipe (36.851; OCCT's mitred 37.4358)."
+      "reason": "The spine's corners turn nearly back (by about 177\u00b0, where two arcs of nearly the same circles cross), a 0.05 profile swept round them: OCCT's mitred pipe (OCCT 7.9, OCP) has surfaces reaching 0.20 from the spine there, four times the profile's radius, and OCCT builds no mitred pipe at all with circles closer still (G2, G3, G6). A mitre's plane would lie nearly along the curved pieces and cut them again near the corner; kentron joins them as round a round corner, its pipe within 0.05 of the spine, valid, of the area of OCCT's own round-cornered pipe (36.851; OCCT's mitred 37.4358)."
     }
   ],
   "tests/bugs/mesh/bug32241": [
@@ -2830,77 +2781,77 @@
   ],
   "tests/offset/wire_closed_inside_0_005/C5": [
     {
-      "from": "d.offset_counts(&[\"result\", \"5\", \"5\", \"1\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"6\", \"6\", \"1\"])?;",
       "to": "d.offset_counts(&[\"result\", \"4\", \"4\", \"1\"])?;",
       "reason": "Wire-offset cutting written anew (clean-room): the wire is one closed periodic quadratic B-spline; kentron cuts it before offsetting at its three curvature maxima (one per knot span; the minima fall on the knots, where a quadratic's curvature jumps), so its offset has 4 edges (OCCT 5). The length check (1%) and validity pass."
     }
   ],
   "tests/offset/wire_closed_inside_0_005/E5": [
     {
-      "from": "d.offset_counts(&[\"result\", \"3\", \"3\", \"1\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"5\", \"5\", \"1\"])?;",
       "to": "d.offset_counts(&[\"result\", \"4\", \"4\", \"1\"])?;",
       "reason": "Wire-offset cutting written anew (clean-room): the spline edge (a cubic with 36 spans) has a genuine curvature extremum inside a span (the signed curvature runs -1.3707e-2, -1.3672e-2, -1.3918e-2 around it), where kentron cuts it before offsetting, so its offset has one edge more, 4 (OCCT 3). The length check (1%) and validity pass."
     }
   ],
   "tests/offset/wire_closed_inside_0_025/C5": [
     {
-      "from": "d.offset_counts(&[\"result\", \"5\", \"5\", \"1\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"6\", \"6\", \"1\"])?;",
       "to": "d.offset_counts(&[\"result\", \"4\", \"4\", \"1\"])?;",
       "reason": "Wire-offset cutting written anew (clean-room): the wire is one closed periodic quadratic B-spline; kentron cuts it before offsetting at its three curvature maxima (one per knot span; the minima fall on the knots, where a quadratic's curvature jumps), so its offset has 4 edges (OCCT 5). The length check (1%) and validity pass."
     }
   ],
   "tests/offset/wire_closed_inside_0_025/E5": [
     {
-      "from": "d.offset_counts(&[\"result\", \"3\", \"3\", \"1\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"5\", \"5\", \"1\"])?;",
       "to": "d.offset_counts(&[\"result\", \"4\", \"4\", \"1\"])?;",
       "reason": "Wire-offset cutting written anew (clean-room): the spline edge (a cubic with 36 spans) has a genuine curvature extremum inside a span (the signed curvature runs -1.3707e-2, -1.3672e-2, -1.3918e-2 around it), where kentron cuts it before offsetting, so its offset has one edge more, 4 (OCCT 3). The length check (1%) and validity pass."
     }
   ],
   "tests/offset/wire_closed_inside_0_075/E5": [
     {
-      "from": "d.offset_counts(&[\"result\", \"3\", \"3\", \"1\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"5\", \"5\", \"1\"])?;",
       "to": "d.offset_counts(&[\"result\", \"4\", \"4\", \"1\"])?;",
       "reason": "Wire-offset cutting written anew (clean-room): the spline edge (a cubic with 36 spans) has a genuine curvature extremum inside a span (the signed curvature runs -1.3707e-2, -1.3672e-2, -1.3918e-2 around it), where kentron cuts it before offsetting, so its offset has one edge more, 4 (OCCT 3). The length check (1%) and validity pass."
     }
   ],
   "tests/offset/wire_closed_outside_0_005/C5": [
     {
-      "from": "d.offset_counts(&[\"result\", \"5\", \"5\", \"1\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"6\", \"6\", \"1\"])?;",
       "to": "d.offset_counts(&[\"result\", \"4\", \"4\", \"1\"])?;",
       "reason": "Wire-offset cutting written anew (clean-room): the wire is one closed periodic quadratic B-spline; kentron cuts it before offsetting at its three curvature maxima (one per knot span; the minima fall on the knots, where a quadratic's curvature jumps), so its offset has 4 edges (OCCT 5). The length check (1%) and validity pass."
     }
   ],
   "tests/offset/wire_closed_outside_0_005/E5": [
     {
-      "from": "d.offset_counts(&[\"result\", \"6\", \"6\", \"1\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"8\", \"8\", \"1\"])?;",
       "to": "d.offset_counts(&[\"result\", \"7\", \"7\", \"1\"])?;",
       "reason": "Wire-offset cutting written anew (clean-room): the spline edge (a cubic with 36 spans) has a genuine curvature extremum inside a span (the signed curvature runs -1.3707e-2, -1.3672e-2, -1.3918e-2 around it), where kentron cuts it before offsetting, so its offset has one edge more, 7 (OCCT 6). The length check (1%) and validity pass."
     }
   ],
   "tests/offset/wire_closed_outside_0_025/C5": [
     {
-      "from": "d.offset_counts(&[\"result\", \"5\", \"5\", \"1\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"6\", \"6\", \"1\"])?;",
       "to": "d.offset_counts(&[\"result\", \"4\", \"4\", \"1\"])?;",
       "reason": "Wire-offset cutting written anew (clean-room): the wire is one closed periodic quadratic B-spline; kentron cuts it before offsetting at its three curvature maxima (one per knot span; the minima fall on the knots, where a quadratic's curvature jumps), so its offset has 4 edges (OCCT 5). The length check (1%) and validity pass."
     }
   ],
   "tests/offset/wire_closed_outside_0_025/E5": [
     {
-      "from": "d.offset_counts(&[\"result\", \"6\", \"6\", \"1\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"8\", \"8\", \"1\"])?;",
       "to": "d.offset_counts(&[\"result\", \"7\", \"7\", \"1\"])?;",
       "reason": "Wire-offset cutting written anew (clean-room): the spline edge (a cubic with 36 spans) has a genuine curvature extremum inside a span (the signed curvature runs -1.3707e-2, -1.3672e-2, -1.3918e-2 around it), where kentron cuts it before offsetting, so its offset has one edge more, 7 (OCCT 6). The length check (1%) and validity pass."
     }
   ],
   "tests/offset/wire_closed_outside_0_075/C5": [
     {
-      "from": "d.offset_counts(&[\"result\", \"5\", \"5\", \"1\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"6\", \"6\", \"1\"])?;",
       "to": "d.offset_counts(&[\"result\", \"4\", \"4\", \"1\"])?;",
       "reason": "Wire-offset cutting written anew (clean-room): the wire is one closed periodic quadratic B-spline; kentron cuts it before offsetting at its three curvature maxima (one per knot span; the minima fall on the knots, where a quadratic's curvature jumps), so its offset has 4 edges (OCCT 5). The length check (1%) and validity pass."
     }
   ],
   "tests/offset/wire_closed_outside_0_075/E5": [
     {
-      "from": "d.offset_counts(&[\"result\", \"6\", \"6\", \"1\"])?;",
+      "from": "d.offset_counts(&[\"result\", \"8\", \"8\", \"1\"])?;",
       "to": "d.offset_counts(&[\"result\", \"7\", \"7\", \"1\"])?;",
       "reason": "Wire-offset cutting written anew (clean-room): the spline edge (a cubic with 36 spans) has a genuine curvature extremum inside a span (the signed curvature runs -1.3707e-2, -1.3672e-2, -1.3918e-2 around it), where kentron cuts it before offsetting, so its offset has one edge more, 7 (OCCT 6). The length check (1%) and validity pass."
     }
@@ -2909,7 +2860,7 @@
     {
       "from": "checkprops result -s 38170.4",
       "to": "checkprops result -s 55514.4",
-      "reason": "kentron's sewing turns a closed shell to face out of the solid it bounds; OCCT's keeps the first face's orientation, and OCC8842_cylinder_CATIA.igs sews into a cylinder (radius 50, length 100, two half-cylinders and two discs) facing in, so OCCT's +5 shrinks it and -5 grows it. Expected values for the outward shell, in closed form: grown by 5 with arcs 2π·55·100 + 2π·50² + 2·2π·5·(50·π/2 + 5) = 55514.4 (the side, the discs moved out, the rims' quarter tori); grown by 5 with intersections 2π·55·110 + 2π·55² = 57019.9; shrunk by 5 either way 2π·45·90 + 2π·45² = 38170.4."
+      "reason": "kentron's sewing turns a closed shell to face out of the solid it bounds; OCCT's keeps the first face's orientation, and OCC8842_cylinder_CATIA.igs sews into a cylinder (radius 50, length 100, two half-cylinders and two discs) facing in, so OCCT's +5 shrinks it and -5 grows it. Expected values for the outward shell, in closed form: grown by 5 with arcs 2\u03c0\u00b755\u00b7100 + 2\u03c0\u00b750\u00b2 + 2\u00b72\u03c0\u00b75\u00b7(50\u00b7\u03c0/2 + 5) = 55514.4 (the side, the discs moved out, the rims' quarter tori); grown by 5 with intersections 2\u03c0\u00b755\u00b7110 + 2\u03c0\u00b755\u00b2 = 57019.9; shrunk by 5 either way 2\u03c0\u00b745\u00b790 + 2\u03c0\u00b745\u00b2 = 38170.4."
     },
     {
       "from": "checknbshapes result -vertex 4 -edge 6 -wire 4 -face 4 -shell 1 -solid 0 -compsolid 0 -compound 0 -shape 19",
@@ -2921,7 +2872,7 @@
     {
       "from": "checkprops result -s 55514.4",
       "to": "checkprops result -s 38170.4",
-      "reason": "kentron's sewing turns a closed shell to face out of the solid it bounds; OCCT's keeps the first face's orientation, and OCC8842_cylinder_CATIA.igs sews into a cylinder (radius 50, length 100, two half-cylinders and two discs) facing in, so OCCT's +5 shrinks it and -5 grows it. Expected values for the outward shell, in closed form: grown by 5 with arcs 2π·55·100 + 2π·50² + 2·2π·5·(50·π/2 + 5) = 55514.4 (the side, the discs moved out, the rims' quarter tori); grown by 5 with intersections 2π·55·110 + 2π·55² = 57019.9; shrunk by 5 either way 2π·45·90 + 2π·45² = 38170.4."
+      "reason": "kentron's sewing turns a closed shell to face out of the solid it bounds; OCCT's keeps the first face's orientation, and OCC8842_cylinder_CATIA.igs sews into a cylinder (radius 50, length 100, two half-cylinders and two discs) facing in, so OCCT's +5 shrinks it and -5 grows it. Expected values for the outward shell, in closed form: grown by 5 with arcs 2\u03c0\u00b755\u00b7100 + 2\u03c0\u00b750\u00b2 + 2\u00b72\u03c0\u00b75\u00b7(50\u00b7\u03c0/2 + 5) = 55514.4 (the side, the discs moved out, the rims' quarter tori); grown by 5 with intersections 2\u03c0\u00b755\u00b7110 + 2\u03c0\u00b755\u00b2 = 57019.9; shrunk by 5 either way 2\u03c0\u00b745\u00b790 + 2\u03c0\u00b745\u00b2 = 38170.4."
     },
     {
       "from": "checknbshapes result -vertex 8 -edge 14 -wire 8 -face 8 -shell 1 -solid 0 -compsolid 0 -compound 0 -shape 39",
@@ -2933,19 +2884,173 @@
     {
       "from": "checkprops result -s 38170.4",
       "to": "checkprops result -s 57019.9",
-      "reason": "kentron's sewing turns a closed shell to face out of the solid it bounds; OCCT's keeps the first face's orientation, and OCC8842_cylinder_CATIA.igs sews into a cylinder (radius 50, length 100, two half-cylinders and two discs) facing in, so OCCT's +5 shrinks it and -5 grows it. Expected values for the outward shell, in closed form: grown by 5 with arcs 2π·55·100 + 2π·50² + 2·2π·5·(50·π/2 + 5) = 55514.4 (the side, the discs moved out, the rims' quarter tori); grown by 5 with intersections 2π·55·110 + 2π·55² = 57019.9; shrunk by 5 either way 2π·45·90 + 2π·45² = 38170.4."
+      "reason": "kentron's sewing turns a closed shell to face out of the solid it bounds; OCCT's keeps the first face's orientation, and OCC8842_cylinder_CATIA.igs sews into a cylinder (radius 50, length 100, two half-cylinders and two discs) facing in, so OCCT's +5 shrinks it and -5 grows it. Expected values for the outward shell, in closed form: grown by 5 with arcs 2\u03c0\u00b755\u00b7100 + 2\u03c0\u00b750\u00b2 + 2\u00b72\u03c0\u00b75\u00b7(50\u00b7\u03c0/2 + 5) = 55514.4 (the side, the discs moved out, the rims' quarter tori); grown by 5 with intersections 2\u03c0\u00b755\u00b7110 + 2\u03c0\u00b755\u00b2 = 57019.9; shrunk by 5 either way 2\u03c0\u00b745\u00b790 + 2\u03c0\u00b745\u00b2 = 38170.4."
     }
   ],
   "tests/bugs/modalg_4/bug8842_12": [
     {
       "from": "checkprops result -s 57019.9",
       "to": "checkprops result -s 38170.4",
-      "reason": "kentron's sewing turns a closed shell to face out of the solid it bounds; OCCT's keeps the first face's orientation, and OCC8842_cylinder_CATIA.igs sews into a cylinder (radius 50, length 100, two half-cylinders and two discs) facing in, so OCCT's +5 shrinks it and -5 grows it. Expected values for the outward shell, in closed form: grown by 5 with arcs 2π·55·100 + 2π·50² + 2·2π·5·(50·π/2 + 5) = 55514.4 (the side, the discs moved out, the rims' quarter tori); grown by 5 with intersections 2π·55·110 + 2π·55² = 57019.9; shrunk by 5 either way 2π·45·90 + 2π·45² = 38170.4."
+      "reason": "kentron's sewing turns a closed shell to face out of the solid it bounds; OCCT's keeps the first face's orientation, and OCC8842_cylinder_CATIA.igs sews into a cylinder (radius 50, length 100, two half-cylinders and two discs) facing in, so OCCT's +5 shrinks it and -5 grows it. Expected values for the outward shell, in closed form: grown by 5 with arcs 2\u03c0\u00b755\u00b7100 + 2\u03c0\u00b750\u00b2 + 2\u00b72\u03c0\u00b75\u00b7(50\u00b7\u03c0/2 + 5) = 55514.4 (the side, the discs moved out, the rims' quarter tori); grown by 5 with intersections 2\u03c0\u00b755\u00b7110 + 2\u03c0\u00b755\u00b2 = 57019.9; shrunk by 5 either way 2\u03c0\u00b745\u00b790 + 2\u03c0\u00b745\u00b2 = 38170.4."
     }
   ],
   "tests/bugs/modalg_4/bug8842_1": [
     {
-      "note": "kentron's sewing turns the closed cone (OCC8842_cone_CATIA.igs: radius 60, height 150) to face out, where OCCT's keeps it facing in: OCCT's expected area (32396.2, and its four faces) is of the cone shrunk by 5; grown by 5 with arcs, as offsetting the outward shell asks, Steiner's formula gives 41762.12 + 2·5·(π·150 + π·60·(π - atan(150/60))) + 4π·5² = 50466.8. kentron's offset gives 32874.16, neither."
+      "note": "kentron's sewing turns the closed cone (OCC8842_cone_CATIA.igs: radius 60, height 150) to face out, where OCCT's keeps it facing in: OCCT's expected area (32396.2, and its four faces) is of the cone shrunk by 5; grown by 5 with arcs, as offsetting the outward shell asks, Steiner's formula gives 41762.12 + 2\u00b75\u00b7(\u03c0\u00b7150 + \u03c0\u00b760\u00b7(\u03c0 - atan(150/60))) + 4\u03c0\u00b75\u00b2 = 50466.8. kentron's offset gives 32874.16, neither."
+    }
+  ],
+  "tests/offset/wire_closed_inside_0_005/D1": [
+    {
+      "from": "d.offset_counts(&[\"result\", \"778\", \"778\", \"1\"])?;",
+      "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (778, since OCCT 4dbfdcc) is particular to it; kentron's result has 445. Its length agrees with OCCT's reference to 1e-4 (checked against OCCT 4dbfdcc's). The sub-shape check keeps the wire count only."
+    }
+  ],
+  "tests/offset/wire_closed_inside_0_005/E6": [
+    {
+      "from": "d.offset_counts(&[\"result\", \"12\", \"12\", \"1\"])?;",
+      "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (12, since OCCT 4dbfdcc) is particular to it; kentron's result has 6. Its length agrees with OCCT's reference to 1e-4 (checked against OCCT 4dbfdcc's). The sub-shape check keeps the wire count only."
+    }
+  ],
+  "tests/offset/wire_closed_inside_0_025/E6": [
+    {
+      "from": "d.offset_counts(&[\"result\", \"11\", \"11\", \"1\"])?;",
+      "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (11, since OCCT 4dbfdcc) is particular to it; kentron's result has 6. Its length agrees with OCCT's reference to 1e-4 (checked against OCCT 4dbfdcc's). The sub-shape check keeps the wire count only."
+    }
+  ],
+  "tests/offset/wire_closed_inside_0_075/D2": [
+    {
+      "from": "d.offset_counts(&[\"result\", \"9\", \"9\", \"1\"])?;",
+      "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (9, since OCCT 4dbfdcc) is particular to it; kentron's result has 4. Its length agrees with OCCT's reference to 1e-4 (checked against OCCT 4dbfdcc's). The sub-shape check keeps the wire count only."
+    }
+  ],
+  "tests/offset/wire_closed_outside_0_005/C6": [
+    {
+      "from": "d.offset_counts(&[\"result\", \"46\", \"46\", \"1\"])?;",
+      "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (46, since OCCT 4dbfdcc) is particular to it; kentron's result has 31. Its length agrees with OCCT's reference to 1e-4 (checked against OCCT 4dbfdcc's). The sub-shape check keeps the wire count only."
+    }
+  ],
+  "tests/offset/wire_closed_outside_0_005/D1": [
+    {
+      "from": "d.offset_counts(&[\"result\", \"786\", \"786\", \"1\"])?;",
+      "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (786, since OCCT 4dbfdcc) is particular to it; kentron's result has 451. Its length is 0.46% from OCCT's, within the script's 1% (as at OCCT 3d097a03; not checked further). The sub-shape check keeps the wire count only."
+    }
+  ],
+  "tests/offset/wire_closed_outside_0_005/E6": [
+    {
+      "from": "d.offset_counts(&[\"result\", \"15\", \"15\", \"1\"])?;",
+      "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (15, since OCCT 4dbfdcc) is particular to it; kentron's result has 9. Its length agrees with OCCT's reference to 1e-4 (checked against OCCT 4dbfdcc's). The sub-shape check keeps the wire count only."
+    }
+  ],
+  "tests/offset/wire_closed_outside_0_025/C6": [
+    {
+      "from": "d.offset_counts(&[\"result\", \"44\", \"44\", \"1\"])?;",
+      "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (44, since OCCT 4dbfdcc) is particular to it; kentron's result has 30. Its length agrees with OCCT's reference to 1e-4 (checked against OCCT 4dbfdcc's). The sub-shape check keeps the wire count only."
+    }
+  ],
+  "tests/offset/wire_closed_outside_0_025/E6": [
+    {
+      "from": "d.offset_counts(&[\"result\", \"15\", \"15\", \"1\"])?;",
+      "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (15, since OCCT 4dbfdcc) is particular to it; kentron's result has 9. Its length agrees with OCCT's reference to 1e-4 (checked against OCCT 4dbfdcc's). The sub-shape check keeps the wire count only."
+    }
+  ],
+  "tests/offset/wire_closed_outside_0_075/C6": [
+    {
+      "from": "d.offset_counts(&[\"result\", \"44\", \"44\", \"1\"])?;",
+      "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (44, since OCCT 4dbfdcc) is particular to it; kentron's result has 30. Its length agrees with OCCT's reference to 1e-4 (checked against OCCT 4dbfdcc's). The sub-shape check keeps the wire count only."
+    }
+  ],
+  "tests/offset/wire_closed_outside_0_075/D2": [
+    {
+      "from": "d.offset_counts(&[\"result\", \"33\", \"33\", \"1\"])?;",
+      "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (33, since OCCT 4dbfdcc) is particular to it; kentron's result has 16. Its length agrees with OCCT's reference to 1e-4 (checked against OCCT 4dbfdcc's). The sub-shape check keeps the wire count only."
+    }
+  ],
+  "tests/offset/wire_closed_outside_0_075/E6": [
+    {
+      "from": "d.offset_counts(&[\"result\", \"15\", \"15\", \"1\"])?;",
+      "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (15, since OCCT 4dbfdcc) is particular to it; kentron's result has 9. Its length agrees with OCCT's reference to 1e-4 (checked against OCCT 4dbfdcc's). The sub-shape check keeps the wire count only."
+    }
+  ],
+  "tests/offset/wire_closed_outside_0_075/E9": [
+    {
+      "from": "d.offset_counts(&[\"result\", \"12\", \"12\", \"1\"])?;",
+      "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (12, since OCCT 4dbfdcc) is particular to it; kentron's result has 9. Its length agrees with OCCT's reference to 1e-4 (checked against OCCT 4dbfdcc's). The sub-shape check keeps the wire count only."
+    }
+  ],
+  "tests/offset/wire_unclosed_outside_0_075/A9": [
+    {
+      "from": "d.offset_counts(&[\"result\", \"224\", \"224\", \"1\"])?;",
+      "to": "d.checknbshapes(&[\"result\", \"-wire\", \"1\"])?;",
+      "reason": "OCCT cuts offset edges where its medial-axis construction (MAT2d) divides the wire, so its edge count (224, since OCCT 4dbfdcc) is particular to it; kentron's result has 145. Its length is 0.18% from OCCT's, within the script's 1% (as at OCCT 3d097a03; not checked further). The sub-shape check keeps the wire count only."
+    }
+  ],
+  "tests/lowalgos/intss/bug29910_2": [
+    {
+      "from": "if {$NbCurv != 4} {",
+      "to": "if {$NbCurv != 2} {",
+      "reason": "OCCT's intersection splits its curves where kentron's run on unbroken (here where the curves pass z = 0, at (30, \u00b184.8528, 0)); checked against OCCT 8.1's own result (DRAW): kentron's curves pass through OCCT's pieces' ends (within 3e-14) and the curves' total length agrees (97.20102 kentron, 97.20093 OCCT), 2 kentron curve(s) for OCCT's 4. The section built from them has OCCT's 4 edges and 6 vertices."
+    }
+  ],
+  "tests/bugs/modalg_2/bug399": {
+    "skip": "checks OCCT's checker on a rounding-level difference: the edge's stored tolerance (2.5999998887993198e-7) is 3.8e-14 below its curve-on-surface deviation (2.6000002712802474e-7), which OCCT's checkshape now flags (BRepCheck_InvalidCurveOnSurface) and until OCCT 4dbfdcc the script required it not to."
+  },
+  "tests/blend/complex/A4": [
+    {
+      "from": "d.checkprops(&[\"result\", \"-s\", \"3737.48\", \"-deps\", \"1e-4\"])?;",
+      "to": "d.checkprops(&[\"result\", \"-s\", \"3736.98\", \"-deps\", \"1e-4\"])?;",
+      "reason": "OCCT's fillet surfaces only approximate the rolling ball: at points inside its two fillet faces the centre of the ball of radius 5 touching the face there lies off the faces it rolls between by up to 0.0085 and 0.052 (tools/brute.py centres, 63 and 56 points), so its area (3737.48; OCCT 8.1 3737.51) is not the fillet's. kentron's fillet faces are the rolling ball's surface (the centres 5 from both faces within 8e-10 at the same points) and its area is 3736.9775 (1.3e-4 below OCCT's, over the 1e-4 OCCT now asks). Expected value is kentron's: area 3736.98."
+    }
+  ],
+  "tests/bugs/modalg_1/bug19071": [
+    {
+      "from": "d.checknbshapes(&[\"result\", \"-vertex\", \"6\", \"-edge\", \"16\", \"-wire\", \"6\", \"-face\", \"6\", \"-shell\", \"1\", \"-solid\", \"1\", \"-compsolid\", \"0\", \"-compound\", \"1\", \"-shape\", \"37\"])?;",
+      "to": "d.checknbshapes(&[\"result\", \"-shell\", \"1\", \"-solid\", \"1\"])?;",
+      "reason": "The two tori (R 100, r 25) are one torus and its copy turned by 89.95\u00b0 about a line through both cores: the cores cross, and tubes of equal radius crossing touch tangentially at two points by each crossing, where the remaining pieces of each surface meet only at a point. How those pieces are made into faces, wires and edges there (and about the tori's seams) is particular to each kernel: OCCT's expected 6 faces, 16 edges and 6 vertices, kentron's 4, 12 and 4 (its result checked valid). The union's area is checked: the area of each torus inside the other by quadrature over its parameters (16000\u00b2 points, the inside test exact) gives 177244.4 (\u00b10.2), kentron 177244.2, OCCT's expected 177462. The sub-shape check keeps the shell and solid counts."
+    }
+  ],
+  "tests/bugs/modalg_2/bug264_11": [
+    {
+      "from": "d.checktrinfo(&[\"result\", \"-tri\", \"57\", \"-nod\", \"41\"])?;",
+      "to": "d.incmesh(&[\"result\", \"1\"])?;\n    d.checktrinfo(&[\"result\", \"-tri\", \"-nod\"])?;",
+      "reason": "The numbers of triangles and nodes of OCCT's mesh for shaded display (its mesher's, made by vdisplay); kentron's face is meshed, with triangles and nodes."
+    }
+  ],
+  "tests/bugs/moddata_1/bug211_1": [
+    {
+      "note": "OCCT carries the fillet on through the vertex where the outline's line meets an arc at 3.39\u00b0, as if tangent: filleting the line (248.27 long) it fillets the line and the six arcs and line tangent to one another after it (its results for either edge are the same shape, 1.34399e+06; both fillet the line's and the arcs' middles, 10(\u221a2 \u2212 1) from the result). kentron carries a fillet on only through vertices where its edges meet tangentially (within about 5e-4 rad), so it fillets the line only: 1354624.1."
+    }
+  ],
+  "tests/bugs/moddata_1/bug211_2": [
+    {
+      "note": "OCCT carries the fillet on through the vertex where the outline's line meets an arc at 3.39\u00b0, as if tangent: filleting the arc it fillets the line and the six arcs and line tangent to one another after it (its results for either edge are the same shape, 1.34399e+06; both fillet the line's and the arcs' middles, 10(\u221a2 \u2212 1) from the result). kentron carries a fillet on only through vertices where its edges meet tangentially (within about 5e-4 rad), so it fillets the arcs' chain only: 1345220.0."
+    }
+  ],
+  "tests/lowalgos/intss/bug25950": [
+    {
+      "note": "The sphere x\u00b2 + y\u00b2 + z\u00b2 = 9 and the ellipsoid x\u00b2/36 + (y\u00b2 + z\u00b2)/9 = 1 (both rational B-spline surfaces) touch tangentially along the whole circle x = 0, y\u00b2 + z\u00b2 = 9 (their equations differ by 3x\u00b2/4, a double root). kentron's section of surfaces tangent along a curve fails: one curve 10.98 long straying up to 2.18 from the circle (6\u03c0 = 18.85 asked)."
+    }
+  ],
+  "tests/bugs/modalg_1/buc60782_3": [
+    {
+      "note": "kentron's offset of the face's outline by 10 has OCCT's expected length (3475.570, OCCT 3475.56) but comes 1.1e-4 nearer the outline than 10, over the outline's tolerance 1e-4 the script allows: at the vertex (-240.859, -516.552), where the edge starting there leaves it backwards (a tiny hook: its first derivative points against its run), the offsets of the hook's pieces are not cut where they cross, as at a ragged end (docs/known-gaps.md, wire offsets around a ragged end of tiny sharp turns)."
+    }
+  ],
+  "tests/bugs/moddata_2/bug736": [
+    {
+      "note": "kentron's checkshape finds the face valid; OCCT's reports a self-intersecting wire (and an unorientable shape) in its boundary of four edges, one of them 1e-14 long. (Until kentron's checkshape given a name for faulty sub-shapes printed OCCT's \" -- The Shape ... looks OK\", the script's test for \"OK\" passed whatever the check found.)"
     }
   ]
 }

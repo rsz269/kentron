@@ -3,7 +3,7 @@ case: bug23535_1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/fclasses/bug23535_1
 build:
   - result: {load: {brep: "bug23535_spl_13.brep"}}
@@ -12,7 +12,7 @@ case: bug23535_2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/fclasses/bug23535_2
 build:
   - result: {load: {brep: "bug23535_spl_14.brep"}}
@@ -21,7 +21,7 @@ case: bug23535_3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/fclasses/bug23535_3
 build:
   - result: {load: {brep: "bug23535_spl_2.brep"}}
@@ -30,7 +30,7 @@ case: bug23535_4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/fclasses/bug23535_4
 build:
   - result: {load: {brep: "bug23535_spl_3.brep"}}
@@ -39,7 +39,7 @@ case: bug23535_5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/fclasses/bug23535_5
 build:
   - result: {load: {brep: "bug23535_spl_5.brep"}}
@@ -48,7 +48,7 @@ case: bug23535_6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/fclasses/bug23535_6
 build:
   - result: {load: {brep: "bug23535_spl_7.brep"}}
@@ -57,7 +57,7 @@ case: bug23535_7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/fclasses/bug23535_7
 build:
   - result: {load: {brep: "bug23535_spl_8.brep"}}
@@ -66,7 +66,7 @@ case: bug25558
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/fclasses/bug25558
 build:
   - a1: {load: {brep: "OCC25558_faulty.brep"}}
@@ -75,7 +75,7 @@ case: bug32601
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/fclasses/bug32601
 build:
   - a: {load: {brep: "cone_bad_tri.brep"}}

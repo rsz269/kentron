@@ -2,33 +2,6 @@
 
 use occt_tests::draw::*;
 
-/// `tests/bugs/filling/bug16119`
-#[test]
-#[should_panic]
-fn bug16119() {
-    expected_failure(|| {
-        let mut d = Draw::new();
-        d.restore(&[data_file("OCC16119-c1.draw").as_str(), "c1"])?;
-        d.restore(&[data_file("OCC16119-c2.draw").as_str(), "c2"])?;
-        d.restore(&[data_file("OCC16119-c31.draw").as_str(), "c31"])?;
-        d.restore(&[data_file("OCC16119-c32.draw").as_str(), "c32"])?;
-        d.restore(&[data_file("OCC16119-c41.draw").as_str(), "c41"])?;
-        d.restore(&[data_file("OCC16119-c42.draw").as_str(), "c42"])?;
-        d.restore(&[data_file("OCC16119-cv.draw").as_str(), "cv"])?;
-        d.fillcurves(&["s11", "c1", "c41", "cv", "c31"])?;
-        d.fillcurves(&["s12", "cv", "c42", "c2", "c32"])?;
-        d.svalue(&["s11", ".5", ".5", "x1", "y1", "z1", "dux1", "duy1", "duz1", "dvx1", "dvy1", "dvz1"])?;
-        d.svalue(&["s12", ".5", ".5", "x2", "y2", "z2", "dux2", "duy2", "duz2", "dvx2", "dvy2", "dvz2"])?;
-        let deltax = d.dval(&["dvx1-dvx2"])?;
-        let deltay = d.dval(&["dvy1-dvy2"])?;
-        let deltaz = d.dval(&["dvz1-dvz2"])?;
-        d.checkreal(&["deltaX", deltax.as_str(), "-3.5527136788005009e-015", "0", "0.001"])?;
-        d.checkreal(&["deltaY", deltay.as_str(), "-3.5527136788005009e-015", "0", "0.001"])?;
-        d.checkreal(&["deltaZ", deltaz.as_str(), "8.8817841970012523e-016", "0", "0.001"])?;
-        Ok(())
-    })
-}
-
 /// `tests/bugs/filling/bug22786`
 /// OCCT TODO OCC24156 (MacOS): An exception was caught
 /// OCCT TODO OCC24156 (MacOS): TEST INCOMPLETE

@@ -3,7 +3,7 @@ case: A1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/A1
 build:
   - w1: {load: {brep: "D1"}}
@@ -18,7 +18,7 @@ case: A2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/A2
 build:
   - w1: {load: {brep: "D1"}}
@@ -33,7 +33,7 @@ case: A3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/A3
 build:
   - w1: {load: {brep: "D1"}}
@@ -48,7 +48,7 @@ case: A4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/A4
 build:
   - w1: {load: {brep: "D1"}}
@@ -63,7 +63,7 @@ case: A5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/A5
 build:
   - w1: {load: {brep: "D1"}}
@@ -78,7 +78,7 @@ case: A6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/A6
 build:
   - w1: {load: {brep: "D1"}}
@@ -93,7 +93,7 @@ case: A7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/A7
 build:
   - w1: {load: {brep: "D2"}}
@@ -108,7 +108,7 @@ case: A8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/A8
 build:
   - w1: {load: {brep: "D2"}}
@@ -123,7 +123,7 @@ case: A9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/A9
 build:
   - w1: {load: {brep: "D2"}}
@@ -138,7 +138,7 @@ case: B1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/B1
 build:
   - w1: {load: {brep: "D2"}}
@@ -153,7 +153,7 @@ case: B2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/B2
 build:
   - w1: {load: {brep: "D2"}}
@@ -168,7 +168,7 @@ case: B3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/B3
 build:
   - w1: {load: {brep: "D2"}}
@@ -183,7 +183,7 @@ case: B4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/B4
 build:
   - w1: {load: {brep: "D3"}}
@@ -198,7 +198,7 @@ case: B5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/B5
 build:
   - w1: {load: {brep: "D3"}}
@@ -213,7 +213,7 @@ case: B6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/B6
 build:
   - w1: {load: {brep: "D3"}}
@@ -228,7 +228,7 @@ case: B7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/B7
 build:
   - w1: {load: {brep: "D3"}}
@@ -243,7 +243,7 @@ case: B8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/B8
 build:
   - w1: {load: {brep: "D3"}}
@@ -258,7 +258,7 @@ case: B9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/B9
 build:
   - w1: {load: {brep: "D3"}}
@@ -273,7 +273,7 @@ case: C1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/C1
 build:
   - w1: {load: {brep: "D4"}}
@@ -288,7 +288,7 @@ case: C2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/C2
 build:
   - w1: {load: {brep: "D4"}}
@@ -303,7 +303,7 @@ case: C3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/C3
 build:
   - w1: {load: {brep: "D4"}}
@@ -318,7 +318,7 @@ case: C4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/C4
 build:
   - w1: {load: {brep: "D4"}}
@@ -333,7 +333,7 @@ case: C5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/C5
 build:
   - w1: {load: {brep: "D4"}}
@@ -348,7 +348,7 @@ case: C6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/C6
 build:
   - w1: {load: {brep: "D4"}}
@@ -363,7 +363,7 @@ case: C7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/C7
 build:
   - w1: {load: {brep: "D5"}}
@@ -378,7 +378,7 @@ case: C8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/C8
 build:
   - w1: {load: {brep: "D5"}}
@@ -393,7 +393,7 @@ case: C9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/C9
 build:
   - w1: {load: {brep: "D5"}}
@@ -408,7 +408,7 @@ case: D1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/D1
 build:
   - w1: {load: {brep: "D5"}}
@@ -423,7 +423,7 @@ case: D2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/D2
 build:
   - w1: {load: {brep: "D5"}}
@@ -438,7 +438,7 @@ case: D3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/D3
 build:
   - w1: {load: {brep: "D5"}}
@@ -453,7 +453,7 @@ case: D4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/D4
 build:
   - w1: {load: {brep: "D6"}}
@@ -468,7 +468,7 @@ case: D5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/D5
 build:
   - w1: {load: {brep: "D6"}}
@@ -483,7 +483,7 @@ case: D6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/D6
 build:
   - w1: {load: {brep: "D6"}}
@@ -498,7 +498,7 @@ case: D7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/D7
 build:
   - w1: {load: {brep: "D6"}}
@@ -513,7 +513,7 @@ case: D8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/D8
 build:
   - w1: {load: {brep: "D6"}}
@@ -528,7 +528,7 @@ case: D9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/D9
 build:
   - w1: {load: {brep: "D6"}}
@@ -543,7 +543,7 @@ case: E1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/E1
 build:
   - w1: {load: {brep: "C1"}}
@@ -558,7 +558,7 @@ case: E2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/E2
 build:
   - w1: {load: {brep: "C1"}}
@@ -573,7 +573,7 @@ case: E3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/E3
 build:
   - w1: {load: {brep: "C1"}}
@@ -588,7 +588,7 @@ case: E4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/E4
 build:
   - w1: {load: {brep: "C1"}}
@@ -603,7 +603,7 @@ case: E5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/E5
 build:
   - w1: {load: {brep: "C1"}}
@@ -618,7 +618,7 @@ case: E6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/E6
 build:
   - w1: {load: {brep: "C1"}}
@@ -633,7 +633,7 @@ case: E7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/E7
 build:
   - w1: {load: {brep: "C1"}}
@@ -648,7 +648,7 @@ case: E8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/E8
 build:
   - w1: {load: {brep: "C1"}}
@@ -663,7 +663,7 @@ case: E9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/E9
 build:
   - w1: {load: {brep: "C1"}}
@@ -678,7 +678,7 @@ case: F1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/F1
 build:
   - w1: {load: {brep: "C2"}}
@@ -693,7 +693,7 @@ case: F2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/F2
 build:
   - w1: {load: {brep: "C2"}}
@@ -708,7 +708,7 @@ case: F3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/F3
 build:
   - w1: {load: {brep: "C2"}}
@@ -723,7 +723,7 @@ case: F4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/F4
 build:
   - w1: {load: {brep: "C2"}}
@@ -738,7 +738,7 @@ case: F5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/F5
 build:
   - w1: {load: {brep: "C2"}}
@@ -753,7 +753,7 @@ case: F6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/F6
 build:
   - w1: {load: {brep: "C2"}}
@@ -768,7 +768,7 @@ case: F7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/F7
 build:
   - w1: {load: {brep: "C2"}}
@@ -783,7 +783,7 @@ case: F8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/F8
 build:
   - w1: {load: {brep: "C2"}}
@@ -798,7 +798,7 @@ case: F9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/F9
 build:
   - w1: {load: {brep: "C2"}}
@@ -813,7 +813,7 @@ case: G1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/G1
 build:
   - w1: {load: {brep: "C3"}}
@@ -828,7 +828,7 @@ case: G2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/G2
 build:
   - w1: {load: {brep: "C3"}}
@@ -843,7 +843,7 @@ case: G3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/G3
 build:
   - w1: {load: {brep: "C3"}}
@@ -858,7 +858,7 @@ case: G4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/G4
 build:
   - w1: {load: {brep: "C3"}}
@@ -873,7 +873,7 @@ case: G5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/G5
 build:
   - w1: {load: {brep: "C3"}}
@@ -888,7 +888,7 @@ case: G6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/G6
 build:
   - w1: {load: {brep: "C3"}}
@@ -903,7 +903,7 @@ case: G7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/G7
 build:
   - w1: {load: {brep: "C3"}}
@@ -918,7 +918,7 @@ case: G8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/G8
 build:
   - w1: {load: {brep: "C3"}}
@@ -933,7 +933,7 @@ case: G9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/G9
 build:
   - w1: {load: {brep: "C3"}}
@@ -948,7 +948,7 @@ case: H1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/H1
 build:
   - w1: {load: {brep: "C4"}}
@@ -963,7 +963,7 @@ case: H2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/H2
 build:
   - w1: {load: {brep: "C4"}}
@@ -978,7 +978,7 @@ case: H3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/H3
 build:
   - w1: {load: {brep: "C4"}}
@@ -993,7 +993,7 @@ case: H4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/H4
 build:
   - w1: {load: {brep: "C4"}}
@@ -1008,7 +1008,7 @@ case: H5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/H5
 build:
   - w1: {load: {brep: "C4"}}
@@ -1023,7 +1023,7 @@ case: H6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/H6
 build:
   - w1: {load: {brep: "C4"}}
@@ -1038,7 +1038,7 @@ case: H7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/H7
 build:
   - w1: {load: {brep: "C4"}}
@@ -1053,7 +1053,7 @@ case: H8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/H8
 build:
   - w1: {load: {brep: "C4"}}
@@ -1068,7 +1068,7 @@ case: H9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/H9
 build:
   - w1: {load: {brep: "C4"}}
@@ -1083,7 +1083,7 @@ case: I1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/I1
 build:
   - w1: {load: {brep: "C5"}}
@@ -1098,7 +1098,7 @@ case: I2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/I2
 build:
   - w1: {load: {brep: "C5"}}
@@ -1113,7 +1113,7 @@ case: I3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/I3
 build:
   - w1: {load: {brep: "C5"}}
@@ -1128,7 +1128,7 @@ case: I4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/I4
 build:
   - w1: {load: {brep: "C5"}}
@@ -1143,7 +1143,7 @@ case: I5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/I5
 build:
   - w1: {load: {brep: "C5"}}
@@ -1158,7 +1158,7 @@ case: I6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/I6
 build:
   - w1: {load: {brep: "C5"}}
@@ -1173,7 +1173,7 @@ case: I7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/I7
 build:
   - w1: {load: {brep: "C5"}}
@@ -1188,7 +1188,7 @@ case: I8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/I8
 build:
   - w1: {load: {brep: "C5"}}
@@ -1203,7 +1203,7 @@ case: I9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/I9
 build:
   - w1: {load: {brep: "C5"}}
@@ -1218,7 +1218,7 @@ case: J1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/J1
 build:
   - w1: {load: {brep: "C6"}}
@@ -1233,7 +1233,7 @@ case: J2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/J2
 build:
   - w1: {load: {brep: "C6"}}
@@ -1248,7 +1248,7 @@ case: J3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/J3
 build:
   - w1: {load: {brep: "C6"}}
@@ -1263,7 +1263,7 @@ case: J4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/J4
 build:
   - w1: {load: {brep: "C6"}}
@@ -1278,7 +1278,7 @@ case: J5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/J5
 build:
   - w1: {load: {brep: "C6"}}
@@ -1293,7 +1293,7 @@ case: J6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/J6
 build:
   - w1: {load: {brep: "C6"}}
@@ -1308,7 +1308,7 @@ case: J7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/J7
 build:
   - w1: {load: {brep: "C6"}}
@@ -1323,7 +1323,7 @@ case: J8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/J8
 build:
   - w1: {load: {brep: "C6"}}
@@ -1338,7 +1338,7 @@ case: J9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/J9
 build:
   - w1: {load: {brep: "C6"}}
@@ -1353,7 +1353,7 @@ case: K1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/K1
 build:
   - w1: {load: {brep: "C7"}}
@@ -1368,7 +1368,7 @@ case: K2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/K2
 build:
   - w1: {load: {brep: "C7"}}
@@ -1383,7 +1383,7 @@ case: K3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/K3
 build:
   - w1: {load: {brep: "C7"}}
@@ -1398,7 +1398,7 @@ case: K4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/K4
 build:
   - w1: {load: {brep: "C7"}}
@@ -1413,7 +1413,7 @@ case: K5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/K5
 build:
   - w1: {load: {brep: "C7"}}
@@ -1428,7 +1428,7 @@ case: K6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/K6
 build:
   - w1: {load: {brep: "C7"}}
@@ -1443,7 +1443,7 @@ case: K7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/K7
 build:
   - w1: {load: {brep: "C7"}}
@@ -1458,7 +1458,7 @@ case: K8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/K8
 build:
   - w1: {load: {brep: "C7"}}
@@ -1473,7 +1473,7 @@ case: K9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/K9
 build:
   - w1: {load: {brep: "C7"}}
@@ -1488,7 +1488,7 @@ case: L1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/L1
 build:
   - w1: {load: {brep: "C8"}}
@@ -1503,7 +1503,7 @@ case: L2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/L2
 build:
   - w1: {load: {brep: "C8"}}
@@ -1518,7 +1518,7 @@ case: L3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/L3
 build:
   - w1: {load: {brep: "C8"}}
@@ -1533,7 +1533,7 @@ case: L4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/L4
 build:
   - w1: {load: {brep: "C8"}}
@@ -1548,7 +1548,7 @@ case: L5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/L5
 build:
   - w1: {load: {brep: "C8"}}
@@ -1563,7 +1563,7 @@ case: L6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/L6
 build:
   - w1: {load: {brep: "C8"}}
@@ -1578,7 +1578,7 @@ case: L7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/L7
 build:
   - w1: {load: {brep: "C8"}}
@@ -1593,7 +1593,7 @@ case: L8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/L8
 build:
   - w1: {load: {brep: "C8"}}
@@ -1608,7 +1608,7 @@ case: L9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/L9
 build:
   - w1: {load: {brep: "C8"}}
@@ -1623,7 +1623,7 @@ case: M1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/M1
 build:
   - w1: {load: {brep: "C9"}}
@@ -1638,7 +1638,7 @@ case: M2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/M2
 build:
   - w1: {load: {brep: "C9"}}
@@ -1653,7 +1653,7 @@ case: M3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/M3
 build:
   - w1: {load: {brep: "C9"}}
@@ -1668,7 +1668,7 @@ case: M4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/M4
 build:
   - w1: {load: {brep: "C9"}}
@@ -1683,7 +1683,7 @@ case: M5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/M5
 build:
   - w1: {load: {brep: "C9"}}
@@ -1698,7 +1698,7 @@ case: M6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/M6
 build:
   - w1: {load: {brep: "C9"}}
@@ -1713,7 +1713,7 @@ case: M7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/M7
 build:
   - w1: {load: {brep: "C9"}}
@@ -1728,7 +1728,7 @@ case: M8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/M8
 build:
   - w1: {load: {brep: "C9"}}
@@ -1743,7 +1743,7 @@ case: M9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/M9
 build:
   - w1: {load: {brep: "C9"}}
@@ -1758,7 +1758,7 @@ case: N1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/N1
 build:
   - w1: {load: {brep: "C10"}}
@@ -1773,7 +1773,7 @@ case: N2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/N2
 build:
   - w1: {load: {brep: "C10"}}
@@ -1788,7 +1788,7 @@ case: N3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/N3
 build:
   - w1: {load: {brep: "C10"}}
@@ -1803,7 +1803,7 @@ case: N4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/N4
 build:
   - w1: {load: {brep: "C10"}}
@@ -1818,7 +1818,7 @@ case: N5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/N5
 build:
   - w1: {load: {brep: "C10"}}
@@ -1833,7 +1833,7 @@ case: N6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/N6
 build:
   - w1: {load: {brep: "C10"}}
@@ -1848,7 +1848,7 @@ case: N7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/N7
 build:
   - w1: {load: {brep: "C10"}}
@@ -1863,7 +1863,7 @@ case: N8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/N8
 build:
   - w1: {load: {brep: "C10"}}
@@ -1878,7 +1878,7 @@ case: N9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/N9
 build:
   - w1: {load: {brep: "C10"}}
@@ -1893,7 +1893,7 @@ case: O1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/O1
 build:
   - w1: {load: {brep: "C11"}}
@@ -1908,7 +1908,7 @@ case: O2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/O2
 build:
   - w1: {load: {brep: "C11"}}
@@ -1923,7 +1923,7 @@ case: O3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/O3
 build:
   - w1: {load: {brep: "C11"}}
@@ -1938,7 +1938,7 @@ case: O4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/O4
 build:
   - w1: {load: {brep: "C11"}}
@@ -1953,7 +1953,7 @@ case: O5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/O5
 build:
   - w1: {load: {brep: "C11"}}
@@ -1968,7 +1968,7 @@ case: O6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/O6
 build:
   - w1: {load: {brep: "C11"}}
@@ -1983,7 +1983,7 @@ case: O7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/O7
 build:
   - w1: {load: {brep: "C11"}}
@@ -1998,7 +1998,7 @@ case: O8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/O8
 build:
   - w1: {load: {brep: "C11"}}
@@ -2013,7 +2013,7 @@ case: O9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/O9
 build:
   - w1: {load: {brep: "C11"}}
@@ -2028,7 +2028,7 @@ case: P1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/P1
 build:
   - w1: {load: {brep: "C12"}}
@@ -2043,7 +2043,7 @@ case: P2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/P2
 build:
   - w1: {load: {brep: "C12"}}
@@ -2058,7 +2058,7 @@ case: P3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/P3
 build:
   - w1: {load: {brep: "C12"}}
@@ -2073,7 +2073,7 @@ case: P4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/P4
 build:
   - w1: {load: {brep: "C12"}}
@@ -2088,7 +2088,7 @@ case: P5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/P5
 build:
   - w1: {load: {brep: "C12"}}
@@ -2103,7 +2103,7 @@ case: P6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/P6
 build:
   - w1: {load: {brep: "C12"}}
@@ -2118,7 +2118,7 @@ case: P7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/P7
 build:
   - w1: {load: {brep: "C12"}}
@@ -2133,7 +2133,7 @@ case: P8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/P8
 build:
   - w1: {load: {brep: "C12"}}
@@ -2148,7 +2148,7 @@ case: P9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/P9
 build:
   - w1: {load: {brep: "C12"}}
@@ -2163,7 +2163,7 @@ case: Q1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/Q1
 build:
   - w1: {load: {brep: "C13"}}
@@ -2177,7 +2177,7 @@ case: Q2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/Q2
 build:
   - w1: {load: {brep: "C13"}}
@@ -2191,7 +2191,7 @@ case: Q3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/Q3
 build:
   - w1: {load: {brep: "C13"}}
@@ -2205,7 +2205,7 @@ case: Q4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/Q4
 build:
   - w1: {load: {brep: "C13"}}
@@ -2219,7 +2219,7 @@ case: Q5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/Q5
 build:
   - w1: {load: {brep: "C13"}}
@@ -2233,7 +2233,7 @@ case: Q6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/Q6
 build:
   - w1: {load: {brep: "C13"}}
@@ -2247,7 +2247,7 @@ case: Q7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/Q7
 build:
   - w1: {load: {brep: "C13"}}
@@ -2261,7 +2261,7 @@ case: Q8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/Q8
 build:
   - w1: {load: {brep: "C13"}}
@@ -2275,7 +2275,7 @@ case: Q9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/Q9
 build:
   - w1: {load: {brep: "C13"}}
@@ -2289,7 +2289,7 @@ case: R1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/R1
 build:
   - w1: {load: {brep: "C1"}}
@@ -2304,7 +2304,7 @@ case: R2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/R2
 build:
   - w1: {load: {brep: "C1"}}
@@ -2319,7 +2319,7 @@ case: R3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/R3
 build:
   - w1: {load: {brep: "C1"}}
@@ -2334,7 +2334,7 @@ case: R4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/R4
 build:
   - w1: {load: {brep: "C1"}}
@@ -2348,7 +2348,7 @@ case: R5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/R5
 build:
   - w1: {load: {brep: "C2"}}
@@ -2363,7 +2363,7 @@ case: R6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/R6
 build:
   - w1: {load: {brep: "C2"}}
@@ -2378,7 +2378,7 @@ case: R7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/R7
 build:
   - w1: {load: {brep: "C2"}}
@@ -2393,7 +2393,7 @@ case: R8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/R8
 build:
   - w1: {load: {brep: "C2"}}
@@ -2407,7 +2407,7 @@ case: R9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/R9
 build:
   - w1: {load: {brep: "C3"}}
@@ -2422,7 +2422,7 @@ case: S1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/S1
 build:
   - w1: {load: {brep: "C3"}}
@@ -2437,7 +2437,7 @@ case: S2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/S2
 build:
   - w1: {load: {brep: "C3"}}
@@ -2452,7 +2452,7 @@ case: S3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/S3
 build:
   - w1: {load: {brep: "C3"}}
@@ -2466,7 +2466,7 @@ case: S4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/S4
 build:
   - w1: {load: {brep: "C4"}}
@@ -2481,7 +2481,7 @@ case: S5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/S5
 build:
   - w1: {load: {brep: "C4"}}
@@ -2496,7 +2496,7 @@ case: S6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/S6
 build:
   - w1: {load: {brep: "C4"}}
@@ -2511,7 +2511,7 @@ case: S7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/S7
 build:
   - w1: {load: {brep: "C4"}}
@@ -2525,7 +2525,7 @@ case: S8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/S8
 build:
   - w1: {load: {brep: "C5"}}
@@ -2540,7 +2540,7 @@ case: S9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/S9
 build:
   - w1: {load: {brep: "C5"}}
@@ -2555,7 +2555,7 @@ case: T1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/T1
 build:
   - w1: {load: {brep: "C5"}}
@@ -2570,7 +2570,7 @@ case: T2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/T2
 build:
   - w1: {load: {brep: "C5"}}
@@ -2584,7 +2584,7 @@ case: T3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/T3
 build:
   - w1: {load: {brep: "C6"}}
@@ -2599,7 +2599,7 @@ case: T4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/T4
 build:
   - w1: {load: {brep: "C6"}}
@@ -2614,7 +2614,7 @@ case: T5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/T5
 build:
   - w1: {load: {brep: "C6"}}
@@ -2629,7 +2629,7 @@ case: T6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/T6
 build:
   - w1: {load: {brep: "C6"}}
@@ -2643,7 +2643,7 @@ case: T7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/T7
 build:
   - w1: {load: {brep: "C7"}}
@@ -2658,7 +2658,7 @@ case: T8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/T8
 build:
   - w1: {load: {brep: "C7"}}
@@ -2673,7 +2673,7 @@ case: T9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/T9
 build:
   - w1: {load: {brep: "C7"}}
@@ -2688,7 +2688,7 @@ case: U1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/U1
 build:
   - w1: {load: {brep: "C7"}}
@@ -2702,7 +2702,7 @@ case: U2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/U2
 build:
   - w1: {load: {brep: "C8"}}
@@ -2717,7 +2717,7 @@ case: U3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/U3
 build:
   - w1: {load: {brep: "C8"}}
@@ -2732,7 +2732,7 @@ case: U4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/U4
 build:
   - w1: {load: {brep: "C8"}}
@@ -2747,7 +2747,7 @@ case: U5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/U5
 build:
   - w1: {load: {brep: "C8"}}
@@ -2761,7 +2761,7 @@ case: U6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/U6
 build:
   - w1: {load: {brep: "C9"}}
@@ -2776,7 +2776,7 @@ case: U7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/U7
 build:
   - w1: {load: {brep: "C9"}}
@@ -2791,7 +2791,7 @@ case: U8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/U8
 build:
   - w1: {load: {brep: "C9"}}
@@ -2806,7 +2806,7 @@ case: U9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/U9
 build:
   - w1: {load: {brep: "C9"}}
@@ -2820,7 +2820,7 @@ case: V1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/V1
 build:
   - w1: {load: {brep: "C10"}}
@@ -2835,7 +2835,7 @@ case: V2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/V2
 build:
   - w1: {load: {brep: "C10"}}
@@ -2850,7 +2850,7 @@ case: V3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/V3
 build:
   - w1: {load: {brep: "C10"}}
@@ -2865,7 +2865,7 @@ case: V4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/V4
 build:
   - w1: {load: {brep: "C10"}}
@@ -2879,7 +2879,7 @@ case: V5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/V5
 build:
   - w1: {load: {brep: "C11"}}
@@ -2894,7 +2894,7 @@ case: V6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/V6
 build:
   - w1: {load: {brep: "C11"}}
@@ -2909,7 +2909,7 @@ case: V7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/V7
 build:
   - w1: {load: {brep: "C11"}}
@@ -2924,7 +2924,7 @@ case: V8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/V8
 build:
   - w1: {load: {brep: "C11"}}
@@ -2938,7 +2938,7 @@ case: V9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/V9
 build:
   - w1: {load: {brep: "C12"}}
@@ -2953,7 +2953,7 @@ case: W1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/W1
 build:
   - w1: {load: {brep: "C12"}}
@@ -2968,7 +2968,7 @@ case: W2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/W2
 build:
   - w1: {load: {brep: "C12"}}
@@ -2983,7 +2983,7 @@ case: W3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/W3
 build:
   - w1: {load: {brep: "C12"}}
@@ -2997,7 +2997,7 @@ case: W4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/W4
 build:
   - w1: {load: {brep: "C13"}}
@@ -3011,7 +3011,7 @@ case: W5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/W5
 build:
   - w1: {load: {brep: "C13"}}
@@ -3025,7 +3025,7 @@ case: W6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/W6
 build:
   - w1: {load: {brep: "C13"}}
@@ -3039,7 +3039,7 @@ case: W7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/not_solids/W7
 build:
   - w1: {load: {brep: "buc60281_1.rle"}}

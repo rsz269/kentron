@@ -155,7 +155,10 @@ they are now taken where nothing else closes the contour, and the result is clos
 exact.
 
 - **Repro:** OCCT's `tests/offset/wire_unclosed_outside_0_005/B6`, `_0_025/B6`,
-  `_0_075/B6` (`offset_wire_058.brep` offset by 0.5%, 2.5%, 7.5% of its length).
+  `_0_075/B6` (`offset_wire_058.brep` offset by 0.5%, 2.5%, 7.5% of its length); also
+  `tests/bugs/modalg_1/buc60782_3` (`buc60782c.brep`'s outline offset by 10), where an edge
+  leaves the vertex (-240.859, -516.552) backwards in a tiny hook and kentron's contour
+  comes 1.1e-4 nearer the outline than 10 there.
 - **Evidence:** the points within the distance (`tools/brute.py wire`, the wire sampled
   200 000 times) bound one loop of length 3316.33, 2582.695, 3127.914 (OCCT 3316.27,
   2582.56, 3127.75); kentron's 3316.78, 2586.91, 3142.06, its contour straying from that

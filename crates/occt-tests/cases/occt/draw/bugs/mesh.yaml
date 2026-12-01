@@ -3,7 +3,7 @@ case: bug23512_1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/mesh/bug23512_1
 build:
   - result: {load: {brep: "bug23512_rev_bad_shading.brep"}}
@@ -14,7 +14,7 @@ case: bug25586_1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/mesh/bug25586_1
 notes:
   - "OCCT TODO OCC25586 (ALL): Error : The area of result shape is"
@@ -28,7 +28,7 @@ case: bug25586_2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/mesh/bug25586_2
 notes:
   - "OCCT TODO OCC25586 (ALL): Error : The area of result shape is"
@@ -42,7 +42,7 @@ case: bug25586_3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/mesh/bug25586_3
 notes:
   - "OCCT TODO OCC25586 (ALL): Error : The area of result shape is"
@@ -56,7 +56,7 @@ case: bug26382
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/mesh/bug26382
 build:
   - result: {load: {brep: "bug26382_test.brep"}}
@@ -65,7 +65,7 @@ case: bug27442
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/mesh/bug27442
 build:
   - f: {load: {brep: "bug27442_facerot.brep"}}

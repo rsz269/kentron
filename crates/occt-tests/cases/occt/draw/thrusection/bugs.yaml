@@ -3,7 +3,7 @@ case: bug24997
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/thrusection/bugs/bug24997
 build:
   - "Loft-00-section": {load: {brep: "bug24997_loft3-draw-Loft-00-section.brep"}}

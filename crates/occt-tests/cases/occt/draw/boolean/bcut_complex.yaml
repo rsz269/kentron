@@ -3,7 +3,7 @@ case: A1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/A1
 build:
   - a: {load: {brep: "CIN900_cts20hlh.rle"}}
@@ -19,7 +19,7 @@ case: A2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/A2
 build:
   - a: {load: {brep: "CIN900_cts21hlq.rle"}}
@@ -33,7 +33,7 @@ case: A3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/A3
 build:
   - b1: {load: {brep: "f2"}}
@@ -47,7 +47,7 @@ case: A4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/A4
 build:
   - b1: {load: {brep: "f2"}}
@@ -61,7 +61,7 @@ case: A5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/A5
 build:
   - b1: {load: {brep: "f7"}}
@@ -75,7 +75,7 @@ case: A6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/A6
 build:
   - b1: {load: {brep: "f7"}}
@@ -89,7 +89,7 @@ case: A7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/A7
 build:
   - b1: {load: {brep: "f2"}}
@@ -103,7 +103,7 @@ case: A8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/A8
 build:
   - b1: {load: {brep: "f2"}}
@@ -117,7 +117,7 @@ case: A9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/A9
 build:
   - b1: {load: {brep: "f4"}}
@@ -131,7 +131,7 @@ case: B1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/B1
 build:
   - b1: {load: {brep: "f4"}}
@@ -145,7 +145,7 @@ case: B2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/B2
 build:
   - b1: {load: {brep: "f1"}}
@@ -159,7 +159,7 @@ case: B3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/B3
 build:
   - b1: {load: {brep: "f1"}}
@@ -173,7 +173,7 @@ case: B4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/B4
 build:
   - b1: {load: {brep: "f1"}}
@@ -187,7 +187,7 @@ case: B5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/B5
 build:
   - b1: {load: {brep: "f1"}}
@@ -201,7 +201,7 @@ case: B6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/B6
 build:
   - b1: {load: {brep: "f2"}}
@@ -215,7 +215,7 @@ case: B7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/B7
 build:
   - b1: {load: {brep: "f2"}}
@@ -229,7 +229,7 @@ case: B8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/B8
 build:
   - b1: {load: {brep: "f3"}}
@@ -243,7 +243,7 @@ case: B9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/B9
 build:
   - b1: {load: {brep: "f3"}}
@@ -257,7 +257,7 @@ case: C1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/C1
 build:
   - b1: {load: {brep: "f3"}}
@@ -271,7 +271,7 @@ case: C2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/C2
 build:
   - b1: {load: {brep: "f3"}}
@@ -285,7 +285,7 @@ case: C3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/C3
 build:
   - b1: {load: {brep: "f1"}}
@@ -299,7 +299,7 @@ case: C4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/C4
 build:
   - b1: {load: {brep: "f1"}}
@@ -313,7 +313,7 @@ case: C5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/C5
 build:
   - b1: {load: {brep: "so1"}}
@@ -327,7 +327,7 @@ case: C6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/C6
 build:
   - b1: {load: {brep: "so1"}}
@@ -341,7 +341,7 @@ case: C7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/C7
 build:
   - b1: {load: {brep: "so1"}}
@@ -355,7 +355,7 @@ case: C8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/C8
 build:
   - b1: {load: {brep: "so1"}}
@@ -369,7 +369,7 @@ case: C9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/C9
 build:
   - b1: {load: {brep: "so2"}}
@@ -383,7 +383,7 @@ case: D1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/D1
 build:
   - b1: {load: {brep: "so2"}}
@@ -397,7 +397,7 @@ case: D2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/D2
 build:
   - b1: {load: {brep: "so4"}}
@@ -411,7 +411,7 @@ case: D3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/D3
 build:
   - b1: {load: {brep: "so4"}}
@@ -425,7 +425,7 @@ case: D4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/D4
 build:
   - b1: {load: {brep: "so5"}}
@@ -439,7 +439,7 @@ case: D5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/D5
 build:
   - b1: {load: {brep: "so5"}}
@@ -453,7 +453,7 @@ case: D6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/D6
 build:
   - b1: {load: {brep: "so3"}}
@@ -467,7 +467,7 @@ case: D7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/D7
 build:
   - b1: {load: {brep: "so3"}}
@@ -481,7 +481,7 @@ case: D8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/D8
 build:
   - b1: {load: {brep: "so2"}}
@@ -495,7 +495,7 @@ case: D9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/D9
 build:
   - b1: {load: {brep: "so2"}}
@@ -509,7 +509,7 @@ case: E1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/E1
 build:
   - b1: {load: {brep: "so2"}}
@@ -523,7 +523,7 @@ case: E2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/E2
 build:
   - b1: {load: {brep: "so2"}}
@@ -537,7 +537,7 @@ case: E4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/E4
 build:
   - prot1: {load: {brep: "CTO900_pro6066a.rle"}}
@@ -551,7 +551,7 @@ case: E5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/E5
 build:
   - part: {load: {brep: "CTO900_ger60040-part.rle"}}
@@ -565,7 +565,7 @@ case: E6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/E6
 build:
   - part: {load: {brep: "CTO900_ger60043-part.rle"}}
@@ -579,7 +579,7 @@ case: E7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/E7
 build:
   - part: {load: {brep: "CTO900_ger60065-part.rle"}}
@@ -593,7 +593,7 @@ case: E8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/E8
 build:
   - part: {load: {brep: "CTO900_jap60038-part.rle"}}
@@ -607,7 +607,7 @@ case: E9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/E9
 build:
   - part: {load: {brep: "CTO900_pro6066-part.rle"}}
@@ -621,7 +621,7 @@ case: F1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/F1
 build:
   - part: {load: {brep: "cts17785-part.rle"}}
@@ -635,7 +635,7 @@ case: F3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/F3
 build:
   - part: {load: {brep: "CTO900_cts18140-part.rle"}}
@@ -649,7 +649,7 @@ case: F4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/F4
 build:
   - part: {load: {brep: "pro11730_part.rle"}}
@@ -663,7 +663,7 @@ case: F5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/F5
 build:
   - part: {load: {brep: "CTO900_cts19485-part.rle"}}
@@ -677,7 +677,7 @@ case: F6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/F6
 build:
   - part: {load: {brep: "CTO900_pro11828-part.rle"}}
@@ -691,7 +691,7 @@ case: F8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/F8
 build:
   - base: {load: {brep: "CTO900_pro8951a.rle"}}
@@ -705,7 +705,7 @@ case: F9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/F9
 build:
   - part: {load: {brep: "CTO900_fra60656-part.rle"}}
@@ -719,7 +719,7 @@ case: G1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/G1
 build:
   - base: {load: {brep: "CTO900_hkg60163c.rle"}}
@@ -733,7 +733,7 @@ case: G2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/G2
 build:
   - part: {load: {brep: "CTO900_pro12663-part.rle"}}
@@ -747,7 +747,7 @@ case: G3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/G3
 build:
   - part: {load: {brep: "cts18078-part.rle"}}
@@ -761,7 +761,7 @@ case: G4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/G4
 build:
   - part: {load: {brep: "CTO900_fra50089-part.rle"}}
@@ -775,7 +775,7 @@ case: G5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/G5
 build:
   - part: {load: {brep: "CTO900_pro8320-part.rle"}}
@@ -789,7 +789,7 @@ case: G6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/G6
 build:
   - part: {load: {brep: "CTO900_cts19305-part.rle"}}
@@ -803,7 +803,7 @@ case: G7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/G7
 build:
   - part: {load: {brep: "CTO900_fra60810-part.rle"}}
@@ -817,7 +817,7 @@ case: G8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/G8
 build:
   - base: {load: {brep: "CTO900_ger60598c.rle"}}
@@ -831,7 +831,7 @@ case: G9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/G9
 build:
   - c: {load: {brep: "cts21128c.rle"}}
@@ -845,7 +845,7 @@ case: H1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/H1
 build:
   - base: {load: {brep: "CTO900_ger60224-part.rle"}}
@@ -859,7 +859,7 @@ case: H2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/H2
 build:
   - part: {load: {brep: "CTO900_cts20212-part.rle"}}
@@ -873,7 +873,7 @@ case: H3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/H3
 build:
   - part: {load: {brep: "CTO900_cts20374-part.rle"}}
@@ -887,7 +887,7 @@ case: H4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/H4
 build:
   - part: {load: {brep: "CTO900_pro12953-part.rle"}}
@@ -901,7 +901,7 @@ case: H5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/H5
 build:
   - part: {load: {brep: "CTO900_pro15323c.rle"}}
@@ -915,7 +915,7 @@ case: H6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/H6
 build:
   - part: {load: {brep: "CTO900_pro12880c.rle"}}
@@ -929,7 +929,7 @@ case: H9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/H9
 build:
   - prism: {load: {brep: "CTO900_ger50084c.rle"}}
@@ -943,7 +943,7 @@ case: I1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/I1
 build:
   - base: {load: {brep: "CTO901_cts20203_base.rle"}}
@@ -957,7 +957,7 @@ case: I2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/I2
 build:
   - base: {load: {brep: "CTO901_cts20138_base.rle"}}
@@ -971,7 +971,7 @@ case: I3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/I3
 build:
   - base: {load: {brep: "CTO901_cts20150_base.rle"}}
@@ -985,7 +985,7 @@ case: I4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/I4
 build:
   - a: {load: {brep: "CTO902_cts20456a.rle"}}
@@ -1001,7 +1001,7 @@ case: I5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/I5
 build:
   - part: {load: {brep: "CTO902_cts20462-part.rle"}}
@@ -1015,7 +1015,7 @@ case: I6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/I6
 build:
   - part: {load: {brep: "CTO902_cts20455-part.rle"}}
@@ -1029,7 +1029,7 @@ case: I7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/I7
 build:
   - part: {load: {brep: "CTO902_cts20459-part.rle"}}
@@ -1043,7 +1043,7 @@ case: I8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/I8
 build:
   - part: {load: {brep: "CTO900_cts19485-part.rle"}}
@@ -1057,7 +1057,7 @@ case: I9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/I9
 build:
   - part: {load: {brep: "cts20483-part.rle"}}
@@ -1071,7 +1071,7 @@ case: J1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/J1
 build:
   - part: {load: {brep: "CTO902_cts20503-part.rle"}}
@@ -1085,7 +1085,7 @@ case: J2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/J2
 build:
   - part: {load: {brep: "CTO902_cts20504-part.rle"}}
@@ -1099,7 +1099,7 @@ case: J3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/J3
 build:
   - part: {load: {brep: "CTO902_cts20505-part.rle"}}
@@ -1113,7 +1113,7 @@ case: J4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/J4
 build:
   - part: {load: {brep: "CTO902_cts20498-part.rle"}}
@@ -1127,7 +1127,7 @@ case: J5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/J5
 build:
   - part: {load: {brep: "CTO902_cts20489-part.rle"}}
@@ -1141,7 +1141,7 @@ case: J6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/J6
 build:
   - part: {load: {brep: "CTO902_cts20496-part.rle"}}
@@ -1155,7 +1155,7 @@ case: J7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/J7
 build:
   - part: {load: {brep: "cts20537-part.rle"}}
@@ -1169,7 +1169,7 @@ case: J8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/J8
 build:
   - a: {load: {brep: "CTO902_pro14235a.rle"}}
@@ -1183,7 +1183,7 @@ case: J9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/J9
 build:
   - c: {load: {brep: "cts20456c.rle"}}
@@ -1197,7 +1197,7 @@ case: K1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/K1
 build:
   - part: {load: {brep: "CTO902_cts20496c.rle"}}
@@ -1211,7 +1211,7 @@ case: K2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/K2
 build:
   - c: {load: {brep: "CTO902_pro14235c.rle"}}
@@ -1225,7 +1225,7 @@ case: K3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/K3
 build:
   - part: {load: {brep: "CTO904_cts20339-part.rle"}}
@@ -1239,7 +1239,7 @@ case: K4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/K4
 build:
   - part: {load: {brep: "CTO904_cts20366-part.rle"}}
@@ -1253,7 +1253,7 @@ case: K6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/K6
 build:
   - part: {load: {brep: "CTO902_cts20397-part.rle"}}
@@ -1267,7 +1267,7 @@ case: K7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/K7
 build:
   - a: {load: {brep: "spo0139a.rle"}}
@@ -1284,7 +1284,7 @@ case: K8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/K8
 build:
   - a: {load: {brep: "CTO902_cts20551b.rle"}}
@@ -1298,7 +1298,7 @@ case: K9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/K9
 build:
   - a: {load: {brep: "cts20552-part.rle"}}
@@ -1312,7 +1312,7 @@ case: L1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/L1
 build:
   - a: {load: {brep: "cts20767-part.rle"}}
@@ -1326,7 +1326,7 @@ case: L2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/L2
 build:
   - a: {load: {brep: "CTO904_cts20867-part.rle"}}
@@ -1340,7 +1340,7 @@ case: L3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/L3
 build:
   - a: {load: {brep: "CTO904_cts20869-part.rle"}}
@@ -1354,7 +1354,7 @@ case: L4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/L4
 build:
   - a: {load: {brep: "CTO904_cts20366-part.rle"}}
@@ -1368,7 +1368,7 @@ case: L5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/L5
 build:
   - a: {load: {brep: "CTO904_fra60977-part.rle"}}
@@ -1383,7 +1383,7 @@ case: L6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/L6
 build:
   - a: {load: {brep: "CTO904_pro13495a.rle"}}
@@ -1397,7 +1397,7 @@ case: L7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/L7
 build:
   - a: {load: {brep: "buc60092a.rle"}}
@@ -1411,7 +1411,7 @@ case: L8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/L8
 build:
   - a: {load: {brep: "CTO904_cts20077a.rle"}}
@@ -1425,7 +1425,7 @@ case: L9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/L9
 build:
   - a: {load: {brep: "CTO904_cts20088a.rle"}}
@@ -1439,7 +1439,7 @@ case: M1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/M1
 build:
   - a: {load: {brep: "CTO900_ger60224-part.rle"}}
@@ -1457,7 +1457,7 @@ case: M2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/M2
 build:
   - a: {load: {brep: "CTO904_fra61199a.rle"}}
@@ -1471,7 +1471,7 @@ case: M3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/M3
 build:
   - a: {load: {brep: "cts21182a.rle"}}
@@ -1486,7 +1486,7 @@ case: M4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/M4
 build:
   - a: {load: {brep: "cts21200a.rle"}}
@@ -1501,7 +1501,7 @@ case: M5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/M5
 build:
   - a: {load: {brep: "CTO904_cts21208a.rle"}}
@@ -1515,7 +1515,7 @@ case: M6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/M6
 build:
   - a: {load: {brep: "CTO904_cts21210a.rle"}}
@@ -1529,7 +1529,7 @@ case: M7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/M7
 build:
   - a: {load: {brep: "cts21289a.rle"}}
@@ -1543,7 +1543,7 @@ case: M8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/M8
 build:
   - a: {load: {brep: "cts21296a.rle"}}
@@ -1557,7 +1557,7 @@ case: M9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/M9
 build:
   - a: {load: {brep: "CTO904_hkg60150a.rle"}}
@@ -1571,7 +1571,7 @@ case: N1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/N1
 build:
   - a: {load: {brep: "CTO904_hkg60156a.rle"}}
@@ -1585,7 +1585,7 @@ case: N2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/N2
 build:
   - a: {load: {brep: "pro14630a.rle"}}
@@ -1599,7 +1599,7 @@ case: N3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/N3
 build:
   - a: {load: {brep: "usa60180a.rle"}}
@@ -1613,7 +1613,7 @@ case: N4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/N4
 build:
   - part: {load: {brep: "CTO904_cts20875-part.rle"}}
@@ -1627,7 +1627,7 @@ case: N5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/N5
 build:
   - a: {load: {brep: "cts21321a.rle"}}
@@ -1641,7 +1641,7 @@ case: N7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/N7
 build:
   - a: {load: {brep: "pro14974a.rle"}}
@@ -1655,7 +1655,7 @@ case: N8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/N8
 build:
   - a: {load: {brep: "pro14957a.rle"}}
@@ -1670,7 +1670,7 @@ case: N9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/N9
 build:
   - a: {load: {brep: "CTO904_pro14942a.rle"}}
@@ -1686,7 +1686,7 @@ case: O1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/O1
 build:
   - a: {load: {brep: "CTO904_cts21347a.rle"}}
@@ -1700,7 +1700,7 @@ case: O3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/O3
 faulty: required
 build:
@@ -1715,7 +1715,7 @@ case: O4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/O4
 faulty: required
 build:
@@ -1730,7 +1730,7 @@ case: O5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/O5
 expect: not_done
 faulty: required
@@ -1746,7 +1746,7 @@ case: O6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/O6
 faulty: required
 build:
@@ -1761,7 +1761,7 @@ case: O7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/O7
 notes:
   - "OCCT TODO #25937 (ALL): Faulty shapes in variables faulty_1"
@@ -1778,7 +1778,7 @@ case: O9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/O9
 build:
   - a: {load: {brep: "cts20549a.rle"}}
@@ -1792,7 +1792,7 @@ case: P1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/P1
 build:
   - a: {load: {brep: "Shape_2.brep"}}
@@ -1806,7 +1806,7 @@ case: P2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/P2
 build:
   - a: {load: {brep: "CTO900_cts19305-part.rle"}}
@@ -1820,7 +1820,7 @@ case: P3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/P3
 build:
   - sh: {load: {brep: "CTO904_cts20077a.rle"}}
@@ -1834,7 +1834,7 @@ case: P4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/P4
 build:
   - a: {load: {brep: "CTO909_part_1.brep"}}
@@ -1848,7 +1848,7 @@ case: P5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/P5
 build:
   - a: {load: {brep: "CTO909_shape_1.brep"}}
@@ -1862,7 +1862,7 @@ case: P6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/P6
 notes:
   - "OCCT TODO #22911 (ALL): Faulty shapes in variables faulty_1 to faulty_"
@@ -1880,7 +1880,7 @@ case: P7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/P7
 build:
   - a: {load: {brep: "CTO904_cts21347a.rle"}}
@@ -1894,7 +1894,7 @@ case: P8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/P8
 build:
   - base: {load: {brep: "pro16389a.rle"}}
@@ -1908,7 +1908,7 @@ case: P9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/P9
 build:
   - a: {load: {brep: "buc60092a.rle"}}
@@ -1922,7 +1922,7 @@ case: Q1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/Q1
 build:
   - sol1: {load: {brep: "buc60290a.rle"}}
@@ -1936,7 +1936,7 @@ case: Q2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/Q2
 build:
   - base: {load: {brep: "pro16389a.rle"}}
@@ -1950,7 +1950,7 @@ case: Q3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/Q3
 build:
   - base: {load: {brep: "CFE900_cts20gan.rle"}}
@@ -1965,7 +1965,7 @@ case: Q4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/Q4
 build:
   - o: {load: {brep: "cts21135a.brep"}}
@@ -1979,7 +1979,7 @@ case: Q5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/Q5
 build:
   - b: {load: {brep: "cts60025a.rle"}}
@@ -1994,7 +1994,7 @@ case: Q7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/Q7
 build:
   - a: {load: {brep: "id260084a.rle"}}
@@ -2009,7 +2009,7 @@ case: Q8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bcut_complex/Q8
 build:
   - base: {load: {brep: "pro16389a.rle"}}

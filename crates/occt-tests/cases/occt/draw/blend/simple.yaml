@@ -3,7 +3,7 @@ case: A1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/A1
 build:
   - s: {box: {size: [100, 100, 100]}}
@@ -17,7 +17,7 @@ case: A2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/A2
 build:
   - s: {box: {size: [100, 100, 100]}}
@@ -33,7 +33,7 @@ case: A3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/A3
 build:
   - s: {box: {size: [100, 100, 10]}}
@@ -47,7 +47,7 @@ case: A4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/A4
 build:
   - s: {box: {size: [100, 100, 10]}}
@@ -63,7 +63,7 @@ case: A5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/A5
 build:
   - s: {wedge: {size: [40, 100, 100], top: [20, 20, 70, 70]}}
@@ -77,7 +77,7 @@ case: A6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/A6
 build:
   - s: {wedge: {size: [40, 100, 100], top: [20, 20, 70, 70]}}
@@ -93,7 +93,7 @@ case: A7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/A7
 build:
   - s: {wedge: {size: [40, 100, 100], top_dx: 0}}
@@ -107,7 +107,7 @@ case: A8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/A8
 build:
   - s: {wedge: {size: [40, 100, 100], top_dx: 0}}
@@ -123,7 +123,7 @@ case: A9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/A9
 build:
   - s: {cylinder: {radius: 50, height: 100, angle: 90}}
@@ -138,7 +138,7 @@ case: B1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/B1
 build:
   - s: {cylinder: {radius: 50, height: 100, angle: 90}}
@@ -155,7 +155,7 @@ case: B2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/B2
 build:
   - s: {cylinder: {radius: 50, height: 100, angle: 90}}
@@ -170,7 +170,7 @@ case: B3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/B3
 build:
   - s: {cylinder: {radius: 50, height: 100, angle: 90}}
@@ -187,7 +187,7 @@ case: B4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/B4
 build:
   - s: {cylinder: {radius: 50, height: 100, angle: 270}}
@@ -201,7 +201,7 @@ case: B5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/B5
 build:
   - s: {cylinder: {radius: 50, height: 100, angle: 270}}
@@ -217,7 +217,7 @@ case: B6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/B6
 build:
   - s: {cylinder: {radius: 50, height: 100, angle: 270}}
@@ -231,7 +231,7 @@ case: B7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/B7
 build:
   - s: {cylinder: {radius: 50, height: 100, angle: 270}}
@@ -247,7 +247,7 @@ case: B8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/B8
 build:
   - s: {cone: {r1: 90, r2: 40, height: 150, angle: 90}}
@@ -262,7 +262,7 @@ case: B9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/B9
 build:
   - s: {cone: {r1: 90, r2: 40, height: 150, angle: 90}}
@@ -279,7 +279,7 @@ case: C1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/C1
 build:
   - s: {cone: {r1: 90, r2: 40, height: 150, angle: 90}}
@@ -294,7 +294,7 @@ case: C2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/C2
 build:
   - s: {cone: {r1: 90, r2: 40, height: 150, angle: 90}}
@@ -311,7 +311,7 @@ case: C3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/C3
 build:
   - s: {cone: {r1: 90, r2: 40, height: 150, angle: 270}}
@@ -325,7 +325,7 @@ case: C4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/C4
 build:
   - s: {cone: {r1: 90, r2: 40, height: 150, angle: 270}}
@@ -341,7 +341,7 @@ case: C5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/C5
 build:
   - s: {cone: {r1: 90, r2: 40, height: 150, angle: 270}}
@@ -355,7 +355,7 @@ case: C6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/C6
 build:
   - s: {cone: {r1: 90, r2: 40, height: 150, angle: 270}}
@@ -371,7 +371,7 @@ case: C7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/C7
 build:
   - s: {cone: {r1: 50, r2: 0, height: 120, angle: 90}}
@@ -386,7 +386,7 @@ case: C8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/C8
 build:
   - s: {cone: {r1: 50, r2: 0, height: 120, angle: 90}}
@@ -403,7 +403,7 @@ case: C9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/C9
 build:
   - s: {cone: {r1: 50, r2: 0, height: 120, angle: 90}}
@@ -418,7 +418,7 @@ case: D1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/D1
 expect: not_done
 build:
@@ -436,7 +436,7 @@ case: D2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/D2
 build:
   - s: {sphere: {radius: 15, latitudes: [-60, 60], angle: 90}}
@@ -452,7 +452,7 @@ case: D3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/D3
 build:
   - s: {sphere: {radius: 15, latitudes: [-60, 60], angle: 90}}
@@ -470,7 +470,7 @@ case: D4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/D4
 build:
   - s: {sphere: {radius: 15, latitudes: [-60, 60], angle: 90}}
@@ -486,7 +486,7 @@ case: D5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/D5
 build:
   - s: {sphere: {radius: 15, latitudes: [-60, 60], angle: 90}}
@@ -504,7 +504,7 @@ case: D6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/D6
 build:
   - s: {sphere: {radius: 15, latitudes: [-60, 60], angle: 270}}
@@ -519,7 +519,7 @@ case: D7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/D7
 build:
   - s: {sphere: {radius: 15, latitudes: [-60, 60], angle: 270}}
@@ -536,7 +536,7 @@ case: D8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/D8
 build:
   - s: {sphere: {radius: 15, latitudes: [-60, 60], angle: 270}}
@@ -551,7 +551,7 @@ case: D9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/D9
 build:
   - s: {sphere: {radius: 15, latitudes: [-60, 60], angle: 270}}
@@ -568,7 +568,7 @@ case: E1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/E1
 build:
   - s: {sphere: {radius: 15, latitudes: [-90, 60], angle: 90}}
@@ -584,7 +584,7 @@ case: E2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/E2
 build:
   - s: {sphere: {radius: 15, latitudes: [-90, 60], angle: 90}}
@@ -602,7 +602,7 @@ case: E3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/E3
 build:
   - s: {sphere: {radius: 15, latitudes: [-90, 60], angle: 90}}
@@ -618,7 +618,7 @@ case: E4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/E4
 build:
   - s: {sphere: {radius: 15, latitudes: [-90, 60], angle: 90}}
@@ -636,7 +636,7 @@ case: E5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/E5
 build:
   - s: {torus: {major: 10, minor: 10, tube: [0, 45], angle: 90}}
@@ -651,7 +651,7 @@ case: E6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/E6
 build:
   - s: {torus: {major: 10, minor: 10, tube: [0, 45], angle: 90}}
@@ -668,7 +668,7 @@ case: E7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/E7
 build:
   - s: {torus: {major: 10, minor: 10, tube: [0, 45], angle: 90}}
@@ -683,7 +683,7 @@ case: E8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/E8
 build:
   - s: {torus: {major: 10, minor: 10, tube: [0, 45], angle: 90}}
@@ -700,7 +700,7 @@ case: E9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/E9
 build:
   - s: {torus: {major: 20, minor: 5, tube: [0, 160], angle: 90}}
@@ -715,7 +715,7 @@ case: F1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/F1
 build:
   - s: {torus: {major: 20, minor: 5, tube: [0, 160], angle: 90}}
@@ -732,7 +732,7 @@ case: F2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/F2
 build:
   - s: {torus: {major: 20, minor: 5, tube: [0, 160], angle: 90}}
@@ -747,7 +747,7 @@ case: F3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/F3
 build:
   - s: {torus: {major: 20, minor: 5, tube: [0, 160], angle: 90}}
@@ -764,7 +764,7 @@ case: F4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/F4
 build:
   - w1: {ellipse: {center: [0, 0, 0], major: 15, minor: 10}}
@@ -784,7 +784,7 @@ case: F5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/F5
 build:
   - w1: {ellipse: {center: [0, 0, 0], major: 15, minor: 10}}
@@ -806,7 +806,7 @@ case: F6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/F6
 build:
   - w1: {ellipse: {center: [0, 0, 0], major: 15, minor: 10}}
@@ -826,7 +826,7 @@ case: F7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/F7
 build:
   - w1: {ellipse: {center: [0, 0, 0], major: 15, minor: 10}}
@@ -848,7 +848,7 @@ case: F8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/F8
 build:
   - w1: {parabola: {center: [0, 0, 0], normal: [1, 0, 0], x: [0, 0, 1], focal: 50}}
@@ -868,7 +868,7 @@ case: F9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/F9
 build:
   - w1: {parabola: {center: [0, 0, 0], normal: [1, 0, 0], x: [0, 0, 1], focal: 50}}
@@ -889,7 +889,7 @@ case: G1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/G1
 build:
   - w1: {parabola: {center: [0, 0, 0], normal: [1, 0, 0], x: [0, 0, 1], focal: 50}}
@@ -909,7 +909,7 @@ case: G2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/G2
 build:
   - w1: {parabola: {center: [0, 0, 0], normal: [1, 0, 0], x: [0, 0, 1], focal: 50}}
@@ -931,7 +931,7 @@ case: G3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/G3
 build:
   - w1: {bezier: {poles: [[0, 0, 0], [20, 0, 0], [20, 5, 0], [25, 10, 0], [10, 20, 0]]}}
@@ -951,7 +951,7 @@ case: G4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/G4
 build:
   - w1: {bezier: {poles: [[0, 0, 0], [20, 0, 0], [20, 5, 0], [25, 10, 0], [10, 20, 0]]}}
@@ -972,7 +972,7 @@ case: G5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/G5
 build:
   - w1: {bezier: {poles: [[0, 0, 0], [20, 0, 0], [20, 5, 0], [25, 10, 0], [10, 20, 0]]}}
@@ -992,7 +992,7 @@ case: G6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/G6
 build:
   - w1: {bezier: {poles: [[0, 0, 0], [20, 0, 0], [20, 5, 0], [25, 10, 0], [10, 20, 0]]}}
@@ -1014,7 +1014,7 @@ case: G7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/G7
 build:
   - w1: {bspline: {degree: 3, knots: [[-1.0, 4], [1.0, 4]], poles: [[0, 0, 0], [2, 10, 0], [4, 6, 0], [10, 0, 0]]}}
@@ -1034,7 +1034,7 @@ case: G8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/G8
 build:
   - w1: {bspline: {degree: 3, knots: [[-1.0, 4], [1.0, 4]], poles: [[0, 0, 0], [2, 10, 0], [4, 6, 0], [10, 0, 0]]}}
@@ -1055,7 +1055,7 @@ case: G9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/G9
 build:
   - w1: {bspline: {degree: 3, knots: [[-1.0, 4], [1.0, 4]], poles: [[0, 0, 0], [2, 10, 0], [4, 6, 0], [10, 0, 0]]}}
@@ -1075,7 +1075,7 @@ case: H1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/H1
 build:
   - w1: {bspline: {degree: 3, knots: [[-1.0, 4], [1.0, 4]], poles: [[0, 0, 0], [2, 10, 0], [4, 6, 0], [10, 0, 0]]}}
@@ -1097,7 +1097,7 @@ case: H2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/H2
 build:
   - w1: {ellipse: {center: [0, 0, 0], major: 15, minor: 10}}
@@ -1118,7 +1118,7 @@ case: H3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/H3
 build:
   - w1: {ellipse: {center: [0, 0, 0], major: 15, minor: 10}}
@@ -1141,7 +1141,7 @@ case: H4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/H4
 build:
   - w1: {ellipse: {center: [0, 0, 0], major: 15, minor: 10}}
@@ -1162,7 +1162,7 @@ case: H5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/H5
 build:
   - w1: {ellipse: {center: [0, 0, 0], major: 15, minor: 10}}
@@ -1185,7 +1185,7 @@ case: H6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/H6
 build:
   - w: {polyline: {points: [[0, 0, 25], [20, 0, 5], [5, 0, 5], [5, 0, -5], [20, 0, -5], [0, 0, -25], [0, 0, 25]]}}
@@ -1202,7 +1202,7 @@ case: H7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/H7
 build:
   - w: {polyline: {points: [[0, 0, 25], [20, 0, 5], [5, 0, 5], [5, 0, -5], [20, 0, -5], [0, 0, -25], [0, 0, 25]]}}
@@ -1221,7 +1221,7 @@ case: H8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/H8
 notes:
   - "OCCT TODO OCC22817 (All): Faulty shapes in variables faulty_1 to faulty_2"
@@ -1240,7 +1240,7 @@ case: H9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/H9
 build:
   - w: {polyline: {points: [[0, 0, 25], [20, 0, 5], [5, 0, 5], [5, 0, -5], [20, 0, -5], [0, 0, -25], [0, 0, 25]]}}
@@ -1259,7 +1259,7 @@ case: I1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/I1
 build:
   - w: {circle: {center: [-20, 0, 0], radius: 20}}
@@ -1279,7 +1279,7 @@ case: I2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/I2
 build:
   - w: {circle: {center: [-20, 0, 0], radius: 20}}
@@ -1301,7 +1301,7 @@ case: I3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/I3
 build:
   - w: {circle: {center: [-20, 0, 0], radius: 20}}
@@ -1321,7 +1321,7 @@ case: I4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/I4
 build:
   - w: {circle: {center: [-20, 0, 0], radius: 20}}
@@ -1343,7 +1343,7 @@ case: I5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/I5
 build:
   - w: {bezier: {poles: [[0, 0, 0], [5, 10, 0], [10, 15, 0]]}}
@@ -1363,7 +1363,7 @@ case: I6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/I6
 build:
   - w: {bezier: {poles: [[0, 0, 0], [5, 10, 0], [10, 15, 0]]}}
@@ -1385,7 +1385,7 @@ case: I7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/I7
 build:
   - w: {bezier: {poles: [[0, 0, 0], [5, 10, 0], [10, 15, 0]]}}
@@ -1405,7 +1405,7 @@ case: I8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/I8
 build:
   - w: {bezier: {poles: [[0, 0, 0], [5, 10, 0], [10, 15, 0]]}}
@@ -1427,7 +1427,7 @@ case: I9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/I9
 build:
   - s: {cylinder: {radius: 5, height: 15}}
@@ -1442,7 +1442,7 @@ case: J1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/J1
 build:
   - s: {cone: {r1: 10, r2: 5, height: 20}}
@@ -1457,7 +1457,7 @@ case: J2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/J2
 build:
   - s: {sphere: {radius: 5, latitudes: [-90, 45]}}
@@ -1472,7 +1472,7 @@ case: J3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/J3
 build:
   - s: {torus: {major: 20, minor: 5, angle: 270}}
@@ -1487,7 +1487,7 @@ case: J4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/J4
 build:
   - s: {torus: {major: 20, minor: 5, tube: [0, 90]}}
@@ -1502,7 +1502,7 @@ case: J5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/J5
 build:
   - s: {torus: {major: 20, minor: 5, tube: [0, 150]}}
@@ -1517,7 +1517,7 @@ case: J6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/J6
 notes:
   - "kentron deviation: The reference (79953.8) is not what OCCT computes today: its own result (DRAW, at the pinned commit) has area 77932.8, valid; kentron's agrees with it."
@@ -1538,7 +1538,7 @@ case: J7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/J7
 build:
   - w1: {ellipse: {center: [0, 0, 0], major: 15, minor: 10}}
@@ -1559,7 +1559,7 @@ case: J8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/J8
 notes:
   - "kentron deviation: The reference (51928.1) is not what OCCT computes today: its own result (DRAW, at the pinned commit) has area 51078.3, valid; kentron's agrees with it."
@@ -1581,7 +1581,7 @@ case: J9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/J9
 build:
   - w: {bezier: {poles: [[0, 0, 0], [10, 0, 0], [10, 10, 0], [20, 10, 0]]}}
@@ -1603,7 +1603,7 @@ case: K1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/K1
 build:
   - s: {load: {brep: "CFI_l12__fiu.rle"}}
@@ -1618,7 +1618,7 @@ case: K2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/K2
 build:
   - s1: {cylinder: {radius: 5, height: 15}}
@@ -1639,7 +1639,7 @@ case: K3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/K3
 build:
   - s1: {cylinder: {radius: 5, height: 15}}
@@ -1660,7 +1660,7 @@ case: K4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/K4
 build:
   - s1: {cylinder: {radius: 3, height: 10}}
@@ -1681,7 +1681,7 @@ case: K5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/K5
 build:
   - s: {load: {brep: "CFI_a1234fic.rle"}}
@@ -1696,7 +1696,7 @@ case: K6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/K6
 build:
   - s: {load: {brep: "CFI_a1234fic.rle"}}
@@ -1713,7 +1713,7 @@ case: K7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/K7
 build:
   - s: {load: {brep: "CFI_a1234fic.rle"}}
@@ -1731,7 +1731,7 @@ case: K8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/K8
 build:
   - s: {load: {brep: "CFI_a5678fid.rle"}}
@@ -1746,7 +1746,7 @@ case: K9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/K9
 build:
   - s: {load: {brep: "CFI_a5678fid.rle"}}
@@ -1763,7 +1763,7 @@ case: L1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/L1
 build:
   - s: {load: {brep: "CFI_a5678fid.rle"}}
@@ -1781,7 +1781,7 @@ case: L2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/L2
 build:
   - s: {load: {brep: "CFI_b1234fie.rle"}}
@@ -1796,7 +1796,7 @@ case: L3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/L3
 build:
   - s: {load: {brep: "CFI_b1234fie.rle"}}
@@ -1813,7 +1813,7 @@ case: L4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/L4
 build:
   - s: {load: {brep: "CFI_b1234fie.rle"}}
@@ -1830,7 +1830,7 @@ case: L5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/L5
 build:
   - s: {load: {brep: "CFI_b5678fif.rle"}}
@@ -1845,7 +1845,7 @@ case: L6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/L6
 build:
   - s: {load: {brep: "CFI_b5678fif.rle"}}
@@ -1862,7 +1862,7 @@ case: L7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/L7
 build:
   - s: {load: {brep: "CFI_b5678fif.rle"}}
@@ -1880,7 +1880,7 @@ case: L8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/L8
 build:
   - s: {load: {brep: "CFI_c1234fig.rle"}}
@@ -1897,7 +1897,7 @@ case: L9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/L9
 build:
   - s: {load: {brep: "CFI_c1234fig.rle"}}
@@ -1914,7 +1914,7 @@ case: M1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/M1
 build:
   - s: {load: {brep: "CFI_c5678fih.rle"}}
@@ -1929,7 +1929,7 @@ case: M2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/M2
 build:
   - s: {load: {brep: "CFI_c5678fih.rle"}}
@@ -1946,7 +1946,7 @@ case: M3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/M3
 build:
   - s: {load: {brep: "CFI_c5678fih.rle"}}
@@ -1963,7 +1963,7 @@ case: M4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/M4
 build:
   - s: {load: {brep: "CFI_d1234fii.rle"}}
@@ -1978,7 +1978,7 @@ case: M5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/M5
 build:
   - s: {load: {brep: "CFI_d1234fii.rle"}}
@@ -1995,7 +1995,7 @@ case: M6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/M6
 build:
   - s: {load: {brep: "CFI_d1234fii.rle"}}
@@ -2012,7 +2012,7 @@ case: M7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/M7
 build:
   - s: {load: {brep: "CFI_d5678fij.rle"}}
@@ -2027,7 +2027,7 @@ case: M8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/M8
 build:
   - s: {load: {brep: "CFI_d5678fij.rle"}}
@@ -2044,7 +2044,7 @@ case: M9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/M9
 build:
   - s: {load: {brep: "CFI_d5678fij.rle"}}
@@ -2061,7 +2061,7 @@ case: N1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/N1
 build:
   - s: {load: {brep: "CFI_e1234fik.rle"}}
@@ -2078,7 +2078,7 @@ case: N2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/N2
 build:
   - s: {load: {brep: "CFI_e1234fik.rle"}}
@@ -2096,7 +2096,7 @@ case: N3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/N3
 build:
   - s: {load: {brep: "CFI_e5678fil.rle"}}
@@ -2111,7 +2111,7 @@ case: N4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/N4
 build:
   - s: {load: {brep: "CFI_e5678fil.rle"}}
@@ -2128,7 +2128,7 @@ case: N5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/N5
 build:
   - s: {load: {brep: "CFI_e5678fil.rle"}}
@@ -2144,7 +2144,7 @@ case: N6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/N6
 build:
   - s: {load: {brep: "CFI_f1234fim.rle"}}
@@ -2159,7 +2159,7 @@ case: N7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/N7
 build:
   - s: {load: {brep: "CFI_f1234fim.rle"}}
@@ -2176,7 +2176,7 @@ case: N8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/N8
 build:
   - s: {load: {brep: "CFI_f1234fim.rle"}}
@@ -2194,7 +2194,7 @@ case: N9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/N9
 build:
   - s: {load: {brep: "CFI_f5678fin.rle"}}
@@ -2209,7 +2209,7 @@ case: O1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/O1
 build:
   - s: {load: {brep: "CFI_f5678fin.rle"}}
@@ -2226,7 +2226,7 @@ case: O2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/O2
 build:
   - s: {load: {brep: "CFI_f5678fin.rle"}}
@@ -2244,7 +2244,7 @@ case: O3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/O3
 build:
   - s: {load: {brep: "G1234.draw"}}
@@ -2259,7 +2259,7 @@ case: O4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/O4
 build:
   - s: {load: {brep: "G1234.draw"}}
@@ -2276,7 +2276,7 @@ case: O5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/O5
 build:
   - s: {load: {brep: "G1234.draw"}}
@@ -2293,7 +2293,7 @@ case: O6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/O6
 build:
   - s: {load: {brep: "G5678.draw"}}
@@ -2308,7 +2308,7 @@ case: O7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/O7
 build:
   - s: {load: {brep: "G5678.draw"}}
@@ -2325,7 +2325,7 @@ case: O8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/O8
 build:
   - s: {load: {brep: "CFI_h1234fiq.rle"}}
@@ -2340,7 +2340,7 @@ case: O9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/O9
 build:
   - s: {load: {brep: "CFI_h1234fiq.rle"}}
@@ -2357,7 +2357,7 @@ case: P1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/P1
 build:
   - s: {load: {brep: "CFI_h5678fir.rle"}}
@@ -2372,7 +2372,7 @@ case: P2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/P2
 build:
   - s: {load: {brep: "CFI_h5678fir.rle"}}
@@ -2388,7 +2388,7 @@ case: P3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/P3
 build:
   - s: {load: {brep: "CFI_h5678fir.rle"}}
@@ -2406,7 +2406,7 @@ case: P4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/P4
 build:
   - s: {load: {brep: "CFI_i1234fis.rle"}}
@@ -2421,7 +2421,7 @@ case: P5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/P5
 build:
   - s: {load: {brep: "CFI_i1234fis.rle"}}
@@ -2437,7 +2437,7 @@ case: P6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/P6
 build:
   - s: {load: {brep: "I5678.draw"}}
@@ -2452,7 +2452,7 @@ case: P7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/P7
 build:
   - s: {load: {brep: "I5678.draw"}}
@@ -2469,7 +2469,7 @@ case: P8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/P8
 build:
   - s: {box: {size: [5, 5, 5]}}
@@ -2484,7 +2484,7 @@ case: P9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/P9
 build:
   - s: {box: {size: [5, 5, 5]}}
@@ -2499,7 +2499,7 @@ case: Q1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/Q1
 build:
   - b: {box: {corner: [0, 0, 0], size: [3, 1, 1]}}
@@ -2518,7 +2518,7 @@ case: Q2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/Q2
 build:
   - b: {box: {corner: [0, 0, 0], size: [3, 1, 1]}}
@@ -2539,7 +2539,7 @@ case: Q3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/Q3
 notes:
   - "OCCT TODO OCC22817 (All): Faulty shapes in variables faulty_1 to faulty_2"
@@ -2557,7 +2557,7 @@ case: Q4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/Q4
 build:
   - b: {box: {size: [5, 5, 5]}}
@@ -2576,7 +2576,7 @@ case: Q5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/Q5
 build:
   - s: {load: {brep: "4_G1(test22).draw"}}
@@ -2591,7 +2591,7 @@ case: Q6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/Q6
 build:
   - s: {load: {brep: "CFI_4_h1_ffu.rle"}}
@@ -2606,7 +2606,7 @@ case: Q7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/Q7
 build:
   - b: {box: {size: [5, 5, 5]}}
@@ -2622,7 +2622,7 @@ case: Q8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/Q8
 notes:
   - "OCCT TODO OCC22817 (All): Faulty shapes in variables faulty_1 to faulty_1"
@@ -2639,7 +2639,7 @@ case: Q9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/Q9
 build:
   - s: {load: {brep: "4_K1(hlacg01).draw"}}
@@ -2656,7 +2656,7 @@ case: R1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/R1
 build:
   - s: {load: {brep: "4_L1(hlacg03).draw"}}
@@ -2675,7 +2675,7 @@ case: R2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/R2
 build:
   - s: {load: {brep: "4_M1(hlacg04).draw"}}
@@ -2692,7 +2692,7 @@ case: R3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/R3
 build:
   - s: {load: {brep: "4_N1(hlacg05).draw"}}
@@ -2709,7 +2709,7 @@ case: R4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/R4
 build:
   - s: {load: {brep: "4_O1(hlacg06).draw"}}
@@ -2726,7 +2726,7 @@ case: R5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/R5
 build:
   - s: {load: {brep: "4_P1(hlacg07).draw"}}
@@ -2743,7 +2743,7 @@ case: R6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/R6
 build:
   - s: {load: {brep: "4_Q1(hlacg08).draw"}}
@@ -2760,7 +2760,7 @@ case: R7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/R7
 build:
   - s: {load: {brep: "4_T1(shell).draw"}}
@@ -2790,7 +2790,7 @@ case: R8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/R8
 build:
   - s: {load: {brep: "CFI_6_a12fgr.rle"}}
@@ -2805,7 +2805,7 @@ case: R9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/R9
 build:
   - s: {load: {brep: "CFI_6_a12fgr.rle"}}
@@ -2820,7 +2820,7 @@ case: S1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/S1
 build:
   - s: {load: {brep: "CFI_6_a56fgs.rle"}}
@@ -2835,7 +2835,7 @@ case: S2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/S2
 build:
   - s: {load: {brep: "CFI_6_b12fgt.rle"}}
@@ -2850,7 +2850,7 @@ case: S3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/S3
 build:
   - s: {load: {brep: "CFI_6_b12fgt.rle"}}
@@ -2865,7 +2865,7 @@ case: S4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/S4
 build:
   - s: {load: {brep: "CFI_6_b56fgu.rle"}}
@@ -2880,7 +2880,7 @@ case: S5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/S5
 build:
   - s: {load: {brep: "CFI_6_c12fgv.rle"}}
@@ -2895,7 +2895,7 @@ case: S6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/S6
 build:
   - s: {load: {brep: "CFI_6_c12fgv.rle"}}
@@ -2910,7 +2910,7 @@ case: S7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/S7
 build:
   - s: {load: {brep: "CFI_6_c56fgw.rle"}}
@@ -2925,7 +2925,7 @@ case: S8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/S8
 build:
   - s: {load: {brep: "CFI_6_d12fgx.rle"}}
@@ -2940,7 +2940,7 @@ case: S9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/S9
 build:
   - s: {load: {brep: "CFI_6_d12fgx.rle"}}
@@ -2955,7 +2955,7 @@ case: T1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/T1
 build:
   - s: {load: {brep: "CFI_6_d56fgy.rle"}}
@@ -2970,7 +2970,7 @@ case: T2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/T2
 build:
   - s: {load: {brep: "CFI_6_e12fgz.rle"}}
@@ -2985,7 +2985,7 @@ case: T3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/T3
 build:
   - s: {load: {brep: "CFI_6_e12fgz.rle"}}
@@ -3000,7 +3000,7 @@ case: T4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/T4
 build:
   - s: {load: {brep: "CFI_6_e56fha.rle"}}
@@ -3015,7 +3015,7 @@ case: T5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/T5
 build:
   - s: {load: {brep: "CFI_6_f12fhb.rle"}}
@@ -3030,7 +3030,7 @@ case: T6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/T6
 build:
   - s: {load: {brep: "CFI_6_f12fhb.rle"}}
@@ -3045,7 +3045,7 @@ case: T7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/T7
 build:
   - s: {load: {brep: "CFI_6_f56fhc.rle"}}
@@ -3060,7 +3060,7 @@ case: T8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/T8
 build:
   - s: {load: {brep: "CFI_6_g12fhd.rle"}}
@@ -3075,7 +3075,7 @@ case: T9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/T9
 build:
   - s: {load: {brep: "CFI_6_g12fhd.rle"}}
@@ -3090,7 +3090,7 @@ case: U1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/U1
 notes:
   - "OCCT TODO OCC22817 (All): Faulty shapes in variables faulty_1 to faulty_2 "
@@ -3107,7 +3107,7 @@ case: U2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/U2
 build:
   - s: {load: {brep: "CFI_6_h12fhf.rle"}}
@@ -3122,7 +3122,7 @@ case: U3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/U3
 build:
   - s: {load: {brep: "CFI_6_h12fhf.rle"}}
@@ -3137,7 +3137,7 @@ case: U4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/U4
 build:
   - s: {load: {brep: "CFI_6_h56fhg.rle"}}
@@ -3152,7 +3152,7 @@ case: U5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/U5
 build:
   - s: {load: {brep: "CFI_6_i12fhh.rle"}}
@@ -3167,7 +3167,7 @@ case: U6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/U6
 build:
   - s: {load: {brep: "CFI_6_i12fhh.rle"}}
@@ -3182,7 +3182,7 @@ case: U7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/U7
 notes:
   - "OCCT TODO OCC22817 (All): TEST INCOMPLETE"
@@ -3200,7 +3200,7 @@ case: U8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/U8
 build:
   - s: {box: {size: [10, 10, 10]}}
@@ -3217,7 +3217,7 @@ case: U9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/U9
 build:
   - s: {load: {brep: "8_B1.draw"}}
@@ -3234,7 +3234,7 @@ case: V1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/V1
 build:
   - s: {wedge: {size: [10, 7, 10], top: [5, 5, 5, 5]}}
@@ -3251,7 +3251,7 @@ case: V2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/V2
 build:
   - s: {load: {brep: "CFI_5_c12fgh.rle"}}
@@ -3268,7 +3268,7 @@ case: V3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/V3
 build:
   - s: {load: {brep: "CFI_8_e1_fhw.rle"}}
@@ -3285,7 +3285,7 @@ case: V4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/V4
 build:
   - s: {load: {brep: "CFI_5_g12fgl.rle"}}
@@ -3302,7 +3302,7 @@ case: V5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/V5
 build:
   - s: {load: {brep: "CFI_5_i12fgn.rle"}}
@@ -3319,7 +3319,7 @@ case: V6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/V6
 expect: not_done
 build:
@@ -3337,7 +3337,7 @@ case: V7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/V7
 build:
   - s: {load: {brep: "8_J1.draw"}}
@@ -3354,7 +3354,7 @@ case: V8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/V8
 build:
   - s: {load: {brep: "CCV_1_a12gsd.rle"}}
@@ -3369,7 +3369,7 @@ case: V9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/V9
 build:
   - s: {load: {brep: "CCV_1_a12gsd.rle"}}
@@ -3384,7 +3384,7 @@ case: W1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/W1
 build:
   - s: {load: {brep: "CCV_1_a12gsd.rle"}}
@@ -3400,7 +3400,7 @@ case: W2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/W2
 build:
   - s: {load: {brep: "CCV_1_c12gsf.rle"}}
@@ -3414,7 +3414,7 @@ case: W3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/W3
 build:
   - s: {load: {brep: "CCV_1_c12gsf.rle"}}
@@ -3429,7 +3429,7 @@ case: W4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/W4
 build:
   - s: {load: {brep: "CCV_1_c12gsf.rle"}}
@@ -3444,7 +3444,7 @@ case: W5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/W5
 build:
   - s: {load: {brep: "CCV_1_c12gsf.rle"}}
@@ -3460,7 +3460,7 @@ case: W6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/W6
 build:
   - s: {load: {brep: "CCV_1_d12gsg.rle"}}
@@ -3474,7 +3474,7 @@ case: W7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/W7
 notes:
   - "OCCT TODO OCC22739 (All): Faulty shapes in variables faulty_1 to faulty_2"
@@ -3491,7 +3491,7 @@ case: W8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/W8
 build:
   - s: {load: {brep: "CCV_1_e12gsh.rle"}}
@@ -3505,7 +3505,7 @@ case: W9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/W9
 build:
   - s: {load: {brep: "CCV_1_e12gsh.rle"}}
@@ -3519,7 +3519,7 @@ case: X1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/X1
 build:
   - b: {box: {corner: [-50, -50, 0], size: [100, 100, 100]}}
@@ -3538,7 +3538,7 @@ case: X2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/X2
 build:
   - s: {load: {brep: "CCV_1_f1_gsi.rle"}}
@@ -3552,7 +3552,7 @@ case: X3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/X3
 build:
   - s: {load: {brep: "CCV_1_g1_gsj.rle"}}
@@ -3566,7 +3566,7 @@ case: X4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/X4
 expect: not_done
 build:
@@ -3581,7 +3581,7 @@ case: X5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/X5
 build:
   - s: {load: {brep: "CCV_1_i12gsl.rle"}}
@@ -3601,7 +3601,7 @@ case: X6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/X6
 build:
   - s0: {load: {brep: "CCV_1_j1_gsm.rle"}}
@@ -3617,7 +3617,7 @@ case: X7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/X7
 build:
   - s: {load: {brep: "CCV_1_k1_gsn.rle"}}
@@ -3631,7 +3631,7 @@ case: X8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/X8
 build:
   - s: {load: {brep: "CCV_1_m12gsp.rle"}}
@@ -3649,7 +3649,7 @@ case: X9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/X9
 build:
   - s: {load: {brep: "CCV_1_m12gsp.rle"}}
@@ -3664,7 +3664,7 @@ case: Y1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/Y1
 build:
   - s: {load: {brep: "CCV_1_n12gsq.rle"}}
@@ -3678,7 +3678,7 @@ case: Y2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/Y2
 build:
   - s: {load: {brep: "CCV_1_n12gsq.rle"}}
@@ -3692,7 +3692,7 @@ case: Y3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/Y3
 build:
   - s: {load: {brep: "CCV_1_n12gsq.rle"}}
@@ -3706,7 +3706,7 @@ case: Y4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/Y4
 build:
   - s: {load: {brep: "CCV_1_n12gsq.rle"}}
@@ -3720,7 +3720,7 @@ case: Y5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/Y5
 build:
   - tmp: {load: {brep: "CCV_1_o12gsr.rle"}}
@@ -3738,7 +3738,7 @@ case: Y6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/Y6
 build:
   - tmp: {load: {brep: "CCV_1_o12gsr.rle"}}
@@ -3756,7 +3756,7 @@ case: Y7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/Y7
 notes:
   - "OCCT TODO OCC22739 (All): TEST INCOMPLETE"
@@ -3773,7 +3773,7 @@ case: Z1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/blend/simple/Z1
 build:
   - c1: {cylinder: {radius: 10, height: 20}}

@@ -3,7 +3,7 @@ case: A1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/A1
 build:
   - a: {load: {brep: "CTO902_pro14235b.rle"}}
@@ -19,7 +19,7 @@ case: A2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/A2
 build:
   - a: {load: {brep: "CTO902_pro14235c.rle"}}
@@ -35,7 +35,7 @@ case: A3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/A3
 build:
   - a: {load: {brep: "CTO902_pro14235d.rle"}}
@@ -51,7 +51,7 @@ case: A4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/A4
 build:
   - a: {load: {brep: "CFE900_pro13gfc.rle"}}
@@ -67,7 +67,7 @@ case: A5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/A5
 build:
   - a: {load: {brep: "CTO904_buc60093a.rle"}}
@@ -83,7 +83,7 @@ case: A6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/A6
 build:
   - a: {load: {brep: "CTO904_buc60116a.rle"}}
@@ -99,7 +99,7 @@ case: A7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/A7
 build:
   - a: {load: {brep: "CTO904_buc60220b.rle"}}
@@ -115,7 +115,7 @@ case: A8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/A8
 build:
   - a: {load: {brep: "CTO904_cts17786b.rle"}}
@@ -131,7 +131,7 @@ case: A9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/A9
 build:
   - a: {load: {brep: "CTO904_cts20290b.rle"}}
@@ -147,7 +147,7 @@ case: B1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/B1
 build:
   - a: {load: {brep: "CTO904_cts20339-part.rle"}}
@@ -163,7 +163,7 @@ case: B2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/B2
 build:
   - a: {load: {brep: "CTO904_cts20366-part.rle"}}
@@ -179,7 +179,7 @@ case: B3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/B3
 build:
   - a: {load: {brep: "CFI_b1234fie.rle"}}
@@ -195,7 +195,7 @@ case: B4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/B4
 build:
   - a: {load: {brep: "CFI_b5678fif.rle"}}
@@ -211,7 +211,7 @@ case: B5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/B5
 build:
   - a: {load: {brep: "CFI_c1234fig.rle"}}
@@ -227,7 +227,7 @@ case: B6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/B6
 build:
   - a: {load: {brep: "CFI_c5678fih.rle"}}
@@ -243,7 +243,7 @@ case: B7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/B7
 build:
   - a: {load: {brep: "CTO904_cts20370-part.rle"}}
@@ -259,7 +259,7 @@ case: B8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/B8
 build:
   - a: {load: {brep: "CFI_g1234fio.rle"}}
@@ -275,7 +275,7 @@ case: B9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/B9
 build:
   - a: {load: {brep: "CFI_g5678fip.rle"}}
@@ -291,7 +291,7 @@ case: C1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/C1
 build:
   - a: {load: {brep: "CFI_h1234fiq.rle"}}
@@ -307,7 +307,7 @@ case: C2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/C2
 build:
   - a: {load: {brep: "CFI_h5678fir.rle"}}
@@ -323,7 +323,7 @@ case: C3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/C3
 notes:
   - "kentron deviation: At a tolerance of 100, far larger than the model's details, which boundaries get sewn depends on the pairing heuristics: kentron pairs the closest matching sections first, OCCT differs, leaving a different number of free bounds and different tolerances."
@@ -342,7 +342,7 @@ case: C4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/C4
 build:
   - a: {load: {brep: "CFI_i1234fis.rle"}}
@@ -358,7 +358,7 @@ case: C5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/C5
 notes:
   - "kentron deviation: At a tolerance of 100, far larger than the model's details, which boundaries get sewn depends on the pairing heuristics: kentron pairs the closest matching sections first, OCCT differs, leaving a different number of free bounds and different tolerances."
@@ -377,7 +377,7 @@ case: C6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/C6
 build:
   - a: {load: {brep: "CFI_pro13225.rle"}}
@@ -393,7 +393,7 @@ case: C7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/C7
 build:
   - a: {load: {brep: "CFI_pro14035.rle"}}
@@ -409,7 +409,7 @@ case: C8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/C8
 build:
   - a: {load: {brep: "CFI_pro14550.rle"}}
@@ -425,7 +425,7 @@ case: C9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/C9
 build:
   - a: {load: {brep: "CFI_pro14551.rle"}}
@@ -441,7 +441,7 @@ case: D1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/D1
 build:
   - a: {load: {brep: "CFI_pro14552.rle"}}
@@ -457,7 +457,7 @@ case: D2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/D2
 build:
   - a: {load: {brep: "CFI_pro14714.rle"}}
@@ -473,7 +473,7 @@ case: D3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/D3
 notes:
   - "OCCT TODO OCC23674 (ALL): Error : Number of faults is"
@@ -492,7 +492,7 @@ case: D4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/D4
 build:
   - a: {load: {brep: "CFI_pro16388.rle"}}
@@ -508,7 +508,7 @@ case: D5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/D5
 build:
   - a: {load: {brep: "CFI_pro7788.rle"}}
@@ -524,7 +524,7 @@ case: D6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/D6
 build:
   - a: {load: {brep: "CTO904_cts20527b.rle"}}
@@ -540,7 +540,7 @@ case: D7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/D7
 build:
   - a: {load: {brep: "CTO904_cts20549b.rle"}}
@@ -556,7 +556,7 @@ case: D8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/D8
 build:
   - a: {load: {brep: "CTO904_pro14785c.rle"}}
@@ -572,7 +572,7 @@ case: D9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/D9
 build:
   - a: {load: {brep: "CTO900_pro11292f.rle"}}
@@ -588,7 +588,7 @@ case: E1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/E1
 build:
   - a: {load: {brep: "CTO900_pro11292g.rle"}}
@@ -604,7 +604,7 @@ case: E2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/E2
 build:
   - a: {load: {brep: "CTO900_pro11292h.rle"}}
@@ -620,7 +620,7 @@ case: E3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/E3
 build:
   - a: {load: {brep: "CTO900_pro11292i.rle"}}
@@ -636,7 +636,7 @@ case: E4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/E4
 build:
   - a: {load: {brep: "CTO904_cts21326a.rle"}}
@@ -652,7 +652,7 @@ case: E5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/E5
 build:
   - a: {load: {brep: "CTO904_cts21347a.rle"}}
@@ -668,7 +668,7 @@ case: E6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/E6
 build:
   - a: {load: {brep: "CTO904_cts21347b.rle"}}
@@ -684,7 +684,7 @@ case: E7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/E7
 build:
   - a: {load: {brep: "CTO904_cts21349.rle"}}
@@ -700,7 +700,7 @@ case: E8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/E8
 build:
   - a: {load: {brep: "CTO904_cts21364b.rle"}}
@@ -716,7 +716,7 @@ case: E9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/E9
 build:
   - a: {load: {brep: "CTO904_fra50047a.rle"}}
@@ -732,7 +732,7 @@ case: F1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/F1
 build:
   - a: {load: {brep: "CTO904_fra60275a.rle"}}
@@ -748,7 +748,7 @@ case: F2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/F2
 build:
   - a: {load: {brep: "CTO904_fra60977-part.rle"}}
@@ -764,7 +764,7 @@ case: F3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/F3
 build:
   - a: {load: {brep: "CTO904_fra60977-tool.rle"}}
@@ -780,7 +780,7 @@ case: F4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/F4
 build:
   - a: {load: {brep: "CTO904_fra61146a.rle"}}
@@ -796,7 +796,7 @@ case: F5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/F5
 build:
   - a: {load: {brep: "CTO904_fra61146b.rle"}}
@@ -812,7 +812,7 @@ case: F6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/F6
 build:
   - a: {load: {brep: "CTO904_pro13075a.rle"}}
@@ -828,7 +828,7 @@ case: F7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/F7
 build:
   - a: {load: {brep: "CTO904_pro13075b.rle"}}
@@ -844,7 +844,7 @@ case: F8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/F8
 build:
   - a: {load: {brep: "CTO904_pro14785a.rle"}}
@@ -860,7 +860,7 @@ case: F9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/F9
 build:
   - a: {load: {brep: "CTO904_cts20578a.rle"}}
@@ -876,7 +876,7 @@ case: G1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/G1
 build:
   - a: {load: {brep: "CTO904_cts20578b.rle"}}
@@ -892,7 +892,7 @@ case: G2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/G2
 build:
   - a: {load: {brep: "CTO904_cts20751b.rle"}}
@@ -908,7 +908,7 @@ case: G3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/G3
 build:
   - a: {load: {brep: "CTO904_cts20767-tool.rle"}}
@@ -924,7 +924,7 @@ case: G4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/G4
 build:
   - a: {load: {brep: "CTO904_cts20769a.rle"}}
@@ -940,7 +940,7 @@ case: G5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/G5
 build:
   - a: {load: {brep: "CTO904_cts20867-part.rle"}}
@@ -956,7 +956,7 @@ case: G6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/G6
 build:
   - a: {load: {brep: "CTO904_cts20869-part.rle"}}
@@ -972,7 +972,7 @@ case: G7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/G7
 build:
   - a: {load: {brep: "CTO904_cts20875-part.rle"}}
@@ -988,7 +988,7 @@ case: G8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/G8
 build:
   - a: {load: {brep: "CHE_cc1.rle"}}
@@ -1004,7 +1004,7 @@ case: G9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/G9
 build:
   - a: {load: {brep: "CHE_cc2.rle"}}
@@ -1020,7 +1020,7 @@ case: H1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/H1
 notes:
   - "OCCT TODO OCC23674 (ALL): Error : Number of faults is"
@@ -1039,7 +1039,7 @@ case: H2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/H2
 build:
   - a: {load: {brep: "CHE_vevopar.rle"}}
@@ -1055,7 +1055,7 @@ case: H3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/H3
 build:
   - a: {load: {brep: "CIN001_a10.rle"}}
@@ -1071,7 +1071,7 @@ case: H4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/H4
 build:
   - a: {load: {brep: "CTO904_cts20907a.rle"}}
@@ -1087,7 +1087,7 @@ case: H5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/H5
 build:
   - a: {load: {brep: "CIN001_a15.rle"}}
@@ -1103,7 +1103,7 @@ case: H6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/H6
 build:
   - a: {load: {brep: "CTO904_cts20918b.rle"}}
@@ -1119,7 +1119,7 @@ case: H7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/H7
 build:
   - a: {load: {brep: "CTO904_cts20944a.rle"}}
@@ -1135,7 +1135,7 @@ case: H8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/H8
 notes:
   - "OCCT TODO OCC23674 (ALL): Error : Number of faults is"
@@ -1154,7 +1154,7 @@ case: H9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/H9
 build:
   - a: {load: {brep: "CTO904_cts20944b.rle"}}
@@ -1170,7 +1170,7 @@ case: I1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/I1
 build:
   - a: {load: {brep: "CTO904_cts20960a.rle"}}
@@ -1186,7 +1186,7 @@ case: I2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/I2
 build:
   - a: {load: {brep: "CIN001_a6.rle"}}
@@ -1202,7 +1202,7 @@ case: I3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/I3
 build:
   - a: {load: {brep: "CTO904_pro14785b.rle"}}
@@ -1218,7 +1218,7 @@ case: I4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/I4
 build:
   - a: {load: {brep: "CIN900_cts20hli.rle"}}
@@ -1234,7 +1234,7 @@ case: I5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/I5
 notes:
   - "OCCT TODO OCC23674 (ALL): Error : Number of faults is"
@@ -1253,7 +1253,7 @@ case: I6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/I6
 notes:
   - "OCCT TODO OCC23674 (ALL): Error : Number of faults is"
@@ -1272,7 +1272,7 @@ case: I7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/I7
 build:
   - a: {load: {brep: "CTO904_cts20974b.rle"}}
@@ -1288,7 +1288,7 @@ case: I8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/I8
 build:
   - a: {load: {brep: "CTO904_cts20975b.rle"}}
@@ -1304,7 +1304,7 @@ case: I9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/I9
 notes:
   - "OCCT TODO OCC23674 (ALL): Error : Number of faults is"
@@ -1323,7 +1323,7 @@ case: J1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/J1
 notes:
   - "OCCT TODO OCC23674 (ALL): Error : Number of faults is"
@@ -1342,7 +1342,7 @@ case: J2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/J2
 notes:
   - "OCCT TODO OCC23674 (ALL): Error : Number of faults is"
@@ -1361,7 +1361,7 @@ case: J3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/J3
 notes:
   - "OCCT TODO OCC23674 (ALL): Error : Number of faults is"
@@ -1380,7 +1380,7 @@ case: J4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/J4
 notes:
   - "OCCT TODO OCC24592 (ALL): Error: Max tolerance"
@@ -1399,7 +1399,7 @@ case: J5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/J5
 notes:
   - "kentron deviation: At a tolerance of 100, far larger than the model's details, which boundaries get sewn depends on the pairing heuristics: kentron pairs the closest matching sections first, OCCT differs, leaving a different number of free bounds and different tolerances."
@@ -1418,7 +1418,7 @@ case: J6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/J6
 notes:
   - "OCCT TODO OCC24592 (ALL): Error : Number of faults is"
@@ -1437,7 +1437,7 @@ case: J7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/J7
 build:
   - a: {load: {brep: "CTO904_cts21124a.rle"}}
@@ -1453,7 +1453,7 @@ case: J8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/J8
 build:
   - a: {load: {brep: "CTO904_cts21143a.rle"}}
@@ -1469,7 +1469,7 @@ case: J9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/J9
 build:
   - a: {load: {brep: "CTO904_cts21208a.rle"}}
@@ -1485,7 +1485,7 @@ case: K1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/K1
 notes:
   - "OCCT TODO OCC24592 (ALL): Error : Number of free edges is"
@@ -1504,7 +1504,7 @@ case: K2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/K2
 build:
   - a: {load: {brep: "CNP002_projoieq.rle"}}
@@ -1520,7 +1520,7 @@ case: K3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/K3
 build:
   - a: {load: {brep: "CNP002_projoier.rle"}}
@@ -1536,7 +1536,7 @@ case: K4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/K4
 build:
   - a: {load: {brep: "CTO900_buc60219a.rle"}}
@@ -1552,7 +1552,7 @@ case: K5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/K5
 build:
   - a: {load: {brep: "CTO900_cts18078-part.rle"}}
@@ -1568,7 +1568,7 @@ case: K6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/K6
 build:
   - a: {load: {brep: "CTO900_cts19474part.rle"}}
@@ -1584,7 +1584,7 @@ case: K7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/K7
 build:
   - a: {load: {brep: "CTO900_cts19485-part.rle"}}
@@ -1600,7 +1600,7 @@ case: K8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/K8
 build:
   - a: {load: {brep: "CTO900_cts20105a.rle"}}
@@ -1616,7 +1616,7 @@ case: K9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/K9
 build:
   - a: {load: {brep: "CTO904_cts21210a.rle"}}
@@ -1632,7 +1632,7 @@ case: L1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/L1
 build:
   - a: {load: {brep: "CTO904_cts21216a.rle"}}
@@ -1648,7 +1648,7 @@ case: L2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/L2
 build:
   - a: {load: {brep: "CTO900_cts20124a.rle"}}
@@ -1664,7 +1664,7 @@ case: L3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/L3
 build:
   - a: {load: {brep: "CTO900_cts20124b.rle"}}
@@ -1680,7 +1680,7 @@ case: L4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/L4
 notes:
   - "kentron deviation: Checking the source needs the properties of faces that have no pcurves on curved surfaces, which kentron does not compute."
@@ -1698,7 +1698,7 @@ case: L5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/L5
 build:
   - a: {load: {brep: "CTO900_cts20212-tool.rle"}}
@@ -1714,7 +1714,7 @@ case: L6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/L6
 build:
   - a: {load: {brep: "CTO900_cts20374-part.rle"}}
@@ -1730,7 +1730,7 @@ case: L7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/L7
 build:
   - a: {load: {brep: "CTO900_cts20722c.rle"}}
@@ -1746,7 +1746,7 @@ case: L8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/L8
 build:
   - a: {load: {brep: "CTO900_cts20722d.rle"}}
@@ -1762,7 +1762,7 @@ case: L9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/L9
 build:
   - a: {load: {brep: "CTO900_cts20736a.rle"}}
@@ -1778,7 +1778,7 @@ case: M1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/M1
 build:
   - a: {load: {brep: "CTO904_pro13495a.rle"}}
@@ -1794,7 +1794,7 @@ case: M2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/M2
 build:
   - a: {load: {brep: "CTO900_cts21180c.rle"}}
@@ -1810,7 +1810,7 @@ case: M3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/M3
 build:
   - a: {load: {brep: "CTO900_cts21180d.rle"}}
@@ -1826,7 +1826,7 @@ case: M4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/M4
 build:
   - a: {load: {brep: "CTO900_cts21197c.rle"}}
@@ -1842,7 +1842,7 @@ case: M5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/M5
 build:
   - a: {load: {brep: "CTO900_cts21453a.rle"}}
@@ -1858,7 +1858,7 @@ case: M6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/M6
 build:
   - a: {load: {brep: "CTO900_cts21453b.rle"}}
@@ -1874,7 +1874,7 @@ case: M7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/M7
 build:
   - a: {load: {brep: "CTO904_pro14527a.rle"}}
@@ -1890,7 +1890,7 @@ case: M8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/M8
 build:
   - a: {load: {brep: "CTO900_cts40185_ailette.rle"}}
@@ -1906,7 +1906,7 @@ case: M9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/M9
 notes:
   - "OCCT TODO OCC23674 (ALL): Error : Number of faults is"
@@ -1925,7 +1925,7 @@ case: N1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/N1
 build:
   - a: {load: {brep: "CTO900_cts60005a.rle"}}
@@ -1941,7 +1941,7 @@ case: N2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/N2
 build:
   - a: {load: {brep: "CTO900_cts60005b.rle"}}
@@ -1957,7 +1957,7 @@ case: N3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/N3
 build:
   - a: {load: {brep: "CTO904_pro14942a.rle"}}
@@ -1973,7 +1973,7 @@ case: N4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/N4
 build:
   - a: {load: {brep: "CTO900_fra11018a.rle"}}
@@ -1989,7 +1989,7 @@ case: N5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/N5
 build:
   - a: {load: {brep: "CTO900_fra11018b.rle"}}
@@ -2005,7 +2005,7 @@ case: N6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/N6
 build:
   - a: {load: {brep: "CTO900_fra50089-part.rle"}}
@@ -2021,7 +2021,7 @@ case: N7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/N7
 build:
   - a: {load: {brep: "CTO900_fra60618-part.rle"}}
@@ -2037,7 +2037,7 @@ case: N8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/N8
 build:
   - a: {load: {brep: "CTO909_Bug3_Tr_obj.rle"}}
@@ -2053,7 +2053,7 @@ case: N9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/N9
 build:
   - a: {load: {brep: "CTO900_fra60656-part.rle"}}
@@ -2069,7 +2069,7 @@ case: O1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/O1
 build:
   - a: {load: {brep: "CTO900_fra60656-tool.rle"}}
@@ -2085,7 +2085,7 @@ case: O2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/O2
 build:
   - a: {load: {brep: "CTO900_fra60810-part.rle"}}
@@ -2101,7 +2101,7 @@ case: O3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/O3
 build:
   - a: {load: {brep: "CTO900_fra60810-tool.rle"}}
@@ -2117,7 +2117,7 @@ case: O4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/O4
 build:
   - a: {load: {brep: "CTO900_ger50084c.rle"}}
@@ -2133,7 +2133,7 @@ case: O5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/O5
 build:
   - a: {load: {brep: "CTO900_ger50084d.rle"}}
@@ -2149,7 +2149,7 @@ case: O6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/O6
 build:
   - a: {load: {brep: "CTO900_ger60039a.rle"}}
@@ -2165,7 +2165,7 @@ case: O7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/O7
 build:
   - a: {load: {brep: "CTO900_ger60039b.rle"}}
@@ -2181,7 +2181,7 @@ case: O8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/O8
 build:
   - a: {load: {brep: "CTO900_ger60040-part.rle"}}
@@ -2197,7 +2197,7 @@ case: O9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/O9
 build:
   - a: {load: {brep: "CTO900_ger60041a.rle"}}
@@ -2213,7 +2213,7 @@ case: P1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/P1
 build:
   - a: {load: {brep: "CTO900_ger60043-part.rle"}}
@@ -2229,7 +2229,7 @@ case: P2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/P2
 build:
   - a: {load: {brep: "CTO900_ger60043-tool.rle"}}
@@ -2245,7 +2245,7 @@ case: P3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/P3
 build:
   - a: {load: {brep: "CTO900_ger60054a.rle"}}
@@ -2261,7 +2261,7 @@ case: P4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/P4
 build:
   - a: {load: {brep: "CTO900_ger60054b.rle"}}
@@ -2277,7 +2277,7 @@ case: P5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/P5
 build:
   - a: {load: {brep: "CTO900_ger60065-part.rle"}}
@@ -2293,7 +2293,7 @@ case: P6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/P6
 build:
   - a: {load: {brep: "CTO900_ger60224-part.rle"}}
@@ -2309,7 +2309,7 @@ case: P7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/P7
 build:
   - a: {load: {brep: "CTO900_ger60224-part.rle"}}
@@ -2325,7 +2325,7 @@ case: P8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/P8
 build:
   - a: {load: {brep: "CTO900_ger60239a.rle"}}
@@ -2341,7 +2341,7 @@ case: P9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/P9
 build:
   - a: {load: {brep: "CTO900_ger60239b.rle"}}
@@ -2357,7 +2357,7 @@ case: Q1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/Q1
 build:
   - a: {load: {brep: "CTO900_ger60598c.rle"}}
@@ -2373,7 +2373,7 @@ case: Q2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/Q2
 build:
   - a: {load: {brep: "CTO900_hkg60163c.rle"}}
@@ -2389,7 +2389,7 @@ case: Q3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/Q3
 build:
   - a: {load: {brep: "CTO900_pro10505a.rle"}}
@@ -2405,7 +2405,7 @@ case: Q4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/Q4
 build:
   - a: {load: {brep: "CTO900_pro10505b.rle"}}
@@ -2421,7 +2421,7 @@ case: Q5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/Q5
 build:
   - a: {load: {brep: "CTO900_pro12660b.rle"}}
@@ -2437,7 +2437,7 @@ case: Q6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/Q6
 build:
   - a: {load: {brep: "CTO900_pro12663-part.rle"}}
@@ -2453,7 +2453,7 @@ case: Q7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/Q7
 build:
   - a: {load: {brep: "CTO900_pro12663-tool.rle"}}
@@ -2469,7 +2469,7 @@ case: Q8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/Q8
 build:
   - a: {load: {brep: "shading_046.brep"}}
@@ -2485,7 +2485,7 @@ case: Q9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/Q9
 build:
   - a: {load: {brep: "CTO900_pro5640_wanted.rle"}}
@@ -2501,7 +2501,7 @@ case: R1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/R1
 build:
   - a: {load: {brep: "CTO900_pro5640a.rle"}}
@@ -2517,7 +2517,7 @@ case: R2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/R2
 build:
   - a: {load: {brep: "CTO900_pro5640b.rle"}}
@@ -2533,7 +2533,7 @@ case: R3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/R3
 build:
   - a: {load: {brep: "CTO900_pro6050a.rle"}}
@@ -2549,7 +2549,7 @@ case: R4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/R4
 build:
   - a: {load: {brep: "CTO900_pro6050b.rle"}}
@@ -2565,7 +2565,7 @@ case: R5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/R5
 build:
   - a: {load: {brep: "CTO900_pro6066-part.rle"}}
@@ -2581,7 +2581,7 @@ case: R6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/R6
 build:
   - a: {load: {brep: "CTO900_pro6066-tool.rle"}}
@@ -2597,7 +2597,7 @@ case: R7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/R7
 build:
   - a: {load: {brep: "CTO900_pro6066a.rle"}}
@@ -2613,7 +2613,7 @@ case: R8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/R8
 build:
   - a: {load: {brep: "CTO900_pro6066b.rle"}}
@@ -2629,7 +2629,7 @@ case: R9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/R9
 build:
   - a: {load: {brep: "CTO900_pro6110a.rle"}}
@@ -2645,7 +2645,7 @@ case: S1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/S1
 build:
   - a: {load: {brep: "CTO900_pro6110b.rle"}}
@@ -2661,7 +2661,7 @@ case: S2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/S2
 build:
   - a: {load: {brep: "CTO900_pro6965a.rle"}}
@@ -2677,7 +2677,7 @@ case: S3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/S3
 build:
   - a: {load: {brep: "CTO900_pro6965b.rle"}}
@@ -2693,7 +2693,7 @@ case: S4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/S4
 build:
   - a: {load: {brep: "CTO900_pro6974.rle"}}
@@ -2709,7 +2709,7 @@ case: S5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/S5
 build:
   - a: {load: {brep: "CTO900_pro6974_box.rle"}}
@@ -2725,7 +2725,7 @@ case: S6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/S6
 build:
   - a: {load: {brep: "CTO900_pro7637_box.rle"}}
@@ -2741,7 +2741,7 @@ case: S7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/S7
 build:
   - a: {load: {brep: "CTO900_pro7637_prism_oblong.rle"}}
@@ -2757,7 +2757,7 @@ case: S8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/S8
 build:
   - a: {load: {brep: "CTO900_pro7637c_box_dsg.rle"}}
@@ -2773,7 +2773,7 @@ case: S9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/S9
 build:
   - a: {load: {brep: "CTO900_pro7637c_prism_oblong_dsg.rle"}}
@@ -2789,7 +2789,7 @@ case: T1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/T1
 build:
   - a: {load: {brep: "CTO900_pro7637c_result_dsg.rle"}}
@@ -2805,7 +2805,7 @@ case: T2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/T2
 build:
   - a: {load: {brep: "CTO900_pro7934a.rle"}}
@@ -2821,7 +2821,7 @@ case: T3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/T3
 build:
   - a: {load: {brep: "CTO900_pro7934b.rle"}}
@@ -2837,7 +2837,7 @@ case: T4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/T4
 build:
   - a: {load: {brep: "CTO900_pro8320-part.rle"}}
@@ -2853,7 +2853,7 @@ case: T5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/T5
 build:
   - a: {load: {brep: "CTO900_pro8934a.rle"}}
@@ -2869,7 +2869,7 @@ case: T6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/T6
 build:
   - a: {load: {brep: "CTO900_pro8934b.rle"}}
@@ -2885,7 +2885,7 @@ case: T7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/T7
 build:
   - a: {load: {brep: "CTO900_pro8951a.rle"}}
@@ -2901,7 +2901,7 @@ case: T8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/T8
 build:
   - a: {load: {brep: "ma-test3.rle"}}
@@ -2917,7 +2917,7 @@ case: T9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/T9
 build:
   - a: {load: {brep: "CTO900_pro8951a.rle"}}
@@ -2933,7 +2933,7 @@ case: U1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/U1
 build:
   - a: {load: {brep: "ma-test5.rle"}}
@@ -2949,7 +2949,7 @@ case: U2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/U2
 build:
   - a: {load: {brep: "support-fixed.rle"}}
@@ -2965,7 +2965,7 @@ case: U3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/U3
 build:
   - a: {load: {brep: "CTO900_pro9476-part.rle"}}
@@ -2981,7 +2981,7 @@ case: U4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/U4
 build:
   - a: {load: {brep: "CTO900_pro9476-tool.rle"}}
@@ -2997,7 +2997,7 @@ case: U5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/U5
 build:
   - a: {load: {brep: "CTO901_cts20138_base.rle"}}
@@ -3013,7 +3013,7 @@ case: U6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/U6
 build:
   - a: {load: {brep: "CTO901_cts20138_outil.rle"}}
@@ -3029,7 +3029,7 @@ case: U7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/U7
 build:
   - a: {load: {brep: "CTO901_cts20150_base.rle"}}
@@ -3045,7 +3045,7 @@ case: U8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/U8
 build:
   - a: {load: {brep: "CTO901_cts20150_outil.rle"}}
@@ -3061,7 +3061,7 @@ case: U9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/U9
 build:
   - a: {load: {brep: "CTO901_cts20171_base.rle"}}
@@ -3077,7 +3077,7 @@ case: V1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/V1
 build:
   - a: {load: {brep: "CTO901_cts20171_outil.rle"}}
@@ -3093,7 +3093,7 @@ case: V2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/V2
 build:
   - a: {load: {brep: "CTO901_cts20172_base.rle"}}
@@ -3109,7 +3109,7 @@ case: V3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/V3
 build:
   - a: {load: {brep: "CTO901_cts20203_base.rle"}}
@@ -3125,7 +3125,7 @@ case: V4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/V4
 build:
   - a: {load: {brep: "CTO901_cts20203_outil.rle"}}
@@ -3141,7 +3141,7 @@ case: V5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/V5
 build:
   - a: {load: {brep: "CTO901_cts20204_base.rle"}}
@@ -3157,7 +3157,7 @@ case: V6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/V6
 build:
   - a: {load: {brep: "CTO901_cts20204_outil.rle"}}
@@ -3173,7 +3173,7 @@ case: V7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/V7
 build:
   - a: {load: {brep: "CTO901_cts20205-base.rle"}}
@@ -3189,7 +3189,7 @@ case: V8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/V8
 build:
   - a: {load: {brep: "CTO901_cts20205-outil.rle"}}
@@ -3205,7 +3205,7 @@ case: V9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/V9
 build:
   - a: {load: {brep: "CTO901_cts20216_base.rle"}}
@@ -3221,7 +3221,7 @@ case: W1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/W1
 build:
   - a: {load: {brep: "CTO904_cts20077a.rle"}}
@@ -3237,7 +3237,7 @@ case: W2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/W2
 build:
   - a: {load: {brep: "CTO904_cts20088a.rle"}}
@@ -3253,7 +3253,7 @@ case: W3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/W3
 build:
   - a: {load: {brep: "CTO904_cts20088b.rle"}}
@@ -3269,7 +3269,7 @@ case: W4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/W4
 build:
   - a: {load: {brep: "CTO904_cts20148a.rle"}}
@@ -3285,7 +3285,7 @@ case: W5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/W5
 build:
   - a: {load: {brep: "CTO904_cts20148b.rle"}}
@@ -3301,7 +3301,7 @@ case: W6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/W6
 build:
   - a: {load: {brep: "CTO904_cts20176a.rle"}}
@@ -3317,7 +3317,7 @@ case: W7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/W7
 build:
   - a: {load: {brep: "CTO904_cts20280a.rle"}}
@@ -3333,7 +3333,7 @@ case: W8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/W8
 build:
   - a: {load: {brep: "CTO904_cts20280b.rle"}}
@@ -3349,7 +3349,7 @@ case: W9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/W9
 build:
   - a: {load: {brep: "CTO904_cts20290a.rle"}}
@@ -3365,7 +3365,7 @@ case: X1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/X1
 build:
   - a: {load: {brep: "CTO904_cts20974a.rle"}}
@@ -3381,7 +3381,7 @@ case: X2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/X2
 build:
   - a: {load: {brep: "support.rle"}}
@@ -3397,7 +3397,7 @@ case: X3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/X3
 build:
   - a: {load: {brep: "CTO904_cts21364a.rle"}}
@@ -3413,7 +3413,7 @@ case: X4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/X4
 build:
   - a: {load: {brep: "CTO904_fra61199a.rle"}}
@@ -3429,7 +3429,7 @@ case: X5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/X5
 build:
   - a: {load: {brep: "CTO904_fra61199b.rle"}}
@@ -3445,7 +3445,7 @@ case: X6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/X6
 build:
   - a: {load: {brep: "CTO904_ger60038.rle"}}
@@ -3461,7 +3461,7 @@ case: X7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/X7
 build:
   - a: {load: {brep: "CTO900_ger60224-part.rle"}}
@@ -3477,7 +3477,7 @@ case: X8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/X8
 build:
   - a: {load: {brep: "CTO904_hkg60150a.rle"}}
@@ -3493,7 +3493,7 @@ case: X9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/X9
 build:
   - a: {load: {brep: "CTO904_hkg60150b.rle"}}
@@ -3509,7 +3509,7 @@ case: Y1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/Y1
 build:
   - a: {load: {brep: "CTO904_hkg60155a.rle"}}
@@ -3525,7 +3525,7 @@ case: Y2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/Y2
 build:
   - a: {load: {brep: "CTO904_hkg60155b.rle"}}
@@ -3541,7 +3541,7 @@ case: Y3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/Y3
 build:
   - a: {load: {brep: "CTO904_hkg60156a.rle"}}
@@ -3557,7 +3557,7 @@ case: Y4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/Y4
 build:
   - a: {load: {brep: "CTO904_hkg60156b.rle"}}
@@ -3573,7 +3573,7 @@ case: Y5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/Y5
 build:
   - a: {load: {brep: "CTO904_hkg60206.rle"}}
@@ -3589,7 +3589,7 @@ case: Y6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/Y6
 build:
   - a: {load: {brep: "CTO904_pro10095a.rle"}}
@@ -3605,7 +3605,7 @@ case: Y7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/Y7
 notes:
   - "kentron deviation: At a tolerance of 100, far larger than the model's details, which boundaries get sewn depends on the pairing heuristics: kentron pairs the closest matching sections first, OCCT differs, leaving a different number of free bounds and different tolerances."
@@ -3624,7 +3624,7 @@ case: Y9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/Y9
 build:
   - a: {load: {brep: "CTO904_pro11615b.rle"}}
@@ -3640,7 +3640,7 @@ case: Z1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/Z1
 build:
   - a: {load: {brep: "CTO904_pro12852a.rle"}}
@@ -3656,7 +3656,7 @@ case: Z2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/Z2
 build:
   - a: {load: {brep: "CTO904_pro12852b.rle"}}
@@ -3672,7 +3672,7 @@ case: Z3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/Z3
 build:
   - a: {load: {brep: "CTO904_pro12859a.rle"}}
@@ -3688,7 +3688,7 @@ case: Z4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/Z4
 build:
   - a: {load: {brep: "CTO904_pro12859b.rle"}}
@@ -3704,7 +3704,7 @@ case: Z5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/Z5
 build:
   - a: {load: {brep: "CTO904_pro12875a.rle"}}
@@ -3720,7 +3720,7 @@ case: Z6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/Z6
 build:
   - a: {load: {brep: "CTO904_pro12875b.rle"}}
@@ -3736,7 +3736,7 @@ case: Z7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/Z7
 build:
   - a: {load: {brep: "CTO904_pro12956b.rle"}}
@@ -3752,7 +3752,7 @@ case: Z8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/sewing/tol_100/Z8
 build:
   - a: {load: {brep: "CTO904_pro13555a.rle"}}

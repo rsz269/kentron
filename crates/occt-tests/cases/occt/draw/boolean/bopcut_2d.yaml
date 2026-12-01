@@ -3,7 +3,7 @@ case: A1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bopcut_2d/A1
 build:
   - a: {load: {brep: "case_2_solid_r.brep"}}
@@ -19,7 +19,7 @@ case: A2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bopcut_2d/A2
 build:
   - a: {load: {brep: "case_2_solid_r.brep"}}
@@ -35,7 +35,7 @@ case: A3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bopcut_2d/A3
 build:
   - a: {load: {brep: "case_2_solid_r.brep"}}
@@ -51,7 +51,7 @@ case: A4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bopcut_2d/A4
 build:
   - a: {load: {brep: "case_3_wire.brep"}}
@@ -67,7 +67,7 @@ case: A5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bopcut_2d/A5
 build:
   - a: {load: {brep: "case_3_wire.brep"}}
@@ -83,7 +83,7 @@ case: A6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bopcut_2d/A6
 build:
   - a: {load: {brep: "case_3_wire.brep"}}
@@ -99,7 +99,7 @@ case: A7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bopcut_2d/A7
 build:
   - a: {load: {brep: "case_3_wire.brep"}}
@@ -115,7 +115,7 @@ case: A8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bopcut_2d/A8
 build:
   - a: {load: {brep: "case_9_wire.brep"}}
@@ -131,7 +131,7 @@ case: A9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bopcut_2d/A9
 build:
   - a: {load: {brep: "case_9_wire.brep"}}
@@ -147,7 +147,7 @@ case: B1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bopcut_2d/B1
 build:
   - a: {load: {brep: "case_9_wire.brep"}}
@@ -163,7 +163,7 @@ case: B2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bopcut_2d/B2
 build:
   - a: {load: {brep: "case_9_wire.brep"}}
@@ -179,7 +179,7 @@ case: B3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bopcut_2d/B3
 build:
   - a: {load: {brep: "case_9_wire.brep"}}
@@ -195,7 +195,7 @@ case: B4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bopcut_2d/B4
 build:
   - a: {load: {brep: "case_9_wire.brep"}}
@@ -211,7 +211,7 @@ case: B5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bopcut_2d/B5
 build:
   - a: {load: {brep: "case_9_wire.brep"}}
@@ -227,7 +227,7 @@ case: B6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bopcut_2d/B6
 build:
   - a: {load: {brep: "case_9_wire.brep"}}
@@ -243,7 +243,7 @@ case: B7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bopcut_2d/B7
 build:
   - a: {load: {brep: "case_9_wire_a.brep"}}
@@ -259,7 +259,7 @@ case: B8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bopcut_2d/B8
 build:
   - a: {load: {brep: "case_9_wire_a.brep"}}
@@ -275,7 +275,7 @@ case: B9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bopcut_2d/B9
 notes:
   - "kentron deviation: OCCT's expected values miss an exact overlap: the line of case_9_edge3.brep lies on the straight span of case_9's B-spline (to 6e-13), which OCCT's boolean does not detect. Checked against OCCT's own result (DRAW): the two differ only along that overlap (every stretch of either off the other lies on it), by its length (-143.7874). Expected values are kentron's: length 469.8903, 4 vertices, 2 edges."
@@ -294,7 +294,7 @@ case: C1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bopcut_2d/C1
 build:
   - a: {load: {brep: "case_9_wire_a.brep"}}
@@ -310,7 +310,7 @@ case: C2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bopcut_2d/C2
 notes:
   - "kentron deviation: OCCT's expected values miss an exact overlap: the line of case_9_edge5.brep lies on the straight span of case_9's B-spline (to 2e-8), which OCCT's boolean does not detect. Checked against OCCT's own result (DRAW): the two differ only along that overlap (every stretch of either off the other lies on it), by its length (-79.9002). Expected values are kentron's: length 533.7776, 4 vertices, 2 edges."
@@ -329,7 +329,7 @@ case: C3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bopcut_2d/C3
 build:
   - a: {load: {brep: "case_9_wire_a.brep"}}
@@ -345,7 +345,7 @@ case: C4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bopcut_2d/C4
 notes:
   - "kentron deviation: OCCT's expected values miss an exact overlap: the line of case_9_wire2.brep lies on the straight span of case_9's B-spline (to 6e-13), which OCCT's boolean does not detect. Checked against OCCT's own result (DRAW): the two differ only along that overlap (every stretch of either off the other lies on it), by its length (-143.7874). Expected values are kentron's: length 469.8903, 4 vertices, 2 edges."
@@ -364,7 +364,7 @@ case: C5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bopcut_2d/C5
 notes:
   - "kentron deviation: OCCT's expected values miss an exact overlap: the line of case_9_wire3.brep lies on the straight span of case_9's B-spline (to 2e-8), which OCCT's boolean does not detect. Checked against OCCT's own result (DRAW): the two differ only along that overlap (every stretch of either off the other lies on it), by its length (-79.9002). Expected values are kentron's: length 533.7776, 4 vertices, 2 edges."
@@ -383,7 +383,7 @@ case: C6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bopcut_2d/C6
 build:
   - a: {load: {brep: "case_9_edge.brep"}}
@@ -399,7 +399,7 @@ case: C7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bopcut_2d/C7
 build:
   - a: {load: {brep: "case_9_edge.brep"}}
@@ -415,7 +415,7 @@ case: C8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bopcut_2d/C8
 notes:
   - "kentron deviation: OCCT's expected values miss an exact overlap: the line of case_9_edge3.brep lies on the straight span of case_9's B-spline (to 6e-13), which OCCT's boolean does not detect. Checked against OCCT's own result (DRAW): the two differ only along that overlap (every stretch of either off the other lies on it), by its length (-143.7874). Expected values are kentron's: length 469.8903, 4 vertices, 2 edges."
@@ -434,7 +434,7 @@ case: C9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bopcut_2d/C9
 build:
   - a: {load: {brep: "case_9_edge.brep"}}
@@ -450,7 +450,7 @@ case: D1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bopcut_2d/D1
 notes:
   - "kentron deviation: OCCT's expected values miss an exact overlap: the line of case_9_edge5.brep lies on the straight span of case_9's B-spline (to 2e-8), which OCCT's boolean does not detect. Checked against OCCT's own result (DRAW): the two differ only along that overlap (every stretch of either off the other lies on it), by its length (-79.9002). Expected values are kentron's: length 533.7776, 4 vertices, 2 edges."
@@ -469,7 +469,7 @@ case: D2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bopcut_2d/D2
 build:
   - a: {load: {brep: "case_9_edge.brep"}}
@@ -485,7 +485,7 @@ case: D3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bopcut_2d/D3
 notes:
   - "kentron deviation: OCCT's expected values miss an exact overlap: the line of case_9_wire2.brep lies on the straight span of case_9's B-spline (to 6e-13), which OCCT's boolean does not detect. Checked against OCCT's own result (DRAW): the two differ only along that overlap (every stretch of either off the other lies on it), by its length (-143.7874). Expected values are kentron's: length 469.8903, 4 vertices, 2 edges."
@@ -504,7 +504,7 @@ case: D4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/boolean/bopcut_2d/D4
 notes:
   - "kentron deviation: OCCT's expected values miss an exact overlap: the line of case_9_wire3.brep lies on the straight span of case_9's B-spline (to 2e-8), which OCCT's boolean does not detect. Checked against OCCT's own result (DRAW): the two differ only along that overlap (every stretch of either off the other lies on it), by its length (-79.9002). Expected values are kentron's: length 533.7776, 4 vertices, 2 edges."

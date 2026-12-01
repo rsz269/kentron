@@ -1,24 +1,24 @@
 # DRAW conversion report
 
-OCCT: `V8_0_1-42-g3d097a0328`; groups: blend, boolean, bugs, chamfer, cr, draft, evolved, feat, fillet2d, geometry, heal, helix, lowalgos, mesh, mkface, nproject, offset, pipe, prism, prj, sewing, thrusection
+OCCT: `V8_0_1-88-g4dbfdcc448`; groups: blend, boolean, bugs, chamfer, cr, draft, evolved, feat, fillet2d, geometry, heal, helix, lowalgos, mesh, mkface, nproject, offset, pipe, prism, prj, sewing, thrusection
 
 - scripts considered: 16420
-- converted: 10254 (2866 ignored for missing data), 6373 of them as YAML cases (cases/occt/draw)
-- skipped: 6166
-- distinct DRAW commands used by converted scripts: 345
+- converted: 10248 (2864 ignored for missing data), 6372 of them as YAML cases (cases/occt/draw)
+- skipped: 6172
+- distinct DRAW commands used by converted scripts: 342
 
 ## Skip reasons
 
 | reason | scripts | examples |
 |---|---|---|
-| tcl:if | 1683 | boolean/bsection/N4, boolean/cells_test/D5, boolean/cells_test/J3 |
+| tcl:if | 1685 | boolean/bsection/N4, boolean/cells_test/D5, boolean/cells_test/J3 |
 | grid end file: tcl:regexp | 1395 | heal/direct_faces/A1, heal/direct_faces/A2, heal/direct_faces/A3 |
 | no commands | 536 | bugs/moddata_1/bug22554_1, bugs/moddata_1/bug22554_2, bugs/moddata_1/bug22554_3 |
 | tcl:source | 328 | boolean/gdml_private/A1, boolean/gdml_private/A2, boolean/gdml_private/A3 |
+| tcl:foreach | 294 | blend/complex/A6, boolean/bcut_complex/F2, boolean/bsection/M8 |
 | grid begin file | 289 | blend/tolblend_simple/A1, blend/tolblend_simple/A2, blend/tolblend_simple/A3 |
-| tcl:foreach | 288 | blend/complex/A6, boolean/bcut_complex/F2, boolean/bsection/M8 |
 | tcl:list | 284 | bugs/modalg_6/bug26647, bugs/modalg_6/bug28795, bugs/modalg_7/bug32863 |
-| tcl:regexp | 269 | boolean/bsection/M3, bugs/fclasses/bug23774, bugs/fclasses/bug24137 |
+| tcl:regexp | 252 | boolean/bsection/M3, bugs/fclasses/bug23774, bugs/fclasses/bug24137 |
 | tcl:lrange | 244 | bugs/modalg_6/bug21507, bugs/moddata_3/bug28182, bugs/moddata_3/bug28183 |
 | tcl:catch | 180 | bugs/fclasses/bug23192_1, bugs/fclasses/bug23192_2, bugs/fclasses/bug28829 |
 | tcl:llength | 61 | bugs/modalg_1/buc60663_2, bugs/modalg_1/buc60708, bugs/modalg_1/bug13140 |
@@ -27,12 +27,13 @@ OCCT: `V8_0_1-42-g3d097a0328`; groups: blend, boolean, bugs, chamfer, cr, draft,
 | tcl:lindex | 45 | boolean/bfuse_simple/L1, bugs/fclasses/bug1488, bugs/modalg_2/bug22833 |
 | proc:CheckIsFeatureRemoved | 43 | boolean/removefeatures/A9, boolean/removefeatures/B1, boolean/removefeatures/B2 |
 | tcl:lsearch | 43 | thrusection/specific/A1, thrusection/specific/A2, thrusection/specific/A3 |
-| tcl:string | 42 | bugs/modalg_2/bug22428, bugs/modalg_2/bug23089, bugs/modalg_5/bug25124_6 |
 | dynamic set | 42 | bugs/modalg_2/bug415, bugs/modalg_7/bug30396_1, lowalgos/2dinter/bug27976 |
+| tcl:string | 41 | bugs/modalg_2/bug22428, bugs/modalg_2/bug23089, bugs/modalg_5/bug25124_6 |
 | tcl:eval | 41 | bugs/modalg_6/bug24097, bugs/modalg_6/bug26701, bugs/modalg_6/bug27283 |
 | non-constant expr | 18 | bugs/modalg_2/bug442, bugs/modalg_6/bug27537, bugs/moddata_1/buc60852 |
 | grid end file: tcl:if | 17 | heal/drop_small_edges/A1, heal/drop_small_edges/A2, heal/drop_small_edges/A3 |
 | proc:perform_offset_increasing | 17 | offset/shape_type_i_c/XS4, offset/shape_type_i_c/XS5, offset/shape_type_i_c/XS6 |
+| proc:checkProjectionPoints | 15 | bugs/modalg_5/bug23706_20, bugs/modalg_5/bug23706_21, bugs/modalg_5/bug23706_22 |
 | tcl:proc | 14 | bugs/modalg_2/bug427_1, bugs/modalg_2/bug427_2, bugs/modalg_2/bug427_3 |
 | unknown variable | 13 | boolean/simplify/A3, boolean/simplify/A4, bugs/fclasses/bug1281 |
 | viewer:vdump | 11 | bugs/fclasses/bug30804, bugs/modalg_7/bug28144, bugs/moddata_3/bug26359 |
@@ -62,6 +63,7 @@ OCCT: `V8_0_1-42-g3d097a0328`; groups: blend, boolean, bugs, chamfer, cr, draft,
 | proc:CheckExtResult | 2 | lowalgos/extcc/bug29465_1, lowalgos/extcc/bug29465_2 |
 | draw_deviations.json: Known to fail: the volume maker's union of these faces fails after about 45 s (a section edge left without a pcurve), and the test then runs about 90 s in all; not converted until the faces' union succeeds. | 1 | boolean/volumemaker/G1 |
 | draw_deviations.json: checks OCCT's shape sharing, not geometry (nbshapes counts a vertex and its moved copy once) | 1 | bugs/modalg_2/bug22588 |
+| draw_deviations.json: checks OCCT's checker on a rounding-level difference: the edge's stored tolerance (2.5999998887993198e-7) is 3.8e-14 below its curve-on-surface deviation (2.6000002712802474e-7), which OCCT's checkshape now flags (BRepCheck_InvalidCurveOnSurface) and until OCCT 4dbfdcc the script required it not to. | 1 | bugs/modalg_2/bug399 |
 | data-exchange:stepwrite | 1 | bugs/modalg_6/bug22454 |
 | dynamic data file name | 1 | bugs/modalg_6/bug26717 |
 | viewer:vhlrtype | 1 | bugs/modalg_7/bug28780 |
@@ -76,19 +78,19 @@ OCCT: `V8_0_1-42-g3d097a0328`; groups: blend, boolean, bugs, chamfer, cr, draft,
 
 | command | uses | scripts |
 |---|---|---|
-| `restore` | 9669 | 6957 |
-| `checkprops` | 8076 | 7437 |
+| `restore` | 9659 | 6953 |
+| `checkprops` | 8073 | 7435 |
 | `dset` | 5768 | 4077 |
-| `checkshape` | 3427 | 2816 |
-| `checknbshapes` | 3395 | 3013 |
+| `checkshape` | 3424 | 2813 |
+| `checknbshapes` | 3394 | 3012 |
 | `bop` | 2746 | 2685 |
 | `box` | 2522 | 1670 |
 | `explode` | 1751 | 1439 |
-| `trotate` | 1486 | 1110 |
+| `trotate` | 1485 | 1109 |
 | `ttranslate` | 1310 | 910 |
 | `pcylinder` | 1157 | 948 |
-| `checksection` | 1089 | 1079 |
 | `vertex` | 1088 | 262 |
+| `checksection` | 1088 | 1078 |
 | `edge` | 872 | 169 |
 | `offsetparameter` | 852 | 852 |
 | `offsetload` | 852 | 852 |
@@ -98,7 +100,7 @@ OCCT: `V8_0_1-42-g3d097a0328`; groups: blend, boolean, bugs, chamfer, cr, draft,
 | `sewing` | 753 | 748 |
 | `checkfreebounds` | 740 | 739 |
 | `bcut` | 739 | 587 |
-| `wire` | 726 | 498 |
+| `wire` | 724 | 497 |
 | `bopcommon` | 709 | 706 |
 | `checkfaults` | 700 | 700 |
 | `DT_SplitAngle` | 697 | 697 |
@@ -112,7 +114,7 @@ OCCT: `V8_0_1-42-g3d097a0328`; groups: blend, boolean, bugs, chamfer, cr, draft,
 | `mkplane` | 571 | 422 |
 | `copy` | 522 | 167 |
 | `prism` | 519 | 349 |
-| `mkedge` | 483 | 302 |
+| `mkedge` | 481 | 301 |
 | `generated` | 445 | 42 |
 | `pcone` | 420 | 329 |
 | `profile` | 406 | 290 |
@@ -129,17 +131,17 @@ OCCT: `V8_0_1-42-g3d097a0328`; groups: blend, boolean, bugs, chamfer, cr, draft,
 | `baddobjects` | 269 | 255 |
 | `bfillds` | 269 | 255 |
 | `bcleartools` | 263 | 249 |
-| `circle` | 238 | 169 |
+| `circle` | 237 | 168 |
 | `featperform` | 220 | 218 |
 | `bsection` | 219 | 211 |
-| `checktrinfo` | 186 | 173 |
+| `checktrinfo` | 185 | 172 |
 | `tclean` | 183 | 169 |
 | `trim` | 179 | 105 |
 | `incmesh` | 170 | 154 |
 | `addsweep` | 169 | 108 |
 | `checklength` | 165 | 158 |
 | `bopsection` | 152 | 151 |
-| `pipe` | 149 | 137 |
+| `pipe` | 148 | 136 |
 | `fixshape` | 147 | 134 |
 | `settolerance` | 145 | 45 |
 | `featprism` | 143 | 141 |
@@ -148,12 +150,12 @@ OCCT: `V8_0_1-42-g3d097a0328`; groups: blend, boolean, bugs, chamfer, cr, draft,
 | `offset` | 128 | 87 |
 | `bcadd` | 120 | 72 |
 | `nurbsconvert` | 119 | 113 |
-| `renamevar` | 116 | 107 |
+| `renamevar` | 115 | 106 |
 | `ellipse` | 112 | 108 |
 | `bbuild` | 110 | 104 |
-| `ptorus` | 108 | 93 |
 | `mksweep` | 108 | 108 |
 | `buildsweep` | 108 | 108 |
+| `ptorus` | 107 | 92 |
 | `mkevol` | 103 | 103 |
 | `updatevol` | 103 | 103 |
 | `buildevol` | 103 | 103 |
@@ -175,8 +177,8 @@ OCCT: `V8_0_1-42-g3d097a0328`; groups: blend, boolean, bugs, chamfer, cr, draft,
 | `offsetshapesimple` | 78 | 77 |
 | `bcremoveall` | 74 | 59 |
 | `bsplinecurve` | 72 | 71 |
-| `dval` | 71 | 23 |
-| `checkreal` | 65 | 21 |
+| `dval` | 67 | 21 |
+| `checkreal` | 62 | 20 |
 | `DT_ClosedSplit` | 59 | 59 |
 | `DT_ToBspl` | 58 | 58 |
 | `fsameparameter` | 55 | 49 |
@@ -211,16 +213,16 @@ OCCT: `V8_0_1-42-g3d097a0328`; groups: blend, boolean, bugs, chamfer, cr, draft,
 | `tolerance` | 24 | 17 |
 | `to3d` | 24 | 4 |
 | `sameparameter` | 23 | 21 |
-| `mkoffset` | 22 | 18 |
 | `nproject` | 22 | 22 |
 | `polyvertex` | 22 | 19 |
 | `wedge` | 21 | 21 |
 | `distmini` | 21 | 16 |
-| `bounding` | 20 | 16 |
+| `mkoffset` | 21 | 17 |
 | `translate` | 20 | 19 |
 | `pcurve` | 19 | 17 |
 | `beziersurf` | 19 | 19 |
 | `bfuseblend` | 18 | 18 |
+| `bounding` | 18 | 15 |
 | `nbshapes` | 18 | 14 |
 | `brestore` | 18 | 14 |
 | `chamf` | 17 | 8 |
@@ -262,7 +264,6 @@ OCCT: `V8_0_1-42-g3d097a0328`; groups: blend, boolean, bugs, chamfer, cr, draft,
 | `topoload` | 7 | 7 |
 | `fillet` | 7 | 7 |
 | `concatC0wire` | 7 | 4 |
-| `svalue` | 7 | 3 |
 | `mk2dcurve` | 7 | 5 |
 | `offsetcompshape` | 7 | 7 |
 | `bsplinesurf` | 7 | 7 |
@@ -285,6 +286,7 @@ OCCT: `V8_0_1-42-g3d097a0328`; groups: blend, boolean, bugs, chamfer, cr, draft,
 | `bsimplify` | 5 | 3 |
 | `scalexyz` | 5 | 4 |
 | `reflectlines` | 5 | 5 |
+| `svalue` | 5 | 2 |
 | `houtl` | 5 | 4 |
 | `hfill` | 5 | 4 |
 | `hload` | 5 | 4 |
@@ -331,7 +333,6 @@ OCCT: `V8_0_1-42-g3d097a0328`; groups: blend, boolean, bugs, chamfer, cr, draft,
 | `offset2dcurve` | 2 | 2 |
 | `offsetcurve` | 2 | 2 |
 | `bclassify` | 2 | 2 |
-| `xdistef` | 2 | 1 |
 | `parameters` | 2 | 1 |
 | `firsthole` | 2 | 2 |
 | `intersect` | 2 | 2 |
@@ -344,7 +345,6 @@ OCCT: `V8_0_1-42-g3d097a0328`; groups: blend, boolean, bugs, chamfer, cr, draft,
 | `tocanon` | 2 | 2 |
 | `bclear` | 2 | 2 |
 | `OCC26930` | 2 | 2 |
-| `fillcurves` | 2 | 1 |
 | `insertpole` | 2 | 2 |
 | `insertknot` | 2 | 2 |
 | `qline` | 2 | 2 |
@@ -405,7 +405,6 @@ OCCT: `V8_0_1-42-g3d097a0328`; groups: blend, boolean, bugs, chamfer, cr, draft,
 | `approxcurveonsurf` | 1 | 1 |
 | `segsur` | 1 | 1 |
 | `exchuv` | 1 | 1 |
-| `bsmooth` | 1 | 1 |
 | `tessellate` | 1 | 1 |
 | `FAILED` | 1 | 1 |
 | `removeloc` | 1 | 1 |

@@ -470,7 +470,7 @@ fn bug428() -> DrawResult<()> {
     d.restore(&[data_file("OCC428.brep").as_str(), "result"])?;
     d.tclean(&["result"])?;
     d.triangles(&["result"])?;
-    d.checktrinfo(&["result", "-tri", "10409", "-nod", "7615"])?;
+    d.checktrinfo(&["result", "-tri", "10765", "-nod", "7793"])?;
     Ok(())
 }
 
@@ -526,8 +526,8 @@ fn bug469() -> DrawResult<()> {
 }
 
 /// `tests/bugs/moddata_2/bug50`
-/// OCCT TODO OCC24156 (ALL): Tcl Exception: tolerance ang
-/// OCCT TODO OCC24156 (ALL): TEST INCOMPLETE
+/// OCCT TODO OCC50 (ALL): Faulty shapes in variables faulty_1 to faulty_2
+/// OCCT TODO OCC50 (ALL): Error : The area of result shape is 1645.59, expected 7677.49
 #[ignore = "missing OCCT test data: OCC50.brep"]
 #[test]
 fn bug50() -> DrawResult<()> {

@@ -3,7 +3,7 @@ case: bug21107
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/modalg_6/bug21107
 build:
   - s1: {load: {brep: "bug21107_SectionShape1.brep"}}
@@ -16,7 +16,7 @@ case: bug21427
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/modalg_6/bug21427
 build:
   - shape: {load: {brep: "bug21427a.brep"}}
@@ -30,7 +30,7 @@ case: bug22644_1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/modalg_6/bug22644_1
 build:
   - t: {load: {brep: "bug22644_Torus.brep"}}
@@ -46,7 +46,7 @@ case: bug22644_2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/modalg_6/bug22644_2
 build:
   - t: {load: {brep: "bug22644_Torus.brep"}}
@@ -62,7 +62,7 @@ case: bug22644_3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/modalg_6/bug22644_3
 build:
   - t: {load: {brep: "bug22644_Torus.brep"}}
@@ -78,7 +78,7 @@ case: bug23138
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/modalg_6/bug23138
 build:
   - b: {load: {brep: "bug23138_body.brep"}}
@@ -92,7 +92,7 @@ case: bug24011
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/modalg_6/bug24011
 build:
   - a: {load: {brep: "bug24011_offsetWireBug.brep"}}
@@ -107,7 +107,7 @@ case: bug26330
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/modalg_6/bug26330
 expect: not_done
 build:
@@ -123,7 +123,7 @@ case: bug26332
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/modalg_6/bug26332
 build:
   - w1: {load: {brep: "bug26332_w1.brep"}}
@@ -136,7 +136,7 @@ case: bug26333
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/modalg_6/bug26333
 build:
   - s: {load: {brep: "bug26333.brep"}}
@@ -149,7 +149,7 @@ case: bug26354
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/modalg_6/bug26354
 build:
   - body: {load: {brep: "OCC26356-f.brep"}}
@@ -162,7 +162,7 @@ case: bug26444
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/modalg_6/bug26444
 build:
   - a: {load: {brep: "bug26444_cutting_shape.brep"}}
@@ -178,7 +178,7 @@ case: bug26450
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/modalg_6/bug26450
 build:
   - a: {load: {brep: "bug26450_a.brep"}}
@@ -188,7 +188,7 @@ case: bug26473_1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/modalg_6/bug26473_1
 build:
   - i: {load: {brep: "bug26473_offset_shape.input.brep"}}
@@ -201,7 +201,7 @@ case: bug26496
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/modalg_6/bug26496
 build:
   - w: {load: {brep: "OCC26496-infinite_wire.brep"}}
@@ -212,7 +212,7 @@ case: bug26540
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/modalg_6/bug26540
 build:
   - a: {load: {brep: "bug26296_linesarc.brep"}}
@@ -231,7 +231,7 @@ case: bug26681
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/modalg_6/bug26681
 build:
   - aB: {load: {brep: "bug26681_ab.brep"}}
@@ -243,7 +243,7 @@ case: bug26687
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/modalg_6/bug26687
 build:
   - w: {load: {brep: "bug26687_w.brep"}}
@@ -253,7 +253,7 @@ case: bug26744
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/modalg_6/bug26744
 build:
   - a: {load: {brep: "bug26744_BodyA.brep"}}
@@ -266,7 +266,7 @@ case: bug26745
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/modalg_6/bug26745
 build:
   - a: {load: {brep: "bug26745_BodyA.brep"}}
@@ -282,7 +282,7 @@ case: bug26923
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/modalg_6/bug26923
 expect: not_done
 build:
@@ -296,7 +296,7 @@ case: bug26952_1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/modalg_6/bug26952_1
 build:
   - b1: {load: {brep: "bug26952_B41.brep"}}
@@ -309,7 +309,7 @@ case: bug26952_2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/modalg_6/bug26952_2
 build:
   - b1: {load: {brep: "bug26952_B41.brep"}}
@@ -322,7 +322,7 @@ case: bug26954_2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/modalg_6/bug26954_2
 build:
   - b1: {load: {brep: "bug26954_B44_1.brep"}}
@@ -336,7 +336,7 @@ case: bug26954_4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/modalg_6/bug26954_4
 build:
   - b1: {load: {brep: "bug26954_B44_2.brep"}}
@@ -350,7 +350,7 @@ case: bug26954_5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/modalg_6/bug26954_5
 build:
   - b1: {load: {brep: "bug26954_B44_3.brep"}}
@@ -364,7 +364,7 @@ case: bug26971
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/modalg_6/bug26971
 build:
   - b1: {load: {brep: "bug26971_Face.brep"}}
@@ -378,7 +378,7 @@ case: bug27002_1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/modalg_6/bug27002_1
 build:
   - b1: {load: {brep: "bug27002_Face.brep"}}
@@ -391,7 +391,7 @@ case: bug27002_2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/modalg_6/bug27002_2
 build:
   - b1: {load: {brep: "bug27002_Face.brep"}}
@@ -405,7 +405,7 @@ case: bug27015
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/modalg_6/bug27015
 expect: not_done
 build:
@@ -419,7 +419,7 @@ case: bug27167
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/modalg_6/bug27167
 build:
   - a1: {load: {brep: "bug27167_pipe.brep"}}
@@ -433,7 +433,7 @@ case: bug27260
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/modalg_6/bug27260
 build:
   - b1: {load: {brep: "bug27260_input1.brep"}}
@@ -447,7 +447,7 @@ case: bug27264_1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/modalg_6/bug27264_1
 build:
   - a: {load: {brep: "bug27264_1.brep"}}
@@ -460,7 +460,7 @@ case: bug27264_2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/modalg_6/bug27264_2
 build:
   - a: {load: {brep: "bug27264_2.brep"}}
@@ -473,7 +473,7 @@ case: bug27481
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/modalg_6/bug27481
 build:
   - obj: {load: {brep: "bug27481_object.brep"}}
@@ -488,7 +488,7 @@ case: bug27677
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/modalg_6/bug27677
 build:
   - s: {load: {brep: "bug27677_solid_halfspace.brep"}}
@@ -503,7 +503,7 @@ case: bug27679
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/modalg_6/bug27679
 build:
   - w: {load: {brep: "bug27679_w.brep"}}
@@ -516,7 +516,7 @@ case: bug28003
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/modalg_6/bug28003
 build:
   - s: {load: {brep: "bug28003_Surf_Bezier.brep"}}
@@ -529,7 +529,7 @@ case: bug28189_8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/modalg_6/bug28189_8
 expect: not_done
 build:
@@ -547,7 +547,7 @@ case: bug28284_3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/modalg_6/bug28284_3
 build:
   - b1: {box: {size: [10, 10, 10]}}
@@ -568,7 +568,7 @@ case: bug28326
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/modalg_6/bug28326
 build:
   - w: {polyline: {points: [[0, 0, 0], [10, 0, 0], [10, 5, 0], [0, 0, 0]]}}
@@ -582,7 +582,7 @@ case: bug28496
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/modalg_6/bug28496
 build:
   - f1: {load: {brep: "bug28496_Face_3.brep"}}
@@ -597,7 +597,7 @@ case: bug28535
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/modalg_6/bug28535
 build:
   - f5: {load: {brep: "bug28535_Face_5.brep"}}
@@ -610,7 +610,7 @@ case: bug28591
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/modalg_6/bug28591
 build:
   - b1: {load: {brep: "bug28591_ToCut.brep"}}
@@ -626,7 +626,7 @@ case: bug28773
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/modalg_6/bug28773
 build:
   - b1: {load: {brep: "bug28773_1.brep"}}
@@ -643,7 +643,7 @@ case: bug28775
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/modalg_6/bug28775
 build:
   - v1: {vertex: {at: [1, 0, 0]}}

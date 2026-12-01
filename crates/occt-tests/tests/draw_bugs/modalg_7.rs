@@ -594,10 +594,6 @@ fn bug25930() -> DrawResult<()> {
 }
 
 /// `tests/bugs/modalg_7/bug25983_1`
-/// OCCT TODO OCC25983 (ALL): Error :  is WRONG because number of
-/// OCCT TODO OCC25983 (ALL): Error : The area of result shape is
-/// OCCT TODO OCC25983 (ALL): Error : The volume of result shape is
-#[ignore = "known failure in OCCT: OCC25983"]
 #[test]
 fn bug25983_1() -> DrawResult<()> {
     let mut d = Draw::new();
@@ -614,7 +610,7 @@ fn bug25983_1() -> DrawResult<()> {
     d.tmirror(&["Clone", "0", "0", "0", "1", "0", "0"])?;
     d.bfuse(&["result", "Knurling", "Clone"])?;
     d.checkshape(&["result"])?;
-    d.checknbshapes(&["result", "-wire", "24", "-face", "24", "-shell", "1", "-solid", "1"])?;
+    d.checknbshapes(&["result", "-wire", "20", "-face", "20", "-shell", "1", "-solid", "1"])?;
     d.checkprops(&["result", "-s", "262.476", "-v", "54.0383"])?;
     Ok(())
 }
@@ -1822,23 +1818,6 @@ fn bug29311_3() -> DrawResult<()> {
     d.bounding(&["50", "100", "30", "180", "200", "100", "-shape", "result"])?;
     d.checkprops(&["result", "-v", "910000"])?;
     Ok(())
-}
-
-/// `tests/bugs/modalg_7/bug29311_4`
-#[test]
-#[should_panic]
-fn bug29311_4() {
-    expected_failure(|| {
-        let mut d = Draw::new();
-        d.ptorus(&["result", "20", "5"])?;
-        d.trotate(&["result", "5", "10", "15", "1", "1", "1", "28"])?;
-        d.bounding(&["result", "-shape", "ra", "-dump", "-save", "x1", "y1", "z1", "x2", "y2", "z2"])?;
-        let vaexp = d.dval(&["(x2-x1)*(y2-y1)*(z2-z1)"])?;
-        d.checkprops(&["ra", "-v", vaexp.as_str()])?;
-        d.bounding(&["result", "-shape", "ro", "-dump", "-obb"])?;
-        d.checkprops(&["ro", "-v", "28694.7"])?;
-        Ok(())
-    })
 }
 
 /// `tests/bugs/modalg_7/bug29322_2`

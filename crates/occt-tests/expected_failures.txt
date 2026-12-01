@@ -7,7 +7,6 @@ tests/blend/bfuseblend/A8
 tests/blend/bfuseblend/A9
 tests/blend/bfuseblend/B6
 tests/blend/buildevol/J3
-tests/blend/buildevol/K2
 tests/blend/buildevol/K8
 tests/blend/complex/A1
 tests/blend/complex/A5
@@ -69,8 +68,6 @@ tests/boolean/bopfuse_complex/D4
 tests/boolean/bopfuse_complex/D5
 tests/boolean/bopfuse_complex/H1
 tests/boolean/bopfuse_complex/J6
-tests/boolean/bopfuse_complex/K9
-tests/boolean/bopfuse_complex/L9
 tests/boolean/bopsection/D3
 tests/boolean/bsection/G5
 tests/boolean/bsection/M2
@@ -190,7 +187,6 @@ tests/bugs/modalg_1/buc60555_2
 tests/bugs/modalg_1/buc60555_3
 tests/bugs/modalg_1/buc60585_2
 tests/bugs/modalg_1/buc60635
-tests/bugs/modalg_1/buc60649
 tests/bugs/modalg_1/buc60703_1
 tests/bugs/modalg_1/buc60703_2
 tests/bugs/modalg_1/buc60703_3
@@ -198,6 +194,7 @@ tests/bugs/modalg_1/buc60703_4
 tests/bugs/modalg_1/buc60714
 tests/bugs/modalg_1/buc60728
 tests/bugs/modalg_1/buc60782_1
+tests/bugs/modalg_1/buc60782_3
 tests/bugs/modalg_1/buc60830_2
 tests/bugs/modalg_1/buc60830_3
 tests/bugs/modalg_1/buc60878_1
@@ -224,7 +221,6 @@ tests/bugs/modalg_1/bug1477_8
 tests/bugs/modalg_1/bug15968_1
 tests/bugs/modalg_1/bug15968_2
 tests/bugs/modalg_2/bug20465
-tests/bugs/modalg_2/bug221
 tests/bugs/modalg_2/bug22695
 tests/bugs/modalg_2/bug22770_1
 tests/bugs/modalg_2/bug22770_16
@@ -239,7 +235,6 @@ tests/bugs/modalg_2/bug22770_7
 tests/bugs/modalg_2/bug22818_1
 tests/bugs/modalg_2/bug22818_2
 tests/bugs/modalg_2/bug22864_3
-tests/bugs/modalg_2/bug22968
 tests/bugs/modalg_2/bug23170
 tests/bugs/modalg_2/bug23174
 tests/bugs/modalg_2/bug23367_10
@@ -248,20 +243,12 @@ tests/bugs/modalg_2/bug264_6
 tests/bugs/modalg_2/bug264_7
 tests/bugs/modalg_2/bug292
 tests/bugs/modalg_2/bug298
-tests/bugs/modalg_2/bug302_1
 tests/bugs/modalg_2/bug302_2
-tests/bugs/modalg_2/bug302_3
-tests/bugs/modalg_2/bug317
-tests/bugs/modalg_2/bug327_1
-tests/bugs/modalg_2/bug327_2
-tests/bugs/modalg_2/bug327_3
-tests/bugs/modalg_2/bug327_4
 tests/bugs/modalg_2/bug356
 tests/bugs/modalg_2/bug398
 tests/bugs/modalg_2/bug415
 tests/bugs/modalg_2/bug420
 tests/bugs/modalg_2/bug427_6
-tests/bugs/modalg_2/bug437
 tests/bugs/modalg_2/bug446_2
 tests/bugs/modalg_2/bug446_3
 tests/bugs/modalg_2/bug465
@@ -338,7 +325,6 @@ tests/bugs/modalg_5/bug23952_2
 tests/bugs/modalg_5/bug24012
 tests/bugs/modalg_5/bug24086
 tests/bugs/modalg_5/bug24220
-tests/bugs/modalg_5/bug24347
 tests/bugs/modalg_5/bug24532
 tests/bugs/modalg_5/bug24597
 tests/bugs/modalg_5/bug24618_2
@@ -620,6 +606,8 @@ tests/bugs/moddata_1/bug19777
 tests/bugs/moddata_1/bug203
 tests/bugs/moddata_1/bug20404
 tests/bugs/moddata_1/bug20627
+tests/bugs/moddata_1/bug211_1
+tests/bugs/moddata_1/bug211_2
 tests/bugs/moddata_1/bug22303
 tests/bugs/moddata_1/bug22554_1
 tests/bugs/moddata_1/bug22554_2
@@ -631,7 +619,6 @@ tests/bugs/moddata_2/bug22572
 tests/bugs/moddata_2/bug22809_1
 tests/bugs/moddata_2/bug22809_2
 tests/bugs/moddata_2/bug22809_3
-tests/bugs/moddata_2/bug22809_4
 tests/bugs/moddata_2/bug23152
 tests/bugs/moddata_2/bug23165
 tests/bugs/moddata_2/bug23464_3
@@ -664,6 +651,7 @@ tests/bugs/moddata_2/bug6862_9
 tests/bugs/moddata_2/bug7
 tests/bugs/moddata_2/bug705
 tests/bugs/moddata_2/bug712_2
+tests/bugs/moddata_2/bug736
 tests/bugs/moddata_2/bug75_1
 tests/bugs/moddata_2/bug75_2
 tests/bugs/moddata_2/bug8169
@@ -848,6 +836,7 @@ tests/lowalgos/extcc/bug29858_04
 tests/lowalgos/intss/bug20766
 tests/lowalgos/intss/bug23948_1
 tests/lowalgos/intss/bug25890
+tests/lowalgos/intss/bug25950
 tests/lowalgos/intss/bug26509_1
 tests/lowalgos/intss/bug26509_2
 tests/lowalgos/intss/bug26509_3
@@ -928,7 +917,6 @@ tests/offset/bugs/bug5806
 tests/offset/compshape/A1
 tests/offset/compshape/A4
 tests/offset/faces_type_i/F3
-tests/offset/shape/A1
 tests/offset/shape_type_i_c/P3
 tests/offset/shape_type_i_c/V4
 tests/offset/shape_type_i_c/V5

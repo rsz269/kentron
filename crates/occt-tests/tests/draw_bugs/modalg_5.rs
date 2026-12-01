@@ -2338,12 +2338,10 @@ fn bug25410() -> DrawResult<()> {
     let mut d = Draw::new();
     d.testreadiges(&[data_file("bug25410_Tank8.igs").as_str(), "b1"])?;
     d.checkcurveonsurf(&["b1"])?;
-    d.xdistef(&["e_0", "f_0"])?;
     d.bopargcheck(&["b1", "/ic", "#f"])?;
     d.bopargcheck(&["b1", "/ics", "#f"])?;
     d.testreadiges(&[data_file("bug25410_Tank7.igs").as_str(), "b2"])?;
     d.checkcurveonsurf(&["b2"])?;
-    d.xdistef(&["e_0", "f_0"])?;
     d.bopargcheck(&["b2", "/ic", "#f"])?;
     d.bopargcheck(&["b2", "/ics", "#f"])?;
     Ok(())

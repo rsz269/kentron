@@ -4,18 +4,16 @@ use occt_tests::draw::*;
 
 /// `tests/offset/shape/A1`
 /// kentron: sub-shapes named by OCCT's enumeration are selected by position (draw_selectors.json)
+/// OCCT TODO OCC000000 (Windows): Error : The volume of result shape is 2\.80312e\+07,
 #[test]
-#[should_panic]
-fn a1() {
-    expected_failure(|| {
-        let mut d = Draw::new();
-        d.restore(&[data_file("CHE900_hkg60iob.rle").as_str(), "s"])?;
-        d.explode(&["s", "f"])?;
-        d.nearest(&["s_1", "s", "F", "-0.657754", "-47.6947", "0.0", "140165.0"])?;
-        d.offsetshape(&["result", "s", "-5", "s_1"])?;
-        d.checkprops(&["result", "-v", "2.80312e+07"])?;
-        Ok(())
-    })
+fn a1() -> DrawResult<()> {
+    let mut d = Draw::new();
+    d.restore(&[data_file("CHE900_hkg60iob.rle").as_str(), "s"])?;
+    d.explode(&["s", "f"])?;
+    d.nearest(&["s_1", "s", "F", "-0.657754", "-47.6947", "0.0", "140165.0"])?;
+    d.offsetshape(&["result", "s", "-5", "s_1"])?;
+    d.checkprops(&["result", "-v", "2.12816e+06"])?;
+    Ok(())
 }
 
 /// `tests/offset/shape/A2`

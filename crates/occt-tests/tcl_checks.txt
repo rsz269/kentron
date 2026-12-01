@@ -7,6 +7,10 @@
 # Not checked: chamfer/dist_dist C6, C7, D1, D2, D5, D6, D9 and E1 (two distances, 0.2 and 0.1,
 # across the edge between a cone and a plane): OCCT cuts back the larger only about 0.11
 # (its result's cone and plane faces show), where kentron cuts back what is asked.
+#
+# Not checked either: chamfer/dist_dist_complex C1 and dist_angle_complex C1, whose areas here
+# were OCCT 8.1's source shape (0.139135): its chamfer failed there ("compute of chamfer
+# failed", which those scripts declared a known failure), leaving the source unchanged.
 chamfer/dist_angle/A1	checkprops result -s 1.77361
 chamfer/dist_angle/A2	checkprops result -s 7.50203
 chamfer/dist_angle/A3	checkprops result -s 4.77664
@@ -49,7 +53,6 @@ chamfer/dist_angle_complex/B6	checkprops result -s 1.65697
 chamfer/dist_angle_complex/B7	checkprops result -s 1.65697
 chamfer/dist_angle_complex/B8	checkprops result -s 1.59762
 chamfer/dist_angle_complex/B9	checkprops result -s 154.737
-chamfer/dist_angle_complex/C1	checkprops result -s 0.139135
 chamfer/dist_angle_complex/C2	checkprops result -s 267.204
 chamfer/dist_angle_complex/C3	checkprops result -s 275.827
 chamfer/dist_angle_complex/C4	checkprops result -s 446168
@@ -134,7 +137,6 @@ chamfer/dist_dist_complex/B6	checkprops result -s 1.65697
 chamfer/dist_dist_complex/B7	checkprops result -s 1.65697
 chamfer/dist_dist_complex/B8	checkprops result -s 1.53157
 chamfer/dist_dist_complex/B9	checkprops result -s 151.978
-chamfer/dist_dist_complex/C1	checkprops result -s 0.139135
 chamfer/dist_dist_complex/C2	checkprops result -s 269.287
 chamfer/dist_dist_complex/C3	checkprops result -s 275.378
 chamfer/dist_dist_complex/C4	checkprops result -s 445945

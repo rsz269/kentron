@@ -4,6 +4,10 @@ use occt_tests::draw::*;
 
 /// `tests/bugs/modalg_6/bug14531`
 /// kentron: sub-shapes named by OCCT's enumeration are selected by position (draw_selectors.json)
+/// OCCT TODO ?OCC14531 (Windows): Error : Result obtained by Boolean cut operation is WRONG because number of VERTEX entities in shape "result" is 8
+/// OCCT TODO ?OCC14531 (Windows): Error : Result obtained by Boolean cut operation is WRONG because number of WIRE entities in shape "result" is 6
+/// OCCT TODO ?OCC14531 (Windows): Error : Result obtained by Boolean cut operation is WRONG because number of FACE entities in shape "result" is 3
+/// OCCT TODO ?OCC14531 (Windows): Error : Result obtained by Boolean cut operation is WRONG because number of SHAPE entities in shape "result" is 30
 #[test]
 #[should_panic]
 fn bug14531() {
@@ -291,9 +295,9 @@ fn bug25152() {
         d.tolerance(&["a_2"])?;
         d.bop(&["a_1", "a_2"])?;
         d.bopfuse(&["result"])?;
-        d.checkprops(&["result", "-s", "64.4145"])?;
+        d.checkprops(&["result", "-s", "65.0524", "-eps", "1.0e-8"])?;
         d.checkshape(&["result"])?;
-        d.checknbshapes(&["result", "-ref", "\nNumber of shapes in result\n VERTEX    : 18\n EDGE      : 26\n WIRE      : 12\n FACE      : 11\n SHELL     : 1\n SOLID     : 1\n COMPSOLID : 0\n COMPOUND  : 1\n SHAPE     : 70\n", "-t", "-m", "Result obtained by Boolean cut operation"])?;
+        d.checknbshapes(&["result", "-ref", "\nNumber of shapes in result\n VERTEX    : 20\n EDGE      : 28\n WIRE      : 12\n FACE      : 11\n SHELL     : 1\n SOLID     : 1\n COMPSOLID : 0\n COMPOUND  : 1\n SHAPE     : 74\n", "-t", "-m", "Result obtained by Boolean cut operation"])?;
         Ok(())
     })
 }
@@ -446,7 +450,7 @@ fn bug25908() {
         d.hhide(&[])?;
         d.hres2d(&[])?;
         d.compound(&["vl", "v1l", "vnl", "vol", "vil", "result"])?;
-        d.checknbshapes(&["result", "-ref", "\nNumber of shapes in shape\n VERTEX    : 109\n EDGE      : 55\n WIRE      : 0\n FACE      : 0\n SHELL     : 0\n SOLID     : 0\n COMPSOLID : 0\n COMPOUND  : 1\n SHAPE     : 165\n", "-t", "-m", "HLRToShape"])?;
+        d.checknbshapes(&["result", "-ref", "\nNumber of shapes in shape\n VERTEX    : 111\n EDGE      : 56\n WIRE      : 0\n FACE      : 0\n SHELL     : 0\n SOLID     : 0\n COMPSOLID : 0\n COMPOUND  : 1\n SHAPE     : 168\n", "-t", "-m", "HLRToShape"])?;
         Ok(())
     })
 }

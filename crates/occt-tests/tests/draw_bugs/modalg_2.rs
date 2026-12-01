@@ -2016,7 +2016,7 @@ fn bug264_0() {
         d.checkshape(&["result"])?;
         d.tclean(&["result"])?;
         d.triangles(&["result"])?;
-        d.checktrinfo(&["result", "-tri", "26", "-nod", "20"])?;
+        d.checktrinfo(&["result", "-tri", "28", "-nod", "21"])?;
         d.checkprops(&["result", "-s", "1.3135"])?;
         Ok(())
     })
@@ -2055,8 +2055,7 @@ fn bug264_10() -> DrawResult<()> {
 }
 
 /// `tests/bugs/modalg_2/bug264_11`
-/// OCCT TODO OCC12345 (ALL): Error : The area of result shape is
-#[ignore = "known failure in OCCT: OCC12345"]
+/// kentron deviation (draw_deviations.json): The numbers of triangles and nodes of OCCT's mesh for shaded display (its mesher's, made by vdisplay); kentron's face is meshed, with triangles and nodes.
 #[test]
 fn bug264_11() -> DrawResult<()> {
     let mut d = Draw::new();
@@ -2064,8 +2063,9 @@ fn bug264_11() -> DrawResult<()> {
     d.checkshape(&["result"])?;
     d.tclean(&["result"])?;
     d.triangles(&["result"])?;
-    d.checktrinfo(&["result", "-tri", "55", "-nod", "40"])?;
-    d.checkprops(&["result", "-s", "0"])?;
+    d.incmesh(&["result", "1"])?;
+    d.checktrinfo(&["result", "-tri", "-nod"])?;
+    d.checkprops(&["result", "-s", "2.63116"])?;
     Ok(())
 }
 
@@ -2382,7 +2382,7 @@ fn bug292() {
         d.checkshape(&["result"])?;
         d.tclean(&["result"])?;
         d.triangles(&["result"])?;
-        d.checktrinfo(&["result", "-tri", "26", "-nod", "20"])?;
+        d.checktrinfo(&["result", "-tri", "28", "-nod", "21"])?;
         d.checkprops(&["result", "-s", "1.3135"])?;
         Ok(())
     })

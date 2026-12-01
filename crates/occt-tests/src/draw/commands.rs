@@ -2182,6 +2182,19 @@ impl Draw {
         let continuity = kentron::geometry::ParametricSurface::continuity(s);
         Ok(format!("{} has {continuity:?} continuity.\n", args[0]))
     }
+    /// DRAW command `getcurvcontinuity`.
+    ///
+    /// Example: `getcurvcontinuity curve`
+    pub fn getcurvcontinuity(&mut self, args: &[&str]) -> DrawResult {
+        // `getcurvcontinuity curve`: the curve's continuity (C0, G1, C1, G2, C2, C3 or CN).
+        need(args, 1, "getcurvcontinuity curve")?;
+        let continuity = match self.get(args[0]) {
+            Some(DrawObject::Curve(c)) => kentron::geometry::ParametricCurve::continuity(c),
+            Some(DrawObject::Curve2(c)) => kentron::geometry::ParametricCurve::continuity(c),
+            _ => return Err(DrawError::Failed("Argument is not a curve!".into())),
+        };
+        Ok(format!("{} has {continuity:?} continuity.\n", args[0]))
+    }
     /// DRAW command `cmovepoint`.
     ///
     /// Example: `cmovepoint bscurv 0 0. 0.05 0.0`
@@ -2761,6 +2774,28 @@ impl Draw {
         }
         Ok(format!("Check of {} OK", args[0]))
     }
+    /// DRAW command `checkpoint`.
+    ///
+    /// Example: `checkpoint "projection root 0" $actual $reference 1.e-7`
+    pub fn checkpoint(&mut self, args: &[&str]) -> DrawResult {
+        // `checkpoint name {x y z} {x y z} tolerance` (OCCT's CheckCommands.tcl): an error
+        // unless the two points are within the tolerance of each other.
+        need(args, 4, "checkpoint name {x y z} {x y z} tolerance")?;
+        let mut points = Vec::new();
+        for list in &args[1..3] {
+            let coords: Vec<&str> = list.split_whitespace().collect();
+            if coords.len() != 3 {
+                return Err(DrawError::Failed(format!("checkpoint: {list} is not a point")));
+            }
+            points.push(self.numbers(&coords)?);
+        }
+        let tolerance = self.number(args[3])?;
+        let distance = (0..3).map(|i| (points[0][i] - points[1][i]).powi(2)).sum::<f64>().sqrt();
+        if distance > tolerance {
+            return Err(DrawError::Failed(format!("Error: {} = ({}) is not equal to expected ({}), distance {}", args[0], args[1], args[2], format_real(distance))));
+        }
+        Ok(format!("Check of {} OK", args[0]))
+    }
     /// DRAW command `checksection`: 1095 uses in 1085 converted scripts.
     ///
     /// Example: `checksection result`
@@ -2808,6 +2843,8 @@ impl Draw {
         let shape = self.shape_var(args[0])?;
         let report = validity::check(&self.model, shape);
         match report.is_valid() {
+            // (Given a name for the faulty sub-shapes, DRAW words its verdict otherwise.)
+            true if args.get(1).is_some_and(|a| !a.starts_with('-')) => Ok(format!(" -- The Shape {} looks OK", args[0])),
             true => Ok("This shape seems to be valid".into()),
             false => {
                 let problems: Vec<String> = report.errors().map(|p| p.description.clone()).collect();

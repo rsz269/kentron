@@ -89,7 +89,7 @@ fn a07() -> DrawResult<()> {
     d.offsetshapesimple(&["result", "s", "20.0", "1.e-7"])?;
     d.checkshape(&["result"])?;
     d.checkprops(&["result", "-s", "2.65579e+007", "-eps", "1.0e-2"])?;
-    d.checkmaxtol(&["result", "-ref", "24.55"])?;
+    d.checkmaxtol(&["result", "-ref", "1.3508992392006713"])?;
     Ok(())
 }
 
@@ -180,7 +180,7 @@ fn a14() -> DrawResult<()> {
     d.offsetshapesimple(&["result", "s", "80.0", "1.e-7"])?;
     d.checkshape(&["result"])?;
     d.checkprops(&["result", "-s", "2.65498e+007", "-eps", "1.0e-2"])?;
-    d.checkmaxtol(&["result", "-ref", "98.21"])?;
+    d.checkmaxtol(&["result", "-ref", "5.4036"])?;
     Ok(())
 }
 

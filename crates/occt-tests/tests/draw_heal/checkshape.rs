@@ -48,30 +48,6 @@ fn bug32448_4() -> DrawResult<()> {
     Ok(())
 }
 
-/// `tests/heal/checkshape/bug32448_5`
-#[ignore = "missing OCCT test data: bug26278_E01754_000000_P00_01_0_VS3_1_20070102_sewed_fixed.brep"]
-#[test]
-fn bug32448_5() -> DrawResult<()> {
-    let mut d = Draw::new();
-    d.expect_faulty();
-    d.restore(&[data_file("bug26278_E01754_000000_P00_01_0_VS3_1_20070102_sewed_fixed.brep").as_str(), "b"])?;
-    d.checkshape(&["b", "-exact", "-parallel"])?;
-    d.found_faulty()?;
-    Ok(())
-}
-
-/// `tests/heal/checkshape/bug32448_6`
-#[ignore = "missing OCCT test data: bug30360_GES-13500-000.brep"]
-#[test]
-fn bug32448_6() -> DrawResult<()> {
-    let mut d = Draw::new();
-    d.expect_faulty();
-    d.restore(&[data_file("bug30360_GES-13500-000.brep").as_str(), "b"])?;
-    d.checkshape(&["b", "-exact", "-parallel"])?;
-    d.found_faulty()?;
-    Ok(())
-}
-
 /// `tests/heal/checkshape/bug32448_7`
 #[ignore = "missing OCCT test data: OCC187_from_bug_description.brep"]
 #[test]

@@ -3,7 +3,7 @@ case: A1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/pipe/standard/A1
 build:
   - base: {load: {brep: "3_base.rle"}}
@@ -18,7 +18,7 @@ case: A2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/pipe/standard/A2
 build:
   - profile: {circle: {center: [0, 150, 5], normal: [0, 1, 1], radius: 5}}
@@ -37,7 +37,7 @@ case: A3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/pipe/standard/A3
 build:
   - profile: {hyperbola: {center: [0, 35, 35], normal: [0, 1, -1], major: 50, minor: 50}}
@@ -55,7 +55,7 @@ case: A4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/pipe/standard/A4
 build:
   - profile: {circle: {center: [10, 0, 0], normal: [0, 1, 1], radius: 5}}
@@ -74,7 +74,7 @@ case: A5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/pipe/standard/A5
 build:
   - profile: {circle: {center: [10, 0, 0], normal: [0, 1, 1], radius: 5}}
@@ -93,7 +93,7 @@ case: A6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/pipe/standard/A6
 build:
   - profile: {circle: {center: [0, -115.064945, 75.458923], normal: [1, -1, 1], radius: 5}}
@@ -112,7 +112,7 @@ case: A7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/pipe/standard/A7
 build:
   - profile: {circle: {center: [0, 0, 0], normal: [1, 1, 1], radius: 5}}
@@ -129,7 +129,7 @@ case: A8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/pipe/standard/A8
 build:
   - profile: {circle: {center: [10, -62.831853, 19.7392088], normal: [1, -1, 1], radius: 5}}
@@ -148,7 +148,7 @@ case: A9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/pipe/standard/A9
 build:
   - profile: {circle: {center: [0, 0, 0], normal: [0, 1, 1], radius: 5}}
@@ -167,7 +167,7 @@ case: B1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/pipe/standard/B1
 notes:
   - "kentron deviation: OCCT's pipe of the face leaves out its two ends (21 faces, 43132.08 in OCCT 7.9 (OCP), the shape invalid, as the script's TODO says); kentron's has the same 21 side faces, each of the same area as OCCT's, closed by the two copies of the face (2564.8 each): valid, its area 48261.7."
@@ -185,7 +185,7 @@ case: B2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/pipe/standard/B2
 build:
   - profile: {ellipse: {center: [0, 0, 0], normal: [0, 1, 1], major: 10, minor: 5}}
@@ -204,7 +204,7 @@ case: B3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/pipe/standard/B3
 build:
   - profile: {ellipse: {center: [20, 0, 0], normal: [0, 1, 1], major: 5, minor: 2}}
@@ -223,7 +223,7 @@ case: B4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/pipe/standard/B4
 build:
   - profile: {ellipse: {center: [10, -115.064945, 75.458923], normal: [1, -1, 1], major: 5, minor: 2}}
@@ -242,7 +242,7 @@ case: B5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/pipe/standard/B5
 notes:
   - "kentron deviation: OCCT's expected area is its integration's at the precision checkprops asks (1e-4), which on this pipe's faces does not converge: OCCT's sprops gives 4068.2, 4272.58 and 3993.27 at its default precision, 1e-4 and 1e-7 (DRAW). kentron's area, 4069.16, is within 0.02% of OCCT's at its default, and a fine triangulation of kentron's pipe gives 4067.03."
@@ -261,7 +261,7 @@ case: B6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/pipe/standard/B6
 build:
   - profile: {ellipse: {center: [10, -62.831853, 19.7392088], normal: [0, 1, 0], major: 10, minor: 5}}
@@ -280,7 +280,7 @@ case: B7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/pipe/standard/B7
 build:
   - profile: {ellipse: {center: [0, 0, 0], normal: [0, 1, 1], major: 10, minor: 5}}
@@ -299,7 +299,7 @@ case: B8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/pipe/standard/B8
 build:
   - profile: {ellipse: {center: [0, 154, -1.5], normal: [0, 1, 1], major: 4, minor: 2}}
@@ -318,7 +318,7 @@ case: B9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/pipe/standard/B9
 build:
   - profile: {hyperbola: {center: [0, 35, 35], normal: [0, 1, -1], major: 50, minor: 50}}
@@ -336,7 +336,7 @@ case: C1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/pipe/standard/C1
 build:
   - base: {load: {brep: "3_base.rle"}}
@@ -351,7 +351,7 @@ case: C2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/pipe/standard/C2
 build:
   - profile: {hyperbola: {center: [10, -105.0, 85.0], normal: [0, 1, -1], major: 15, minor: 15}}
@@ -369,7 +369,7 @@ case: C3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/pipe/standard/C3
 build:
   - profile: {hyperbola: {center: [10, 10.6, 10.6], normal: [0, 1, -1], major: 15, minor: 15}}
@@ -385,7 +385,7 @@ case: C4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/pipe/standard/C4
 build:
   - profile: {hyperbola: {center: [0, -52.3, 30.3], normal: [0, 1, -1], major: 15, minor: 15}}
@@ -403,7 +403,7 @@ case: C5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/pipe/standard/C5
 build:
   - profile: {hyperbola: {center: [0, -110, -90], normal: [0, 1, 1], major: 15, minor: 15}}
@@ -421,7 +421,7 @@ case: C6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/pipe/standard/C6
 build:
   - profile: {hyperbola: {center: [0, 130, 20], normal: [0, 1, 1], major: 15, minor: 15}}
@@ -439,7 +439,7 @@ case: C7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/pipe/standard/C7
 build:
   - profile: {polyline: {points: [[0, 0, 0], [10, 10, 0]]}}
@@ -455,7 +455,7 @@ case: C8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/pipe/standard/C8
 build:
   - profile: {polyline: {points: [[0, 0, 0], [3, 3, 0]]}}
@@ -471,7 +471,7 @@ case: C9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/pipe/standard/C9
 build:
   - profile: {polyline: {points: [[0, -115.064945, 75.458923], [20, -115.064945, 75.458923]]}}
@@ -487,7 +487,7 @@ case: D1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/pipe/standard/D1
 build:
   - profile: {polyline: {points: [[0, 0, 0], [20, 0, 0]]}}
@@ -501,7 +501,7 @@ case: D2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/pipe/standard/D2
 build:
   - profile: {polyline: {points: [[0, -31.415926, 4.934802], [20, -31.415926, 4.934802]]}}
@@ -517,7 +517,7 @@ case: D3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/pipe/standard/D3
 build:
   - profile: {polyline: {points: [[0, 0, 0], [0, -20, 20]]}}
@@ -533,7 +533,7 @@ case: D4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/pipe/standard/D4
 build:
   - profile: {polyline: {points: [[0, 150, 0], [10, 150, 0]]}}
@@ -549,7 +549,7 @@ case: D5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/pipe/standard/D5
 build:
   - profile: {parabola: {center: [10, 0, 0], normal: [0, 1, 1], focal: 50}}
@@ -567,7 +567,7 @@ case: D6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/pipe/standard/D6
 build:
   - profile: {parabola: {center: [10, 0, 0], normal: [0, 1, 1], focal: 50}}
@@ -585,7 +585,7 @@ case: D7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/pipe/standard/D7
 build:
   - profile: {parabola: {center: [10, -115.064945, 75.458923], normal: [0, 1, -1], focal: 50}}
@@ -603,7 +603,7 @@ case: D8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/pipe/standard/D8
 build:
   - profile: {parabola: {center: [10, 0, 0], normal: [0, 1, -1], focal: 50}}
@@ -619,7 +619,7 @@ case: D9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/pipe/standard/D9
 build:
   - profile: {parabola: {center: [0, -62.83185, 19.739209], normal: [0, 1, -1], focal: 50}}
@@ -637,7 +637,7 @@ case: E1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/pipe/standard/E1
 build:
   - profile: {parabola: {center: [-100, -110, -100], normal: [1, 1, 0], focal: 50}}
@@ -655,7 +655,7 @@ case: E2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/pipe/standard/E2
 build:
   - profile: {parabola: {center: [0, 140, 100], normal: [0, 1, 1], focal: 50}}
@@ -673,7 +673,7 @@ case: E3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/pipe/standard/E3
 build:
   - profile: {bspline: {degree: 2, knots: [[0, 3], [1, 1], [2, 3]], poles: [[-1, -1, 0], [1, 1, 1], [1, 0, 0], [-1, -1, 0]], weights: [2, 1, 1, 2]}}
@@ -692,7 +692,7 @@ case: E4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/pipe/standard/E4
 build:
   - profile: {bspline: {degree: 2, knots: [[0, 3], [1, 1], [2, 3]], poles: [[-1, -1, 0], [1, 1, 1], [1, 0, 0], [-1, -1, 0]], weights: [2, 1, 1, 2]}}
@@ -711,7 +711,7 @@ case: E5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/pipe/standard/E5
 build:
   - profile: {bspline: {degree: 2, knots: [[0, 3], [1, 1], [2, 3]], poles: [[-25, -127.064945, 75], [25, -87.064945, 75], [25, -127.064945, 77], [-25, -127.064945, 75]], weights: [5, 5, 5, 5]}}
@@ -730,7 +730,7 @@ case: E6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/pipe/standard/E6
 notes:
   - "kentron deviation: OCCT's expected area is its integration's at the precision checkprops asks (1e-4), which on this pipe's faces does not converge: OCCT's sprops gives 4687.7, 4352.33 and 5025.2 at its default precision, 1e-4 and 1e-7 (DRAW). kentron's area, 4698.83, is within 0.24% of OCCT's at its default, and a fine triangulation of kentron's pipe gives 4697.60."
@@ -749,7 +749,7 @@ case: E7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/pipe/standard/E7
 build:
   - profile: {bspline: {degree: 2, knots: [[0, 3], [1, 1], [2, 3]], poles: [[0, -45, 20.74], [-10, -75, 18.74], [10, -75, 18.74], [0, -45, 20.74]], weights: [5, 5, 5, 5]}}
@@ -768,7 +768,7 @@ case: E8
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/pipe/standard/E8
 build:
   - profile: {bspline: {degree: 2, knots: [[0, 3], [1, 1], [2, 3]], poles: [[0, 10, -7], [-10, -10, 8], [10, -10, 8], [0, 10, -7]], weights: [5, 5, 5, 5]}}
@@ -787,7 +787,7 @@ case: E9
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/pipe/standard/E9
 build:
   - profile: {bspline: {degree: 2, knots: [[0, 3], [1, 1], [2, 3]], poles: [[0, 30, -21], [-30, -30, 24], [30, -30, 24], [0, 30, -21]], weights: [5, 5, 5, 5]}}
@@ -806,7 +806,7 @@ case: F1
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/pipe/standard/F1
 build:
   - profile: {bezier: {poles: [[0, 10, 0], [-5, 0, 0], [-5, -20, 0], [5, -20, 0], [5, 0, 0], [0, 10, 0]]}}
@@ -825,7 +825,7 @@ case: F2
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/pipe/standard/F2
 build:
   - profile: {bezier: {poles: [[0, 10, 0], [-5, 0, 0], [-5, -20, 0], [5, -20, 0], [5, 0, 0], [0, 10, 0]]}}
@@ -844,7 +844,7 @@ case: F3
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/pipe/standard/F3
 build:
   - profile: {bezier: {poles: [[0, -105, 75.5], [-5, -115, 75.5], [-5, -135, 75.5], [5, -135, 75.5], [5, -115, 75.5], [0, -105, 75.5]]}}
@@ -863,7 +863,7 @@ case: F4
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/pipe/standard/F4
 notes:
   - "kentron deviation: OCCT's expected area is its integration's at the precision checkprops asks (1e-4), which on this pipe's faces does not converge: OCCT's sprops gives 4583.22, 4702.76 and 4517.2 at its default precision, 1e-4 and 1e-7 (DRAW). kentron's area, 4586.72, is within 0.08% of OCCT's at its default, and a fine triangulation of kentron's pipe gives 4579.93."
@@ -882,7 +882,7 @@ case: F5
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/pipe/standard/F5
 build:
   - profile: {bezier: {poles: [[0, -53, 19.8], [-5, -63, 19.8], [-5, -83, 19.8], [5, -83, 19.8], [5, -63, 19.8], [0, -53, 19.8]]}}
@@ -901,7 +901,7 @@ case: F6
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/pipe/standard/F6
 build:
   - profile: {bezier: {poles: [[0, 0, 40], [0, -20, 0], [0, -20, -80], [0, 20, -80], [0, 20, 0], [0, 0, 40]]}}
@@ -920,7 +920,7 @@ case: F7
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/pipe/standard/F7
 build:
   - profile: {bezier: {poles: [[0, 0, 20], [-10, 0, 0], [-10, 0, -40], [10, 0, -80], [10, 0, 0], [0, 0, 20]]}}

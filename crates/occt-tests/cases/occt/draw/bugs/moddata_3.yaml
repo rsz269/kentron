@@ -3,7 +3,7 @@ case: bug23738
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/moddata_3/bug23738
 build:
   - b1: {load: {brep: "bug23738_b1.brep"}}
@@ -17,7 +17,7 @@ case: bug25109
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/moddata_3/bug25109
 expect: not_done
 faulty: required
@@ -30,7 +30,7 @@ case: bug30133
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/moddata_3/bug30133
 build:
   - s: {load: {brep: "bug30133.brep"}}
@@ -39,7 +39,7 @@ case: bug32557
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/moddata_3/bug32557
 expect: not_done
 build:
@@ -58,7 +58,7 @@ case: bug599
 ported_from:
   project: OCCT
   repo: https://github.com/Open-Cascade-SAS/OCCT
-  git_hash: 3d097a0328e71b826377d4814ab05ec3c3d23871
+  git_hash: 4dbfdcc448c0b3e565488afcd626c84483172db9
   file: tests/bugs/moddata_3/bug599
 build:
   - a: {load: {brep: "OCC600_1.brep"}}

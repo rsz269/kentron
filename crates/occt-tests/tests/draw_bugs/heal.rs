@@ -666,7 +666,6 @@ fn bug26930_2() {
 }
 
 /// `tests/bugs/heal/bug26943`
-/// OCCT TODO OCC26943 (All): Faulty shapes in variables faulty_1 to faulty_
 #[ignore = "missing OCCT test data: bug26943_face_helix.brep"]
 #[test]
 fn bug26943() -> DrawResult<()> {
