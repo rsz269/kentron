@@ -222,7 +222,7 @@ pub(super) fn sweep(model: &mut Model, ring: Ring, place: &(dyn Fn(f64) -> Trans
                         along = along.max(c.transformed(&a).distance(c.transformed(&b)) * 256.0);
                     }
                 }
-                return Some(build(model, &bands, size, &Exact { ring, place, along }));
+                return Some(build(model, &bands, size, &Exact::new(ring, place, along)));
             }
             Fit::Singular => return None,
             Fit::Finer { u, t } => {
@@ -646,6 +646,33 @@ pub(super) struct Exact<'a> {
     place: &'a (dyn Fn(f64) -> Transform + Send + Sync),
     /// How far the core's points move at most, per unit of `t`.
     along: f64,
+    /// The places at the instants last asked for (a point's derivatives, and Newton's steps
+    /// onto a crossing, ask for one instant several times over; the half tubes for the ends'),
+    /// kept as they were found: the same instant, the same places.
+    recent: std::cell::RefCell<Vec<(f64, std::rc::Rc<Places>)>>,
+}
+
+impl<'a> Exact<'a> {
+    fn new(ring: Ring, place: &'a (dyn Fn(f64) -> Transform + Send + Sync), along: f64) -> Exact<'a> {
+        Exact { ring, place, along, recent: Default::default() }
+    }
+
+    /// The places at `t`: [`Places::new`], kept for the ends and the last few instants.
+    fn places(&self, t: f64) -> std::rc::Rc<Places> {
+        let mut recent = self.recent.borrow_mut();
+        if let Some((_, p)) = recent.iter().find(|(s, _)| s.to_bits() == t.to_bits()) {
+            return p.clone();
+        }
+        let p = std::rc::Rc::new(Places::new(self.place, t));
+        // (The ends kept; of the others, the last four.)
+        let end = |s: f64| s == 0.0 || s == 1.0;
+        if !end(t) && recent.iter().filter(|(s, _)| !end(*s)).count() >= 4 {
+            let oldest = recent.iter().position(|(s, _)| !end(*s)).expect("one");
+            recent.remove(oldest);
+        }
+        recent.push((t, p.clone()));
+        p
+    }
 }
 
 /// A face of the product: its place in `(u, w)`.
@@ -679,22 +706,28 @@ fn half_poles(l: &Local, r: f64, ahead: bool) -> [Point; 5] {
     }
 }
 
+/// [`Exact::spread`], of the product of `ring` whose core's points move at most `along` per
+/// unit of `t`.
+fn spread(ring: &Ring, along: f64, a: [f64; 2], b: [f64; 2]) -> f64 {
+    let du = (a[0] - b[0]).rem_euclid(TAU);
+    let dw = (a[1] - b[1]).rem_euclid(LOOP);
+    let (du, dw) = (du.min(TAU - du), dw.min(LOOP - dw));
+    // (Along w: a quarter of the tube's circle to a unit across the half tubes, the
+    // motion's travel along the offsets.)
+    let w = a[1].rem_euclid(LOOP);
+    let across = if (2.0..3.0).contains(&w) || w >= 5.0 { along } else { std::f64::consts::FRAC_PI_2 * ring.r };
+    (du * (ring.big + ring.r)).hypot(dw * across)
+}
+
 impl Exact<'_> {
     /// About how far apart on the product two of its points are (by the lengths of the
     /// parameters' steps), round both periods.
     fn spread(&self, a: [f64; 2], b: [f64; 2]) -> f64 {
-        let du = (a[0] - b[0]).rem_euclid(TAU);
-        let dw = (a[1] - b[1]).rem_euclid(LOOP);
-        let (du, dw) = (du.min(TAU - du), dw.min(LOOP - dw));
-        // (Along w: a quarter of the tube's circle to a unit across the half tubes, the
-        // motion's travel along the offsets.)
-        let w = a[1].rem_euclid(LOOP);
-        let across = if (2.0..3.0).contains(&w) || w >= 5.0 { self.along } else { std::f64::consts::FRAC_PI_2 * self.ring.r };
-        (du * (self.ring.big + self.ring.r)).hypot(dw * across)
+        spread(&self.ring, self.along, a, b)
     }
 
     fn local(&self, t: f64, u: f64) -> Local {
-        local(&self.ring, &Places::new(self.place, t), u)
+        local(&self.ring, &self.places(t), u)
     }
 
     /// The core circle's point at `u` carried to `t`.
@@ -809,7 +842,7 @@ fn apart(a: [f64; 2], b: [f64; 2]) -> f64 {
 /// Points of space in cells of a grid.
 struct Cells<T> {
     side: f64,
-    map: std::collections::HashMap<(i64, i64, i64), Vec<(Point, T)>>,
+    map: crate::hashing::FastMap<(i64, i64, i64), Vec<(Point, T)>>,
 }
 
 impl<T: Copy> Cells<T> {
@@ -1230,35 +1263,51 @@ fn trimmed(model: &mut Model, exact: &Exact, patches: &[Patch], sectors: usize, 
     for (k, &p) in samples.iter().enumerate() {
         cells.insert(p, k);
     }
-    let mut nearest: std::collections::HashMap<(usize, usize), (f64, usize, usize)> = Default::default();
-    for (k, &p) in samples.iter().enumerate() {
-        let (j, i) = (k / nu, k % nu);
-        for &(q, l) in cells.near(p, reach) {
-            if l <= k {
-                continue;
+    // (The nearest pair only, of each pair of blocks of the grid four points a side: a
+    // crossing through them is found from it, and traced whole. Nearest by distance, then by
+    // the pair's places on the grid: the same pair however the rows are shared out.)
+    type Nearest = crate::hashing::FastMap<(usize, usize), (f64, usize, usize)>;
+    let keep = |nearest: &mut Nearest, key: (usize, usize), found: (f64, usize, usize)| {
+        let entry = nearest.entry(key).or_insert(found);
+        if found.0.total_cmp(&entry.0).then((found.1, found.2).cmp(&(entry.1, entry.2))).is_lt() {
+            *entry = found;
+        }
+    };
+    let (ring, along) = (exact.ring, exact.along);
+    let rows: Vec<usize> = (0..nw).collect();
+    let by_row = crate::parallel::map(&rows, |&j| {
+        let mut nearest = Nearest::default();
+        for i in 0..nu {
+            let k = j * nu + i;
+            let p = samples[k];
+            for &(q, l) in cells.near(p, reach) {
+                if l <= k {
+                    continue;
+                }
+                let (jl, il) = (l / nu, l % nu);
+                // (Close on the grid: not apart.)
+                let di = (i as isize - il as isize).rem_euclid(nu as isize).min((il as isize - i as isize).rem_euclid(nu as isize));
+                let dj = (j as isize - jl as isize).rem_euclid(nw as isize).min((jl as isize - j as isize).rem_euclid(nw as isize));
+                if di <= 2 && dj <= 2 {
+                    continue;
+                }
+                if spread(&ring, along, [us[i], ws[j]], [us[il], ws[jl]]) <= 6.0 * gap {
+                    continue;
+                }
+                let key = ((j / 4) * (nu / 4 + 1) + i / 4, (jl / 4) * (nu / 4 + 1) + il / 4);
+                keep(&mut nearest, key, (p.distance(q), k, l));
             }
-            let (jl, il) = (l / nu, l % nu);
-            // (Close on the grid: not apart.)
-            let di = (i as isize - il as isize).rem_euclid(nu as isize).min((il as isize - i as isize).rem_euclid(nu as isize));
-            let dj = (j as isize - jl as isize).rem_euclid(nw as isize).min((jl as isize - j as isize).rem_euclid(nw as isize));
-            if di <= 2 && dj <= 2 {
-                continue;
-            }
-            if exact.spread([us[i], ws[j]], [us[il], ws[jl]]) <= 6.0 * gap {
-                continue;
-            }
-            // (The nearest pair only, of each pair of blocks of the grid four points a side:
-            // a crossing through them is found from it, and traced whole.)
-            let key = ((j / 4) * (nu / 4 + 1) + i / 4, (jl / 4) * (nu / 4 + 1) + il / 4);
-            let d = p.distance(q);
-            let entry = nearest.entry(key).or_insert((d, k, l));
-            if d < entry.0 {
-                *entry = (d, k, l);
-            }
+        }
+        nearest
+    });
+    let mut nearest = Nearest::default();
+    for row in by_row {
+        for (key, found) in row {
+            keep(&mut nearest, key, found);
         }
     }
     let mut candidates: Vec<(f64, usize, usize)> = nearest.into_values().collect();
-    candidates.sort_by(|a, b| a.0.total_cmp(&b.0));
+    candidates.sort_by(|a, b| a.0.total_cmp(&b.0).then((a.1, a.2).cmp(&(b.1, b.2))));
     // Each traced curve's points, to skip the seeds on it.
     let mut traced: Cells<Pair> = Cells::new(4.0 * gap);
     let mut crossings: Vec<Crossing> = Vec::new();
