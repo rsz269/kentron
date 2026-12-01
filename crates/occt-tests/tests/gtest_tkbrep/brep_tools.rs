@@ -337,3 +337,39 @@ fn modalg_bug_24404_box_face_uv_bounds() {
         expect_box_uv_bounds(&model, face);
     }
 }
+
+// ---- Tests added upstream at OCCT 4dbfdcc ----
+// Not ported: `NullSurfaceFacePreservesToleranceAndRestriction` (a face without a surface) and
+// the binary half of `SharedEdgeTriangulationsPreserveFaceNormals`.
+
+/// `SharedEdgeTriangulationsPreserveFaceNormalsAscii`: meshes with normals survive a round trip
+/// when normals are written, and come back without them otherwise.
+#[test]
+#[should_panic] // expected to fail: a known gap in kentron: the BRep reader skips meshes (as for mod_data_bug_31946_triangle_options)
+fn shared_edge_triangulations_preserve_face_normals_ascii() {
+    let mut model = Model::new();
+    let solid = make_box(&mut model, 1.0, 2.0, 3.0);
+    meshing::mesh(&mut model, solid, 0.01).unwrap();
+    let normal = Direction::new(1.0, 2.0, 3.0);
+    let faces: Vec<Shape> = model.explore(solid, NodeKind::Face).collect();
+    for &face in &faces {
+        let mesh = model.face_mesh(face).expect("no mesh").clone();
+        let count = mesh.nodes().len();
+        model.set_face_mesh(face, Some(mesh.with_normals(vec![normal; count]))).unwrap();
+    }
+    for with_normals in [false, true] {
+        let mut out = Vec::new();
+        let options = WriteOptions { version: FormatVersion::default(), with_meshes: true, with_normals };
+        brep::write(&model, solid, &mut out, &options).unwrap();
+        let (restored_model, restored) = read_from(&out);
+        let restored_faces: Vec<Shape> = restored_model.explore(restored, NodeKind::Face).collect();
+        assert_eq!(restored_faces.len(), 6);
+        for (i, &face) in restored_faces.iter().enumerate() {
+            let mesh = restored_model.face_mesh(face).expect("no mesh");
+            assert_eq!(mesh.normals().is_some(), with_normals, "face {i}");
+            for n in mesh.normals().unwrap_or(&[]) {
+                assert!(n.dot(normal) > 1.0 - kentron::tolerance::LINEAR, "face {i}");
+            }
+        }
+    }
+}

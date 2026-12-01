@@ -1047,6 +1047,18 @@ fn curve_on_plane_parameters(curve: &Curve, plane: &Plane) -> Option<Curve2> {
         }
         // (A trimmed curve runs over its basis's parameters: the basis's pcurve.)
         Curve::Trimmed(t) => curve_on_plane_parameters(t.basis(), plane),
+        // Offset along the plane's normal: to the right of travel (as a 2D offset) where the
+        // offset direction is the normal x × y of the plane's parameters, else to the left.
+        Curve::Offset(o) => {
+            let n = x.cross(y);
+            let d = Vector::from(o.direction());
+            if d.cross(n).length() > ANGULAR {
+                return None;
+            }
+            let basis = curve_on_plane_parameters(o.basis(), plane)?;
+            let sign = if d.dot(n) > 0.0 { 1.0 } else { -1.0 };
+            Some(Curve2::Offset(super::curve2::OffsetCurve2::new(basis, sign * o.offset())))
+        }
         Curve::Hyperbola(c) => {
             let f = c.frame();
             let frame = Frame2::from_axes(uv(f.origin()), in_plane(f.x())?, in_plane(f.y())?)?;

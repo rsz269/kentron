@@ -1,8 +1,8 @@
 //! BRep_Tool_Test.cxx
 
-use kentron::geometry::ParametricCurve;
+use kentron::geometry::{ParametricCurve, ParametricSurface};
 use occt_tests::{assert_double_eq, assert_near};
-use kentron::geometry::curve::{BezierCurve, Circle, Curve};
+use kentron::geometry::curve::{BezierCurve, Circle, Curve, Line, OffsetCurve};
 use kentron::geometry::surface::Plane;
 use kentron::make;
 use kentron::math::{Direction, Frame, Point};
@@ -149,4 +149,53 @@ fn curve_on_plane_rejects_equal_periodic_range() {
     let (first_param, last_param) = model.edge_range(edge);
     assert_double_eq!(first_param, 0.0);
     assert_double_eq!(last_param, 0.0);
+}
+
+// ---- Tests added upstream at OCCT 4dbfdcc ----
+// Not ported: `ClosedSurfacePolygonsPreserveRelativeLocation` (mesh polylines of an edge on a
+// surface without a face, which kentron's coedge model does not have).
+
+#[test]
+fn curve_on_plane_preserves_parameters_for_inclined_line() {
+    let mut model = Model::new();
+    let line = Line::new(Point::new(1.0, 2.0, 3.0), Direction::new(1.0, 2.0, 3.0));
+    let edge = make::edge_from_curve_range(&mut model, Curve::Line(line), -2.0, 3.0).unwrap();
+    let (pcurve, first, last) = model.pcurve_on_plane(edge, &Plane::XY).expect("projection failed");
+    assert_double_eq!(first, -2.0);
+    assert_double_eq!(last, 3.0);
+    for t in [-2.0, 0.0, 3.0] {
+        let (point, uv) = (line.point(t), pcurve.point(t));
+        assert_near!(uv.x, point.x, tolerance::PARAMETRIC);
+        assert_near!(uv.y, point.y, tolerance::PARAMETRIC);
+    }
+}
+
+#[test]
+fn curve_on_plane_offset_approximation_respects_edge_tolerance() {
+    for scale in [1.0, 10.0, 100.0] {
+        for offset in [-1.0, 0.1, 1.0] {
+            let mut model = Model::new();
+            let bezier = BezierCurve::new(vec![
+                Point::new(0.0, 0.0, 0.0),
+                Point::new(scale, 2.0 * scale, 0.0),
+                Point::new(2.0 * scale, -2.0 * scale, 0.0),
+                Point::new(3.0 * scale, 0.0, 0.0),
+            ]);
+            let curve = Curve::Offset(OffsetCurve::new(Curve::Bezier(bezier), offset, Direction::Z));
+            let edge = make::edge_from_curve_range(&mut model, curve.clone(), 0.01, 0.99).unwrap();
+            // A computed plane normal need not match the offset direction bit for bit.
+            let plane = Plane::new(Point::ORIGIN, Direction::new(1.0e-16, 0.0, 1.0));
+            let (pcurve, first, last) = model.pcurve_on_plane(edge, &plane).expect("projection failed");
+            assert_double_eq!(first, 0.01);
+            assert_double_eq!(last, 0.99);
+            let max_error = (0..=1000)
+                .map(|i| {
+                    let t = first + (last - first) * i as f64 / 1000.0;
+                    let uv = pcurve.point(t);
+                    plane.point(uv.x, uv.y).distance(curve.point(t))
+                })
+                .fold(0.0, f64::max);
+            assert!(max_error <= model.tolerance(edge), "scale {scale} offset {offset}: {max_error}");
+        }
+    }
 }

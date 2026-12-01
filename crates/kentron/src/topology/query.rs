@@ -510,7 +510,7 @@ impl Model {
     }
 
     /// The curve of `edge` in the parameter space of `plane`, obtained by projecting its 3D
-    /// curve, with the edge's parameter range. `None` if the projection is not possible
+    /// curve orthogonally (keeping its parameters), with the edge's parameter range. `None` if the projection is not possible
     /// (e.g. the range lies outside a bounded curve's domain).
     #[doc(alias = "BRep_Tool::CurveOnPlane")]
     pub fn pcurve_on_plane(&self, edge: Shape, plane: &Plane) -> Option<(Curve2, f64, f64)> {
@@ -528,7 +528,13 @@ impl Model {
             return None;
         }
         let surface = crate::geometry::surface::Surface::Plane(*plane);
-        let pcurve = crate::geometry::project::analytic_pcurve(&basis, &surface)?;
+        use crate::geometry::project;
+        // A curve off the plane: its orthogonal projection, with the same parameters.
+        let pcurve = project::analytic_pcurve(&basis, &surface).or_else(|| {
+            let piece = Curve::Trimmed(crate::geometry::curve::TrimmedCurve::new(basis.clone(), first, last));
+            let flat = project::curve_on_plane(&piece, plane, plane.normal(), true)?;
+            project::analytic_pcurve(&flat, &surface)
+        })?;
         Some((pcurve, first, last))
     }
 }
