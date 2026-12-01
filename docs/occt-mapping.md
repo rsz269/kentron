@@ -74,6 +74,14 @@ table maps OCCT concepts to kentron ones; it grows as tests are ported. Types al
 | `GeomProjLib::ProjectOnPlane` | `project::curve_on_plane` |
 | `GeomProjLib::Curve2d` | `project::projected_pcurve` (a B-spline fit within a tolerance; `None` if it cannot be met) |
 | `Geom_BSplineCurve::IsG1`, `Geom2d_BSplineCurve::IsG1` | `BSplineCurve::is_g1` |
+| `ProjLib_CompProjectedCurve` | `project::projected_pcurve` |
+| `Extrema_ExtCS`, `Extrema_GenLocateExtPS` | `extrema::curve_surface`, `extrema::nearest_on_surface` (with a start) |
+| `GeomAPI::To3d`, `GeomAPI::To2d` | `Curve2::to_3d`, `project::analytic_pcurve` |
+| `GeomFill_CoonsAlgPatch` | `fill::coons_surface` |
+| `Geom2dInt_GInter` | `intersect::curves2` (points only) |
+| `GeomAdaptor::MakeCurve`, `Geom2dAdaptor::MakeCurve` | `TrimmedCurve::new`, `TrimmedCurve2::new` |
+| `BRepFeat_MakePrism`, `BRepFeat_MakeDPrism` | `feature::feature` with `FeatureSweep::Prism` / `DraftedPrism` |
+| `BRepOffsetAPI_MakeOffset` (wires) | `offset::planar_wire` |
 | `ProjLib_Cone`, `ProjLib_Cylinder`, ... | `project::analytic_pcurve` |
 | `ProjLib_ComputeApproxOnPolarSurface`, `ProjLib_ComputeApprox` | `project::pcurve`, `project::pcurve_on_range`, `project::polyline_pcurve_on_range` |
 | `ElSLib::Parameters` | `parameters` on `Plane`, `Cylinder`, `Cone`, `Sphere`, `Torus`, and `Surface::parameters` |

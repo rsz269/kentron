@@ -43,6 +43,9 @@ Tests whose expectation intentionally differs from OCCT's:
 | `gtest_tkgeombase::project::cone_circle_parallel_axes_gives_line`, `cone_circle_opposite_normal_gives_reversed_line` | a coaxial circle of radius 2 (off the cone) maps to a `v = const` line | the circles are put on the cone | `analytic_pcurve` is for curves lying on the surface and rejects others (callers such as `unify` rely on that); OCCT's `ProjLib_Cone` projects any coaxial circle |
 | `gtest_tkgeombase::project::offset_projection_preserves_distance_and_trim` | the pcurve's derivatives equal the projected tangents within 1e-9 | positions within 1e-9 only | the projection of a curve off the plane (`projected_pcurve`) is a B-spline fit within the tolerance, which bounds positions, not derivatives; OCCT builds an exact 2D offset curve here |
 | `gtest_tkg3d::geom_bezier_curve::weight_array_bounds` | equal weights make a polynomial curve (`IsRational` false) | the weights are kept and reported | kentron keeps the weights it is given; the curve evaluates as the polynomial one, which is checked |
+| `gtest_tkg3d::geom_trimmed_curve::copy_preserves_authored_periodic_ranges_and_ownership` (range -8..8), `gtest_tkg3d::geom_adaptor::make_curve_periodic_intervals_preserve_parameter_chart`, `gtest_tkg2d::geom2d_adaptor::make_curve_periodic_intervals_preserve_parameter_chart` (range 7..21) | a trim of a periodic curve longer than a period keeps its last parameter | the last parameter moved by whole periods into (first, first + period] | kentron's `TrimmedCurve` keeps a trim of a periodic basis within one period (documented in `TrimmedCurve::new`) |
+| `gtest_tkfeat::brep_feat_make_dprism::outward_separate_feature_has_rounded_corner_volume` | volume 36h + 12·s·h² + (π/3)·s²·h³ (corners rounded on the widening side) | 36h + 12·s·h² + (4/3)·s²·h³ (195.4299 for h = 5, angle 0.05) | kentron's outward draft keeps sharp corners (a frustum of a square pyramid, whose closed form the volume matches); OCCT's rounds them |
+| `gtest_tkgeomalgo::geom2d_int_ginter::semi_infinite_coincident_domains` (and point/segment counts throughout `geom2d_int_ginter`) | one overlap segment of a line bounded on one side | the line trimmed to [0, 1000] or [-1000, 0], the overlap reported by its two end points | kentron's 2D intersection reports points only; the ends checked are the same |
 
 ## Not ported
 
@@ -122,12 +125,18 @@ and fail (as a reminder to drop the marker) once kentron passes. Those added at 
 | `gtest_tkmath::gp_dir::stored_unit_components_preserve_binary_values` | rounding-level: normalizing (0, 1/√2, 1/√2) again moves its last bits |
 | `gtest_tkmath::gp_torus::coefficients_quartic_part_is_rotation_invariant` | rounding-level: the quartic coefficients formed from the rotated frame differ from 1 and 2 in the last bits |
 | `gtest_tkbrep::brep_tools::shared_edge_triangulations_preserve_face_normals_ascii` | known gap: the BRep reader skips meshes (as for `mod_data_bug_31946_triangle_options`) |
-<!-- NEW-EXPECTED-FAILURES -->
+| `gtest_tkgeombase::project::regular_projection_near_singular_surface_derivatives` | known gap: from t = 1e-12 the projection runs as the square root of the parameter and no pcurve is fitted within the linear tolerance |
+| `gtest_tkgeombase::project::projection_derivatives_include_normal_offset_curvature` | the projected pcurve is a fit within the tolerance, bounding positions, not derivatives (0.9999957 for 1 within 1e-6); OCCT evaluates the projection exactly |
+| `gtest_tktopalgo::brep_check::plane_without_pcurve_is_independent_of_surface_origin` | rounding-level: plane parameters of points 1e9–1e10 from the plane's origin are off by more than 1e-7 |
+| `gtest_tktopalgo::brep_check::exact_plane_distance_is_independent_of_parameter_origin` | rounding-level: pcurve poles near -2^48 are 1/16 apart in double precision |
+| `gtest_tkfillet::chfi3d_is_tangent_faces::shallow_crease_fillet_and_chamfer_at_a_milliradian` | known gap: `blend` counts faces tangent where the cosine deficit of their normals is under 1e-6, so creases under about 1.4e-3 rad are refused (the threshold drives fillet propagation and is left alone) |
+| `gtest_tkgeomalgo::geom_int_int_ss::offset_cylinder_plane_at_rounded_boundary_far` | known gap: with the cylinder at v in [1e6, 1e6 + 30], the section of the offset B-spline cylinder with the plane has an edge off the circle (radius 8.5 for 9) |
+| `gtest_tkgeomalgo::int_patch_walking::approximation_preserves_cone_cylinder_intersection` | known gap: branch points of a cylinder (radius 97.5) and a wide cone (radius 4365) lie 1.02e-6 off the cone (OCCT: 2e-7), on the cylinder to 3e-14 |
 
 ### New upstream files
 
-106 test files were added upstream. Those of in-scope toolkits have rows in the toolkit
-tables below. Skipped as out of scope (41):
+106 test files were added upstream. Those of in-scope toolkits (65) have rows in the toolkit
+tables below; 26 have ports (some partial), the others are not ported, each with its reason. Skipped as out of scope (41):
 
 | toolkit | files |
 |---|---|
@@ -138,7 +147,7 @@ tables below. Skipped as out of scope (41):
 | TKHLR | Contap_HContTool, Contap_TheIWalking, HLRBRep_Curve, HLRBRep_Surface |
 | TKBRep | BinTools (OCCT's binary BRep format) |
 
-## TKMath (120 files)
+## TKMath (125 files)
 
 | file | tests | lines | status |
 |---|---|---|---|
@@ -183,11 +192,13 @@ tables below. Skipped as out of scope (41):
 | Convert_TorusToBSplineSurface_Test.cxx | 7 | 148 |  |
 | CSLib_Test.cxx | 36 | 891 |  |
 | ElCLib_Test.cxx | 13 | 448 |  |
+| ElSLib_Test.cxx | 11 | 334 | done (torus functions become `Torus` evaluation and `Torus::parameters`) |
 | gp_Ax3_Test.cxx | 2 | 144 | done (`FromUnitAxes` not ported: no constructor from stored axes) |
 | gp_Circ_Test.cxx | 8 | 96 | done |
 | gp_Dir2d_Test.cxx | 14 | 138 | done |
 | gp_Dir_Test.cxx | 19 | 208 | done (1 rounding-level expected failure) |
 | gp_GTrsf_Test.cxx | 2 | 55 | done |
+| gp_Hypr_Test.cxx | 2 | 38 | not ported (default hyperbola with infinite radii; kentron hyperbolas have no default) |
 | gp_Lin_Test.cxx | 13 | 137 | done |
 | gp_Mat_Test.cxx | 1 | 35 | done |
 | gp_Pln_Test.cxx | 11 | 124 | done |
@@ -211,25 +222,31 @@ tables below. Skipped as out of scope (41):
 | math_EigenValuesSearcher_Test.cxx | 30 | 1228 |  |
 | math_FRPR_Test.cxx | 14 | 483 |  |
 | math_FunctionAllRoots_Test.cxx | 16 | 417 |  |
-| math_FunctionRoots_Test.cxx | 18 | 719 |  |
 | math_FunctionRoot_Test.cxx | 12 | 396 |  |
+| math_FunctionRoots_Test.cxx | 18 | 719 |  |
 | math_FunctionSetRoot_Test.cxx | 20 | 755 |  |
-| math_GaussLeastSquare_Test.cxx | 14 | 444 |  |
 | math_Gauss_Test.cxx | 12 | 414 |  |
+| math_GaussLeastSquare_Test.cxx | 14 | 444 |  |
 | math_GlobOptMin_Test.cxx | 17 | 708 |  |
 | math_Householder_Test.cxx | 10 | 330 |  |
-| MathInteg_Comparison_Test.cxx | 21 | 628 |  |
-| MathInteg_New_Test.cxx | 24 | 507 |  |
 | math_Integration_Test.cxx | 16 | 440 |  |
-| MathInteg_Test.cxx | 60 | 1171 |  |
 | math_Jacobi_Test.cxx | 11 | 367 |  |
-| MathLin_Comparison_Test.cxx | 12 | 517 |  |
-| MathLin_EigenSearch_Test.cxx | 7 | 353 |  |
-| MathLin_Test.cxx | 59 | 1820 |  |
 | math_Matrix_Test.cxx | 11 | 649 |  |
 | math_NewtonFunctionRoot_Test.cxx | 16 | 414 |  |
 | math_NewtonFunctionSetRoot_Test.cxx | 14 | 513 |  |
 | math_NewtonMinimum_Test.cxx | 15 | 528 |  |
+| math_Powell_Test.cxx | 11 | 405 |  |
+| math_PSO_Test.cxx | 18 | 702 |  |
+| math_SVD_Test.cxx | 14 | 493 |  |
+| math_TrigonometricFunctionRoots_Test.cxx | 16 | 298 |  |
+| math_Uzawa_Test.cxx | 14 | 411 |  |
+| math_Vector_Test.cxx | 31 | 905 |  |
+| MathInteg_Comparison_Test.cxx | 21 | 628 |  |
+| MathInteg_New_Test.cxx | 24 | 507 |  |
+| MathInteg_Test.cxx | 60 | 1171 |  |
+| MathLin_Comparison_Test.cxx | 12 | 517 |  |
+| MathLin_EigenSearch_Test.cxx | 7 | 353 |  |
+| MathLin_Test.cxx | 59 | 1820 |  |
 | MathOpt_1D_Comparison_Test.cxx | 13 | 444 |  |
 | MathOpt_1D_Test.cxx | 27 | 451 |  |
 | MathOpt_FRPR_Test.cxx | 12 | 569 |  |
@@ -241,36 +258,31 @@ tables below. Skipped as out of scope (41):
 | MathPoly_Comparison_Test.cxx | 18 | 412 |  |
 | MathPoly_Laguerre_Test.cxx | 21 | 478 |  |
 | MathPoly_Test.cxx | 47 | 608 |  |
-| math_Powell_Test.cxx | 11 | 405 |  |
-| math_PSO_Test.cxx | 18 | 702 |  |
 | MathRoot_Comparison_Test.cxx | 15 | 611 |  |
 | MathRoot_Multiple_Test.cxx | 27 | 606 |  |
 | MathRoot_Test.cxx | 51 | 987 |  |
 | MathRoot_Trig_Test.cxx | 50 | 715 |  |
-| math_SVD_Test.cxx | 14 | 493 |  |
 | MathSys_Comparison_Test.cxx | 24 | 1184 |  |
+| MathSys_LinearAlgebra_Test.cxx | 2 | 37 | not ported (internal step of OCCT's new system solvers) |
 | MathSys_LM_Test.cxx | 30 | 1091 |  |
 | MathSys_Newton2D_Test.cxx | 12 | 474 |  |
 | MathSys_Newton3D_Test.cxx | 10 | 393 |  |
 | MathSys_Newton4D_Test.cxx | 8 | 340 |  |
-| math_TrigonometricFunctionRoots_Test.cxx | 16 | 298 |  |
+| MathSys_Newton_Test.cxx | 4 | 256 | not ported (statuses, iteration budgets and backtracking of OCCT's new Newton solver) |
 | MathUtils_Bracket_Test.cxx | 17 | 392 |  |
+| MathUtils_Domain_Test.cxx | 1 | 31 | not ported (value types of OCCT's new solver framework) |
 | MathUtils_Functor_Test.cxx | 49 | 756 |  |
-| math_Uzawa_Test.cxx | 14 | 411 |  |
-| math_Vector_Test.cxx | 31 | 905 |  |
 | PLib_HermitJacobi_Test.cxx | 9 | 294 |  |
 | PLib_JacobiPolynomial_Test.cxx | 12 | 395 |  |
 | PLib_Test.cxx | 21 | 614 |  |
 | Poly_ArrayOfNodes_Test.cxx | 2 | 61 |  |
 
-## TKG2d (33 files)
+## TKG2d (34 files)
 
 | file | tests | lines | status |
 |---|---|---|---|
 | Adaptor2d_Line2d_Test.cxx | 23 | 227 | merged into geom2d_line (adaptor layer not ported) |
 | Adaptor2d_OffsetCurve_Test.cxx | 20 | 211 | merged into geom2d_offset_curve |
-| Geom2dAdaptor_Curve_Test.cxx | 14 | 239 | merged into geom2d_trimmed_curve (trim validation) |
-| Geom2dAPI_InterCurveCurve_Test.cxx | 3 | 119 | done (2 not ported; transitions and segments of the 4dbfdcc tests not compared: kentron reports points) |
 | Geom2d_AxisPlacement_Test.cxx | 14 | 185 | not ported (handle wrapper of gp_Ax2d) |
 | Geom2d_BezierCurve_Test.cxx | 36 | 523 | done (copy/WeightsArray tests not ported) |
 | Geom2d_BSplineCurve_Test.cxx | 34 | 664 | done (copy/WeightsArray tests not ported; flat- vs compressed-knot evaluation as in 3D) |
@@ -279,6 +291,16 @@ tables below. Skipped as out of scope (41):
 | Geom2d_CurveEval_Test.cxx | 7 | 184 | done |
 | Geom2d_Direction_Test.cxx | 15 | 159 | not ported (handle wrapper of gp_Dir2d) |
 | Geom2d_Ellipse_Test.cxx | 17 | 173 | done (in geom2d_conics) |
+| Geom2d_Hyperbola_Test.cxx | 14 | 152 | done (in geom2d_conics) |
+| Geom2d_Line_Test.cxx | 20 | 188 | done |
+| Geom2d_OffsetCurve_Test.cxx | 9 | 237 | done (adaptor comparisons dropped) |
+| Geom2d_Parabola_Test.cxx | 13 | 141 | done (in geom2d_conics) |
+| Geom2d_Transformation_Test.cxx | 19 | 284 | done (Form() checks not ported) |
+| Geom2d_TrimmedCurve_Test.cxx | 18 | 211 | done |
+| Geom2d_VectorWithMagnitude_Test.cxx | 24 | 222 | not ported (handle wrapper of gp_Vec2d) |
+| Geom2dAdaptor_Curve_Test.cxx | 14 | 239 | merged into geom2d_trimmed_curve (trim validation) |
+| Geom2dAdaptor_Test.cxx | 2 | 77 | done (in geom2d_adaptor, as GeomAdaptor_Test) |
+| Geom2dAPI_InterCurveCurve_Test.cxx | 3 | 119 | done (2 not ported; transitions and segments of the 4dbfdcc tests not compared: kentron reports points) |
 | Geom2dEval_AHTBezierCurve_Test.cxx | 29 | 439 | not ported (non-core curve family) |
 | Geom2dEval_ArchimedeanSpiralCurve_Test.cxx | 13 | 187 | not ported (non-core curve family) |
 | Geom2dEval_CircleInvoluteCurve_Test.cxx | 14 | 193 | not ported (non-core curve family) |
@@ -293,29 +315,32 @@ tables below. Skipped as out of scope (41):
 | Geom2dGridEval_Hyperbola_Test.cxx | 5 | 142 | not ported (batch-evaluation internals) |
 | Geom2dGridEval_Parabola_Test.cxx | 6 | 160 | not ported (batch-evaluation internals) |
 | Geom2dHash_CurveHasher_Test.cxx | 39 | 654 | not ported (hashing internals) |
-| Geom2d_Hyperbola_Test.cxx | 14 | 152 | done (in geom2d_conics) |
-| Geom2d_Line_Test.cxx | 20 | 188 | done |
-| Geom2d_OffsetCurve_Test.cxx | 9 | 237 | done (adaptor comparisons dropped) |
-| Geom2d_Parabola_Test.cxx | 13 | 141 | done (in geom2d_conics) |
-| Geom2d_Transformation_Test.cxx | 19 | 284 | done (Form() checks not ported) |
-| Geom2d_TrimmedCurve_Test.cxx | 18 | 211 | done |
-| Geom2d_VectorWithMagnitude_Test.cxx | 24 | 222 | not ported (handle wrapper of gp_Vec2d) |
 
-## TKG3d (45 files)
+## TKG3d (51 files)
 
 | file | tests | lines | status |
 |---|---|---|---|
-| GeomAdaptor_Curve_Test.cxx | 17 | 288 | merged into geom_elementary (trim validation) |
-| GeomAdaptor_TransformedCurve_Test.cxx | 19 | 467 | not ported (adaptor internals) |
-| GeomAdaptor_TransformedSurface_Test.cxx | 13 | 322 | not ported (adaptor caching internals) |
-| GeomAPI_ExtremaCurveCurve_Test.cxx | 47 | 933 | done (sorted-by-distance; see header) |
-| GeomAPI_Interpolate_Test.cxx | 1 | 72 | done |
+| Adaptor3d_TopolTool_Test.cxx | 1 | 187 | not ported (counts evaluations of OCCT's topological sampling tool through a user-defined adaptor) |
 | Geom_BezierCurve_Test.cxx | 40 | 610 | done (copy/WeightsArray not ported; equal-weight rationality: see Deviations) |
 | Geom_BezierSurface_Test.cxx | 45 | 729 | done (copy/WeightsArray not ported) |
 | Geom_BSplineCurve_Test.cxx | 45 | 895 | done (copy/WeightsArray not ported; OCCT's flat- vs compressed-knot evaluation compared with a Cox–de Boor evaluation in the test) |
 | Geom_BSplineSurface_Test.cxx | 51 | 1164 | done (copy/WeightsArray not ported; GeomGridEval parts dropped; periodic seam trim an expected failure) |
 | Geom_Circle_Test.cxx | 8 | 135 | done (in geom_elementary) |
 | Geom_CurveEval_Test.cxx | 11 | 257 | done |
+| Geom_Line_Test.cxx | 10 | 119 | done (in geom_elementary) |
+| Geom_OffsetCurve_Test.cxx | 7 | 195 | not ported (copy tests only) |
+| Geom_OffsetSurface_Test.cxx | 34 | 1292 | done (copy tests not ported; three-way merged) |
+| Geom_Plane_Test.cxx | 8 | 111 | done (in geom_elementary) |
+| Geom_RectangularTrimmedSurface_Test.cxx | 2 | 84 | done (storage-flag check not ported) |
+| Geom_SurfaceEval_Test.cxx | 9 | 280 | done |
+| Geom_TrimmedCurve_Test.cxx | 3 | 99 | done (see Deviations) |
+| GeomAdaptor_Curve_Test.cxx | 17 | 288 | merged into geom_elementary (trim validation) |
+| GeomAdaptor_Surface_Test.cxx | 1 | 102 | done (in geom_adaptor_surface; adaptor reload/copy becomes evaluation of surfaces and clones) |
+| GeomAdaptor_Test.cxx | 2 | 77 | done (in geom_adaptor; `MakeCurve` becomes `TrimmedCurve`; see Deviations) |
+| GeomAdaptor_TransformedCurve_Test.cxx | 19 | 467 | not ported (adaptor internals) |
+| GeomAdaptor_TransformedSurface_Test.cxx | 13 | 322 | not ported (adaptor caching internals) |
+| GeomAPI_ExtremaCurveCurve_Test.cxx | 47 | 933 | done (sorted-by-distance; see header) |
+| GeomAPI_Interpolate_Test.cxx | 1 | 72 | done |
 | GeomEval_AHTBezierCurve_Test.cxx | 18 | 344 | not ported (non-core family) |
 | GeomEval_AHTBezierSurface_Test.cxx | 14 | 314 | not ported (non-core family) |
 | GeomEval_CircularHelicoidSurface_Test.cxx | 14 | 210 | not ported (non-core family) |
@@ -338,31 +363,35 @@ tables below. Skipped as out of scope (41):
 | GeomGridEval_OffsetSurface_Test.cxx | 14 | 447 | not ported (batch evaluation) |
 | GeomGridEval_Parabola_Test.cxx | 4 | 130 | not ported (batch evaluation) |
 | GeomGridEval_Sphere_Test.cxx | 5 | 186 | not ported (batch evaluation) |
+| GeomGridEval_Surface_Test.cxx | 29 | 1000 | not ported (batch evaluation) |
 | GeomGridEval_SurfaceOfExtrusion_Test.cxx | 8 | 319 | not ported (batch evaluation) |
 | GeomGridEval_SurfaceOfRevolution_Test.cxx | 7 | 258 | not ported (batch evaluation) |
-| GeomGridEval_Surface_Test.cxx | 29 | 1000 | not ported (batch evaluation) |
 | GeomGridEval_Torus_Test.cxx | 5 | 186 | not ported (batch evaluation) |
 | GeomHash_CurveHasher_Test.cxx | 40 | 692 | not ported (hashing internals) |
+| GeomHash_GeometryAppender_Test.cxx | 6 | 286 | not ported (hashing internals) |
 | GeomHash_MeshHasher_Test.cxx | 13 | 323 | not ported (hashing internals) |
 | GeomHash_SurfaceHasher_Test.cxx | 43 | 754 | not ported (hashing internals) |
-| Geom_Line_Test.cxx | 10 | 119 | done (in geom_elementary) |
-| Geom_OffsetCurve_Test.cxx | 7 | 195 | not ported (copy tests only) |
-| Geom_OffsetSurface_Test.cxx | 34 | 1292 | done (copy tests not ported; three-way merged) |
-| Geom_Plane_Test.cxx | 8 | 111 | done (in geom_elementary) |
-| Geom_SurfaceEval_Test.cxx | 9 | 280 | done |
 
-## TKGeomBase (69 files)
+## TKGeomBase (81 files)
 
 | file | tests | lines | status |
 |---|---|---|---|
 | AdvApp2Var_Context_Test.cxx | 1 | 66 | not ported |
 | AdvApp2Var_Framework_Test.cxx | 3 | 127 | not ported |
 | AdvApp2Var_Iso_Test.cxx | 1 | 38 | not ported |
+| AdvApp2Var_MathBase_Test.cxx | 6 | 247 | not ported (AdvApp2Var internals: Hermite conversion, Jacobi maxima tables, memory fill) |
 | AdvApp2Var_Network_Test.cxx | 2 | 114 | not ported |
 | AdvApp2Var_Node_Test.cxx | 1 | 33 | not ported |
 | AppCont_ContMatrices_Test.cxx | 9 | 279 | not ported |
+| AppCont_LeastSquare_Test.cxx | 1 | 141 | done (in convert; through `convert::approximate_curve` of the translated cubic, 3D half; AppCont's constrained continuous least squares is internal) |
+| AppDef_LeastSquare_Test.cxx | 5 | 128 | not ported (AppDef least-squares internals with end constraints) |
+| Approx_FitAndDivide_Test.cxx | 1 | 110 | not ported (approximates a user-defined AppCont function in Bézier segments) |
 | BndLib_Test.cxx | 63 | 1482 | done (in bndlib; duplicate adaptor cases merged) |
+| Extrema_ExtCS_Test.cxx | 3 | 98 | done (in extrema_ext_cs; exception and not-done checks not ported) |
 | Extrema_ExtPC_Test.cxx | 1 | 61 | done (in extrema_ext_pc) |
+| Extrema_ExtSS_Test.cxx | 3 | 94 | not ported (no surface/surface extrema in kentron) |
+| Extrema_GenLocateExtPS_Test.cxx | 1 | 68 | done (in extrema_gen_locate_ext_ps) |
+| Extrema_GlobOptFuncCC_Test.cxx | 2 | 94 | not ported (internal objective functions of the global curve/curve search) |
 | ExtremaPC2d_BezierCurve_Test.cxx | 8 | 153 | done (in extrema_pc2d_curves) |
 | ExtremaPC2d_BSplineCurve_Test.cxx | 7 | 144 | done (in extrema_pc2d_curves) |
 | ExtremaPC2d_Circle_Test.cxx | 12 | 163 | done (in extrema_pc2d_conics) |
@@ -388,28 +417,30 @@ tables below. Skipped as out of scope (41):
 | ExtremaPC_OffsetCurve_Test.cxx | 13 | 388 | done (in extrema_pc_offset; scaled-adaptor test not ported) |
 | ExtremaPC_Parabola_Test.cxx | 24 | 488 | done (in extrema_pc_parabola) |
 | ExtremaPC_SearchMode_Test.cxx | 30 | 1014 | done (in extrema_pc_search_mode; reference is extrema::point_curve) |
-| gce_MakeCirc2d_Test.cxx | 3 | 60 | done (in construct) |
-| gce_MakeCone_Test.cxx | 9 | 169 | done (in construct) |
-| gce_MakeCylinder_Test.cxx | 3 | 69 | done (in construct) |
-| gce_MakeElips_Test.cxx | 3 | 58 | done (in construct) |
-| gce_MakeHypr_Test.cxx | 24 | 279 | done (in construct) |
+| FEmTool_LinearCriteria_Test.cxx | 2 | 47 | not ported (FEmTool approximation-engine internals) |
 | GC_MakeArcOfCircle_Test.cxx | 3 | 53 | done (in construct) |
 | GC_MakeCircle2d_Test.cxx | 3 | 53 | done (in construct) |
 | GC_MakeConicalSurface_Test.cxx | 2 | 40 | done (in construct) |
 | GC_MakeParabola2d_Test.cxx | 3 | 88 | done (in construct) |
 | GC_MakePlane_Test.cxx | 3 | 53 | done (in construct) |
 | GC_MakeSegment2d_Test.cxx | 6 | 82 | done (in construct) |
+| gce_MakeCirc2d_Test.cxx | 3 | 60 | done (in construct) |
+| gce_MakeCone_Test.cxx | 9 | 169 | done (in construct) |
+| gce_MakeCylinder_Test.cxx | 3 | 69 | done (in construct) |
+| gce_MakeElips_Test.cxx | 3 | 58 | done (in construct) |
+| gce_MakeHypr_Test.cxx | 24 | 279 | done (in construct) |
 | GCPnts_AbscissaPoint_Test.cxx | 8 | 151 | done (in gcpnts; transformed-adaptor and `GCPnts_UniformAbscissa` parts not ported) |
 | GCPnts_QuasiUniformDeflection_Test.cxx | 1 | 98 | done (in gcpnts) |
+| GCPnts_TangentialDeflection_Test.cxx | 1 | 85 | done (in gcpnts; checked on `sample::quasi_uniform_deflection`, kentron's deflection sampler; 2D half not ported) |
 | Geom2dConvert_CompCurveToBSplineCurve_Test.cxx | 1 | 58 | done (in convert) |
 | GeomBndLib_Curve2d_Test.cxx | 21 | 542 | partial (in bndlib; comparisons with BndLib not ported) |
 | GeomBndLib_Curve_Test.cxx | 25 | 621 | partial (in bndlib; comparisons with BndLib not ported) |
 | GeomBndLib_OffsetCurve2d_Test.cxx | 10 | 281 | not ported (comparisons with BndLib only) |
 | GeomBndLib_OffsetCurve_Test.cxx | 14 | 355 | partial (in bndlib; comparisons with BndLib not ported) |
 | GeomBndLib_OffsetSurface_Test.cxx | 15 | 375 | partial (in bndlib; comparisons with BndLib not ported) |
+| GeomBndLib_Surface_Test.cxx | 24 | 599 | partial (in bndlib; comparisons with BndLib not ported) |
 | GeomBndLib_SurfaceOfExtrusion_Test.cxx | 11 | 352 | partial (in bndlib; comparisons with BndLib not ported) |
 | GeomBndLib_SurfaceOfRevolution_Test.cxx | 15 | 444 | partial (in bndlib; comparisons with BndLib not ported) |
-| GeomBndLib_Surface_Test.cxx | 24 | 599 | partial (in bndlib; comparisons with BndLib not ported) |
 | GeomConvert_CompCurveToBSplineCurve_Test.cxx | 8 | 378 | done (in convert) |
 | GeomConvert_Test.cxx | 3 | 78 | done (in convert) |
 | GeomLib_CheckCurveOnSurface_Test.cxx | 31 | 1852 | done (2 not ported: a failing user-defined adaptor, checker reuse; distance-limit and parallel runs dropped; 14 rounding-level expected failures) |
@@ -417,11 +448,13 @@ tables below. Skipped as out of scope (41):
 | GeomLProp_CLProps2d_Test.cxx | 18 | 230 | done (in lprop) |
 | GeomLProp_CurAndInf2d_Test.cxx | 18 | 465 | done (in lprop; OCCT's per-span `GeomLProp_NumericCurInf2d` search runs on the curve trimmed to the span) |
 | GeomProjLib_Test.cxx | 8 | 367 | done (in project; hinted polar projections checked without the hint; offset-projection derivatives not compared, see Deviations; 1 expected failure) |
+| GeomTools_Test.cxx | 1 | 47 | done (in geom_tools; read half only: no standalone geometry writer) |
 | GProp_PEquation_Test.cxx | 4 | 85 | done (in gprop) |
 | GProp_PGProps_Test.cxx | 7 | 109 | done (in gprop) |
 | Hermit_Test.cxx | 11 | 252 | not ported |
 | IntAna_IntQuadQuad_Test.cxx | 10 | 323 | done (in intana) |
 | LProp_CurAndInf_Test.cxx | 10 | 130 | not ported |
+| ProjLib_CompProjectedCurve_Test.cxx | 3 | 195 | done (in project; knot-line crossings checked as pcurve knots; 2 expected failures) |
 | ProjLib_ComputeApproxOnPolarSurface_Test.cxx | 1 | 82 | done (in project) |
 | ProjLib_Cone_Test.cxx | 3 | 61 | done (in project) |
 
@@ -491,10 +524,12 @@ tables below. Skipped as out of scope (41):
 | TopoDS_Iterator_Test.cxx | 17 | 471 | done (2 not ported) |
 | TopoDS_TShape_Test.cxx | 8 | 313 | done (3 not ported) |
 
-## TKTopAlgo (16 files)
+## TKTopAlgo (21 files)
 
 | file | tests | lines | status |
 |---|---|---|---|
+| Bisector_BisecAna_Test.cxx | 2 | 112 | not ported (no bisector in kentron) |
+| Bisector_BisecCC_Test.cxx | 21 | 990 | not ported (no bisector or medial axis in kentron) |
 | BRepBndLib_Test.cxx | 6 | 233 |  |
 | BRepBuilderAPI_Copy_Test.cxx | 6 | 167 |  |
 | BRepBuilderAPI_MakeEdge_Test.cxx | 6 | 132 |  |
@@ -503,14 +538,17 @@ tables below. Skipped as out of scope (41):
 | BRepBuilderAPI_MakeWire_Test.cxx | 1 | 72 |  |
 | BRepBuilderAPI_Transform_Test.cxx | 5 | 135 |  |
 | BRepCheck_Face_Test.cxx | 4 | 199 |  |
+| BRepCheck_Test.cxx | 8 | 490 | done (in gtest_tktopalgo; parallel checker not ported; 2 rounding-level expected failures) |
 | BRepClass3d_SolidClassifier_Test.cxx | 5 | 83 |  |
 | BRepClass_FaceExplorer_Test.cxx | 9 | 432 |  |
 | BRepExtrema_DistShapeShape_Test.cxx | 3 | 94 |  |
 | BRepExtrema_ShapeProximity_Test.cxx | 20 | 568 |  |
 | BRepGProp_Test.cxx | 22 | 685 |  |
+| BRepLib_CheckCurveOnSurface_Test.cxx | 1 | 96 | done (checker reuse, parallel mode and NaN error status not ported) |
 | BRepLib_MakeWire_Test.cxx | 1 | 25 |  |
 | BRepOffsetAPI_ThruSections_Test.cxx | 3 | 393 |  |
 | BRepTopAdaptor_FClass2d_Test.cxx | 5 | 202 |  |
+| MAT2d_Circuit_Test.cxx | 5 | 222 | not ported (no medial axis in kentron) |
 
 ## TKPrim (8 files)
 
@@ -525,39 +563,50 @@ tables below. Skipped as out of scope (41):
 | BRepPrimAPI_MakeTorus_Test.cxx | 15 | 386 | done |
 | BRepPrimAPI_MakeWedge_Test.cxx | 5 | 94 | done |
 
-## TKBO (14 files)
+## TKBO (15 files)
 
 | file | tests | lines | status |
 |---|---|---|---|
 | BOPAlgo_BOP_Test.cxx | 23 | 553 |  |
 | BOPAlgo_CellsBuilder_Test.cxx | 2 | 185 |  |
+| BOPAlgo_CheckerSI_Test.cxx | 9 | 326 | not ported (each counts one face intersecting itself; `validity::self_interferences` checks pairs of distinct sub-shapes) |
 | BOPAlgo_MakePeriodic_Test.cxx | 9 | 998 |  |
 | BOPAlgo_OpenSolid_Test.cxx | 9 | 473 |  |
 | BOPAlgo_PaveFiller_Test.cxx | 9 | 600 |  |
 | BRepAlgoAPI_BuilderAlgo_Test.cxx | 10 | 90 |  |
 | BRepAlgoAPI_Common_Test.cxx | 2 | 58 | done |
-| BRepAlgoAPI_Cut_Test_1.cxx | 29 | 1409 |  |
 | BRepAlgoAPI_Cut_Test.cxx | 84 | 1910 | done |
+| BRepAlgoAPI_Cut_Test_1.cxx | 29 | 1409 |  |
 | BRepAlgoAPI_Fuse_Test.cxx | 100 | 2051 | done |
 | BRepAlgoAPI_Simplify_Test.cxx | 2 | 135 |  |
 | BRepAlgoAPI_Splitter_Test.cxx | 10 | 354 |  |
 | BRepTools_History_Test.cxx | 6 | 359 |  |
 | IntTools_FaceFace_Test.cxx | 10 | 536 |  |
 
-## TKBool (5 files)
+## TKBool (14 files)
 
 | file | tests | lines | status |
 |---|---|---|---|
+| BRepAlgo_AsDes_Test.cxx | 1 | 39 | not ported (ascendant/descendant bookkeeping) |
+| BRepAlgo_Image_Test.cxx | 2 | 57 | not ported (image map bookkeeping) |
 | BRepAlgoAPI_Cut_Test.cxx | 4 | 222 |  |
 | BRepAlgoAPI_Fuse_Test.cxx | 6 | 204 |  |
 | BRepAlgoAPI_Section_Test.cxx | 4 | 168 |  |
 | BRepFill_PipeShell_Test.cxx | 2 | 85 |  |
+| BRepFill_TrimEdgeTool_Test.cxx | 2 | 126 | not ported (offset-tool internals) |
+| TopOpeBRepBuild_Builder1_Test.cxx | 1 | 42 | not ported (TopOpeBRep builder internals) |
+| TopOpeBRepBuild_Builder_Test.cxx | 4 | 157 | not ported (TopOpeBRep builder internals) |
 | TopOpeBRepDS_BuildTool_Test.cxx | 1 | 43 |  |
+| TopOpeBRepDS_DataStructure_Test.cxx | 2 | 39 | not ported (data-structure internals) |
+| TopOpeBRepDS_TKI_Test.cxx | 1 | 28 | not ported (data-structure internals) |
+| TopOpeBRepTool_ShapeClassifier_Test.cxx | 2 | 40 | not ported (TopOpeBRep classifier internals) |
+| TopOpeBRepTool_Test.cxx | 5 | 128 | not ported (TopOpeBRep tool internals) |
 
-## TKGeomAlgo (37 files)
+## TKGeomAlgo (52 files)
 
 | file | tests | lines | status |
 |---|---|---|---|
+| ApproxInt_ImpPrmSvSurfaces_Test.cxx | 2 | 72 | not ported (approximation cache and solver-mode internals) |
 | GccAna_Circ2d3Tan_Test.cxx | 18 | 343 |  |
 | Geom2dAPI_ExtremaCurveCurve_Test.cxx | 1 | 49 |  |
 | Geom2dAPI_InterCurveCurve_Test.cxx | 8 | 336 | done (2 not ported; transitions and segments of the 4dbfdcc tests not compared: kentron reports points) |
@@ -569,51 +618,80 @@ tables below. Skipped as out of scope (41):
 | Geom2dGcc_Lin2d2Tan_Test.cxx | 2 | 82 |  |
 | Geom2dHatch_Elements_Test.cxx | 3 | 84 |  |
 | Geom2dHatch_Intersector_Test.cxx | 3 | 106 |  |
+| Geom2dInt_GInter_Test.cxx | 7 | 351 | done (in geom2d_int_ginter; 2 IntCurve_IConicTool tests, sampling counts and the explicit-domain part not ported; see Deviations) |
 | GeomAPI_ExtremaCurveSurface_Test.cxx | 6 | 172 |  |
 | GeomAPI_ExtremaSurfaceSurface_Test.cxx | 2 | 48 |  |
 | GeomAPI_IntCS_Test.cxx | 5 | 148 |  |
 | GeomAPI_IntSS_Test.cxx | 6 | 3752 |  |
-| GeomAPI_PointsToBSplineSurface_Test.cxx | 2 | 56 |  |
 | GeomAPI_PointsToBSpline_Test.cxx | 1 | 40 |  |
+| GeomAPI_PointsToBSplineSurface_Test.cxx | 2 | 56 |  |
 | GeomAPI_ProjectPointOnSurf_Test.cxx | 2 | 103 |  |
+| GeomAPI_Test.cxx | 1 | 41 | done (in geom_api: `Curve2::to_3d`, and back with `project::analytic_pcurve`) |
 | GeomFill_BSplineCurves_Test.cxx | 5 | 271 |  |
+| GeomFill_CoonsAlgPatch_Test.cxx | 3 | 157 | done (in geom_fill_coons_alg_patch, via `fill::coons_surface`) |
 | GeomFill_CorrectedFrenet_Test.cxx | 4 | 170 |  |
 | GeomFill_Gordon_Test.cxx | 64 | 2547 |  |
 | GeomFill_GuideTrihedronAC_Test.cxx | 4 | 148 |  |
 | GeomFill_NSections_Test.cxx | 1 | 59 |  |
+| GeomFill_Profiler_Test.cxx | 5 | 259 | not ported (section-compatibility helper inside lofting: weight normalization, section ordering) |
+| GeomFill_SectionGenerator_Test.cxx | 2 | 59 | not ported (section-generator parameter arrays) |
+| GeomInt_IntSS_Test.cxx | 1 | 103 | done (in geom_int_int_ss: faces on the surfaces' domains, `boolean::section`; the far case an expected failure) |
+| GeomInt_LineTool_Test.cxx | 1 | 98 | not ported (decomposition of intersection lines inside the intersector) |
 | GeomPlate_BuildPlateSurface_Test.cxx | 8 | 287 |  |
 | IntCurveSurface_IntersectionPoint_Test.cxx | 3 | 58 |  |
 | IntCurveSurface_InterUtils_Test.cxx | 10 | 467 |  |
 | IntCurveSurface_ThePolygonOfHInter_Test.cxx | 2 | 61 |  |
 | IntCurveSurface_ThePolyhedronOfHInter_Test.cxx | 6 | 136 |  |
+| Intf_InterferencePolygon2d_Test.cxx | 6 | 199 | not ported (polygon interference internals of 2D intersection) |
 | Intf_Tool_Test.cxx | 5 | 134 |  |
-| IntPatch_PolyhedronBVH_Test.cxx | 8 | 239 |  |
+| IntImpParGen_Test.cxx | 5 | 163 | not ported (intersection-transition classification; kentron reports no transitions) |
 | IntPatch_Polyhedron_Test.cxx | 5 | 111 |  |
+| IntPatch_PolyhedronBVH_Test.cxx | 8 | 239 |  |
+| IntPatch_SurfFunction_Test.cxx | 4 | 111 | not ported (marching-solver function internals) |
+| IntPatch_Walking_Test.cxx | 35 | 1887 | partial (2 quadric/quadric accuracy tests through `intersect::ruled_quadric`, one an expected failure; the rest drive OCCT's marching solver, its caches and line tools) |
 | IntPolyh_Intersection_Test.cxx | 3 | 124 |  |
 | IntPolyh_Point_Test.cxx | 10 | 116 |  |
 | IntSurf_LineOn2S_Test.cxx | 3 | 76 |  |
 | IntSurf_Quadric_Test.cxx | 3 | 109 |  |
+| Law_BSpFunc_Test.cxx | 1 | 91 | not ported (Law objects; kentron's laws are closures) |
+| Law_Linear_Test.cxx | 3 | 82 | not ported (no Law object) |
+| LocalAnalysis_SurfaceContinuity_Test.cxx | 8 | 163 | not ported (no counterpart in kentron) |
 | Plate_Plate_Test.cxx | 2 | 50 |  |
 | TopTrans_SurfaceTransition_Test.cxx | 2 | 66 |  |
 
-## TKFillet (3 files)
+## TKFillet (10 files)
 
 | file | tests | lines | status |
 |---|---|---|---|
+| BlendFunc_InvTolerance_Test.cxx | 2 | 113 | not ported (blend function and adaptor-resolution internals) |
+| BRepBlend_AppFunc_Test.cxx | 3 | 173 | not ported (walking-line internals) |
+| BRepBlend_Line_Test.cxx | 3 | 101 | not ported (blend line container internals) |
 | BRepFilletAPI_MakeChamfer_Test.cxx | 7 | 386 | done (edges chosen by position, volumes checked too; constant-throat penetration chamfer not ported) |
 | BRepFilletAPI_MakeFillet_Test.cxx | 16 | 916 |  |
+| BRepFilletAPI_ShallowLoft_Test.cxx | 3 | 217 | done (fresh-instance cases; reused instances are the same in kentron; regularity and contour-count checks not ported) |
+| ChFi3d_Builder_0_Test.cxx | 5 | 349 | done (3 `ChFi3d_PerformElSpine` tests not ported: internal guide approximation) |
+| ChFi3d_FilBuilder_Test.cxx | 1 | 93 | not ported (builder section-split internals) |
 | ChFi3d_Hatching_Test.cxx | 2 | 99 |  |
+| ChFi3d_IsTangentFaces_Test.cxx | 22 | 694 | partial (2 fillet-building tests, one an expected failure; 20 not ported: no `IsTangentFaces` predicate) |
 
-## TKOffset (4 files)
+## TKOffset (5 files)
 
 | file | tests | lines | status |
 |---|---|---|---|
 | BRepBuilderAPI_Sewing_Test.cxx | 5 | 117 |  |
+| BRepOffset_MakeOffset_Test.cxx | 28 | 1312 |  |
+| BRepOffsetAPI_MakeOffset_Test.cxx | 2 | 104 | done (a collapsed offset: an error or an empty result) |
 | BRepOffsetAPI_MakePipeShell_Test.cxx | 4 | 373 |  |
 | BRepOffsetAPI_MakeThickSolid_Test.cxx | 4 | 149 |  |
-| BRepOffset_MakeOffset_Test.cxx | 28 | 1312 |  |
 
-## TKShHealing (12 files)
+## TKFeat (2 files)
+
+| file | tests | lines | status |
+|---|---|---|---|
+| BRepFeat_MakeDPrism_Test.cxx | 4 | 153 | done (`PerformFromEnd` not ported: no "from the end" extent; see Deviations) |
+| BRepFeat_MakePrism_Test.cxx | 1 | 52 | done |
+
+## TKShHealing (13 files)
 
 | file | tests | lines | status |
 |---|---|---|---|
@@ -623,9 +701,10 @@ tables below. Skipped as out of scope (41):
 | ShapeBuild_ReShape_Test.cxx | 6 | 257 |  |
 | ShapeConstruct_ProjectCurveOnSurface_Test.cxx | 38 | 1577 |  |
 | ShapeFix_EdgeConnect_Test.cxx | 18 | 394 |  |
-| ShapeFix_FaceConnect_Test.cxx | 16 | 341 |  |
 | ShapeFix_Face_Test.cxx | 5 | 281 |  |
+| ShapeFix_FaceConnect_Test.cxx | 16 | 341 |  |
 | ShapeFix_Shape_Test.cxx | 13 | 447 |  |
+| ShapeFix_Test.cxx | 3 | 158 | not ported (message registrator, progress cancellation and reshape-context bookkeeping) |
 | ShapeUpgrade_FaceDivide_Test.cxx | 2 | 66 |  |
 | ShapeUpgrade_ShellSewing_Test.cxx | 17 | 322 |  |
 | ShapeUpgrade_UnifySameDomain_Test.cxx | 9 | 739 |  |
