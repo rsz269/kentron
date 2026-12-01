@@ -51,8 +51,8 @@ Code), with a human setting the direction and judging the results. Every change 
 against the tests below before it is committed.
 
 <!-- effort -->
-So far (2026-09-25 to 2026-12-01): about 481 hours of the agent's active work, 35.5 million
-tokens written by it, and 13.9 billion tokens processed in all (nearly all of them its
+So far (2026-09-25 to 2026-12-01): about 485 hours of the agent's active work, 36.5 million
+tokens written by it, and 14.1 billion tokens processed in all (nearly all of them its
 conversation's context, read back from the cache).
 <!-- /effort -->
 
@@ -76,6 +76,22 @@ About 13,510 tests run. About 1,040 of them are known gaps, marked as expected f
 - **44 CadQuery models from a private project** build. The 42 that return their parts match
   CadQuery's volumes within 0.1%, every part valid.
 - **Own tests:** 433 unit tests, and 58 cases compared with CadQuery.
+
+## Third-party benchmarks
+
+kentron takes part in two independent benchmarks of B-rep kernels, each run by its maintainers
+with an adapter for kentron:
+
+- **[brep-bench](https://brepbench.org)** ([repository](https://github.com/bmander/brep-bench)):
+  modelling cases built with each kernel's own operations and graded on the STEP files they
+  write. kentron 0.22.0 passes 559 of 597 cases.
+- **[brep-conformance](https://github.com/springcraft-ai/brep-conformance):** a conformance
+  suite run through each kernel's adapter
+  ([kentron's](https://github.com/rsz269/brep-conformance-kentron)). kentron 0.22.0 passes
+  3,623 of its 3,650 cases.
+
+Both figures are from runs on our machine; the benchmarks' own published results follow
+their next runs.
 
 ## Performance
 
