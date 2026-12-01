@@ -95,7 +95,6 @@ tests/boolean/volumemaker/E6
 tests/boolean/volumemaker/E8
 tests/boolean/volumemaker/F7
 tests/boolean/volumemaker/G2
-tests/boolean/volumemaker/G3
 tests/boolean/volumemaker/H1
 tests/boolean/volumemaker/H2
 tests/boolean/volumemaker/H4
