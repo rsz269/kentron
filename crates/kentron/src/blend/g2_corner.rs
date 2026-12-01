@@ -221,17 +221,24 @@ impl UnitSection {
         for _ in 0..200 {
             let [x, y] = self.jets(t);
             let h = a * x.d1 + b * y.d1;
+            // (At the root exactly, or a Newton step within rounding of it: there. Such a
+            // step may land on the bracket's end, which would only be halved towards it.)
+            if h == 0.0 {
+                break;
+            }
             if h < 0.0 {
                 lo = t;
             } else {
                 hi = t;
             }
             let dh = a * x.d2 + b * y.d2;
-            let mut next = t - h / dh;
-            if !(next > lo && next < hi) {
-                next = 0.5 * (lo + hi);
+            let newton = t - h / dh;
+            if (newton - t).abs() <= 4.0 * f64::EPSILON * t.max(1e-300) {
+                t = newton;
+                break;
             }
-            let done = (next - t).abs() <= 4.0 * f64::EPSILON * t.max(1e-300) || hi - lo <= f64::EPSILON;
+            let next = if newton > lo && newton < hi { newton } else { 0.5 * (lo + hi) };
+            let done = hi - lo <= f64::EPSILON;
             t = next;
             if done {
                 break;
