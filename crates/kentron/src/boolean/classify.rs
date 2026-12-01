@@ -70,6 +70,11 @@ impl Graph {
         let mut touching = false;
         for g in self.index().faces_containing(operand, p) {
             let face = &self.faces[g];
+            // (Provably farther than that, off a free-form face's balls round its cells: its
+            // foot, costly, not sought.)
+            if geom::surely_farther(&face.surface, p, on_tol()) {
+                continue;
+            }
             if only_touching(face) {
                 touching |= geom::signed_distance(&face.surface, p).abs() <= on_tol() && face.locate(p, &self.edges, &self.vertices) != Location::Outside;
                 continue;

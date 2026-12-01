@@ -255,7 +255,14 @@ fn foot_from_nearest_samples(surface: &Surface, p: Point, foot: crate::geometry:
     }
     let starts: Vec<(f64, f64)> = with_samples(surface, |grid| {
         let mut ranked: Vec<(f64, usize)> = grid.samples.iter().enumerate().map(|(i, s)| (s.2.distance(p), i)).collect();
-        ranked.sort_by(|a, b| a.0.total_cmp(&b.0));
+        // (The n nearest picked out, then put in order: by distance, then by index, as the
+        // order of all of them would have them.)
+        let by = |a: &(f64, usize), b: &(f64, usize)| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1));
+        if ranked.len() > n && n > 0 {
+            ranked.select_nth_unstable_by(n - 1, by);
+            ranked.truncate(n);
+        }
+        ranked.sort_unstable_by(by);
         ranked.iter().take(n).map(|&(_, i)| (grid.samples[i].0, grid.samples[i].1)).collect()
     });
     let mut nearest = foot;
@@ -653,7 +660,17 @@ struct CellHulls {
     /// Each cell's poles: those in rows and columns `rows.0..=rows.1`, `cols.0..=cols.1`;
     /// its ball's centre and radius.
     cells: Vec<Cell>,
+    /// Cells in a row of the grid (along v).
+    per_row: usize,
+    /// Balls holding the cells' balls in tiles of [`TILE`] by [`TILE`] cells, row by row
+    /// (`tile_columns` in a row): passed over whole where far (a winding surface's grid has
+    /// thousands of cells).
+    tiles: Vec<(Point, f64)>,
+    tile_columns: usize,
 }
+
+/// Cells along each side of a tile of [`CellHulls::tiles`].
+const TILE: usize = 4;
 
 struct Cell {
     rows: (usize, usize),
@@ -663,6 +680,13 @@ struct Cell {
 }
 
 impl CellHulls {
+    /// The cells of tile `t`.
+    fn tile_cells(&self, t: usize) -> impl Iterator<Item = usize> + '_ {
+        let (ti, tj) = (t / self.tile_columns, t % self.tile_columns);
+        let rows = self.cells.len() / self.per_row;
+        (ti * TILE..((ti + 1) * TILE).min(rows)).flat_map(move |i| (tj * TILE..((tj + 1) * TILE).min(self.per_row)).map(move |j| i * self.per_row + j))
+    }
+
     /// The poles of cell `k`.
     fn points(&self, k: usize) -> impl Iterator<Item = Point> + '_ {
         let Cell { rows, cols, .. } = self.cells[k];
@@ -866,7 +890,7 @@ fn cell_hulls(surface: &Surface, nu: usize, nv: usize) -> Option<CellHulls> {
     };
     let urs: Vec<(usize, usize)> = (0..nu).map(|i| range(&fu, p, np, at(u0, u1, i, nu), at(u0, u1, i + 1, nu))).collect();
     let vrs: Vec<(usize, usize)> = (0..nv).map(|j| range(&fv, q, nq, at(v0, v1, j, nv), at(v0, v1, j + 1, nv))).collect();
-    let mut hulls = CellHulls { poles, columns: nq, cells: Vec::with_capacity(nu * nv) };
+    let mut hulls = CellHulls { poles, columns: nq, cells: Vec::with_capacity(nu * nv), per_row: nv, tiles: Vec::new(), tile_columns: nv.div_ceil(TILE) };
     for &rows in &urs {
         for &cols in &vrs {
             hulls.cells.push(Cell { rows, cols, centre: Point::ORIGIN, radius: 0.0 });
@@ -881,6 +905,19 @@ fn cell_hulls(surface: &Surface, nu: usize, nv: usize) -> Option<CellHulls> {
             (hulls.cells[k].centre, hulls.cells[k].radius) = (centre, radius);
         }
     }
+    hulls.tiles = (0..nu.div_ceil(TILE) * hulls.tile_columns)
+        .map(|t| {
+            let mut bx = crate::math::BoundingBox::EMPTY;
+            for k in hulls.tile_cells(t) {
+                let Cell { centre: c, radius: r, .. } = hulls.cells[k];
+                bx.add_point(Point::new(c.x - r, c.y - r, c.z - r));
+                bx.add_point(Point::new(c.x + r, c.y + r, c.z + r));
+            }
+            let centre = Point::new(0.5 * (bx.min.x + bx.max.x), 0.5 * (bx.min.y + bx.max.y), 0.5 * (bx.min.z + bx.max.z));
+            let radius = hulls.tile_cells(t).map(|k| centre.distance(hulls.cells[k].centre) + hulls.cells[k].radius).fold(0.0, f64::max);
+            (centre, radius)
+        })
+        .collect();
     Some(hulls)
 }
 
@@ -1223,11 +1260,167 @@ pub(super) fn ray_hits(surface: &Surface, origin: Point, direction: Vector, bbox
             Some(hits) => hits?,
             None => patch_ray_hits(surface, origin, direction)?,
         },
-        Surface::Revolution(_) | Surface::Extrusion(_) => numeric_ray_hits(surface, origin, direction, bbox)?,
+        Surface::Extrusion(_) => match extrusion_ray_hits(surface, origin, direction) {
+            Some(hits) => hits?,
+            None => numeric_ray_hits(surface, origin, direction, bbox)?,
+        },
+        Surface::Revolution(_) => numeric_ray_hits(surface, origin, direction, bbox)?,
         other if freeform(other) => numeric_ray_hits(surface, origin, direction, bbox)?,
         other => unsupported(other),
     };
     Some(hits.into_iter().filter(|&t| t > on_tol()).collect())
+}
+
+/// An extrusion's B-spline basis in Bezier pieces: each piece's parameters and its poles,
+/// homogeneous (weighted, the weight last).
+struct BezierPieces(Vec<(f64, f64, Vec<[f64; 4]>)>);
+
+static PIECES: std::sync::RwLock<Option<crate::hashing::FastMap<crate::geometry::extrema::SurfaceKey, std::sync::Arc<Option<BezierPieces>>>>> = std::sync::RwLock::new(None);
+
+/// The Bezier pieces of a B-spline curve (made not periodic, each inner knot inserted up to
+/// the degree); `None` for one with a weight not positive, or knots of another layout than
+/// clamped ends with inner knots no more than the degree.
+fn bezier_pieces(curve: &crate::geometry::curve::BSplineCurve) -> Option<BezierPieces> {
+    let mut c = curve.clone();
+    c.set_not_periodic();
+    if c.weights().is_some_and(|w| w.iter().any(|&w| !(w > 0.0))) {
+        return None;
+    }
+    let p = c.degree();
+    let flat = c.flat_knots();
+    let poles: Vec<[f64; 4]> = c
+        .poles()
+        .iter()
+        .enumerate()
+        .map(|(i, q)| {
+            let w = c.weights().map_or(1.0, |w| w[i]);
+            [q.x * w, q.y * w, q.z * w, w]
+        })
+        .collect();
+    let last = flat.len().checked_sub(1)?;
+    if p == 0 || flat.len() != poles.len() + p + 1 || flat[..=p].iter().any(|&k| k != flat[0]) || flat[last - p..].iter().any(|&k| k != flat[last]) {
+        return None;
+    }
+    let (knots, mults) = (c.knots(), c.multiplicities());
+    let inner = knots.len().checked_sub(1)?;
+    let added: Vec<f64> = knots[1..inner].iter().zip(&mults[1..inner]).flat_map(|(&k, &m)| std::iter::repeat_n(k, p.saturating_sub(m))).collect();
+    let (flat, poles) = refine_knots(&flat, p, &poles, &added);
+    let mut distinct = flat.clone();
+    distinct.dedup();
+    let count = distinct.len().checked_sub(1)?;
+    if count == 0 || poles.len() != count * p + 1 {
+        return None;
+    }
+    Some(BezierPieces((0..count).map(|j| (distinct[j], distinct[j + 1], poles[j * p..=j * p + p].to_vec())).collect()))
+}
+
+/// [`ray_hits`] on an extrusion of a B-spline, exactly: the ray meets it where the basis
+/// crosses the plane through the ray along the extrusion's direction, the roots of the
+/// basis's distance from that plane, a B-spline function whose Bezier coefficients are the
+/// poles' distances (weighted): pieces whose coefficients are all of one sign hold none, and
+/// one sign change among them holds exactly one (the variation diminishing property), else
+/// the piece is halved. `None` for other surfaces and bases (and a ray along the direction):
+/// the ray then marched; `Some(None)` where the ray grazes it (the basis coming within the
+/// classifying distance of the plane without crossing it once).
+fn extrusion_ray_hits(surface: &Surface, origin: Point, direction: Vector) -> Option<Option<Vec<f64>>> {
+    use crate::geometry::ParametricCurve;
+    let Surface::Extrusion(x) = surface else { return None };
+    let Curve::BSpline(basis) = x.basis() else { return None };
+    let e = Vector::from(x.direction());
+    let across = e.cross(direction);
+    if !(across.length() > 1e-9 * direction.length()) {
+        return None;
+    }
+    let n = across.normalized();
+    let flat_direction = direction - e * direction.dot(e);
+    let key = crate::geometry::extrema::SurfaceKey::of(surface);
+    let found = PIECES.read().unwrap_or_else(|poisoned| poisoned.into_inner()).as_ref().and_then(|cache| cache.get(&key).cloned());
+    let pieces = match found {
+        Some(pieces) => pieces,
+        None => {
+            let pieces = std::sync::Arc::new(bezier_pieces(basis));
+            let mut cache = PIECES.write().unwrap_or_else(|poisoned| poisoned.into_inner());
+            let cache = cache.get_or_insert_with(Default::default);
+            if cache.len() >= 512 {
+                cache.clear();
+            }
+            cache.entry(key).or_insert_with(|| pieces.clone());
+            pieces
+        }
+    };
+    let pieces = pieces.as_ref().as_ref()?;
+    // (A piece's coefficients, the weighted poles' distances from the plane; their spread in
+    // space bounded by the least weight.)
+    let distance = |h: &[f64; 4]| (h[0] - origin.x * h[3]) * n.x + (h[1] - origin.y * h[3]) * n.y + (h[2] - origin.z * h[3]) * n.z;
+    let f = |s: f64| (basis.point(s) - origin).dot(n);
+    let mut roots: Vec<(f64, f64)> = Vec::new();
+    // (Halved by de Casteljau's steps until each part holds none or one crossing; a part
+    // within the classifying distance of the plane, still with two or more sign changes or
+    // touching nought at an end, is a graze.)
+    let mut stack: Vec<(f64, f64, Vec<f64>, f64)> = Vec::new();
+    for (s0, s1, poles) in &pieces.0 {
+        let least = poles.iter().map(|h| h[3]).fold(f64::INFINITY, f64::min);
+        stack.push((*s0, *s1, poles.iter().map(distance).collect(), least));
+        while let Some((a, b, c, least)) = stack.pop() {
+            let (lo, hi) = c.iter().fold((f64::INFINITY, f64::NEG_INFINITY), |(lo, hi), &x| (lo.min(x), hi.max(x)));
+            if lo > 0.0 || hi < 0.0 {
+                continue;
+            }
+            let changes = c.windows(2).filter(|w| (w[0] < 0.0) != (w[1] < 0.0)).count();
+            let (first, last) = (c[0], c[c.len() - 1]);
+            if changes == 1 && first != 0.0 && last != 0.0 && (first < 0.0) != (last < 0.0) {
+                roots.push((a, b));
+                continue;
+            }
+            if (hi - lo) / least <= on_tol() || b - a <= 1e-12 * (1.0 + a.abs().max(b.abs())) {
+                return Some(None);
+            }
+            // De Casteljau at the middle.
+            let mut left = Vec::with_capacity(c.len());
+            let mut right = vec![0.0; c.len()];
+            let mut w = c.clone();
+            let k = w.len();
+            for r in 0..k {
+                left.push(w[0]);
+                right[k - 1 - r] = w[k - 1 - r];
+                for i in 0..k - 1 - r {
+                    w[i] = 0.5 * (w[i] + w[i + 1]);
+                }
+            }
+            let mid = 0.5 * (a + b);
+            stack.push((mid, b, right, least));
+            stack.push((a, mid, left, least));
+        }
+    }
+    let mut hits = Vec::with_capacity(roots.len());
+    for (mut a, mut b) in roots {
+        // Newton's steps kept within the bracket, else halving.
+        let mut fa = f(a);
+        let mut s = 0.5 * (a + b);
+        for _ in 0..100 {
+            let (point, d1) = basis.d1(s);
+            let (fs, ds) = ((point - origin).dot(n), d1.dot(n));
+            if fs == 0.0 {
+                break;
+            }
+            if (fs < 0.0) == (fa < 0.0) {
+                (a, fa) = (s, fs);
+            } else {
+                b = s;
+            }
+            let newton = s - fs / ds;
+            let next = if ds != 0.0 && newton > a && newton < b { newton } else { 0.5 * (a + b) };
+            if (next - s).abs() <= 1e-15 * (1.0 + s.abs()) || b - a <= 1e-15 * (1.0 + a.abs()) {
+                s = next;
+                break;
+            }
+            s = next;
+        }
+        let q = basis.point(s);
+        hits.push((q - origin).dot(flat_direction) / flat_direction.length_squared());
+    }
+    hits.sort_by(f64::total_cmp);
+    Some(Some(hits))
 }
 
 /// [`ray_hits`] on a B-spline strip kept with the segment and screw it is swept from
@@ -1324,6 +1517,24 @@ fn screw_strip_ray_hits(surface: &Surface, origin: Point, direction: Vector) -> 
     Some(Some(hits))
 }
 
+/// Whether a B-spline surface surely stays farther than `d` from `p`: past every ball
+/// holding the surface over a cell of its sample grid ([`cell_hulls`]). False where that is
+/// not known (other surfaces, or near a ball), the distance then to be found.
+pub(super) fn surely_farther(surface: &Surface, p: Point, d: f64) -> bool {
+    if !matches!(surface, Surface::BSpline(_)) {
+        return false;
+    }
+    let (nu, nv) = grid_steps(surface);
+    with_samples(surface, |grid| {
+        let hulls = grid.hulls.get_or_init(|| cell_hulls(surface, nu, nv)).as_ref().filter(|h| h.cells.len() == nu * nv);
+        hulls.is_some_and(|h| {
+            h.tiles.iter().enumerate().all(|(t, &(centre, radius))| {
+                p.distance(centre) > radius + d || h.tile_cells(t).all(|k| p.distance(h.cells[k].centre) > h.cells[k].radius + d)
+            })
+        })
+    })
+}
+
 /// Ray hits on a B-spline or Bezier patch: Newton steps on S(u, v) = origin + t·direction
 /// from the cells of the sample grid the ray passes by; `None` if the ray grazes it.
 fn patch_ray_hits(surface: &Surface, origin: Point, direction: Vector) -> Option<Vec<f64>> {
@@ -1339,12 +1550,30 @@ fn patch_ray_hits(surface: &Surface, origin: Point, direction: Vector) -> Option
         // (Where the patch over a cell provably stays away from the ray, by more than a
         // graze is told at, none of the cell's starts.)
         let hulls = grid.hulls.get_or_init(|| cell_hulls(surface, nu, nv)).as_ref().filter(|h| h.cells.len() == nu * nv);
+        // (Tiles of cells the line passes far from, by their balls, passed over whole.)
+        let margin = 100.0 * on_tol();
+        let cells: Vec<usize> = match hulls {
+            Some(h) => {
+                let mut cells: Vec<usize> = h
+                    .tiles
+                    .iter()
+                    .enumerate()
+                    .filter(|&(_, &(centre, radius))| {
+                        let q = centre - origin;
+                        (q - d * q.dot(d)).length() <= radius + margin
+                    })
+                    .flat_map(|(t, _)| h.tile_cells(t))
+                    .filter(|&k| h.near_line(k, origin, d, e1, e2, margin))
+                    .collect();
+                // (In the grid's order, as each cell would be gone through.)
+                cells.sort_unstable();
+                cells
+            }
+            None => (0..nu * nv).collect(),
+        };
         let mut starts = Vec::new();
-        for i in 0..nu {
-            for j in 0..nv {
-                if hulls.is_some_and(|h| !h.near_line(i * nv + j, origin, d, e1, e2, 100.0 * on_tol())) {
-                    continue;
-                }
+        {
+            for (i, j) in cells.into_iter().map(|k| (k / nv, k % nv)) {
                 let corners = [at(i, j), at(i + 1, j), at(i, j + 1), at(i + 1, j + 1)];
                 let (mut lo, mut hi) = ([f64::INFINITY; 2], [f64::NEG_INFINITY; 2]);
                 let mut size = 0.0f64;
@@ -2716,5 +2945,47 @@ mod tests {
         assert!(!inside_polylines(&outline(sample_pcurve(&arch, 0.0, 1.0)), q));
         assert!(inside_polylines(&outline(sample_pcurve_closely(&arch, 0.0, 1.0).to_vec()), q));
     }
-}
 
+    /// Rays through an extrusion of a periodic cubic B-spline: its hits found exactly (the
+    /// basis's crossings of the plane through the ray along the direction) are those the ray
+    /// marched along finds, and are on the surface.
+    #[test]
+    fn rays_meet_a_spline_extrusion_where_marching_along_them_does() {
+        use crate::geometry::curve::BSplineCurve;
+        use crate::geometry::surface::ExtrusionSurface;
+        let poles: Vec<Point> = [[4.74, 0.0], [5.33, 3.08], [3.03, 5.25], [0.0, 4.28], [-2.24, 3.88], [-4.48, 2.59], [-4.6, 0.0], [-4.1, -2.37], [-2.69, -4.67], [0.0, -6.61], [2.15, -3.73], [5.31, -3.06]]
+            .iter()
+            .map(|c| Point::new(c[0], c[1], 0.0))
+            .collect();
+        let knots: Vec<f64> = (0..=poles.len()).map(|k| k as f64).collect();
+        let basis = BSplineCurve::try_new_periodic(poles, knots.clone(), vec![1; knots.len()], 3).unwrap();
+        let surface = Surface::Extrusion(ExtrusionSurface::new(Curve::BSpline(basis), crate::math::Direction::new(0.1, -0.2, 1.0)));
+        let bbox = (Point::new(-12.0, -12.0, -12.0), Point::new(12.0, 12.0, 12.0));
+        let mut seed = 0x2545_f491_4f6c_dd1du64;
+        let mut next = || {
+            seed ^= seed << 13;
+            seed ^= seed >> 7;
+            seed ^= seed << 17;
+            (seed >> 11) as f64 / (1u64 << 53) as f64 * 2.0 - 1.0
+        };
+        let mut compared = 0;
+        for _ in 0..200 {
+            let origin = Point::new(8.0 * next(), 8.0 * next(), 8.0 * next());
+            let direction = Vector::new(next(), next(), next());
+            let exact = extrusion_ray_hits(&surface, origin, direction).expect("a B-spline extrusion");
+            let marched = numeric_ray_hits(&surface, origin, direction, &bbox);
+            let (Some(exact), Some(marched)) = (exact, marched) else { continue };
+            // (The march searches only the box; the exact hits lie anywhere along the ray.)
+            let inside = |q: Point| q.x >= bbox.0.x && q.x <= bbox.1.x && q.y >= bbox.0.y && q.y <= bbox.1.y && q.z >= bbox.0.z && q.z <= bbox.1.z;
+            let exact: Vec<f64> = exact.into_iter().filter(|&t| t > on_tol() && inside(origin + direction * t)).collect();
+            assert_eq!(exact.len(), marched.len(), "{origin:?} {direction:?}: {exact:?} against {marched:?}");
+            for (a, b) in exact.iter().zip(&marched) {
+                assert!((a - b).abs() * direction.length() <= 10.0 * on_tol(), "{a} against {b}");
+                let q = origin + direction * *a;
+                assert!(signed_distance(&surface, q).abs() <= 1e-9, "{q:?} off the surface");
+            }
+            compared += 1;
+        }
+        assert!(compared >= 150, "{compared}");
+    }
+}
