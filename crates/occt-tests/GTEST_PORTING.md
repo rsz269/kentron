@@ -41,6 +41,8 @@ Tests whose expectation intentionally differs from OCCT's:
 | `gtest_tkmath::bvh_box::area_degenerate_box2_d` | area of a flat rectangle: width + height (5) | 0 | OCCT's `Area` serves its surface area heuristic; kentron's `BoundingBox2::area` is the area |
 | `gtest_tkg2d::geom2d_offset_curve::rational_bspline_offset_approximation_keeps_length` | length 3.1415850499856011 within 1e-6 | π within 1e-5 | the expected value carries OCCT's particular approximation error (7.6e-6 short of π, within its 1e-4 tolerance); another approximation within tolerance has another length. The check against π still catches the bug (a wrong offset) |
 | `gtest_tkgeombase::project::cone_circle_parallel_axes_gives_line`, `cone_circle_opposite_normal_gives_reversed_line` | a coaxial circle of radius 2 (off the cone) maps to a `v = const` line | the circles are put on the cone | `analytic_pcurve` is for curves lying on the surface and rejects others (callers such as `unify` rely on that); OCCT's `ProjLib_Cone` projects any coaxial circle |
+| `gtest_tkgeombase::project::offset_projection_preserves_distance_and_trim` | the pcurve's derivatives equal the projected tangents within 1e-9 | positions within 1e-9 only | the projection of a curve off the plane (`projected_pcurve`) is a B-spline fit within the tolerance, which bounds positions, not derivatives; OCCT builds an exact 2D offset curve here |
+| `gtest_tkg3d::geom_bezier_curve::weight_array_bounds` | equal weights make a polynomial curve (`IsRational` false) | the weights are kept and reported | kentron keeps the weights it is given; the curve evaluates as the polynomial one, which is checked |
 
 ## Not ported
 
@@ -84,6 +86,58 @@ module's header comment lists the ones it skips.
 | BVH_Triangulation | OCCT's primitive set (vertices, element indices, reordering during builds); a `Bvh` is built over boxes, a triangle's being `BoundingBox::from_points` |
 | C++ id mechanics in BRepGraph_NodeId/RefId/RepId (`++`, hashing across types, invalid enum values) | no Rust counterpart |
 
+
+## OCCT update to 4dbfdcc (2026-11-11)
+
+The ports were brought from OCCT 3d097a03 (2026-08-24) to 4dbfdcc448c0 (2026-11-11). Test and
+line counts in the tables below are those of 4dbfdcc.
+
+- Ported files modified upstream: their new tests are ported (or listed in the module's
+  header as not ported), changed expectations followed. Kentron fixes found on the way:
+  knot-aware sampling in `measure::curve_on_surface_deviation`; inflections and curvature
+  extrema found exactly at knots (and none from evaluating beyond a trimmed end) in
+  `props`; exact projections of offset curves onto a plane along their direction
+  (`project::curve_on_plane`, `Model::pcurve_on_plane`, which now projects curves off the
+  plane too); `BSplineCurve::is_g1` on periodic curves at any period; the offset of a plane
+  with a reversed parameter; `math::closest_point_on_triangle` on thin triangles.
+- Files of unported toolkits that changed upstream (e.g. `ShapeConstruct_ProjectCurveOnSurface`,
+  `BRepFilletAPI_MakeFillet`, `BOPAlgo_PaveFiller`, `BRepOffset_MakeOffset`, the `math_*` and
+  `Math*` files, `BSplCLib`/`BSplSLib`) stay unported; their counts are updated.
+- Deleted upstream: all 50 `BRepGraph*`/`BRepGraphInc*` test files (OCCT removed its BRepGraph
+  framework). Kentron's ports in `tests/gtest_tkbrep/brep_graph_*` test kentron's own topology
+  model and are kept; their rows say "OCCT source removed at 4dbfdcc".
+
+### Expected failures
+
+Tests marked `#[should_panic] // expected to fail: <reason>` pass while kentron fails them,
+and fail (as a reminder to drop the marker) once kentron passes. Those added at 4dbfdcc:
+
+| test | reason |
+|---|---|
+| `gtest_tkgeombase::geomlib_check_curve_on_surface`: 12 residual tests at coordinates or parameters of 1e6–1e12, 2^30, 1e300 | rounding-level: OCCT forms the residual in compensated arithmetic, kentron in plain double precision |
+| `gtest_tkgeombase::geomlib_check_curve_on_surface::{matching_splines_with_large_constant_coordinate, surface_residual_preserves_end_span_extrapolation}` | coordinates of 1e307 / the largest double, evaluation at v = 2^64 with degree 25: kentron's surface evaluation overflows |
+| `gtest_tkgeombase::project::cone_hyperbola_projection_preserves_parameters_far` | known gap: the pcurve fit fails within 5e-5 where the hyperbola reaches 6e5 from the cone's apex |
+| `gtest_tkgeombase::extrema_pc_curve::generic_adaptor_preserves_short_native_bspline_domain_tiny` | known gap: extrema within the absolute parametric tolerance (1e-9) of a domain end are put at the end, and this domain is 1e-12 long |
+| `gtest_tkg3d::geom_bspline_surface::periodic_trim_uses_interior_seam_derivative` | known gap: a trim of a periodic B-spline surface ending on a knot evaluates its derivatives there from beyond the trim |
+| `gtest_tkmath::gp_dir::stored_unit_components_preserve_binary_values` | rounding-level: normalizing (0, 1/√2, 1/√2) again moves its last bits |
+| `gtest_tkmath::gp_torus::coefficients_quartic_part_is_rotation_invariant` | rounding-level: the quartic coefficients formed from the rotated frame differ from 1 and 2 in the last bits |
+| `gtest_tkbrep::brep_tools::shared_edge_triangulations_preserve_face_normals_ascii` | known gap: the BRep reader skips meshes (as for `mod_data_bug_31946_triangle_options`) |
+<!-- NEW-EXPECTED-FAILURES -->
+
+### New upstream files
+
+106 test files were added upstream. Those of in-scope toolkits have rows in the toolkit
+tables below. Skipped as out of scope (41):
+
+| toolkit | files |
+|---|---|
+| TKernel | NCollection_PagedContainers, Precision, Standard_HashUtils, Standard_ReadLineBuffer, Standard_SHA256, TCollection_UtfIterator, TCollection_UtfString |
+| data exchange (TKDE, TKDECascade, TKDEOBJ, TKDESTEP, TKDESTL, TKDEVRML, TKXSBase) | DE_ValidationUtils, DE_Wrapper, DEXCAF_Provider, DEOBJ_Provider, RWObj_Reader, APIHeaderSection_MakeHeader, RWStepDimTol_RWRunoutZoneDefinition, RWStepShape_RWMeasureQualification, StepAP214_ExternallyDefinedGeneralProperty, StepAP214_UnequalTolerance, STEPCAFControl_GDTProperty, STEPCAFControl_Reader, STEPCAFControl_Writer, STEPControl_ActorRead, StepData_StepReaderData, StepShape_OrientedEdge, StepToGeom, StepVisual_DraughtingModel, RWStl_Reader, VrmlAPI_CafReader, VrmlData_IndexedFaceSet, VrmlData_IndexedLineSet, VrmlData_Scene, XSAlgo_ShapeProcessor |
+| OCAF (TKCDF) | LDOM |
+| visualization (TKOpenGl, TKV3d) | OpenGl_Text, OpenGl_View, OpenGl_Workspace, SelectMgr_SelectableObject |
+| TKHLR | Contap_HContTool, Contap_TheIWalking, HLRBRep_Curve, HLRBRep_Surface |
+| TKBRep | BinTools (OCCT's binary BRep format) |
+
 ## TKMath (120 files)
 
 | file | tests | lines | status |
@@ -96,10 +150,10 @@ module's header comment lists the ones it skips.
 | Bnd_OBB_Test.cxx | 6 | 106 |  |
 | Bnd_Range_Test.cxx | 54 | 511 |  |
 | Bnd_Sphere_Test.cxx | 20 | 224 |  |
-| BSplCLib_Cache_Test.cxx | 7 | 522 |  |
-| BSplCLib_Test.cxx | 5 | 76 |  |
-| BSplSLib_Cache_Test.cxx | 8 | 978 |  |
-| BSplSLib_Test.cxx | 5 | 93 |  |
+| BSplCLib_Cache_Test.cxx | 9 | 616 |  |
+| BSplCLib_Test.cxx | 28 | 1123 |  |
+| BSplSLib_Cache_Test.cxx | 10 | 1124 |  |
+| BSplSLib_Test.cxx | 11 | 223 |  |
 | BVH_BinnedBuilder_Test.cxx | 14 | 298 | done (2 not ported) |
 | BVH_Box_Test.cxx | 86 | 1134 | done (15 not ported: 4D, single precision, constexpr, corner setters) |
 | BVH_BuildQueue_Test.cxx | 17 | 389 | not ported |
@@ -112,12 +166,12 @@ module's header comment lists the ones it skips.
 | BVH_ShapeSelect_Test.cxx | 2 | 244 | done |
 | BVH_SpatialMedianBuilder_Test.cxx | 15 | 398 | done (3 not ported) |
 | BVH_SweepPlaneBuilder_Test.cxx | 10 | 314 | done |
-| BVH_Tools_Test.cxx | 45 | 776 | done (5 single-precision not ported) |
+| BVH_Tools_Test.cxx | 51 | 927 | done (5 single-precision not ported; projection region/indices, float and 4D parts of the 4dbfdcc tests not ported) |
 | BVH_Traverse_Test.cxx | 21 | 666 | done (2 null-tree tests not ported) |
 | BVH_Tree_Test.cxx | 23 | 399 | done (22 not ported: node-by-node construction) |
 | BVH_Triangulation_Test.cxx | 16 | 328 | not ported |
 | Convert_CircleToBSplineCurve_Test.cxx | 6 | 163 |  |
-| Convert_CompBezierCurvesToBSplineCurve_Test.cxx | 7 | 197 |  |
+| Convert_CompBezierCurvesToBSplineCurve_Test.cxx | 10 | 289 |  |
 | Convert_CompPolynomialToPoles_Test.cxx | 4 | 153 |  |
 | Convert_ConeToBSplineSurface_Test.cxx | 4 | 112 |  |
 | Convert_CylinderToBSplineSurface_Test.cxx | 5 | 132 |  |
@@ -127,12 +181,12 @@ module's header comment lists the ones it skips.
 | Convert_ParabolaToBSplineCurve_Test.cxx | 3 | 100 |  |
 | Convert_SphereToBSplineSurface_Test.cxx | 6 | 141 |  |
 | Convert_TorusToBSplineSurface_Test.cxx | 7 | 148 |  |
-| CSLib_Test.cxx | 36 | 883 |  |
-| ElCLib_Test.cxx | 12 | 414 |  |
-| gp_Ax3_Test.cxx | 1 | 130 | done |
+| CSLib_Test.cxx | 36 | 891 |  |
+| ElCLib_Test.cxx | 13 | 448 |  |
+| gp_Ax3_Test.cxx | 2 | 144 | done (`FromUnitAxes` not ported: no constructor from stored axes) |
 | gp_Circ_Test.cxx | 8 | 96 | done |
 | gp_Dir2d_Test.cxx | 14 | 138 | done |
-| gp_Dir_Test.cxx | 18 | 198 | done |
+| gp_Dir_Test.cxx | 19 | 208 | done (1 rounding-level expected failure) |
 | gp_GTrsf_Test.cxx | 2 | 55 | done |
 | gp_Lin_Test.cxx | 13 | 137 | done |
 | gp_Mat_Test.cxx | 1 | 35 | done |
@@ -140,8 +194,8 @@ module's header comment lists the ones it skips.
 | gp_Pnt2d_Test.cxx | 14 | 171 | done |
 | gp_Pnt_Test.cxx | 16 | 181 | done |
 | gp_Quaternion_Test.cxx | 5 | 186 | done |
-| gp_Torus_Test.cxx | 1 | 118 | done |
-| gp_Trsf_Test.cxx | 1 | 39 | done |
+| gp_Torus_Test.cxx | 3 | 147 | done (OCC26746 and the rotated quartic part are expected failures) |
+| gp_Trsf_Test.cxx | 3 | 96 | done (2D-to-3D conversion of a mirror not ported) |
 | gp_Vec2d_Test.cxx | 17 | 180 | done |
 | gp_Vec_Test.cxx | 18 | 187 | done |
 | gp_XYZ_Test.cxx | 17 | 160 | done |
@@ -157,12 +211,12 @@ module's header comment lists the ones it skips.
 | math_EigenValuesSearcher_Test.cxx | 30 | 1228 |  |
 | math_FRPR_Test.cxx | 14 | 483 |  |
 | math_FunctionAllRoots_Test.cxx | 16 | 417 |  |
-| math_FunctionRoots_Test.cxx | 15 | 482 |  |
+| math_FunctionRoots_Test.cxx | 18 | 719 |  |
 | math_FunctionRoot_Test.cxx | 12 | 396 |  |
-| math_FunctionSetRoot_Test.cxx | 17 | 637 |  |
+| math_FunctionSetRoot_Test.cxx | 20 | 755 |  |
 | math_GaussLeastSquare_Test.cxx | 14 | 444 |  |
 | math_Gauss_Test.cxx | 12 | 414 |  |
-| math_GlobOptMin_Test.cxx | 16 | 656 |  |
+| math_GlobOptMin_Test.cxx | 17 | 708 |  |
 | math_Householder_Test.cxx | 10 | 330 |  |
 | MathInteg_Comparison_Test.cxx | 21 | 628 |  |
 | MathInteg_New_Test.cxx | 24 | 507 |  |
@@ -171,7 +225,7 @@ module's header comment lists the ones it skips.
 | math_Jacobi_Test.cxx | 11 | 367 |  |
 | MathLin_Comparison_Test.cxx | 12 | 517 |  |
 | MathLin_EigenSearch_Test.cxx | 7 | 353 |  |
-| MathLin_Test.cxx | 50 | 1624 |  |
+| MathLin_Test.cxx | 59 | 1820 |  |
 | math_Matrix_Test.cxx | 11 | 649 |  |
 | math_NewtonFunctionRoot_Test.cxx | 16 | 414 |  |
 | math_NewtonFunctionSetRoot_Test.cxx | 14 | 513 |  |
@@ -182,31 +236,31 @@ module's header comment lists the ones it skips.
 | MathOpt_GlobOpt_Test.cxx | 24 | 756 |  |
 | MathOpt_NDim_Comparison_Test.cxx | 12 | 816 |  |
 | MathOpt_NDim_Test.cxx | 25 | 931 |  |
-| MathOpt_Newton_Test.cxx | 15 | 776 |  |
-| MathOpt_PSO_Test.cxx | 28 | 928 |  |
+| MathOpt_Newton_Test.cxx | 21 | 978 |  |
+| MathOpt_PSO_Test.cxx | 31 | 1005 |  |
 | MathPoly_Comparison_Test.cxx | 18 | 412 |  |
-| MathPoly_Laguerre_Test.cxx | 20 | 426 |  |
+| MathPoly_Laguerre_Test.cxx | 21 | 478 |  |
 | MathPoly_Test.cxx | 47 | 608 |  |
 | math_Powell_Test.cxx | 11 | 405 |  |
-| math_PSO_Test.cxx | 13 | 531 |  |
+| math_PSO_Test.cxx | 18 | 702 |  |
 | MathRoot_Comparison_Test.cxx | 15 | 611 |  |
 | MathRoot_Multiple_Test.cxx | 27 | 606 |  |
 | MathRoot_Test.cxx | 51 | 987 |  |
 | MathRoot_Trig_Test.cxx | 50 | 715 |  |
-| math_SVD_Test.cxx | 13 | 461 |  |
+| math_SVD_Test.cxx | 14 | 493 |  |
 | MathSys_Comparison_Test.cxx | 24 | 1184 |  |
 | MathSys_LM_Test.cxx | 30 | 1091 |  |
 | MathSys_Newton2D_Test.cxx | 12 | 474 |  |
 | MathSys_Newton3D_Test.cxx | 10 | 393 |  |
 | MathSys_Newton4D_Test.cxx | 8 | 340 |  |
 | math_TrigonometricFunctionRoots_Test.cxx | 16 | 298 |  |
-| MathUtils_Bracket_Test.cxx | 16 | 364 |  |
+| MathUtils_Bracket_Test.cxx | 17 | 392 |  |
 | MathUtils_Functor_Test.cxx | 49 | 756 |  |
 | math_Uzawa_Test.cxx | 14 | 411 |  |
 | math_Vector_Test.cxx | 31 | 905 |  |
 | PLib_HermitJacobi_Test.cxx | 9 | 294 |  |
-| PLib_JacobiPolynomial_Test.cxx | 11 | 366 |  |
-| PLib_Test.cxx | 19 | 528 |  |
+| PLib_JacobiPolynomial_Test.cxx | 12 | 395 |  |
+| PLib_Test.cxx | 21 | 614 |  |
 | Poly_ArrayOfNodes_Test.cxx | 2 | 61 |  |
 
 ## TKG2d (33 files)
@@ -216,10 +270,10 @@ module's header comment lists the ones it skips.
 | Adaptor2d_Line2d_Test.cxx | 23 | 227 | merged into geom2d_line (adaptor layer not ported) |
 | Adaptor2d_OffsetCurve_Test.cxx | 20 | 211 | merged into geom2d_offset_curve |
 | Geom2dAdaptor_Curve_Test.cxx | 14 | 239 | merged into geom2d_trimmed_curve (trim validation) |
-| Geom2dAPI_InterCurveCurve_Test.cxx | 3 | 119 | done (2 not ported) |
+| Geom2dAPI_InterCurveCurve_Test.cxx | 3 | 119 | done (2 not ported; transitions and segments of the 4dbfdcc tests not compared: kentron reports points) |
 | Geom2d_AxisPlacement_Test.cxx | 14 | 185 | not ported (handle wrapper of gp_Ax2d) |
-| Geom2d_BezierCurve_Test.cxx | 35 | 495 | done (copy/WeightsArray tests not ported) |
-| Geom2d_BSplineCurve_Test.cxx | 32 | 505 | done (copy/WeightsArray tests not ported) |
+| Geom2d_BezierCurve_Test.cxx | 36 | 523 | done (copy/WeightsArray tests not ported) |
+| Geom2d_BSplineCurve_Test.cxx | 34 | 664 | done (copy/WeightsArray tests not ported; flat- vs compressed-knot evaluation as in 3D) |
 | Geom2d_CartesianPoint_Test.cxx | 13 | 136 | not ported (handle wrapper of gp_Pnt2d) |
 | Geom2d_Circle_Test.cxx | 18 | 177 | done (in geom2d_conics) |
 | Geom2d_CurveEval_Test.cxx | 7 | 184 | done |
@@ -241,10 +295,10 @@ module's header comment lists the ones it skips.
 | Geom2dHash_CurveHasher_Test.cxx | 39 | 654 | not ported (hashing internals) |
 | Geom2d_Hyperbola_Test.cxx | 14 | 152 | done (in geom2d_conics) |
 | Geom2d_Line_Test.cxx | 20 | 188 | done |
-| Geom2d_OffsetCurve_Test.cxx | 5 | 129 | done |
+| Geom2d_OffsetCurve_Test.cxx | 9 | 237 | done (adaptor comparisons dropped) |
 | Geom2d_Parabola_Test.cxx | 13 | 141 | done (in geom2d_conics) |
 | Geom2d_Transformation_Test.cxx | 19 | 284 | done (Form() checks not ported) |
-| Geom2d_TrimmedCurve_Test.cxx | 17 | 197 | done |
+| Geom2d_TrimmedCurve_Test.cxx | 18 | 211 | done |
 | Geom2d_VectorWithMagnitude_Test.cxx | 24 | 222 | not ported (handle wrapper of gp_Vec2d) |
 
 ## TKG3d (45 files)
@@ -252,14 +306,14 @@ module's header comment lists the ones it skips.
 | file | tests | lines | status |
 |---|---|---|---|
 | GeomAdaptor_Curve_Test.cxx | 17 | 288 | merged into geom_elementary (trim validation) |
-| GeomAdaptor_TransformedCurve_Test.cxx | 16 | 366 | not ported (adaptor internals) |
-| GeomAdaptor_TransformedSurface_Test.cxx | 12 | 300 | not ported (adaptor caching internals) |
+| GeomAdaptor_TransformedCurve_Test.cxx | 19 | 467 | not ported (adaptor internals) |
+| GeomAdaptor_TransformedSurface_Test.cxx | 13 | 322 | not ported (adaptor caching internals) |
 | GeomAPI_ExtremaCurveCurve_Test.cxx | 47 | 933 | done (sorted-by-distance; see header) |
 | GeomAPI_Interpolate_Test.cxx | 1 | 72 | done |
-| Geom_BezierCurve_Test.cxx | 38 | 557 | done (copy/WeightsArray not ported) |
+| Geom_BezierCurve_Test.cxx | 40 | 610 | done (copy/WeightsArray not ported; equal-weight rationality: see Deviations) |
 | Geom_BezierSurface_Test.cxx | 45 | 729 | done (copy/WeightsArray not ported) |
-| Geom_BSplineCurve_Test.cxx | 43 | 736 | done (copy/WeightsArray not ported) |
-| Geom_BSplineSurface_Test.cxx | 50 | 1053 | done (copy/WeightsArray not ported) |
+| Geom_BSplineCurve_Test.cxx | 45 | 895 | done (copy/WeightsArray not ported; OCCT's flat- vs compressed-knot evaluation compared with a Cox–de Boor evaluation in the test) |
+| Geom_BSplineSurface_Test.cxx | 51 | 1164 | done (copy/WeightsArray not ported; GeomGridEval parts dropped; periodic seam trim an expected failure) |
 | Geom_Circle_Test.cxx | 8 | 135 | done (in geom_elementary) |
 | Geom_CurveEval_Test.cxx | 11 | 257 | done |
 | GeomEval_AHTBezierCurve_Test.cxx | 18 | 344 | not ported (non-core family) |
@@ -274,10 +328,10 @@ module's header comment lists the ones it skips.
 | GeomEval_TBezierCurve_Test.cxx | 18 | 336 | not ported (non-core family) |
 | GeomEval_TBezierSurface_Test.cxx | 17 | 388 | not ported (non-core family) |
 | GeomGridEval_BezierCurve_Test.cxx | 10 | 295 | not ported (batch evaluation) |
-| GeomGridEval_BezierSurface_Test.cxx | 14 | 500 | not ported (batch evaluation) |
-| GeomGridEval_BSplineSurface_Test.cxx | 18 | 622 | not ported (batch evaluation) |
+| GeomGridEval_BezierSurface_Test.cxx | 16 | 570 | not ported (batch evaluation) |
+| GeomGridEval_BSplineSurface_Test.cxx | 22 | 778 | not ported (batch evaluation) |
 | GeomGridEval_Cone_Test.cxx | 5 | 186 | not ported (batch evaluation) |
-| GeomGridEval_Curve_Test.cxx | 39 | 1026 | not ported (batch evaluation) |
+| GeomGridEval_Curve_Test.cxx | 48 | 1387 | not ported (batch evaluation) |
 | GeomGridEval_Cylinder_Test.cxx | 5 | 186 | not ported (batch evaluation) |
 | GeomGridEval_Ellipse_Test.cxx | 4 | 141 | not ported (batch evaluation) |
 | GeomGridEval_Hyperbola_Test.cxx | 4 | 124 | not ported (batch evaluation) |
@@ -286,14 +340,14 @@ module's header comment lists the ones it skips.
 | GeomGridEval_Sphere_Test.cxx | 5 | 186 | not ported (batch evaluation) |
 | GeomGridEval_SurfaceOfExtrusion_Test.cxx | 8 | 319 | not ported (batch evaluation) |
 | GeomGridEval_SurfaceOfRevolution_Test.cxx | 7 | 258 | not ported (batch evaluation) |
-| GeomGridEval_Surface_Test.cxx | 27 | 880 | not ported (batch evaluation) |
+| GeomGridEval_Surface_Test.cxx | 29 | 1000 | not ported (batch evaluation) |
 | GeomGridEval_Torus_Test.cxx | 5 | 186 | not ported (batch evaluation) |
 | GeomHash_CurveHasher_Test.cxx | 40 | 692 | not ported (hashing internals) |
-| GeomHash_MeshHasher_Test.cxx | 10 | 194 | not ported (hashing internals) |
+| GeomHash_MeshHasher_Test.cxx | 13 | 323 | not ported (hashing internals) |
 | GeomHash_SurfaceHasher_Test.cxx | 43 | 754 | not ported (hashing internals) |
 | Geom_Line_Test.cxx | 10 | 119 | done (in geom_elementary) |
-| Geom_OffsetCurve_Test.cxx | 4 | 106 | not ported (copy tests only) |
-| Geom_OffsetSurface_Test.cxx | 33 | 1258 | done (copy tests not ported; three-way merged) |
+| Geom_OffsetCurve_Test.cxx | 7 | 195 | not ported (copy tests only) |
+| Geom_OffsetSurface_Test.cxx | 34 | 1292 | done (copy tests not ported; three-way merged) |
 | Geom_Plane_Test.cxx | 8 | 111 | done (in geom_elementary) |
 | Geom_SurfaceEval_Test.cxx | 9 | 280 | done |
 
@@ -326,7 +380,7 @@ module's header comment lists the ones it skips.
 | ExtremaPC_BSplineCurve_Test.cxx | 27 | 793 | done (in extrema_pc_bspline; grid-utility test not ported) |
 | ExtremaPC_Circle_Test.cxx | 26 | 542 | done (in extrema_pc_circle) |
 | ExtremaPC_Comparison_Test.cxx | 17 | 640 | done (in extrema_pc_comparison; reference is extrema::point_curve) |
-| ExtremaPC_Curve_Test.cxx | 47 | 1225 | done (in extrema_pc_curve; see Not ported) |
+| ExtremaPC_Curve_Test.cxx | 49 | 1273 | done (in extrema_pc_curve; see Not ported; a 1e-12 domain is an expected failure) |
 | ExtremaPC_Ellipse_Test.cxx | 30 | 615 | done (in extrema_pc_ellipse) |
 | ExtremaPC_ExtendedGeometry_Test.cxx | 40 | 1025 | done (in extrema_pc_extended; reference is extrema::point_curve) |
 | ExtremaPC_Hyperbola_Test.cxx | 24 | 490 | done (in extrema_pc_hyperbola) |
@@ -345,7 +399,7 @@ module's header comment lists the ones it skips.
 | GC_MakeParabola2d_Test.cxx | 3 | 88 | done (in construct) |
 | GC_MakePlane_Test.cxx | 3 | 53 | done (in construct) |
 | GC_MakeSegment2d_Test.cxx | 6 | 82 | done (in construct) |
-| GCPnts_AbscissaPoint_Test.cxx | 5 | 80 | done (in gcpnts) |
+| GCPnts_AbscissaPoint_Test.cxx | 8 | 151 | done (in gcpnts; transformed-adaptor and `GCPnts_UniformAbscissa` parts not ported) |
 | GCPnts_QuasiUniformDeflection_Test.cxx | 1 | 98 | done (in gcpnts) |
 | Geom2dConvert_CompCurveToBSplineCurve_Test.cxx | 1 | 58 | done (in convert) |
 | GeomBndLib_Curve2d_Test.cxx | 21 | 542 | partial (in bndlib; comparisons with BndLib not ported) |
@@ -358,11 +412,11 @@ module's header comment lists the ones it skips.
 | GeomBndLib_Surface_Test.cxx | 24 | 599 | partial (in bndlib; comparisons with BndLib not ported) |
 | GeomConvert_CompCurveToBSplineCurve_Test.cxx | 8 | 378 | done (in convert) |
 | GeomConvert_Test.cxx | 3 | 78 | done (in convert) |
-| GeomLib_CheckCurveOnSurface_Test.cxx | 7 | 198 | done |
-| GeomLib_Test.cxx | 15 | 435 | partial (see Not ported) |
+| GeomLib_CheckCurveOnSurface_Test.cxx | 31 | 1852 | done (2 not ported: a failing user-defined adaptor, checker reuse; distance-limit and parallel runs dropped; 14 rounding-level expected failures) |
+| GeomLib_Test.cxx | 15 | 436 | partial (see Not ported) |
 | GeomLProp_CLProps2d_Test.cxx | 18 | 230 | done (in lprop) |
-| GeomLProp_CurAndInf2d_Test.cxx | 13 | 221 | done (in lprop) |
-| GeomProjLib_Test.cxx | 2 | 95 | done (in project) |
+| GeomLProp_CurAndInf2d_Test.cxx | 18 | 465 | done (in lprop; OCCT's per-span `GeomLProp_NumericCurInf2d` search runs on the curve trimmed to the span) |
+| GeomProjLib_Test.cxx | 8 | 367 | done (in project; hinted polar projections checked without the hint; offset-projection derivatives not compared, see Deviations; 1 expected failure) |
 | GProp_PEquation_Test.cxx | 4 | 85 | done (in gprop) |
 | GProp_PGProps_Test.cxx | 7 | 109 | done (in gprop) |
 | Hermit_Test.cxx | 11 | 252 | not ported |
@@ -371,66 +425,66 @@ module's header comment lists the ones it skips.
 | ProjLib_ComputeApproxOnPolarSurface_Test.cxx | 1 | 82 | done (in project) |
 | ProjLib_Cone_Test.cxx | 3 | 61 | done (in project) |
 
-## TKBRep (61 files)
+## TKBRep (61 files at 3d097a03; 50 `BRepGraph*` files removed at 4dbfdcc)
 
 | file | tests | lines | status |
 |---|---|---|---|
 | BRepAdaptor_CompCurve_Test.cxx | 4 | 252 | done |
-| BRepGraph_Assembly_Test.cxx | 45 | 1420 | done (22 not ported) |
-| BRepGraph_BatchOps_Test.cxx | 17 | 580 | done |
-| BRepGraph_Build_Test.cxx | 59 | 1327 | done (11 not ported) |
-| BRepGraph_CacheMesh_Test.cxx | 22 | 618 | not ported |
-| BRepGraph_CacheRegistry_Test.cxx | 14 | 472 | not ported |
-| BRepGraph_ChildExplorer_Test.cxx | 37 | 1110 | done (3 not ported) |
-| BRepGraph_Compact_Test.cxx | 26 | 1287 | done (6 not ported) |
-| BRepGraph_Convenience_Test.cxx | 17 | 294 | done (4 not ported) |
-| BRepGraph_Copy_Test.cxx | 23 | 1067 | done (7 not ported) |
-| BRepGraph_Deduplicate_Test.cxx | 82 | 2729 | done (15 not ported, repetitive cases merged) |
-| BRepGraph_DeferredInvalidation_Test.cxx | 16 | 413 | not ported |
-| BRepGraph_DefsIterator_Test.cxx | 11 | 267 | done (2 not ported) |
-| BRepGraph_EdgeCases_Test.cxx | 12 | 283 | done (8 not ported) |
-| BRepGraph_EventBus_Test.cxx | 26 | 764 | not ported |
-| BRepGraph_Fuzz_Test.cxx | 2 | 224 | not ported (no tests) |
-| BRepGraph_Geometry_Test.cxx | 44 | 1335 | done (2 not ported) |
-| BRepGraphInc_PopulateRegression_Test.cxx | 9 | 501 | not ported |
-| BRepGraphInc_Test.cxx | 80 | 2790 | partial (11 cases; import/reconstruct/relations-index tests not ported) |
-| BRepGraph_ItemId_Test.cxx | 4 | 64 | not ported |
-| BRepGraph_Iterator_Test.cxx | 14 | 188 | done (1 not ported) |
-| BRepGraph_LayerHistory_Test.cxx | 39 | 1106 | done (6 not ported) |
-| BRepGraph_LayerIterator_Test.cxx | 4 | 121 | not ported |
-| BRepGraph_LayerTopoSupplement_Test.cxx | 22 | 1010 | not ported |
-| BRepGraph_Lock_Test.cxx | 19 | 547 | not ported |
-| BRepGraph_MutationGen_Test.cxx | 14 | 398 | done (3 not ported) |
-| BRepGraph_MutGuard_Test.cxx | 11 | 251 | not ported |
-| BRepGraph_NodeId_Test.cxx | 15 | 221 | done (5 not ported) |
-| BRepGraph_ParentExplorer_Test.cxx | 23 | 846 | done (5 not ported) |
-| BRepGraph_PermissionUpdate_Test.cxx | 15 | 538 | not ported |
-| BRepGraph_Polygon_Test.cxx | 7 | 397 | done (4 not ported) |
-| BRepGraph_Reconstruct_Test.cxx | 24 | 649 | not ported |
-| BRepGraph_RefId_Test.cxx | 19 | 569 | done (ids + use stable ids; generation/stamp parts not ported) |
-| BRepGraph_RefsIterator_Test.cxx | 8 | 229 | done (2 not ported) |
-| BRepGraph_RelatedIterator_Test.cxx | 15 | 357 | done (1 not ported) |
-| BRepGraph_RepId_Test.cxx | 10 | 106 | done (5 not ported) |
-| BRepGraph_ReplaceVertex_Test.cxx | 6 | 212 | done |
-| BRepGraph_ReverseIterator_Test.cxx | 20 | 449 | done (1 not ported) |
-| BRepGraph_Reverse_Test.cxx | 16 | 466 | done (5 not ported) |
-| BRepGraph_ScenarioMatrix_Test.cxx | 18 | 1399 | partial (7 cases; TopoDS reconstruct/re-import scenarios not ported) |
-| BRepGraph_SeamRedesign_Test.cxx | 9 | 426 | done (2 not ported) |
-| BRepGraph_ShapesViewImport_Test.cxx | 44 | 1132 | done (programmatic construction; 11 not ported) |
-| BRepGraph_Sharing_Test.cxx | 17 | 396 | done |
-| BRepGraph_SparseModel_Test.cxx | 28 | 754 | done (empty-container cases merged) |
-| BRepGraph_Test.cxx | 95 | 2116 | done (duplicates of other modules merged; ~40 not ported) |
-| BRepGraph_Tool_Test.cxx | 16 | 242 | done (3 not ported) |
-| BRepGraph_Transform_Test.cxx | 19 | 913 | done (3 not ported) |
-| BRepGraph_TypedIdDispatch_Test.cxx | 2 | 49 | not ported |
-| BRepGraph_Validate_Test.cxx | 23 | 1180 | done (5 not ported) |
-| BRepGraph_VersionStamp_Test.cxx | 22 | 302 | done (8 not ported) |
-| BRepGraph_Views_Test.cxx | 81 | 1513 | partial (15 cases; view-parity, cache, UID-table, mutation-guard and TopoDS tests not ported) |
+| BRepGraph_Assembly_Test.cxx | 45 | 1420 | done (22 not ported); OCCT source removed at 4dbfdcc |
+| BRepGraph_BatchOps_Test.cxx | 17 | 580 | done; OCCT source removed at 4dbfdcc |
+| BRepGraph_Build_Test.cxx | 59 | 1327 | done (11 not ported); OCCT source removed at 4dbfdcc |
+| BRepGraph_CacheMesh_Test.cxx | 22 | 618 | not ported; OCCT source removed at 4dbfdcc |
+| BRepGraph_CacheRegistry_Test.cxx | 14 | 472 | not ported; OCCT source removed at 4dbfdcc |
+| BRepGraph_ChildExplorer_Test.cxx | 37 | 1110 | done (3 not ported); OCCT source removed at 4dbfdcc |
+| BRepGraph_Compact_Test.cxx | 26 | 1287 | done (6 not ported); OCCT source removed at 4dbfdcc |
+| BRepGraph_Convenience_Test.cxx | 17 | 294 | done (4 not ported); OCCT source removed at 4dbfdcc |
+| BRepGraph_Copy_Test.cxx | 23 | 1067 | done (7 not ported); OCCT source removed at 4dbfdcc |
+| BRepGraph_Deduplicate_Test.cxx | 82 | 2729 | done (15 not ported, repetitive cases merged); OCCT source removed at 4dbfdcc |
+| BRepGraph_DeferredInvalidation_Test.cxx | 16 | 413 | not ported; OCCT source removed at 4dbfdcc |
+| BRepGraph_DefsIterator_Test.cxx | 11 | 267 | done (2 not ported); OCCT source removed at 4dbfdcc |
+| BRepGraph_EdgeCases_Test.cxx | 12 | 283 | done (8 not ported); OCCT source removed at 4dbfdcc |
+| BRepGraph_EventBus_Test.cxx | 26 | 764 | not ported; OCCT source removed at 4dbfdcc |
+| BRepGraph_Fuzz_Test.cxx | 2 | 224 | not ported (no tests); OCCT source removed at 4dbfdcc |
+| BRepGraph_Geometry_Test.cxx | 44 | 1335 | done (2 not ported); OCCT source removed at 4dbfdcc |
+| BRepGraphInc_PopulateRegression_Test.cxx | 9 | 501 | not ported; OCCT source removed at 4dbfdcc |
+| BRepGraphInc_Test.cxx | 80 | 2790 | partial (11 cases; import/reconstruct/relations-index tests not ported); OCCT source removed at 4dbfdcc |
+| BRepGraph_ItemId_Test.cxx | 4 | 64 | not ported; OCCT source removed at 4dbfdcc |
+| BRepGraph_Iterator_Test.cxx | 14 | 188 | done (1 not ported); OCCT source removed at 4dbfdcc |
+| BRepGraph_LayerHistory_Test.cxx | 39 | 1106 | done (6 not ported); OCCT source removed at 4dbfdcc |
+| BRepGraph_LayerIterator_Test.cxx | 4 | 121 | not ported; OCCT source removed at 4dbfdcc |
+| BRepGraph_LayerTopoSupplement_Test.cxx | 22 | 1010 | not ported; OCCT source removed at 4dbfdcc |
+| BRepGraph_Lock_Test.cxx | 19 | 547 | not ported; OCCT source removed at 4dbfdcc |
+| BRepGraph_MutationGen_Test.cxx | 14 | 398 | done (3 not ported); OCCT source removed at 4dbfdcc |
+| BRepGraph_MutGuard_Test.cxx | 11 | 251 | not ported; OCCT source removed at 4dbfdcc |
+| BRepGraph_NodeId_Test.cxx | 15 | 221 | done (5 not ported); OCCT source removed at 4dbfdcc |
+| BRepGraph_ParentExplorer_Test.cxx | 23 | 846 | done (5 not ported); OCCT source removed at 4dbfdcc |
+| BRepGraph_PermissionUpdate_Test.cxx | 15 | 538 | not ported; OCCT source removed at 4dbfdcc |
+| BRepGraph_Polygon_Test.cxx | 7 | 397 | done (4 not ported); OCCT source removed at 4dbfdcc |
+| BRepGraph_Reconstruct_Test.cxx | 24 | 649 | not ported; OCCT source removed at 4dbfdcc |
+| BRepGraph_RefId_Test.cxx | 19 | 569 | done (ids + use stable ids; generation/stamp parts not ported); OCCT source removed at 4dbfdcc |
+| BRepGraph_RefsIterator_Test.cxx | 8 | 229 | done (2 not ported); OCCT source removed at 4dbfdcc |
+| BRepGraph_RelatedIterator_Test.cxx | 15 | 357 | done (1 not ported); OCCT source removed at 4dbfdcc |
+| BRepGraph_RepId_Test.cxx | 10 | 106 | done (5 not ported); OCCT source removed at 4dbfdcc |
+| BRepGraph_ReplaceVertex_Test.cxx | 6 | 212 | done; OCCT source removed at 4dbfdcc |
+| BRepGraph_ReverseIterator_Test.cxx | 20 | 449 | done (1 not ported); OCCT source removed at 4dbfdcc |
+| BRepGraph_Reverse_Test.cxx | 16 | 466 | done (5 not ported); OCCT source removed at 4dbfdcc |
+| BRepGraph_ScenarioMatrix_Test.cxx | 18 | 1399 | partial (7 cases; TopoDS reconstruct/re-import scenarios not ported); OCCT source removed at 4dbfdcc |
+| BRepGraph_SeamRedesign_Test.cxx | 9 | 426 | done (2 not ported); OCCT source removed at 4dbfdcc |
+| BRepGraph_ShapesViewImport_Test.cxx | 44 | 1132 | done (programmatic construction; 11 not ported); OCCT source removed at 4dbfdcc |
+| BRepGraph_Sharing_Test.cxx | 17 | 396 | done; OCCT source removed at 4dbfdcc |
+| BRepGraph_SparseModel_Test.cxx | 28 | 754 | done (empty-container cases merged); OCCT source removed at 4dbfdcc |
+| BRepGraph_Test.cxx | 95 | 2116 | done (duplicates of other modules merged; ~40 not ported); OCCT source removed at 4dbfdcc |
+| BRepGraph_Tool_Test.cxx | 16 | 242 | done (3 not ported); OCCT source removed at 4dbfdcc |
+| BRepGraph_Transform_Test.cxx | 19 | 913 | done (3 not ported); OCCT source removed at 4dbfdcc |
+| BRepGraph_TypedIdDispatch_Test.cxx | 2 | 49 | not ported; OCCT source removed at 4dbfdcc |
+| BRepGraph_Validate_Test.cxx | 23 | 1180 | done (5 not ported); OCCT source removed at 4dbfdcc |
+| BRepGraph_VersionStamp_Test.cxx | 22 | 302 | done (8 not ported); OCCT source removed at 4dbfdcc |
+| BRepGraph_Views_Test.cxx | 81 | 1513 | partial (15 cases; view-parity, cache, UID-table, mutation-guard and TopoDS tests not ported); OCCT source removed at 4dbfdcc |
 | BRepTools_GTrsfModification_Test.cxx | 13 | 491 | done (2 not ported) |
 | BRepTools_ReShape_Test.cxx | 16 | 406 | done |
-| BRepTools_Test.cxx | 11 | 675 | done (binary format parts dropped) |
+| BRepTools_Test.cxx | 14 | 789 | done (binary format parts dropped; null-surface face not ported; mesh-normals round trip an expected failure) |
 | BRepTools_TrsfModification_Test.cxx | 4 | 177 | done (1 not ported) |
-| BRep_Tool_Test.cxx | 13 | 263 | done |
+| BRep_Tool_Test.cxx | 16 | 381 | done (polygons on a closed surface without a face not ported) |
 | TopExp_Test.cxx | 9 | 203 | done |
 | TopoDS_Builder_Test.cxx | 19 | 547 | done (3 not ported) |
 | TopoDS_Edge_Test.cxx | 1 | 37 | not ported |
@@ -441,7 +495,7 @@ module's header comment lists the ones it skips.
 
 | file | tests | lines | status |
 |---|---|---|---|
-| BRepBndLib_Test.cxx | 6 | 234 |  |
+| BRepBndLib_Test.cxx | 6 | 233 |  |
 | BRepBuilderAPI_Copy_Test.cxx | 6 | 167 |  |
 | BRepBuilderAPI_MakeEdge_Test.cxx | 6 | 132 |  |
 | BRepBuilderAPI_MakeFace_Test.cxx | 4 | 116 |  |
@@ -450,10 +504,10 @@ module's header comment lists the ones it skips.
 | BRepBuilderAPI_Transform_Test.cxx | 5 | 135 |  |
 | BRepCheck_Face_Test.cxx | 4 | 199 |  |
 | BRepClass3d_SolidClassifier_Test.cxx | 5 | 83 |  |
-| BRepClass_FaceExplorer_Test.cxx | 8 | 386 |  |
+| BRepClass_FaceExplorer_Test.cxx | 9 | 432 |  |
 | BRepExtrema_DistShapeShape_Test.cxx | 3 | 94 |  |
 | BRepExtrema_ShapeProximity_Test.cxx | 20 | 568 |  |
-| BRepGProp_Test.cxx | 17 | 486 |  |
+| BRepGProp_Test.cxx | 22 | 685 |  |
 | BRepLib_MakeWire_Test.cxx | 1 | 25 |  |
 | BRepOffsetAPI_ThruSections_Test.cxx | 3 | 393 |  |
 | BRepTopAdaptor_FClass2d_Test.cxx | 5 | 202 |  |
@@ -465,7 +519,7 @@ module's header comment lists the ones it skips.
 | BRepPrimAPI_MakeBox_Test.cxx | 6 | 124 | done |
 | BRepPrimAPI_MakeCone_Test.cxx | 6 | 113 | done |
 | BRepPrimAPI_MakeCylinder_Test.cxx | 5 | 99 | done |
-| BRepPrimAPI_MakePrism_Test.cxx | 1 | 42 | done |
+| BRepPrimAPI_MakePrism_Test.cxx | 3 | 95 | done (2 regularity tests not ported: kentron records no edge regularity) |
 | BRepPrimAPI_MakeRevol_Test.cxx | 3 | 120 | done |
 | BRepPrimAPI_MakeSphere_Test.cxx | 5 | 102 | done |
 | BRepPrimAPI_MakeTorus_Test.cxx | 15 | 386 | done |
@@ -475,11 +529,11 @@ module's header comment lists the ones it skips.
 
 | file | tests | lines | status |
 |---|---|---|---|
-| BOPAlgo_BOP_Test.cxx | 22 | 499 |  |
+| BOPAlgo_BOP_Test.cxx | 23 | 553 |  |
 | BOPAlgo_CellsBuilder_Test.cxx | 2 | 185 |  |
 | BOPAlgo_MakePeriodic_Test.cxx | 9 | 998 |  |
 | BOPAlgo_OpenSolid_Test.cxx | 9 | 473 |  |
-| BOPAlgo_PaveFiller_Test.cxx | 4 | 352 |  |
+| BOPAlgo_PaveFiller_Test.cxx | 9 | 600 |  |
 | BRepAlgoAPI_BuilderAlgo_Test.cxx | 10 | 90 |  |
 | BRepAlgoAPI_Common_Test.cxx | 2 | 58 | done |
 | BRepAlgoAPI_Cut_Test_1.cxx | 29 | 1409 |  |
@@ -506,7 +560,7 @@ module's header comment lists the ones it skips.
 |---|---|---|---|
 | GccAna_Circ2d3Tan_Test.cxx | 18 | 343 |  |
 | Geom2dAPI_ExtremaCurveCurve_Test.cxx | 1 | 49 |  |
-| Geom2dAPI_InterCurveCurve_Test.cxx | 6 | 235 | done (2 not ported) |
+| Geom2dAPI_InterCurveCurve_Test.cxx | 8 | 336 | done (2 not ported; transitions and segments of the 4dbfdcc tests not compared: kentron reports points) |
 | Geom2dAPI_Interpolate_Test.cxx | 1 | 80 |  |
 | Geom2dAPI_PointsToBSpline_Test.cxx | 2 | 56 |  |
 | Geom2dConvert_BSplineCurveToBezierCurve_Test.cxx | 1 | 57 |  |
@@ -519,7 +573,7 @@ module's header comment lists the ones it skips.
 | GeomAPI_ExtremaSurfaceSurface_Test.cxx | 2 | 48 |  |
 | GeomAPI_IntCS_Test.cxx | 5 | 148 |  |
 | GeomAPI_IntSS_Test.cxx | 6 | 3752 |  |
-| GeomAPI_PointsToBSplineSurface_Test.cxx | 1 | 46 |  |
+| GeomAPI_PointsToBSplineSurface_Test.cxx | 2 | 56 |  |
 | GeomAPI_PointsToBSpline_Test.cxx | 1 | 40 |  |
 | GeomAPI_ProjectPointOnSurf_Test.cxx | 2 | 103 |  |
 | GeomFill_BSplineCurves_Test.cxx | 5 | 271 |  |
@@ -527,10 +581,10 @@ module's header comment lists the ones it skips.
 | GeomFill_Gordon_Test.cxx | 64 | 2547 |  |
 | GeomFill_GuideTrihedronAC_Test.cxx | 4 | 148 |  |
 | GeomFill_NSections_Test.cxx | 1 | 59 |  |
-| GeomPlate_BuildPlateSurface_Test.cxx | 6 | 239 |  |
+| GeomPlate_BuildPlateSurface_Test.cxx | 8 | 287 |  |
 | IntCurveSurface_IntersectionPoint_Test.cxx | 3 | 58 |  |
-| IntCurveSurface_InterUtils_Test.cxx | 1 | 94 |  |
-| IntCurveSurface_ThePolygonOfHInter_Test.cxx | 1 | 34 |  |
+| IntCurveSurface_InterUtils_Test.cxx | 10 | 467 |  |
+| IntCurveSurface_ThePolygonOfHInter_Test.cxx | 2 | 61 |  |
 | IntCurveSurface_ThePolyhedronOfHInter_Test.cxx | 6 | 136 |  |
 | Intf_Tool_Test.cxx | 5 | 134 |  |
 | IntPatch_PolyhedronBVH_Test.cxx | 8 | 239 |  |
@@ -538,7 +592,7 @@ module's header comment lists the ones it skips.
 | IntPolyh_Intersection_Test.cxx | 3 | 124 |  |
 | IntPolyh_Point_Test.cxx | 10 | 116 |  |
 | IntSurf_LineOn2S_Test.cxx | 3 | 76 |  |
-| IntSurf_Quadric_Test.cxx | 1 | 43 |  |
+| IntSurf_Quadric_Test.cxx | 3 | 109 |  |
 | Plate_Plate_Test.cxx | 2 | 50 |  |
 | TopTrans_SurfaceTransition_Test.cxx | 2 | 66 |  |
 
@@ -546,8 +600,8 @@ module's header comment lists the ones it skips.
 
 | file | tests | lines | status |
 |---|---|---|---|
-| BRepFilletAPI_MakeChamfer_Test.cxx | 6 | 299 | done (edges chosen by position, volumes checked too) |
-| BRepFilletAPI_MakeFillet_Test.cxx | 13 | 768 |  |
+| BRepFilletAPI_MakeChamfer_Test.cxx | 7 | 386 | done (edges chosen by position, volumes checked too; constant-throat penetration chamfer not ported) |
+| BRepFilletAPI_MakeFillet_Test.cxx | 16 | 916 |  |
 | ChFi3d_Hatching_Test.cxx | 2 | 99 |  |
 
 ## TKOffset (4 files)
@@ -555,23 +609,23 @@ module's header comment lists the ones it skips.
 | file | tests | lines | status |
 |---|---|---|---|
 | BRepBuilderAPI_Sewing_Test.cxx | 5 | 117 |  |
-| BRepOffsetAPI_MakePipeShell_Test.cxx | 2 | 322 |  |
+| BRepOffsetAPI_MakePipeShell_Test.cxx | 4 | 373 |  |
 | BRepOffsetAPI_MakeThickSolid_Test.cxx | 4 | 149 |  |
-| BRepOffset_MakeOffset_Test.cxx | 24 | 1099 |  |
+| BRepOffset_MakeOffset_Test.cxx | 28 | 1312 |  |
 
 ## TKShHealing (12 files)
 
 | file | tests | lines | status |
 |---|---|---|---|
 | ShapeAnalysis_CanonicalRecognition_Test.cxx | 21 | 814 |  |
-| ShapeAnalysis_Edge_Test.cxx | 5 | 91 |  |
+| ShapeAnalysis_Edge_Test.cxx | 8 | 219 |  |
 | ShapeAnalysis_FreeBounds_Test.cxx | 11 | 332 |  |
-| ShapeBuild_ReShape_Test.cxx | 4 | 176 |  |
-| ShapeConstruct_ProjectCurveOnSurface_Test.cxx | 29 | 999 |  |
+| ShapeBuild_ReShape_Test.cxx | 6 | 257 |  |
+| ShapeConstruct_ProjectCurveOnSurface_Test.cxx | 38 | 1577 |  |
 | ShapeFix_EdgeConnect_Test.cxx | 18 | 394 |  |
 | ShapeFix_FaceConnect_Test.cxx | 16 | 341 |  |
-| ShapeFix_Face_Test.cxx | 4 | 158 |  |
-| ShapeFix_Shape_Test.cxx | 7 | 192 |  |
+| ShapeFix_Face_Test.cxx | 5 | 281 |  |
+| ShapeFix_Shape_Test.cxx | 13 | 447 |  |
 | ShapeUpgrade_FaceDivide_Test.cxx | 2 | 66 |  |
 | ShapeUpgrade_ShellSewing_Test.cxx | 17 | 322 |  |
 | ShapeUpgrade_UnifySameDomain_Test.cxx | 9 | 739 |  |
@@ -583,8 +637,8 @@ module's header comment lists the ones it skips.
 | HelixBRep_BuilderHelix_Integration_Test.cxx | 10 | 418 |  |
 | HelixBRep_BuilderHelix_Test.cxx | 14 | 436 |  |
 | HelixGeom_BuilderHelixCoil_Test.cxx | 4 | 132 |  |
-| HelixGeom_BuilderHelix_Test.cxx | 4 | 103 |  |
-| HelixGeom_HelixCurve_Test.cxx | 9 | 298 |  |
+| HelixGeom_BuilderHelix_Test.cxx | 7 | 186 |  |
+| HelixGeom_HelixCurve_Test.cxx | 13 | 403 |  |
 | HelixGeom_Tools_Test.cxx | 3 | 134 |  |
 
 ## TKMesh (6 files)
@@ -592,11 +646,11 @@ module's header comment lists the ones it skips.
 | file | tests | lines | status |
 |---|---|---|---|
 | BRepMesh_BaseMeshAlgo_Test.cxx | 3 | 277 |  |
-| BRepMesh_CircleTool_Test.cxx | 1 | 84 |  |
-| BRepMesh_Delaun_Test.cxx | 6 | 237 |  |
+| BRepMesh_CircleTool_Test.cxx | 5 | 245 |  |
+| BRepMesh_Delaun_Test.cxx | 10 | 450 |  |
 | BRepMesh_DiscretAlgoFactory_Test.cxx | 9 | 145 |  |
 | BRepMesh_GeomTool_Test.cxx | 1 | 86 |  |
-| BRepMesh_IncrementalMesh_Test.cxx | 9 | 463 |  |
+| BRepMesh_IncrementalMesh_Test.cxx | 10 | 587 |  |
 
 
 ## BRL-CAD libbg (`src/libbg/tests`)
