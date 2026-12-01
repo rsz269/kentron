@@ -558,11 +558,14 @@ pub fn quadrics(a: &Surface, b: &Surface, tolerance: f64) -> QuadricIntersection
         (Surface::Sphere(sphere), Surface::Cone(cone)) | (Surface::Cone(cone), Surface::Sphere(sphere)) if Line::new(cone.frame().origin(), cone.frame().z()).distance_to_point(sphere.frame().origin()) <= tol => {
             sphere_cone(sphere, cone)
         }
+        (Surface::Cone(cone), Surface::Cylinder(cylinder)) | (Surface::Cylinder(cylinder), Surface::Cone(cone)) if coaxial_cone_cylinder(cone, cylinder, tol).is_some() => {
+            coaxial_cone_cylinder(cone, cylinder, tol).expect("checked")
+        }
         (Surface::Cone(_), _) | (_, Surface::Cone(_)) => {
             // Coincident surfaces have proportional equations; other meetings are curves
             // of higher degree.
             match (quadric_of(a), quadric_of(b)) {
-                (Some(qa), Some(qb)) if proportional(&qa, &qb, tol) => Q::Same,
+                (Some(qa), Some(qb)) if proportional(&qa, &qb, tol, a, b) => Q::Same,
                 _ => Q::NotAnalytic,
             }
         }
@@ -819,7 +822,31 @@ fn equal_cylinders(c1: &Cylinder, c2: &Cylinder, tol: f64) -> Option<QuadricInte
 }
 
 /// True if two quadric equations are multiples of each other.
-fn proportional(a: &[f64; 10], b: &[f64; 10], tol: f64) -> bool {
+fn proportional(a: &[f64; 10], b: &[f64; 10], tol: f64, sa: &Surface, sb: &Surface) -> bool {
+    // (Compared about the first surface's origin, lengths taken in units of the surfaces'
+    // size: the squared, linear and constant terms then of one order, and the tolerance a
+    // fraction of that size. In the world's coordinates and lengths the constant, of the
+    // order of the size squared, made a tolerance on it a large one on the others: a cone
+    // and a cylinder a few metres across in millimetres taken as one surface.)
+    let frame = |s: &Surface| match s {
+        Surface::Plane(p) => Some((p.origin(), 0.0)),
+        Surface::Cylinder(c) => Some((c.frame().origin(), c.radius())),
+        Surface::Cone(c) => Some((c.frame().origin(), c.radius())),
+        Surface::Sphere(c) => Some((c.frame().origin(), c.radius())),
+        _ => None,
+    };
+    let (Some((oa, ra)), Some((ob, rb))) = (frame(sa), frame(sb)) else { return false };
+    let size = ra.max(rb).max(oa.distance(ob)).max(100.0 * tol);
+    let local = |q: &[f64; 10]| -> [f64; 10] {
+        // pᵀMp + 2g·p + c at p = o + size·x, over size².
+        let o = oa - Point::ORIGIN;
+        let m = [[q[0], q[3], q[4]], [q[3], q[1], q[5]], [q[4], q[5], q[2]]];
+        let mo = [0, 1, 2].map(|i| m[i][0] * o.x + m[i][1] * o.y + m[i][2] * o.z);
+        let g = [mo[0] + q[6], mo[1] + q[7], mo[2] + q[8]];
+        let c = o.x * mo[0] + o.y * mo[1] + o.z * mo[2] + 2.0 * (q[6] * o.x + q[7] * o.y + q[8] * o.z) + q[9];
+        [q[0], q[1], q[2], q[3], q[4], q[5], g[0] / size, g[1] / size, g[2] / size, c / (size * size)]
+    };
+    let (a, b) = (local(a), local(b));
     let (ia, ib) = (
         (0..10).max_by(|&i, &j| a[i].abs().total_cmp(&a[j].abs())).expect("coefficients"),
         (0..10).max_by(|&i, &j| b[i].abs().total_cmp(&b[j].abs())).expect("coefficients"),
@@ -828,7 +855,39 @@ fn proportional(a: &[f64; 10], b: &[f64; 10], tol: f64) -> bool {
         return false;
     }
     let k = b[ib] / a[ia];
-    (0..10).all(|i| (a[i] * k - b[i]).abs() <= tol * b[ib].abs().max(1.0))
+    (0..10).all(|i| (a[i] * k - b[i]).abs() <= tol / size * b[ib].abs())
+}
+
+/// A cone and a cylinder on one axis meet in circles: at the heights where the cone's
+/// distance from the axis (on either nappe) is the cylinder's radius. `None` if the axes
+/// differ.
+fn coaxial_cone_cylinder(cone: &crate::geometry::surface::Cone, cylinder: &crate::geometry::surface::Cylinder, tol: f64) -> Option<QuadricIntersection> {
+    let (f, g) = (cone.frame(), cylinder.frame());
+    let z = Vector::from(f.z());
+    let offset = g.origin() - f.origin();
+    if z.cross(Vector::from(g.z())).length() > ANGULAR || (offset - z * offset.dot(z)).length() > tol {
+        return None;
+    }
+    // The cone's signed radius at height h along z from its origin: a + b h.
+    let (sin, cos) = cone.semi_angle_sin_cos();
+    let (a, b) = (cone.radius(), sin / cos);
+    let r = cylinder.radius();
+    if b.abs() <= 1e-12 {
+        return Some(if (a.abs() - r).abs() <= tol { QuadricIntersection::Same } else { QuadricIntersection::Empty });
+    }
+    let mut heights: Vec<f64> = Vec::new();
+    for target in [r, -r] {
+        let h = (target - a) / b;
+        if !heights.iter().any(|&x| (x - h).abs() <= tol) {
+            heights.push(h);
+        }
+    }
+    let circles: Vec<Circle> = heights.into_iter().map(|h| Circle::new(Frame::new(f.origin() + z * h, f.z(), f.x()), r)).collect();
+    Some(if r <= tol {
+        QuadricIntersection::Points(circles.iter().map(|c| c.frame().origin()).collect())
+    } else {
+        QuadricIntersection::Circles(circles)
+    })
 }
 
 /// A plane meets a cone in a circle (across the axis), in generators (through the
@@ -2014,6 +2073,23 @@ mod tests {
         let QuadricIntersection::Circles(circles) = quadrics(&cone(0.0, 0.3, 2.0), &cone(0.0, 0.2, 3.0), 1e-7) else { panic!() };
         let h = 1.0 / (0.3f64.tan() - 0.2f64.tan());
         assert!(circles.iter().any(|c| (c.center().z - h).abs() < 1e-9 && (c.radius() - (2.0 + h * 0.3f64.tan())).abs() < 1e-9));
+    }
+
+    /// A cone and a cylinder on one axis meet in circles where the cone's radius is the
+    /// cylinder's, at any scale; a cone and a cylinder metres across (in millimetres) on
+    /// different axes are not one surface (brep-conformance booleans/scale).
+    #[test]
+    fn coaxial_cone_and_cylinder_meet_in_circles_at_any_scale() {
+        use crate::geometry::surface::{Cone, Cylinder};
+        for scale in [1e-3, 1.0, 1e4] {
+            // Radius 7 at the origin, 2 at height 6; the cylinder of radius 5 at h = 2.4.
+            let cone = Surface::Cone(Cone::new(Frame::new(Point::ORIGIN, Direction::Z, Direction::X), -(5.0f64 / 6.0).atan(), 7.0 * scale));
+            let cylinder = Surface::Cylinder(Cylinder::new(Frame::new(Point::new(0.0, 0.0, scale), Direction::Z, Direction::X), 5.0 * scale));
+            let QuadricIntersection::Circles(circles) = quadrics(&cone, &cylinder, 1e-7) else { panic!("{:?}", quadrics(&cone, &cylinder, 1e-7)) };
+            assert!(circles.iter().any(|c| (c.center().z - 2.4 * scale).abs() < 1e-9 * scale.max(1.0) && (c.radius() - 5.0 * scale).abs() < 1e-9 * scale.max(1.0)), "{circles:?}");
+            let tilted = Surface::Cylinder(Cylinder::new(Frame::new(Point::new(scale, 0.0, scale), Direction::new(0.1, 0.0, 1.0), Direction::X), 5.0 * scale));
+            assert_eq!(quadrics(&cone, &tilted, 1e-7), QuadricIntersection::NotAnalytic);
+        }
     }
 
     /// Cones on crossing axes with one apex (OCCT bug10604) meet in generators through it,
