@@ -108,6 +108,23 @@ impl Model {
         kept.map(|value| value.downcast::<T>().expect("a derived value of its own type"))
     }
 
+    /// Replaces the value of type `T` kept for `node` (whatever its fingerprint) by `update`'s
+    /// of it, under `fingerprint`, in one step under the cache's lock: values that gather what
+    /// several threads find (`update` is to be quick).
+    pub(crate) fn update_derived<T: Any + Send + Sync>(&self, node: NodeId, fingerprint: u64, update: impl FnOnce(Option<&T>) -> T) {
+        let old = {
+            let mut entries = self.derived.lock();
+            let key = (node, TypeId::of::<T>());
+            let value = update(entries.get(&key).and_then(|(_, v)| v.downcast_ref::<T>()));
+            let old = if entries.len() >= CAPACITY { std::mem::take(&mut *entries) } else { Default::default() };
+            entries.insert(key, (fingerprint, Arc::new(value) as Arc<dyn Any + Send + Sync>));
+            old
+        };
+        if !old.is_empty() {
+            std::thread::spawn(move || drop(old));
+        }
+    }
+
     /// Keeps `value` as the value of type `T` derived from `node` under `fingerprint`.
     pub(crate) fn keep_derived<T: Any + Send + Sync>(&self, node: NodeId, fingerprint: u64, value: Arc<T>) {
         let old = {

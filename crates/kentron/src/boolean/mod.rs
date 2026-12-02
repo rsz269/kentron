@@ -791,7 +791,13 @@ fn classified(model: &Model, graph: &mut Graph) -> (Vec<split::Piece>, Vec<Vec<s
                 (*model.derived(id.into(), fingerprint, || FaceRegions(split::split_face_exact(arcs, &pieces, &face.polylines, scale, false, Some(&exact), None)))).0.clone()
             }
             None => {
-                let kept = split::KeptInteriors { model, edges: arcs.iter().map(|a| graph.edges[pieces[a.piece].edge].origin).collect() };
+                let surface = {
+                    use std::hash::{Hash, Hasher};
+                    let mut h = crate::hashing::FastHasher::default();
+                    crate::geometry::extrema::SurfaceKey::of(&face.surface).hash(&mut h);
+                    h.finish()
+                };
+                let kept = split::KeptInteriors { model, edges: arcs.iter().map(|a| graph.edges[pieces[a.piece].edge].origin).collect(), surface };
                 let mut regions = split::split_face_exact(arcs, &pieces, &face.polylines, scale, false, Some(&exact), Some(&kept));
                 // (Regions thinner than their polylines' sampling: their interior points from
                 // denser ones, the coarse ones' possibly off the region.)

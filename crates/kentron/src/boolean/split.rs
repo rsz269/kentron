@@ -17,30 +17,37 @@ pub(super) struct KeptInteriors<'a> {
     pub model: &'a crate::topology::Model,
     /// For each arc on the face, the operand's edge it runs along, if any.
     pub edges: Vec<Option<crate::topology::EdgeId>>,
+    /// A hash of the face's surface ([`crate::geometry::extrema::SurfaceKey`]): an edge bounds
+    /// regions of the faces on either side, whose points lie in their own parameters.
+    pub surface: u64,
 }
 
-/// The points last found for regions under one edge: the hashes of what each was found
-/// from ([`geom::interior_inputs_hashes`]), none for a region not kept for its inputs, and the
-/// point, the latest first.
-struct Interiors(Vec<(Option<(u64, u64)>, Uv)>);
+/// The points last found for regions under one edge: the hash of the surface they lie on,
+/// the hashes of what each was found from ([`geom::interior_inputs_hashes`]), none for a
+/// region not kept for its inputs, and the point, the latest first.
+#[allow(clippy::type_complexity)]
+struct Interiors(Vec<(u64, Option<(u64, u64)>, Uv)>);
 
 impl KeptInteriors<'_> {
     /// A region's interior point: the one found before from the same polylines and
     /// obstacles, else found again, trying first the point last found under the same edge
-    /// (the region's earlier self, before its last cut). A region bounded in part by arcs
-    /// new to this operation (`fresh`) has not been seen before: its inputs are not hashed,
-    /// its point only tried first next time.
+    /// on the same surface (the region's earlier self, before its last cut). A region bounded
+    /// in part by arcs new to this operation (`fresh`) has not been seen before: its inputs
+    /// are not hashed, its point only tried first next time. (Kept in one step, faces split
+    /// side by side keeping theirs under the edge between them.)
     fn interior(&self, edge: crate::topology::EdgeId, fresh: bool, polygons: &[Vec<Uv>], obstacles: &geom::Obstacles) -> Uv {
         let hashes = (!fresh).then(|| geom::interior_inputs_hashes(polygons, obstacles));
         let before = self.model.derived_kept::<Interiors>(edge.into());
-        if let Some(&(_, p)) = hashes.and_then(|h| before.as_ref().and_then(|b| b.0.iter().find(|e| e.0 == Some(h)))) {
+        let ours = || before.iter().flat_map(|b| b.0.iter()).filter(|e| e.0 == self.surface);
+        if let Some(&(_, _, p)) = hashes.and_then(|h| ours().find(|e| e.1 == Some(h))) {
             return p;
         }
-        let hint = before.as_ref().and_then(|b| b.0.first()).map(|e| e.1);
+        let hint = ours().next().map(|e| e.2);
         let p = geom::interior_point_hinted(polygons, obstacles, hint);
         // (A few, for an edge bounding regions of several faces.)
-        let list: Vec<(Option<(u64, u64)>, Uv)> = std::iter::once((hashes, p)).chain(before.iter().flat_map(|b| b.0.iter().copied()).take(3)).collect();
-        self.model.keep_derived(edge.into(), hashes.map_or(0, |h| h.0), std::sync::Arc::new(Interiors(list)));
+        self.model.update_derived::<Interiors>(edge.into(), hashes.map_or(0, |h| h.0), |kept| {
+            Interiors(std::iter::once((self.surface, hashes, p)).chain(kept.iter().flat_map(|k| k.0.iter().copied()).take(5)).collect())
+        });
         p
     }
 }
@@ -710,11 +717,19 @@ pub(super) fn split_face_exact<P: AsRef<[Uv]>>(arcs: &[ArcOnFace], pieces: &[Pie
     // Nodes: arc ends, merged when they are the same vertex at the same (u, v).
     let eps = 1e-7 * uv_scale.max(1.0);
     let mut nodes: Vec<(usize, Uv)> = Vec::new();
-    let node = |vertex: usize, uv: Uv, nodes: &mut Vec<(usize, Uv)>| {
-        match nodes.iter().position(|&(v, q)| v == vertex && ((q[0] - uv[0]).powi(2) + (q[1] - uv[1]).powi(2)).sqrt() <= eps.max(1e-6)) {
+    // (Each vertex's nodes, in the order they were made: a node is looked for, and a node's
+    // partners, among its vertex's only.)
+    let mut of_vertex: HashMap<usize, Vec<usize>> = HashMap::default();
+    let mut node = |vertex: usize, uv: Uv, nodes: &mut Vec<(usize, Uv)>| {
+        let list = of_vertex.entry(vertex).or_default();
+        match list.iter().copied().find(|&i| {
+            let q = nodes[i].1;
+            ((q[0] - uv[0]).powi(2) + (q[1] - uv[1]).powi(2)).sqrt() <= eps.max(1e-6)
+        }) {
             Some(i) => i,
             None => {
                 nodes.push((vertex, uv));
+                list.push(nodes.len() - 1);
                 nodes.len() - 1
             }
         }
@@ -726,6 +741,7 @@ pub(super) fn split_face_exact<P: AsRef<[Uv]>>(arcs: &[ArcOnFace], pieces: &[Pie
         let end = node(p.end, *a.uv.last().expect("polyline"), &mut nodes);
         ends.push((start, end));
     }
+    let same_vertex = |i: usize| -> &[usize] { of_vertex.get(&nodes[i].0).map_or(&[], |l| &l[..]) };
     // (The same vertex at two nodes, one of them ending one arc: the arcs' ends a little
     // apart in (u, v), as edges meeting within their tolerances may be (or a section's end
     // and the boundary's pcurves, straying past the surface's bounds): one node.)
@@ -740,7 +756,7 @@ pub(super) fn split_face_exact<P: AsRef<[Uv]>>(arcs: &[ArcOnFace], pieces: &[Pie
         if degree[i] != 1 {
             continue;
         }
-        let partners: Vec<usize> = (0..nodes.len()).filter(|&j| j != i && nodes[j].0 == nodes[i].0).collect();
+        let partners: Vec<usize> = same_vertex(i).iter().copied().filter(|&j| j != i).collect();
         if let [j] = partners[..] {
             let (p, q) = (nodes[i].1, nodes[j].1);
             // (Of two such ends, the later into the earlier.)
@@ -778,7 +794,7 @@ pub(super) fn split_face_exact<P: AsRef<[Uv]>>(arcs: &[ArcOnFace], pieces: &[Pie
             if degree[i] != 1 {
                 return None;
             }
-            let partners: Vec<usize> = (0..nodes.len()).filter(|&j| j != i && degree[j] > 0 && nodes[j].0 == nodes[i].0).collect();
+            let partners: Vec<usize> = same_vertex(i).iter().copied().filter(|&j| j != i && degree[j] > 0).collect();
             let (p, q) = (nodes[i].1, nodes[*partners.first()?].1);
             (partners.len() == 1 && ((p[0] - q[0]).powi(2) + (p[1] - q[1]).powi(2)).sqrt() <= near).then(|| (i, partners[0]))
         });
@@ -855,6 +871,47 @@ pub(super) fn split_face_exact<P: AsRef<[Uv]>>(arcs: &[ArcOnFace], pieces: &[Pie
             holes.push((vec![(i, true), (i, false)], poly, probe));
         }
     }
+    // Interior points keep clear of every arc on the face, including those bounding
+    // nothing (they may lie on the other operand's boundary).
+    let obstacles: Vec<&[Uv]> = arcs.iter().map(|a| a.uv.as_slice()).collect();
+    let obstacles = geom::Obstacles::new(&obstacles);
+    let set_interiors = |regions: &mut [Region]| {
+        for r in regions {
+            r.interior = match kept.and_then(|k| Some((k, r.loops[0].iter().filter_map(|&(a, _)| k.edges[a]).min()?))) {
+                Some((k, edge)) => {
+                    let fresh = r.loops.iter().flatten().any(|&(a, _)| k.edges[a].is_none());
+                    k.interior(edge, fresh, &r.polygons, &obstacles)
+                }
+                None => geom::interior_point_among(&r.polygons, &obstacles),
+            };
+        }
+    };
+    // (A face whose own boundary is an outer loop and holes apart from each other, cut only
+    // by loops of new arcs touching nothing, apart from its holes too (a plate drilled once
+    // more, away from its holes): the regions found below are the face's, those loops its
+    // holes, and the loops' discs. Made so directly, the holes' discs, which lie off the
+    // face, not made to be dropped: the same regions, without their points sought, nor the
+    // holes' containers among all the regions.)
+    if !keep_slits && !face_polylines.is_empty() {
+        if let Some((face, attached, islands)) = simple_islands(arcs, &outers, &holes, eps) {
+            let mut fast: Vec<Region> = Vec::new();
+            for (i, (cycle, poly)) in outers.into_iter().enumerate() {
+                if i == face {
+                    let mut r = Region { loops: vec![cycle], polygons: vec![poly], interior: [0.0, 0.0] };
+                    for &h in &attached {
+                        r.loops.push(holes[h].0.clone());
+                        r.polygons.push(holes[h].1.clone());
+                    }
+                    fast.push(r);
+                } else if islands.contains(&i) {
+                    fast.push(Region { loops: vec![cycle], polygons: vec![poly], interior: [0.0, 0.0] });
+                }
+            }
+            set_interiors(&mut fast);
+            fast.retain(|r| geom::inside_polylines(face_polylines, r.interior) || r.loops.iter().flatten().any(|&(a, forward)| arcs[a].along == Some(forward)));
+            return fast;
+        }
+    }
     let mut regions: Vec<Region> = outers
         .into_iter()
         .map(|(cycle, poly)| Region { loops: vec![cycle], polygons: vec![poly], interior: [0.0, 0.0] })
@@ -917,19 +974,7 @@ pub(super) fn split_face_exact<P: AsRef<[Uv]>>(arcs: &[ArcOnFace], pieces: &[Pie
             regions[i].polygons.push(poly);
         }
     }
-    // Interior points keep clear of every arc on the face, including those bounding
-    // nothing (they may lie on the other operand's boundary).
-    let obstacles: Vec<&[Uv]> = arcs.iter().map(|a| a.uv.as_slice()).collect();
-    let obstacles = geom::Obstacles::new(&obstacles);
-    for r in &mut regions {
-        r.interior = match kept.and_then(|k| Some((k, r.loops[0].iter().filter_map(|&(a, _)| k.edges[a]).min()?))) {
-            Some((k, edge)) => {
-                let fresh = r.loops.iter().flatten().any(|&(a, _)| k.edges[a].is_none());
-                k.interior(edge, fresh, &r.polygons, &obstacles)
-            }
-            None => geom::interior_point_among(&r.polygons, &obstacles),
-        };
-    }
+    set_interiors(&mut regions);
     // Within the face: its point inside the face's boundary, or running along an arc of that
     // boundary the way the face does, the face on its left. (A region thinner than the
     // polylines' sag there, as a ring's piece between circles a thousandth of their radius
@@ -947,6 +992,97 @@ pub(super) fn split_face_exact<P: AsRef<[Uv]>>(arcs: &[ArcOnFace], pieces: &[Pie
     }
     regions.retain(|r| inside(r.interior) || r.loops.iter().flatten().any(|&(a, forward)| arcs[a].along == Some(forward)));
     regions
+}
+
+/// For [`split_face_exact`]'s cycles (`outers` counter-clockwise, `holes` clockwise with
+/// their probes), where they are a face's outer loop run its way (one), its holes each run
+/// its way and against it (its disc), the outer loop against it, and loops of arcs new to
+/// the operation each both ways, the holes and new loops apart (their boxes apart) and each
+/// inside the outer loop: the outer loop's place among `outers`, the holes (and new loops
+/// run clockwise) it holds, in their order, and the new loops' discs. `None` otherwise.
+#[allow(clippy::type_complexity)]
+fn simple_islands(arcs: &[ArcOnFace], outers: &[(Vec<(usize, bool)>, Vec<Uv>)], holes: &[(Vec<(usize, bool)>, Vec<Uv>, Uv)], eps: f64) -> Option<(usize, Vec<usize>, Vec<usize>)> {
+    // How a cycle runs: with the face (its own boundary its way), against it, or along new
+    // arcs; `None` for a mix.
+    #[derive(Clone, Copy, PartialEq)]
+    enum Kind {
+        With,
+        Against,
+        New,
+    }
+    let kind = |cycle: &[(usize, bool)]| -> Option<Kind> {
+        let of = |&(a, forward): &(usize, bool)| match arcs[a].along {
+            Some(along) if along == forward => Kind::With,
+            Some(_) => Kind::Against,
+            None => Kind::New,
+        };
+        let first = of(cycle.first()?);
+        cycle.iter().all(|h| of(h) == first).then_some(first)
+    };
+    let kinds: Vec<Kind> = outers.iter().map(|(c, _)| kind(c)).collect::<Option<_>>()?;
+    let mut with = kinds.iter().enumerate().filter(|(_, &k)| k == Kind::With).map(|(i, _)| i);
+    let face = with.next()?;
+    if with.next().is_some() {
+        return None;
+    }
+    // Each arc's side in a counter-clockwise cycle (one only), to pair each clockwise one with
+    // the same arcs the other way.
+    let mut outer_of: HashMap<usize, usize> = HashMap::default();
+    for (i, (c, _)) in outers.iter().enumerate() {
+        for &(a, _) in c {
+            if outer_of.insert(a, i).is_some() {
+                return None;
+            }
+        }
+    }
+    let mut paired = vec![false; outers.len()];
+    let mut attached = Vec::new();
+    for (h, (c, _, _)) in holes.iter().enumerate() {
+        let twin = *outer_of.get(&c.first()?.0)?;
+        if c.len() != outers[twin].0.len() || !c.iter().all(|&(a, _)| outer_of.get(&a) == Some(&twin)) || paired[twin] {
+            return None;
+        }
+        paired[twin] = true;
+        match (kind(c)?, kinds[twin]) {
+            // The outer loop against the face: bounding nothing.
+            (Kind::Against, Kind::With) => {}
+            // A hole, its disc off the face; a new loop, its disc a region.
+            (Kind::With, Kind::Against) | (Kind::New, Kind::New) => attached.push(h),
+            _ => return None,
+        }
+    }
+    if !paired.iter().all(|&p| p) {
+        return None;
+    }
+    // Apart: their boxes, widened by `eps`, meeting none of the others'.
+    let mut boxes: Vec<(Uv, Uv)> = attached
+        .iter()
+        .map(|&h| {
+            let (lo, hi) = geom::polyline_box(&holes[h].1);
+            ([lo[0] - eps, lo[1] - eps], [hi[0] + eps, hi[1] + eps])
+        })
+        .collect();
+    boxes.sort_by(|a, b| a.0[0].total_cmp(&b.0[0]));
+    for i in 0..boxes.len() {
+        for j in i + 1..boxes.len() {
+            if boxes[j].0[0] > boxes[i].1[0] {
+                break;
+            }
+            if boxes[j].0[1] <= boxes[i].1[1] && boxes[i].0[1] <= boxes[j].1[1] {
+                return None;
+            }
+        }
+    }
+    // Inside the outer loop, as the holes' containers are found below.
+    let outline = &outers[face].1;
+    if !attached.iter().all(|&h| {
+        let probe = holes[h].2;
+        geom::inside_polylines(std::slice::from_ref(outline), probe) && !on_polyline(outline, probe, eps)
+    }) {
+        return None;
+    }
+    let islands = (0..outers.len()).filter(|&i| kinds[i] == Kind::New).collect();
+    Some((face, attached, islands))
 }
 
 fn on_polyline(poly: &[Uv], p: Uv, eps: f64) -> bool {
