@@ -738,6 +738,15 @@ whose path on its surface breaks"), so it falls back to the mesh.
 - **Needed:** the mesher to take one point for a vertex in every face's fan at a cusp; and
   faces at a swallowtail point that a reader without pcurves follows (each patch's surface
   not meeting itself where its loops run).
+- **Fragile at the half turn (2026-12-02):** `a_torus_tumbled_through_half_a_turn` passed
+  on one machine and failed on CI ("its boundary not closed where it runs through itself").
+  Moving the torus by k·1e-13 in x, k from −20 to 20, it failed for 17 of the 41 before the
+  steps wandering near a swallowtail's point were left out, 29 after, and 6 since the cut
+  from that point is no longer made when a side of its face is nearer than the cut's reach
+  into the curve's inside (the point lies ~1.5e-6 in w from the side w = 5). Of the 6, 4
+  fail dividing a face: the crossing curve, nearly along that side as it nears the point,
+  ends on the side at a glancing angle, and lengthening it 1e-5 along its tangent does not
+  carry it across. Pushing every such end out across its side made all 41 fail.
 
 ## STEP
 

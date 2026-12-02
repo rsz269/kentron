@@ -1440,6 +1440,20 @@ fn trimmed(model: &mut Model, exact: &Exact, patches: &[Patch], sectors: usize, 
             let tangent = [next[0] - prev[0], next[1] - prev[1]];
             // (The parameters' line most across the curve; its way out of the inside.)
             let axis = if tangent[1].abs() >= tangent[0].abs() { 0 } else { 1 };
+            // (Into the inside a little, to cross the curve there.)
+            let inside = 1e-4;
+            // (Nor where a side of its face is nearer it along that line than that: the cut
+            // would run past the side, leaving a sliver between them; the side stands for it.)
+            let to_side = if axis == 0 {
+                let x = at[0] / du;
+                (x - x.round()).abs() * du
+            } else {
+                let w = at[1].rem_euclid(LOOP);
+                row_ws.iter().map(|&b| (w - b).abs()).fold(f64::INFINITY, f64::min)
+            };
+            if to_side < inside {
+                continue;
+            }
             let reach = tangent[0].hypot(tangent[1]) * 1e-2;
             let mut probe = at;
             probe[axis] += reach;
@@ -1461,8 +1475,6 @@ fn trimmed(model: &mut Model, exact: &Exact, patches: &[Patch], sectors: usize, 
             };
             let u = at[0] - shift_u;
             let over = 1e-6;
-            // (Into the inside a little, to cross the curve there.)
-            let inside = 1e-4;
             let cut = if axis == 0 {
                 let (a, b) = if sign > 0.0 { (u - inside, u2 + over * (u2 - u1)) } else { (u1 - over * (u2 - u1), u + inside) };
                 crate::divide::Cut { pcurve: Curve2::Line(Line2::new(Point2::new(0.0, v), Direction2::new(1.0, 0.0))), curve: surface.v_iso(v), first: a, last: b }
