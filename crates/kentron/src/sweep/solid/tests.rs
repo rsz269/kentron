@@ -1192,6 +1192,30 @@ fn a_torus_tumbled_through_half_a_turn() {
     assert_close("area", area, 79.6439922584, 1e-6);
 }
 
+/// A thin torus (tube radius 0.015) tumbled under two turns at once (turned by t/4 about the
+/// vertical line through (2, 0, 0), then by −t about the line through (0, 0.5, 0.5) along x, t
+/// from −75° to 75°): the curves its sweep runs through itself along end where their two
+/// points meet, near where the sweep meets the torus at its end, the sheets touching there;
+/// the steps traced there wander back and forth about that point, which a curve fitted through
+/// them overshot. (brep-bench's `swept/tumbling-torus-thin`, whose measures two other kernels
+/// agree on to 7e-9.)
+#[test]
+fn a_thin_torus_tumbled() {
+    let mut model = Model::new();
+    let tool = Torus::new(1.0, 0.015).with_frame(Frame::from_z(Point::new(3.0, 0.0, 2.0), Direction::Z)).build(&mut model).unwrap();
+    let first = Axis::new(Point::new(2.0, 0.0, 0.0), Direction::Z);
+    let second = Axis::new(Point::new(0.0, 0.5, 0.5), Direction::X);
+    let place = move |s: f64| {
+        let t = (-75.0 + 150.0 * s).to_radians();
+        Transform::rotation(second, -t) * Transform::rotation(first, 0.25 * t)
+    };
+    let swept = solid(&mut model, tool, &RigidMotion::Carried(Carriage(std::sync::Arc::new(place)))).unwrap();
+    check(&model, swept);
+    let (volume, area) = measure(&model, swept);
+    assert_close("volume", volume, 0.6963027966705, 1e-7);
+    assert_close("area", area, 46.71415296985, 1e-7);
+}
+
 /// (A probe of the tumbling tori and the ring carried along a spline: KENTRON_PROBE names the
 /// case.)
 #[test]

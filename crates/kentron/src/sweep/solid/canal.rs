@@ -1113,6 +1113,19 @@ impl Exact<'_> {
         let mut pairs: Vec<Pair> = backward.into_iter().rev().collect();
         pairs.pop();
         pairs.extend(forward);
+        // (Where its points meet, the sheets touch: the points the steps there come to, ever
+        // shorter as its points come together, are found only as nearly as the sheets part
+        // there, and wander about the point they meet at, back and forth along the curve (a
+        // curve fitted through them overshooting wildly). Those within a twentieth of a step
+        // of either end are left out; the ends kept.)
+        let n = pairs.len();
+        let ends = [self.point(pairs[0][0], pairs[0][1]), self.point(pairs[n - 1][0], pairs[n - 1][1])];
+        let wandering = |x: &Pair| {
+            let p = self.point(x[0], x[1]);
+            ends.iter().any(|e| p.distance(*e) <= 0.05 * step)
+        };
+        let kept: Vec<Pair> = pairs.iter().enumerate().filter(|&(i, x)| i == 0 || i == n - 1 || !wandering(x)).map(|(_, x)| *x).collect();
+        let pairs = if kept.len() >= 3 { kept } else { pairs };
         Some(Crossing { pairs, closing: Closing::Met })
     }
 

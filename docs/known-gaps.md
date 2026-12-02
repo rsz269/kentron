@@ -627,6 +627,15 @@ to the product's. They are refused, not returned running into itself.
   the product's 37.021 (brep-bench's swept void is 14.510). Before the planar side faces and
   finer overlap steps of e6005d4, the rod failed the same way (two pieces of 0.114 each,
   wound round twice, against a product of 42.237).
+- **More (2026-12-02):** the cone fails whatever the turn: turned 10°, its pieces counted as
+  often as they are wound round hold 0.049 of the product's 94.58 (150°: 71.67 of 325.19);
+  so too with its axis square to the turn's, and as a frustum (no apex). A cylinder of the
+  cone's length and its base's radius, placed alike, is swept right. Cones turned about a
+  line missing them fail too, earlier: with an apex, following where the motion grazes the
+  cone ("a curve the fits do not close on", or "a point that does not settle on the curve"),
+  where the grazing curve runs to the apex; as a frustum, at the folds ("a sweep folding over
+  itself"). Probe: kentron-local `fold-probe` (`foldprobe cone`, with `TOP`, `OFF`, `EL`,
+  `ANG`, `CYL` in the environment).
 - **Tried:** exact elementary side faces; general surfaces of revolution instead (no change);
   splitting one sheet after another when the split at once fails (the same pieces).
 - **Needed:** the split taking faces tangent at a point they all pass through, and several
@@ -701,6 +710,34 @@ across it: no pieces. The screws of a spline bar are refused ("a sweep folding o
 - **Needed:** the union one sheet after another to take an operand's edge and the
   accumulated union's copy of it, lying on one another whole as a general B-spline, as one
   edge (split alike, built once); then the remaining fragments of the tangent sections.
+
+### A thin torus tumbled: meshed open where its sweep's self-crossings end
+
+*Found 2026-12-02.*
+
+No figure: `sweep::solid` has no pykentron binding, and the repro is a Rust test.
+
+The torus sweep (`sweep/solid/canal.rs`) builds brep-bench's `swept/tumbling-torus-thin`
+valid, its volume and area within 4e-9 and 2e-9 of the reference
+(`a_thin_torus_tumbled`), but the case is graded wrong. Where a curve the sweep runs through
+itself along ends at a point where its two points meet (a swallowtail's point), two faces
+meet at a vertex in a cusp, along two edges; `meshing::triangulate` puts that vertex at many
+points a few 1e-15 apart in the triangles fanned to it, so 52 of the mesh's edges are left
+unmatched (the bench's check joins vertices only where they are equal). The bench measures
+the STEP file first, but its measurer, inverting each edge's points onto its face's surface
+by Newton's method (it reads no pcurves), loses one face of a band patch there ("a loop
+whose path on its surface breaks"), so it falls back to the mesh.
+
+- **Repro:** `a_thin_torus_tumbled` in `crates/kentron/src/sweep/solid/tests.rs`, meshed
+  as the brep-bench runner meshes (deflection the smaller of 1e-4 of the size and 1/200 of
+  volume over area); brep-bench's `harness/mass` on its STEP.
+- **Evidence:** the fold point near (3.96099, 1.47993, 1.66282): one vertex (tolerance
+  5.6e-6, the sewing's), two edges, two faces.
+- **Also:** the thicker `swept/tumbling-torus` (tube 0.5, no settled reference) now gets past
+  dividing its faces but is left unsewn along some 20 pairs of crossing edges.
+- **Needed:** the mesher to take one point for a vertex in every face's fan at a cusp; and
+  faces at a swallowtail point that a reader without pcurves follows (each patch's surface
+  not meeting itself where its loops run).
 
 ## STEP
 
