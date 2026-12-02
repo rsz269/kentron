@@ -740,6 +740,9 @@ fn seeds(base: &Surface, other: &Surface, range: Range, nu: usize, nv: usize) ->
     let at = |i: usize, j: usize| (u0 + (u1 - u0) * i as f64 / nu as f64, v0 + (v1 - v0) * j as f64 / nv as f64);
     // (Each distance with the foot found for it, which starts the next search.)
     let last = std::cell::Cell::new(None);
+    // (And each node's foot, which starts the search for a seed's point on the other beside
+    // it: from scratch, each is a search of the whole surface.)
+    let feet: std::cell::RefCell<crate::hashing::FastMap<(usize, usize), Option<geom::Foot>>> = Default::default();
     let mut nodes: crate::hashing::FastMap<(usize, usize), (f64, Point)> = Default::default();
     let mut node = |i: usize, j: usize| -> (f64, Point) {
         *nodes.entry((i, j)).or_insert_with(|| {
@@ -747,6 +750,7 @@ fn seeds(base: &Surface, other: &Surface, range: Range, nu: usize, nv: usize) ->
             let p = base.point(u, v);
             let (d, foot) = geom::signed_distance_from(other, p, last.get());
             last.set(foot);
+            feet.borrow_mut().insert((i, j), foot);
             (d, p)
         })
     };
@@ -804,7 +808,12 @@ fn seeds(base: &Surface, other: &Surface, range: Range, nu: usize, nv: usize) ->
             let ((ua, va), (ub, vb)) = (at(corners[a].0, corners[a].1), at(corners[b].0, corners[b].1));
             let (u, v) = (ua + (ub - ua) * w, va + (vb - va) * w);
             let p = pa + (pb - pa) * w;
-            let [s, t] = geom::uv_of(other, base.point(u, v));
+            let on_base = base.point(u, v);
+            let start = feet.borrow().get(&corners[a]).copied().flatten();
+            let [s, t] = match start {
+                Some(foot) => geom::signed_distance_from(other, on_base, Some(foot)).1.map_or_else(|| geom::uv_of(other, on_base), |f| f.uv()),
+                None => geom::uv_of(other, on_base),
+            };
             out.push(Both { u, v, s, t, p });
         }
     }

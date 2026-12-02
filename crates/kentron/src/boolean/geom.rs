@@ -412,7 +412,9 @@ pub(super) fn foot_on(surface: &Surface, p: Point) -> crate::geometry::extrema::
         Surface::BSpline(b) => b.distance_at_least(p, 65 * 65).is_some_and(|d| d > on_tol()),
         _ => false,
     };
-    if foot.point.distance(p) > on_tol() && best.0.sqrt() > 2.0 * foot.point.distance(p) && !beyond_patches() {
+    // (Nor where the balls round the surface's cells, or a strip's rulings, keep it farther
+    // than that: the search's foot is taken only on the surface.)
+    if foot.point.distance(p) > on_tol() && best.0.sqrt() > 2.0 * foot.point.distance(p) && !beyond_patches() && !surely_farther(surface, p, on_tol()) && !rulings(surface).is_some_and(|r| r.nearest(p).0 - r.gap > on_tol()) {
         let (u, v, d) = crate::geometry::extrema::nearest_on_surface(p, surface, Some(start));
         if d <= on_tol() {
             let (point, du, dv) = surface.d1(u, v);
@@ -576,6 +578,11 @@ pub(super) struct Foot {
 }
 
 impl Foot {
+    /// The foot's parameters on the surface.
+    pub(super) fn uv(&self) -> Uv {
+        self.uv
+    }
+
     /// The unit normal at the foot: the gradient of the signed distance there.
     pub(super) fn normal(&self) -> Vector {
         self.normal
@@ -1057,7 +1064,25 @@ fn rulings(surface: &Surface) -> Option<&crate::geometry::Rulings> {
                     }
                 })
                 .collect();
-            Some(crate::geometry::Rulings::new(along_u, if along_u { (u0, u1) } else { (v0, v1) }, lines))
+            // (Between consecutive rulings, a point of the strip at parameter w lies as near the
+            // ruling at w_k as both ends move from it, the strip being straight between its
+            // ends: the most of that, at points between, twice over, bounds how far the strip
+            // strays from the rulings kept.)
+            let end = |w: f64, last: bool| if along_u { surface.point(if last { u1 } else { u0 }, w) } else { surface.point(w, if last { v1 } else { v0 }) };
+            let gap = lines
+                .windows(2)
+                .flat_map(|pair| {
+                    let (a, b) = (&pair[0], &pair[1]);
+                    [0.25, 0.5, 0.75].map(|f| {
+                        let w = a.0 + (b.0 - a.0) * f;
+                        let (s, e) = (end(w, false), end(w, true));
+                        (s.distance(a.1).max(e.distance(a.2))).min(s.distance(b.1).max(e.distance(b.2)))
+                    })
+                })
+                .fold(0.0, f64::max);
+            let mut rulings = crate::geometry::Rulings::new(along_u, if along_u { (u0, u1) } else { (v0, v1) }, lines);
+            rulings.gap = 2.0 * gap;
+            Some(rulings)
         })
         .as_ref()
 }

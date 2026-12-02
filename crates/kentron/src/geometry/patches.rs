@@ -25,6 +25,10 @@ pub(crate) struct Rulings {
     pub(crate) lines: Vec<(f64, Point, Point)>,
     /// The longest ruling's length.
     pub(crate) length: f64,
+    /// How far a point of the strip may lie from the nearest of the rulings kept, at most (as
+    /// measured between them, twice over; 0 until set): a point farther from all of them
+    /// than the classifying distance and this lies off the strip by more than that distance.
+    pub(crate) gap: f64,
     /// The boxes of the rulings in blocks of [`RULING_BLOCK`], in order (each holding its
     /// rulings' ends, so the segments between them).
     boxes: Vec<(Point, Point)>,
@@ -52,7 +56,7 @@ impl Rulings {
                 (lo, hi)
             })
             .collect();
-        Rulings { along_u, range, lines, length, boxes, last: AtomicUsize::new(0) }
+        Rulings { along_u, range, lines, length, gap: 0.0, boxes, last: AtomicUsize::new(0) }
     }
 
     /// The point of the rulings nearest `p`: its distance and its parameters `(u, v)` (the
