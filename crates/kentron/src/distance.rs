@@ -87,7 +87,35 @@ pub fn distance_within(model: &mut Model, a: Shape, b: Shape, limit: f64) -> Res
     let (Some(bva), Some(bvb)) = (kept_a.1.as_ref(), kept_b.1.as_ref()) else {
         return Ok(ShapeDistance { value: f64::INFINITY, on_first: Point::ORIGIN, on_second: Point::ORIGIN });
     };
-    let Some((_, _, nearest)) = bva.closest_pair(bvb, |i, j| triangle_triangle(ta.corners(i), tb.corners(j)).0) else {
+    // (Each triangle's ball, round its centroid: the distance between two balls bounds their
+    // triangles' from below, a pair whose bound is already farther than a nearer pair found
+    // not measured. Shells nearly parallel all over, as a ball in a hollow about as round,
+    // have most pairs about as near as the nearest, each costly to measure.)
+    let balls = |t: &Triangles| -> Vec<(Point, f64)> {
+        (0..t.triangles.len())
+            .map(|i| {
+                let [a, b, c] = t.corners(i);
+                let centre = Point::new((a.x + b.x + c.x) / 3.0, (a.y + b.y + c.y) / 3.0, (a.z + b.z + c.z) / 3.0);
+                (centre, centre.distance(a).max(centre.distance(b)).max(centre.distance(c)))
+            })
+            .collect()
+    };
+    let (balls_a, balls_b) = (balls(ta), balls(tb));
+    let apart = |i: usize, j: usize| {
+        let ((ca, ra), (cb, rb)) = (balls_a[i], balls_b[j]);
+        let gap = ca.distance(cb);
+        gap - ra - rb - 1e-9 * (gap + ra + rb)
+    };
+    let found = std::cell::Cell::new(f64::INFINITY);
+    let Some((_, _, nearest)) = bva.closest_pair(bvb, |i, j| {
+        let bound = apart(i, j);
+        if bound > found.get() {
+            return bound;
+        }
+        let d = triangle_triangle(ta.corners(i), tb.corners(j)).0;
+        found.set(found.get().min(d));
+        d
+    }) else {
         return Ok(ShapeDistance { value: f64::INFINITY, on_first: Point::ORIGIN, on_second: Point::ORIGIN });
     };
     // The meshes stray from the exact geometry (a concave face's towards the other shape, so
@@ -114,6 +142,12 @@ pub fn distance_within(model: &mut Model, a: Shape, b: Shape, limit: f64) -> Res
     // equally near ones, so that the points do not depend on the order pairs are met in.)
     let mut candidates: crate::hashing::FastMap<(usize, usize), (f64, (usize, usize), Point, Point)> = Default::default();
     for (i, j) in bva.pairs_within(bvb, threshold) {
+        // (Not where the balls keep the triangles farther than the threshold, or than the
+        // nearest pair of the same pieces found so far: it could neither be nor tie with it.)
+        let bound = apart(i, j);
+        if bound > threshold || candidates.get(&(ta.face[i], tb.face[j])).is_some_and(|e| bound > e.0) {
+            continue;
+        }
         let (d, p, q) = triangle_triangle(ta.corners(i), tb.corners(j));
         if d <= threshold {
             let entry = candidates.entry((ta.face[i], tb.face[j])).or_insert((d, (i, j), p, q));
