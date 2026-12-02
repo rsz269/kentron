@@ -2244,8 +2244,10 @@ fn sample_closely(pcurve: &Curve2, first: f64, last: f64) -> Vec<Uv> {
 
 /// Twice the signed area enclosed by a closed polyline (positive counter-clockwise).
 pub(super) fn signed_area(points: &[Uv]) -> f64 {
-    let n = points.len();
-    (0..n).map(|i| points[i][0] * points[(i + 1) % n][1] - points[(i + 1) % n][0] * points[i][1]).sum::<f64>() / 2.0
+    // (The same terms in the same order as round the polyline by index, without dividing for
+    // the next index: a face pierced by hundreds of holes has tens of thousands of points.)
+    let next = points.iter().skip(1).chain(points.first());
+    points.iter().zip(next).map(|(p, q)| p[0] * q[1] - q[0] * p[1]).sum::<f64>() / 2.0
 }
 
 /// Even-odd point location against closed polylines: true if inside. The ray is cast at
@@ -2507,6 +2509,29 @@ pub(super) fn interior_point_hinted<P: AsRef<[Uv]>>(polylines: &[P], obstacles: 
     // Only obstacles meeting the region's box can cut it.
     let region_box = region_box(polylines);
     let obstacles = obstacles.meeting(region_box);
+    let (lo, hi) = (region_box.0[1].min(region_box.1[1]), region_box.1[1]);
+    let size = (region_box.1[0] - region_box.0[0]).hypot(region_box.1[1] - region_box.0[1]);
+    // (On a strip far longer than it is wide, as on a cylinder of a small solid, where an
+    // angle runs along a tiny length, no point is clear by a part of the diagonal: there,
+    // nearly half the width, which only a straight strip's middle is. A curved sliver's box
+    // is wider than it is, and it is searched as any other.)
+    let (width, height) = (region_box.1[0] - region_box.0[0], region_box.1[1] - region_box.0[1]);
+    let narrow = if width.min(height) < 0.02 * width.max(height) { 0.45 * width.min(height) } else { f64::INFINITY };
+    if let Some(p) = hint {
+        // (Clear by that much of every segment, the boundary's and the obstacles': a segment
+        // whose box, widened by it, misses the point is farther, without measuring. Before
+        // the segments are gathered: a face pierced by hundreds of holes has tens of
+        // thousands.)
+        let clear = (1e-3 * size).min(narrow);
+        let clear_of = |w: &[Uv]| {
+            let (a, b) = (w[0], w[1]);
+            let far = p[0] < a[0].min(b[0]) - clear || p[0] > a[0].max(b[0]) + clear || p[1] < a[1].min(b[1]) - clear || p[1] > a[1].max(b[1]) + clear;
+            far || segment_distance((a, b), p) >= clear
+        };
+        if p[0] >= region_box.0[0] && p[0] <= region_box.1[0] && p[1] >= lo && p[1] <= hi && inside_polylines(polylines, p) && polylines.iter().all(|q| q.as_ref().windows(2).all(clear_of)) && obstacles.iter().all(|o| o.windows(2).all(clear_of)) {
+            return p;
+        }
+    }
     // The boundary's segments, then the obstacles': one list, seen in its two parts.
     let mut segments: Vec<(Uv, Uv)> = polylines.iter().flat_map(|p| p.as_ref().windows(2).map(|w| (w[0], w[1]))).collect();
     let boundary_count = segments.len();
@@ -2531,19 +2556,6 @@ pub(super) fn interior_point_hinted<P: AsRef<[Uv]>>(polylines: &[P], obstacles: 
         xs.extend(list.iter().filter(|(a, b)| (a[1] > y) != (b[1] > y)).map(|(a, b)| a[0] + (y - a[1]) * (b[0] - a[0]) / (b[1] - a[1])));
         xs.sort_by(f64::total_cmp);
     };
-    let (lo, hi) = (region_box.0[1].min(region_box.1[1]), region_box.1[1]);
-    let size = (region_box.1[0] - region_box.0[0]).hypot(region_box.1[1] - region_box.0[1]);
-    // (On a strip far longer than it is wide, as on a cylinder of a small solid, where an
-    // angle runs along a tiny length, no point is clear by a part of the diagonal: there,
-    // nearly half the width, which only a straight strip's middle is. A curved sliver's box
-    // is wider than it is, and it is searched as any other.)
-    let (width, height) = (region_box.1[0] - region_box.0[0], region_box.1[1] - region_box.0[1]);
-    let narrow = if width.min(height) < 0.02 * width.max(height) { 0.45 * width.min(height) } else { f64::INFINITY };
-    if let Some(p) = hint {
-        if p[0] >= region_box.0[0] && p[0] <= region_box.1[0] && p[1] >= lo && p[1] <= hi && inside_polylines(polylines, p) && clearance(p) >= (1e-3 * size).min(narrow) {
-            return p;
-        }
-    }
     let mut best = ([0.0, lo], -1.0);
     let (mut xs, mut cuts_all, mut cuts) = (Vec::new(), Vec::new(), Vec::new());
     let mut try_line = |boundary: &[(Uv, Uv)], blocking: &[(Uv, Uv)], y: f64, best: &mut (Uv, f64)| {

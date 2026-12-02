@@ -248,7 +248,24 @@ pub fn difference(model: &mut Model, a: Shape, b: Shape) -> Result<Shape> {
     if let Some(each) = each_solid_apart(model, a, b, Operation::Difference)? {
         return Ok(each);
     }
-    run(model, a, b, Operation::Difference)
+    let result = run(model, a, b, Operation::Difference)?;
+    mark_disjoint(model, result);
+    Ok(result)
+}
+
+/// Marks a compound of solids sharing no volume, as a boolean's result is (pieces of
+/// operands split by one another, or of solids whose boxes are apart), for as long as it is
+/// unchanged: the next operation on it need not split its solids by one another first.
+struct DisjointSolids;
+
+fn mark_disjoint(model: &Model, shape: Shape) {
+    if shape.kind() == crate::topology::NodeKind::Compound && only_solids(model, shape).is_some_and(|s| s.len() > 1) {
+        model.keep_derived(shape.node, model.shape_fingerprint(shape), std::sync::Arc::new(DisjointSolids));
+    }
+}
+
+fn known_disjoint(model: &Model, shape: Shape) -> bool {
+    shape.kind() == crate::topology::NodeKind::Compound && model.derived_if_kept::<DisjointSolids>(shape.node, model.shape_fingerprint(shape)).is_some()
 }
 
 thread_local! {
@@ -283,7 +300,37 @@ fn each_solid_apart(model: &mut Model, a: Shape, b: Shape, operation: Operation)
         Operation::Difference => Combination::Difference,
         Operation::Union => return Ok(None),
     };
-    Ok(Some(combine(model, &[a], &[b], combination)?))
+    // (`a` a compound of solids known to share no volume, as a plate cut by holes running
+    // into one another is left in islands, and `b` one solid: each of `a`'s solids taken
+    // with `b` alone, those whose boxes are apart from `b`'s left whole (or, intersected,
+    // out), not all split by one another again, operation after operation. Not where what
+    // the operation makes of its operands' faces is recorded: there each is built.)
+    let recording = model.history().is_some() || RECORDING_ON.load(std::sync::atomic::Ordering::Relaxed) > 0;
+    if !recording && only_solids(model, b).is_some_and(|t| t.len() == 1) && known_disjoint(model, a) {
+        let solids = only_solids(model, a).expect("checked");
+        let reach = crate::properties::bounding_box(model, b).enlarged(geom::on_tol());
+        let gathered = model.new_empty(crate::topology::NodeKind::Compound);
+        for solid in solids {
+            if !crate::properties::bounding_box(model, solid).enlarged(geom::on_tol()).overlaps(&reach) {
+                if operation == Operation::Difference {
+                    model.add(gathered, solid)?;
+                }
+                continue;
+            }
+            let part = match operation {
+                Operation::Difference => difference(model, solid, b)?,
+                _ => intersection(model, solid, b)?,
+            };
+            for piece in model.explore(part, crate::topology::NodeKind::Solid).collect::<Vec<_>>() {
+                model.add(gathered, piece)?;
+            }
+        }
+        mark_disjoint(model, gathered);
+        return Ok(Some(gathered));
+    }
+    let result = combine(model, &[a], &[b], combination)?;
+    mark_disjoint(model, result);
+    Ok(Some(result))
 }
 
 /// [`difference`] built once, at the current tolerances, its shells closed or not: for
@@ -322,7 +369,9 @@ pub fn intersection(model: &mut Model, a: Shape, b: Shape) -> Result<Shape> {
     if let Some(each) = each_solid_apart(model, a, b, Operation::Intersection)? {
         return Ok(each);
     }
-    run(model, a, b, Operation::Intersection)
+    let result = run(model, a, b, Operation::Intersection)?;
+    mark_disjoint(model, result);
+    Ok(result)
 }
 
 /// `operation` on `a` and `b` where they lie far from the origin for their size: on copies
@@ -1132,6 +1181,41 @@ mod tests {
         let lens = PI * (a + b - d).powi(2) * (d * d + 2.0 * d * (a + b) - 3.0 * (a - b).powi(2)) / (12.0 * d);
         let volume = crate::properties::volume(&model, common).mass;
         assert!((volume - lens).abs() < 1e-6 * lens, "volume {volume}, lens {lens}");
+    }
+
+    /// A plate drilled with a 4 × 4 grid of holes, each running a little into the next along
+    /// rows and columns: islands are left between them. Drilled one hole after another (its
+    /// islands, known to share no volume, cut each alone, those away from the hole left as
+    /// they are), and all at once, its volume is the plate's less the holes' union: their
+    /// discs less a lens `2r² acos(p/2r) − (p/2)√(4r² − p²)` for each of the 24 pairs of
+    /// neighbours, pitch `p` apart.
+    #[test]
+    fn a_plate_drilled_hole_after_hole_into_one_another() {
+        let (n, r, p, t) = (4usize, 0.5, 0.98, 0.7);
+        let first = r + 0.01;
+        let w = 2.0 * first + (n - 1) as f64 * p;
+        let lens = 2.0 * r * r * (p / (2.0 * r)).acos() - 0.5 * p * (4.0 * r * r - p * p).sqrt();
+        let want = (w * w - (n * n) as f64 * PI * r * r + (2 * n * (n - 1)) as f64 * lens) * t;
+        let mut model = Model::new();
+        let plate = Cuboid::new(w, w, t).build(&mut model).unwrap();
+        let holes: Vec<Shape> = (0..n * n)
+            .map(|k| {
+                let at = Point::new(first + (k / n) as f64 * p, first + (k % n) as f64 * p, -1.0);
+                Cylinder::new(r, t + 2.0).with_frame(Frame::from_z(at, Direction::Z)).build(&mut model).unwrap()
+            })
+            .collect();
+        let mut drilled = plate;
+        for &hole in &holes {
+            drilled = difference(&mut model, drilled, hole).unwrap();
+        }
+        let solids = model.explore(drilled, NodeKind::Solid).count();
+        assert_eq!(solids, 1 + (n - 1) * (n - 1), "the frame and an island between each four holes");
+        assert!(validity::check(&model, drilled).is_valid());
+        let one_by_one = properties::volume(&model, drilled).mass;
+        let all = combine(&mut model, &[plate], &holes, Combination::Difference).unwrap();
+        let at_once = properties::volume(&model, all).mass;
+        assert!((one_by_one - want).abs() < 1e-9 * want, "one by one {one_by_one}, closed form {want}");
+        assert!((at_once - want).abs() < 1e-9 * want, "at once {at_once}, closed form {want}");
     }
 
     /// The column under a face on part of a curved Bézier patch's parameters (an extruded

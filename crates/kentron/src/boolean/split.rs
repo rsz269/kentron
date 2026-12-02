@@ -833,12 +833,16 @@ pub(super) fn split_face_exact<P: AsRef<[Uv]>>(arcs: &[ArcOnFace], pieces: &[Pie
             alive[a] = false;
         }
     };
+    // (Each arc's points but its last, its way round; room left for the closing point.)
     let polygon = |cycle: &Vec<(usize, bool)>| -> Vec<Uv> {
-        let mut points: Vec<Uv> = Vec::new();
+        let mut points: Vec<Uv> = Vec::with_capacity(cycle.iter().map(|&(a, _)| arcs[a].uv.len()).sum::<usize>() + 1);
         for &(a, forward) in cycle {
             let uv = &arcs[a].uv;
-            let ordered: Vec<Uv> = if forward { uv.clone() } else { uv.iter().rev().copied().collect() };
-            points.extend(&ordered[..ordered.len() - 1]);
+            if forward {
+                points.extend(&uv[..uv.len() - 1]);
+            } else {
+                points.extend(uv[1..].iter().rev());
+            }
         }
         points
     };
@@ -895,12 +899,14 @@ pub(super) fn split_face_exact<P: AsRef<[Uv]>>(arcs: &[ArcOnFace], pieces: &[Pie
     if !keep_slits && !face_polylines.is_empty() {
         if let Some((face, attached, islands)) = simple_islands(arcs, &outers, &holes, eps) {
             let mut fast: Vec<Region> = Vec::new();
+            let mut holes = holes;
             for (i, (cycle, poly)) in outers.into_iter().enumerate() {
                 if i == face {
                     let mut r = Region { loops: vec![cycle], polygons: vec![poly], interior: [0.0, 0.0] };
+                    // (Each hole attached once: moved, not copied.)
                     for &h in &attached {
-                        r.loops.push(holes[h].0.clone());
-                        r.polygons.push(holes[h].1.clone());
+                        r.loops.push(std::mem::take(&mut holes[h].0));
+                        r.polygons.push(std::mem::take(&mut holes[h].1));
                     }
                     fast.push(r);
                 } else if islands.contains(&i) {
