@@ -3777,6 +3777,95 @@ pub fn fillet_evolving(model: &mut Model, shape: Shape, edges: &[(Shape, Vec<(f6
     })
 }
 
+/// `shape` with a straight edge between two planar faces blended by a given section: the
+/// planar curve `section` swept along the edge, the corner outside it taken off.
+///
+/// `section` is a B-spline (or Bézier) curve in the coordinates `(s, t)` of the plane across
+/// the edge at its start: `s` the distance into `face` (one of the edge's two faces) square to
+/// the edge, `t` the distance into the other face likewise (along each face's plane, as an
+/// oblique frame where the faces are not square). It runs from a point of one face (`t` = 0, or
+/// `s` = 0) to a point of the other, within the corner; its shape is the blend's, whatever its
+/// continuity with the faces (a curve whose first three poles lie on one face and last three
+/// on the other meets both with continuous curvature). The faces at the edge's two ends must be
+/// planes square to it.
+pub fn fillet_section(model: &mut Model, shape: Shape, edge: Shape, face: Shape, section: &crate::geometry::curve2::Curve2) -> Result<Shape> {
+    use crate::geometry::curve2::Curve2;
+    use crate::geometry::ParametricCurve;
+    let invalid = |m: &str| Error::InvalidInput(format!("a blend by a section: {m}"));
+    let (curve, a, b) = model.edge_curve(edge).ok_or_else(|| invalid("an edge without a curve"))?;
+    let Curve::Line(_) = curve else { return Err(invalid("the edge is not straight")) };
+    let (p0, p1) = (curve.point(a), curve.point(b));
+    let along = p1 - p0;
+    if !(along.length() > tolerance::LINEAR) {
+        return Err(invalid("the edge has no length"));
+    }
+    let d = along * (1.0 / along.length());
+    // The edge's two faces, `face` first, both planar.
+    let has_edge = |model: &Model, f: Shape| model.explore(f, NodeKind::Edge).any(|e| e.node == edge.node);
+    let faces: Vec<Shape> = model.unique_subshapes(shape, NodeKind::Face).into_iter().filter(|&f| has_edge(model, f)).collect();
+    let [f0, f1] = faces[..] else { return Err(invalid("the edge does not bound two faces")) };
+    let (first, other) = if f0.node == face.node { (f0, f1) } else if f1.node == face.node { (f1, f0) } else { return Err(invalid("the face is not one of the edge's")) };
+    // Into each face, square to the edge, along its plane: the side its farthest vertex lies.
+    let into = |model: &Model, f: Shape| -> Result<Vector> {
+        let Some(Surface::Plane(plane)) = model.surface(f) else { return Err(invalid("a face of the edge is not planar")) };
+        let across = d.cross(Vector::from(plane.normal()));
+        let across = across * (1.0 / across.length());
+        let reach = model.explore(f, NodeKind::Vertex).map(|v| (model.point(v) - p0).dot(across)).fold(0.0, |m: f64, x| if x.abs() > m.abs() { x } else { m });
+        if reach.abs() <= tolerance::LINEAR {
+            return Err(invalid("a face of the edge has no breadth"));
+        }
+        Ok(if reach > 0.0 { across } else { -across })
+    };
+    let (x, y) = (into(model, first)?, into(model, other)?);
+    // The faces at the edge's ends: planes square to it.
+    let (start, end) = model.edge_vertices(edge);
+    for v in [start, end] {
+        for f in model.unique_subshapes(shape, NodeKind::Face) {
+            if f.node == f0.node || f.node == f1.node || !model.explore(f, NodeKind::Vertex).any(|u| u.node == v.node) {
+                continue;
+            }
+            let square = matches!(model.surface(f), Some(Surface::Plane(plane)) if Vector::from(plane.normal()).cross(d).length() <= tolerance::ANGULAR);
+            if !square {
+                return Err(invalid("a face at an end of the edge is not a plane square to it"));
+            }
+        }
+    }
+    // The section in space at the edge's start, an affine image of its poles.
+    let spline = match section {
+        Curve2::BSpline(c) => c.clone(),
+        Curve2::Bezier(c) => crate::geometry::curve2::BSplineCurve2::try_new(c.poles().to_vec(), vec![0.0, 1.0], vec![c.degree() + 1, c.degree() + 1], c.degree())?,
+        _ => return Err(invalid("the section is not a B-spline or Bézier curve")),
+    };
+    if spline.is_periodic() {
+        return Err(invalid("the section is periodic"));
+    }
+    let place = |q: crate::math::Point2| p0 + x * q.x + y * q.y;
+    let mut in_space = crate::geometry::curve::BSplineCurve::try_new(spline.poles().iter().map(|&q| place(q)).collect(), spline.knots().to_vec(), spline.multiplicities().to_vec(), spline.degree())?;
+    if let (Some(w), Some(_)) = (spline.weights(), section_weighted(&spline)) {
+        in_space = in_space.with_weights(w.to_vec());
+    }
+    let (q0, q1) = (spline.point(spline.first_parameter()), spline.point(spline.last_parameter()));
+    let on = |q: crate::math::Point2| q.x.abs() <= tolerance::LINEAR || q.y.abs() <= tolerance::LINEAR;
+    if !on(q0) || !on(q1) || (q0.x.abs() <= tolerance::LINEAR) == (q1.x.abs() <= tolerance::LINEAR) {
+        return Err(invalid("the section does not run from one face to the other"));
+    }
+    // The corner the blend takes off: the section and the two straight runs back to the edge,
+    // swept along it, cut from the shape.
+    let corner = p0;
+    let rim = make::edge_from_curve(model, Curve::BSpline(in_space))?;
+    let back = make::edge_between(model, place(q1), corner)?;
+    let out = make::edge_between(model, corner, place(q0))?;
+    let wire = make::wire_within(model, &[rim, back, out], 10.0 * tolerance::LINEAR)?;
+    let region = make::planar_face(model, wire)?;
+    let cutter = sweep::extrude(model, region, along)?.shape;
+    boolean::difference(model, shape, cutter)
+}
+
+/// Whether a section's weights are not all one (a rational section).
+fn section_weighted(spline: &crate::geometry::curve2::BSplineCurve2) -> Option<()> {
+    spline.weights().filter(|w| w.iter().any(|&x| (x - 1.0).abs() > 1e-15)).map(|_| ())
+}
+
 /// `shape` with edges rounded with a radius that changes evenly with length along each: in
 /// each section square to the edge, the circle of the radius there tangent to both faces (as
 /// OCCT defines a variable fillet; not the envelope of balls of those radii rolled along the
@@ -5062,6 +5151,41 @@ mod tests {
     use super::*;
     use crate::primitives::Cuboid;
     use crate::{properties, validity};
+
+    /// A box's edge blended by a given quartic section, curvature-continuous with both faces
+    /// (its first three poles on the top, its last three on the end): the corner between the
+    /// quartic and the edge, 9/10 of area in each section by Green's theorem, taken off along
+    /// the edge's 10. Volume 2000 − 10·9/10; area 1000 − 2·3·10 − 2·9/10 + 10 L, L the quartic's
+    /// length.
+    #[test]
+    fn an_edge_blended_by_a_given_quartic_section() {
+        use crate::geometry::curve2::{BSplineCurve2, Curve2};
+        use crate::geometry::ParametricCurve;
+        use crate::math::Point2;
+        let mut model = Model::new();
+        let block = Cuboid::from_corners(Point::new(0.0, 0.0, 0.0), Point::new(20.0, 10.0, 10.0)).build(&mut model).unwrap();
+        let faces = model.unique_subshapes(block, NodeKind::Face);
+        let top = *faces.iter().find(|&&f| properties::bounding_box(&model, f).min.z > 9.999).unwrap();
+        let end = *faces.iter().find(|&&f| properties::bounding_box(&model, f).min.x > 19.999).unwrap();
+        let edge = model.unique_subshapes(top, NodeKind::Edge).into_iter().find(|&e| model.explore(end, NodeKind::Edge).any(|f| f.node == e.node)).unwrap();
+        let poles = [(3.0, 0.0), (1.5, 0.0), (0.0, 0.0), (0.0, 1.5), (0.0, 3.0)].map(|(s, t)| Point2::new(s, t)).to_vec();
+        let quartic = BSplineCurve2::try_new(poles, vec![0.0, 1.0], vec![5, 5], 4).unwrap();
+        // The quartic's length, by Gauss–Legendre on many panels.
+        let length: f64 = (0..400)
+            .map(|k| {
+                let (a, b) = (k as f64 / 400.0, (k + 1) as f64 / 400.0);
+                [(-0.577_350_269_189_625_8, 1.0), (0.577_350_269_189_625_8, 1.0)].iter().map(|&(x, w)| w * 0.5 * (b - a) * quartic.d1(0.5 * (a + b) + 0.5 * (b - a) * x).1.length()).sum::<f64>()
+            })
+            .sum();
+        let blended = fillet_section(&mut model, block, edge, top, &Curve2::BSpline(quartic)).unwrap();
+        assert!(validity::check(&model, blended).is_valid());
+        let volume = properties::volume(&model, blended).mass;
+        let area = properties::area(&model, blended).mass;
+        assert!((volume - 1991.0).abs() < 1e-9 * 1991.0, "{volume}");
+        let expected = 1000.0 - 60.0 - 1.8 + 10.0 * length;
+        assert!((area - expected).abs() < 1e-8 * expected, "{area} against {expected}");
+        assert!((length - 5.134_319_439_68).abs() < 1e-9, "{length}");
+    }
 
     /// A rib 1.567 wide with one top edge rounded by a radius 1.5e-7 short of half its width:
     /// the round touches the top along the line x = r, right beside the middle of the top's
