@@ -1289,3 +1289,30 @@ fn a_spring_pushed_through_a_plate_cuts_as_its_sweep_does() {
     assert_close("area", area, a, 1e-8);
     assert!(volume < 12.0 * 12.0 * 2.0 - 1.0, "{volume}: the spring cut nothing");
 }
+
+/// A ring pushed into a block at so steep a lean that its inner outline folds: the sweep's
+/// product leaves out the sheets past the folds, bounding no cell of the swept set as it is,
+/// so `cut` resolves the sweep and cuts by it, and gives what that gives (not the block whole).
+#[test]
+fn a_ring_pushed_in_past_its_fold_cuts_as_its_sweep_does() {
+    let build = |model: &mut Model| {
+        let block = Cuboid::from_corners(Point::new(-8.0, -8.0, -8.0), Point::new(8.0, 8.0, 0.0)).build(model).unwrap();
+        let lean = 65f64.to_radians();
+        let ring = Torus::new(3.0, 1.0).with_frame(Frame::from_z(Point::new(0.0, 0.0, 4.0), Direction::new(lean.sin(), 0.0, lean.cos()))).build(model).unwrap();
+        (block, ring)
+    };
+    let slide = RigidMotion::Slide { by: Vector::new(0.0, 0.0, -8.0) };
+    let mut model = Model::new();
+    let (block, ring) = build(&mut model);
+    let by_cut = cut(&mut model, block, ring, &slide).unwrap();
+    check(&model, by_cut);
+    let (volume, area) = measure(&model, by_cut);
+    let mut again = Model::new();
+    let (block, ring) = build(&mut again);
+    let swept = solid(&mut again, ring, &slide).unwrap();
+    let whole = crate::boolean::difference(&mut again, block, swept).unwrap();
+    let (v, a) = measure(&again, whole);
+    assert_close("volume", volume, v, 1e-9);
+    assert_close("area", area, a, 1e-9);
+    assert!(volume < 2047.0, "{volume}: the ring cut nothing");
+}

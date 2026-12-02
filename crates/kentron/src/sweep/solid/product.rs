@@ -65,7 +65,40 @@ pub(super) fn sweep(model: &mut Model, solid: Shape, steady: &Steady) -> Result<
 /// `None` where it is not had so (a product not built, cells not adding up to the target, a
 /// cell without a point found inside it): the sweep resolved, then cut, serves there.
 pub(super) fn cut(model: &mut Model, target: Shape, solid: Shape, steady: &Steady) -> Result<Option<Shape>> {
-    let Some(product) = staged(model, solid, steady, Resolution::Unresolved)? else { return Ok(None) };
+    // (A screw of two whole turns or more: swept turn by turn, as [`sweep`] does, its
+    // product's every turn not split against every other's.)
+    if let Steady::Screw { angle, .. } = *steady {
+        if angle >= 2.0 * std::f64::consts::TAU {
+            return Ok(None);
+        }
+    }
+    let (stage, n) = match steady.clone() {
+        Steady::Screw { axis, angle, rise } => {
+            let n = (angle / std::f64::consts::FRAC_PI_2).ceil().max(1.0);
+            (Steady::Screw { axis, angle: angle / n, rise: rise / n }, n as usize)
+        }
+        other => (other, 1),
+    };
+    let stages = vec![stage; n];
+    let junctions: Vec<Transform> = (0..=n).map(|k| steady.at(k as f64 / n as f64)).collect();
+    // (Not under a turn about an axis through the body, nor a whole turn: such a product, as
+    // it is, holds the body's faces the turn passes over within it, no boundary of the swept
+    // set (see [`staged_sweep`]).)
+    if still_axis(&stages).is_some() || is_whole_turn(&stages) {
+        return Ok(None);
+    }
+    let mut runs = (false, 0);
+    let Some(product) = staged_sweep_with(model, solid, &stages, junctions.clone(), Resolution::Unresolved, &mut runs)? else { return Ok(None) };
+    let (runs_into_itself, folds) = runs;
+    // (Nor where it folds: the sheets past the folds are left out of the product, which then
+    // bounds no cell of the swept set where they would.)
+    if folds > 0 {
+        return Ok(None);
+    }
+    // (A product not running into itself is the swept solid: cut by it.)
+    if !runs_into_itself {
+        return crate::boolean::difference(model, target, product).map(Some);
+    }
     let reach = crate::properties::bounding_box(model, target);
     let reach = reach.enlarged(1e-6 * (reach.max - reach.min).length().max(1.0));
     let near: Vec<Shape> = model.unique_subshapes(product, NodeKind::Face).into_iter().filter(|&f| crate::properties::bounding_box(model, f).overlaps(&reach)).collect();
@@ -86,7 +119,12 @@ pub(super) fn cut(model: &mut Model, target: Shape, solid: Shape, steady: &Stead
     if cells.is_empty() || (counted - whole).abs() > 1e-6 * whole.abs() {
         return Ok(None);
     }
+    // (Each cell by how often the product winds round a point of it, and by whether some
+    // place of the motion puts the body round that point: the two agreeing. They do not where
+    // the product is not the swept set's boundary as it is: where it folds, the sheets past
+    // the folds left out; under a turn, the body's faces the turn passes over within it.)
     let classifier = crate::boolean::PointClassifier::new(model, product)?;
+    let mut cover = Cover::new(model, solid, &stages, &junctions)?;
     let mut kept = Vec::new();
     for &cell in &cells {
         let found = match crate::boolean::point_inside(model, cell)? {
@@ -95,6 +133,9 @@ pub(super) fn cut(model: &mut Model, target: Shape, solid: Shape, steady: &Stead
         };
         let Some(p) = found else { return Ok(None) };
         let Some(winding) = classifier.winding(p) else { return Ok(None) };
+        if (winding >= 1) != cover.covers(p) {
+            return Ok(None);
+        }
         if winding == 0 {
             kept.push(cell);
         }
@@ -766,6 +807,12 @@ pub(super) fn sweep_in_stages(model: &mut Model, solid: Shape, stages: &[Steady]
 
 /// [`sweep_in_stages`], a product running into itself as `resolution` says.
 fn staged_sweep(model: &mut Model, solid: Shape, stages: &[Steady], junctions: Vec<Transform>, resolution: Resolution) -> Result<Option<Shape>> {
+    staged_sweep_with(model, solid, stages, junctions, resolution, &mut (false, 0))
+}
+
+/// [`staged_sweep`], telling `runs` whether the product runs into itself and how many folds
+/// were split.
+fn staged_sweep_with(model: &mut Model, solid: Shape, stages: &[Steady], junctions: Vec<Transform>, resolution: Resolution, runs: &mut (bool, usize)) -> Result<Option<Shape>> {
     let bounds = crate::properties::bounding_box(model, solid);
     let size = (bounds.max - bounds.min).length();
     // The characteristic curves within a billionth of the body's size.
@@ -830,6 +877,11 @@ fn staged_sweep(model: &mut Model, solid: Shape, stages: &[Steady], junctions: V
     // meet along the fold's path, tangent there, and cross beyond it, the sheet past the fold
     // inside the swept set.)
     let runs_into_itself = whole || folds > 0 || passes_back_into(model, solid, &faces, &sides, stages, &junctions)?;
+    *runs = (runs_into_itself, folds);
+    // (A product not to be resolved, folding: of no use as it is (see [`cut`]), not built.)
+    if resolution == Resolution::Unresolved && folds > 0 {
+        return Ok(None);
+    }
     if runs_into_itself && resolution == Resolution::Deferred {
         return Ok(None);
     }
