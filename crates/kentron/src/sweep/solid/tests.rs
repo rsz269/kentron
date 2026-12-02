@@ -1258,3 +1258,34 @@ fn a_tumble_whose_core_sweep_has_a_cross_cap_is_found() {
     };
     assert!(!canal::has_cross_cap(&ring_of(0.16), &half));
 }
+
+/// A coil spring (a ball screwed one turn) pushed aslant through a plate: cutting the plate by
+/// the motion (`cut`, only the sweep's faces reaching the plate split against one another)
+/// gives what sweeping the spring whole and then cutting gives.
+#[test]
+fn a_spring_pushed_through_a_plate_cuts_as_its_sweep_does() {
+    let build = |model: &mut Model| {
+        let plate = Cuboid::from_corners(Point::new(-6.0, -6.0, 0.0), Point::new(6.0, 6.0, 2.0)).build(model).unwrap();
+        let ball = Sphere::new(0.4).with_frame(Frame::from_z(Point::new(2.0, 0.0, -5.0), Direction::Z)).build(model).unwrap();
+        let spring = solid(model, ball, &RigidMotion::Screw { axis: crate::math::Axis::Z, lead: 1.5, from: 0.0, to: TAU }).unwrap();
+        (plate, spring)
+    };
+    let slide = RigidMotion::Slide { by: Vector::new(1.0, 0.5, 9.0) };
+    let mut model = Model::new();
+    let (plate, spring) = build(&mut model);
+    let started = std::time::Instant::now();
+    let cut_by_motion = cut(&mut model, plate, spring, &slide).unwrap();
+    let cut_time = started.elapsed();
+    check(&model, cut_by_motion);
+    let (volume, area) = measure(&model, cut_by_motion);
+    let mut again = Model::new();
+    let (plate, spring) = build(&mut again);
+    let started = std::time::Instant::now();
+    let swept = solid(&mut again, spring, &slide).unwrap();
+    let whole = crate::boolean::difference(&mut again, plate, swept).unwrap();
+    eprintln!("cut {cut_time:?}, swept and cut {:?}", started.elapsed());
+    let (v, a) = measure(&again, whole);
+    assert_close("volume", volume, v, 1e-8);
+    assert_close("area", area, a, 1e-8);
+    assert!(volume < 12.0 * 12.0 * 2.0 - 1.0, "{volume}: the spring cut nothing");
+}

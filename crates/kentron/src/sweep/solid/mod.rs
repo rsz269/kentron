@@ -291,6 +291,36 @@ pub fn solid(model: &mut Model, tool: Shape, motion: &RigidMotion) -> Result<Sha
     }
 }
 
+/// `target` less everything `tool` (one solid of one shell) passes through as `motion` carries
+/// it: as [`solid`] and then [`crate::boolean::difference`] give it, but where the sweep runs
+/// into itself only its faces reaching the target are split against one another, within it
+/// (see `product::cut`), not the whole sweep resolved first. Tools swept in closed form, and
+/// carried motions, are swept and then cut.
+pub fn cut(model: &mut Model, target: Shape, tool: Shape, motion: &RigidMotion) -> Result<Shape> {
+    let solids = model.unique_subshapes(tool, NodeKind::Solid);
+    if solids.len() != 1 || model.unique_subshapes(solids[0], NodeKind::Shell).len() != 1 {
+        return Err(Error::InvalidInput("a sweep carries one solid of one shell".into()));
+    }
+    let swept_then_cut = |model: &mut Model| {
+        let swept = solid(model, tool, motion)?;
+        crate::boolean::difference(model, target, swept)
+    };
+    let closed_form = exact::recognised(model, solids[0]).is_some();
+    if closed_form || matches!(motion, RigidMotion::Carried(_)) {
+        return swept_then_cut(model);
+    }
+    let (start, steady) = motion.steady()?;
+    let steady = match steady {
+        Steady::Turn { axis, angle } if angle >= TAU => Steady::Turn { axis, angle: TAU },
+        other => other,
+    };
+    let placed = crate::modify::transform(model, solids[0], &start, Default::default())?;
+    match product::cut(model, target, placed, &steady) {
+        Ok(Some(cut)) => Ok(cut),
+        _ => swept_then_cut(model),
+    }
+}
+
 /// The solid as a right prism on a polygon which `place` moves in the plane square to it (each
 /// place turning it about axes along its edges, sliding it square to them): the frame of its
 /// base (its z axis along the edges), the polygon in the frame's xy plane, and its height.

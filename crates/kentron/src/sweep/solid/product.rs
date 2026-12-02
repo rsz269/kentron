@@ -55,6 +55,56 @@ pub(super) fn sweep(model: &mut Model, solid: Shape, steady: &Steady) -> Result<
     staged(model, solid, steady, Resolution::AsBefore).map(|s| s.expect("not deferred"))
 }
 
+/// `target` less what `solid` sweeps under `steady`, without the sweep resolved where it runs
+/// into itself: of the product (the body at both ends and the sheets its boundary sweeps
+/// between, a shell winding round each point of the swept set at least once, see
+/// [`staged_sweep`]), only the faces whose boxes meet the target's, cut down to their parts
+/// inside it; the target split by them into cells, each kept where the product winds round it
+/// nought times. The product's faces far from the target (a spring pushed through a plate:
+/// the spring at either end, the sheets beyond the plate) are not split against one another.
+/// `None` where it is not had so (a product not built, cells not adding up to the target, a
+/// cell without a point found inside it): the sweep resolved, then cut, serves there.
+pub(super) fn cut(model: &mut Model, target: Shape, solid: Shape, steady: &Steady) -> Result<Option<Shape>> {
+    let Some(product) = staged(model, solid, steady, Resolution::Unresolved)? else { return Ok(None) };
+    let reach = crate::properties::bounding_box(model, target);
+    let reach = reach.enlarged(1e-6 * (reach.max - reach.min).length().max(1.0));
+    let near: Vec<Shape> = model.unique_subshapes(product, NodeKind::Face).into_iter().filter(|&f| crate::properties::bounding_box(model, f).overlaps(&reach)).collect();
+    if near.is_empty() {
+        return Ok(None);
+    }
+    let sheet = model.new_empty(NodeKind::Compound);
+    for &f in &near {
+        model.add(sheet, f)?;
+    }
+    let inside = crate::boolean::intersection(model, sheet, target)?;
+    let mut faces = model.unique_subshapes(target, NodeKind::Face);
+    faces.extend(model.unique_subshapes(inside, NodeKind::Face));
+    let cells = crate::boolean::enclosed_solids(model, &faces)?;
+    let cells = model.unique_subshapes(cells, NodeKind::Solid);
+    let whole = volume_of(model, target);
+    let counted: f64 = cells.iter().map(|&c| volume_of(model, c)).sum();
+    if cells.is_empty() || (counted - whole).abs() > 1e-6 * whole.abs() {
+        return Ok(None);
+    }
+    let classifier = crate::boolean::PointClassifier::new(model, product)?;
+    let mut kept = Vec::new();
+    for &cell in &cells {
+        let found = match crate::boolean::point_inside(model, cell)? {
+            Some(p) => Some(p),
+            None => point_within(model, cell)?,
+        };
+        let Some(p) = found else { return Ok(None) };
+        let Some(winding) = classifier.winding(p) else { return Ok(None) };
+        if winding == 0 {
+            kept.push(cell);
+        }
+    }
+    if kept.is_empty() {
+        return Ok(None);
+    }
+    super::super::joined(model, &kept).map(Some)
+}
+
 /// What [`staged_sweep`] does with a product running into itself.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Resolution {
@@ -64,6 +114,8 @@ enum Resolution {
     Strict,
     /// Not built: `None`.
     Deferred,
+    /// Not resolved: the product as it is, running into itself or not (for [`cut`]).
+    Unresolved,
 }
 
 /// [`sweep`] as one product, in stages of at most a quarter turn.
@@ -789,6 +841,9 @@ fn staged_sweep(model: &mut Model, solid: Shape, stages: &[Steady], junctions: V
     let inside = if folds > 0 { sheets_inside(model, solid, &faces, &sides, stages, &places, size)? } else { Default::default() };
     let mut builder = Builder::new(model, stages, junctions, size, reach)?;
     let product = builder.product(&faces, &sides, &inside)?;
+    if resolution == Resolution::Unresolved {
+        return Ok(Some(product));
+    }
     // (Where the split fails, the product as it is: a solid running into itself, its volume
     // counting what is covered twice twice, which a boolean operation with it may yet take
     // right. Not for a turn: its product, as it is, is a wrong solid (a ring turned nearly
