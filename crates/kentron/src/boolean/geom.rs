@@ -2017,6 +2017,47 @@ pub(super) fn arc_sag(radius: f64) -> f64 {
 }
 
 pub(super) fn sample_pcurve(pcurve: &Curve2, first: f64, last: f64) -> Vec<Uv> {
+    // (A circle's or an ellipse's samples kept by their definition and range: a face cut again
+    // and again, as a plate drilled hole after hole, is sampled again each time along every
+    // hole, the same.)
+    if let Curve2::Circle(_) | Curve2::Ellipse(_) = pcurve {
+        use std::hash::Hasher;
+        let mut h = crate::hashing::FastHasher::default();
+        h.write_u64(first.to_bits());
+        h.write_u64(last.to_bits());
+        let (frame, radii) = match pcurve {
+            Curve2::Circle(c) => (c.frame(), [c.radius(), c.radius()]),
+            Curve2::Ellipse(e) => (e.frame(), [e.major_radius(), e.minor_radius()]),
+            _ => unreachable!("an arc"),
+        };
+        let (o, x, y) = (frame.origin(), frame.x(), frame.y());
+        for v in [o.x, o.y, x.x(), x.y(), y.x(), y.y(), radii[0], radii[1]] {
+            h.write_u64(v.to_bits());
+        }
+        let key = h.finish();
+        let lock = || ARC_SAMPLES.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+        let same = |e: &(Curve2, [u64; 2], std::sync::Arc<Vec<Uv>>)| e.1 == [first.to_bits(), last.to_bits()] && e.0 == *pcurve;
+        if let Some(found) = lock().as_ref().and_then(|cache| cache.get(&key)).filter(|e| same(e)) {
+            return found.2.to_vec();
+        }
+        let points = sampled_pcurve(pcurve, first, last);
+        let mut cache = lock();
+        let cache = cache.get_or_insert_with(Default::default);
+        if cache.len() >= 1 << 14 {
+            cache.clear();
+        }
+        cache.insert(key, (pcurve.clone(), [first.to_bits(), last.to_bits()], std::sync::Arc::new(points.clone())));
+        return points;
+    }
+    sampled_pcurve(pcurve, first, last)
+}
+
+/// Arcs' samples kept lately ([`sample_pcurve`]): by a hash of the arc and its range, with
+/// both kept to compare whole.
+#[allow(clippy::type_complexity)]
+static ARC_SAMPLES: std::sync::Mutex<Option<crate::hashing::FastMap<u64, (Curve2, [u64; 2], std::sync::Arc<Vec<Uv>>)>>> = std::sync::Mutex::new(None);
+
+fn sampled_pcurve(pcurve: &Curve2, first: f64, last: f64) -> Vec<Uv> {
     let n = match pcurve {
         Curve2::Line(_) => 1,
         Curve2::Circle(_) | Curve2::Ellipse(_) => (((last - first).abs() / ARC_STEP).ceil() as usize).max(4),

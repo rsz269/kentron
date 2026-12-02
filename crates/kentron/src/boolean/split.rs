@@ -20,24 +20,27 @@ pub(super) struct KeptInteriors<'a> {
 }
 
 /// The points last found for regions under one edge: the hashes of what each was found
-/// from ([`geom::interior_inputs_hashes`]) and the point, the latest first.
-struct Interiors(Vec<(u64, u64, Uv)>);
+/// from ([`geom::interior_inputs_hashes`]), none for a region not kept for its inputs, and the
+/// point, the latest first.
+struct Interiors(Vec<(Option<(u64, u64)>, Uv)>);
 
 impl KeptInteriors<'_> {
     /// A region's interior point: the one found before from the same polylines and
     /// obstacles, else found again, trying first the point last found under the same edge
-    /// (the region's earlier self, before its last cut).
-    fn interior(&self, edge: crate::topology::EdgeId, polygons: &[Vec<Uv>], obstacles: &geom::Obstacles) -> Uv {
-        let (hash, check) = geom::interior_inputs_hashes(polygons, obstacles);
+    /// (the region's earlier self, before its last cut). A region bounded in part by arcs
+    /// new to this operation (`fresh`) has not been seen before: its inputs are not hashed,
+    /// its point only tried first next time.
+    fn interior(&self, edge: crate::topology::EdgeId, fresh: bool, polygons: &[Vec<Uv>], obstacles: &geom::Obstacles) -> Uv {
+        let hashes = (!fresh).then(|| geom::interior_inputs_hashes(polygons, obstacles));
         let before = self.model.derived_kept::<Interiors>(edge.into());
-        if let Some(&(_, _, p)) = before.as_ref().and_then(|b| b.0.iter().find(|e| e.0 == hash && e.1 == check)) {
+        if let Some(&(_, p)) = hashes.and_then(|h| before.as_ref().and_then(|b| b.0.iter().find(|e| e.0 == Some(h)))) {
             return p;
         }
-        let hint = before.as_ref().and_then(|b| b.0.first()).map(|e| e.2);
+        let hint = before.as_ref().and_then(|b| b.0.first()).map(|e| e.1);
         let p = geom::interior_point_hinted(polygons, obstacles, hint);
         // (A few, for an edge bounding regions of several faces.)
-        let list: Vec<(u64, u64, Uv)> = std::iter::once((hash, check, p)).chain(before.iter().flat_map(|b| b.0.iter().copied()).take(3)).collect();
-        self.model.keep_derived(edge.into(), hash, std::sync::Arc::new(Interiors(list)));
+        let list: Vec<(Option<(u64, u64)>, Uv)> = std::iter::once((hashes, p)).chain(before.iter().flat_map(|b| b.0.iter().copied()).take(3)).collect();
+        self.model.keep_derived(edge.into(), hashes.map_or(0, |h| h.0), std::sync::Arc::new(Interiors(list)));
         p
     }
 }
@@ -920,7 +923,10 @@ pub(super) fn split_face_exact<P: AsRef<[Uv]>>(arcs: &[ArcOnFace], pieces: &[Pie
     let obstacles = geom::Obstacles::new(&obstacles);
     for r in &mut regions {
         r.interior = match kept.and_then(|k| Some((k, r.loops[0].iter().filter_map(|&(a, _)| k.edges[a]).min()?))) {
-            Some((k, edge)) => k.interior(edge, &r.polygons, &obstacles),
+            Some((k, edge)) => {
+                let fresh = r.loops.iter().flatten().any(|&(a, _)| k.edges[a].is_none());
+                k.interior(edge, fresh, &r.polygons, &obstacles)
+            }
             None => geom::interior_point_among(&r.polygons, &obstacles),
         };
     }
