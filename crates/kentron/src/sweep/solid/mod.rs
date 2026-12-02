@@ -248,6 +248,12 @@ impl Steady {
 /// any carried motion its core circle sweeps a regular surface under (the points within its
 /// tube's radius of that surface).
 pub fn solid(model: &mut Model, tool: Shape, motion: &RigidMotion) -> Result<Shape> {
+    solid_with(model, tool, motion, true)
+}
+
+/// [`solid`], with its last resort for a product not resolved (the cells of a box holding the
+/// sweep) or without it (for [`cut`], which has its own, within the target).
+fn solid_with(model: &mut Model, tool: Shape, motion: &RigidMotion, cells: bool) -> Result<Shape> {
     let solids = model.unique_subshapes(tool, NodeKind::Solid);
     if solids.len() != 1 || model.unique_subshapes(solids[0], NodeKind::Shell).len() != 1 {
         return Err(Error::InvalidInput("a sweep carries one solid of one shell".into()));
@@ -285,9 +291,24 @@ pub fn solid(model: &mut Model, tool: Shape, motion: &RigidMotion) -> Result<Sha
     // tube's radius of what its core circle sweeps.)
     let ring = canal::recognised(model, solids[0]);
     let placed = crate::modify::transform(model, solids[0], &start, Default::default())?;
-    match (product::sweep(model, placed, &steady), ring) {
-        (Err(refused), Some(ring)) => canal::sweep(model, ring, &|t: f64| motion.at(t)).unwrap_or(Err(refused)),
-        (swept, _) => swept,
+    let refused = match (product::sweep(model, placed, &steady), ring) {
+        (Err(refused), Some(ring)) => match canal::sweep(model, ring, &|t: f64| motion.at(t)) {
+            Some(Ok(swept)) => return Ok(swept),
+            _ => refused,
+        },
+        (Err(refused), None) => refused,
+        (swept, _) => return swept,
+    };
+    if !cells {
+        return Err(refused);
+    }
+    // (The product not resolved (folding, or running into itself as it cannot be split): the
+    // cells of a box holding the sweep that it winds round, where their checks hold; else the
+    // refusal.)
+    let placed = crate::modify::transform(model, solids[0], &start, Default::default())?;
+    match product::swept_in_cells(model, placed, &steady) {
+        Ok(Some(swept)) => Ok(swept),
+        _ => Err(refused),
     }
 }
 
@@ -295,29 +316,42 @@ pub fn solid(model: &mut Model, tool: Shape, motion: &RigidMotion) -> Result<Sha
 /// it: as [`solid`] and then [`crate::boolean::difference`] give it, but where the sweep runs
 /// into itself only its faces reaching the target are split against one another, within it
 /// (see `product::cut`), not the whole sweep resolved first. Tools swept in closed form, and
-/// carried motions, are swept and then cut.
+/// carried motions, are swept and then cut; where a sweep is not had (folding, or not
+/// resolved), the cut's cells again, folds and all, where their checks hold.
 pub fn cut(model: &mut Model, target: Shape, tool: Shape, motion: &RigidMotion) -> Result<Shape> {
     let solids = model.unique_subshapes(tool, NodeKind::Solid);
     if solids.len() != 1 || model.unique_subshapes(solids[0], NodeKind::Shell).len() != 1 {
         return Err(Error::InvalidInput("a sweep carries one solid of one shell".into()));
     }
     let swept_then_cut = |model: &mut Model| {
-        let swept = solid(model, tool, motion)?;
+        let swept = solid_with(model, tool, motion, false)?;
         crate::boolean::difference(model, target, swept)
     };
-    let closed_form = exact::recognised(model, solids[0]).is_some();
-    if closed_form || matches!(motion, RigidMotion::Carried(_)) {
+    if matches!(motion, RigidMotion::Carried(_)) {
         return swept_then_cut(model);
     }
+    let closed_form = exact::recognised(model, solids[0]).is_some();
     let (start, steady) = motion.steady()?;
     let steady = match steady {
         Steady::Turn { axis, angle } if angle >= TAU => Steady::Turn { axis, angle: TAU },
         other => other,
     };
+    if !closed_form {
+        let placed = crate::modify::transform(model, solids[0], &start, Default::default())?;
+        if let Ok(Some(cut)) = product::cut(model, target, placed, &steady, false) {
+            return Ok(cut);
+        }
+    }
+    // (The sweep not resolved (folding, or running into itself as it cannot be split): the
+    // cut's cells again, folds and all, where its checks hold; else the sweep's failure.)
+    let refused = match swept_then_cut(model) {
+        Ok(cut) => return Ok(cut),
+        Err(e) => e,
+    };
     let placed = crate::modify::transform(model, solids[0], &start, Default::default())?;
-    match product::cut(model, target, placed, &steady) {
+    match product::cut(model, target, placed, &steady, true) {
         Ok(Some(cut)) => Ok(cut),
-        _ => swept_then_cut(model),
+        _ => Err(refused),
     }
 }
 

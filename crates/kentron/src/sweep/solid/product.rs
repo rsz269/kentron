@@ -64,11 +64,43 @@ pub(super) fn sweep(model: &mut Model, solid: Shape, steady: &Steady) -> Result<
 /// the spring at either end, the sheets beyond the plate) are not split against one another.
 /// `None` where it is not had so (a product not built, cells not adding up to the target, a
 /// cell without a point found inside it): the sweep resolved, then cut, serves there.
-pub(super) fn cut(model: &mut Model, target: Shape, solid: Shape, steady: &Steady) -> Result<Option<Shape>> {
+///
+/// With `last_resort` (the sweep resolved, then cut, having failed), long screws and folding
+/// products are taken too: a folding product's cells are kept only where the checks below
+/// hold, the product as it is, its sheets past the folds left out, possibly bounding no cell
+/// of the swept set.
+pub(super) fn cut(model: &mut Model, target: Shape, solid: Shape, steady: &Steady, last_resort: bool) -> Result<Option<Shape>> {
+    cells_by_sweep(model, target, solid, steady, last_resort, false)
+}
+
+/// What `solid` sweeps under `steady`, where its product is not resolved (folding): of a box
+/// holding the whole sweep (the body's box at places along the motion, grown by its size),
+/// the cells the product winds round (see [`cut`], taking those it winds round nought times),
+/// where the same checks hold, and the body's point at each place lies in a cell kept.
+pub(super) fn swept_in_cells(model: &mut Model, solid: Shape, steady: &Steady) -> Result<Option<Shape>> {
+    let b = crate::properties::bounding_box(model, solid);
+    let grow = (b.max - b.min).length();
+    let mut reach = crate::math::BoundingBox::EMPTY;
+    for k in 0..=256 {
+        let at = steady.at(k as f64 / 256.0);
+        for i in 0..8 {
+            let corner = Point::new(if i & 1 == 0 { b.min.x } else { b.max.x }, if i & 2 == 0 { b.min.y } else { b.max.y }, if i & 4 == 0 { b.min.z } else { b.max.z });
+            reach.add_point(corner.transformed(&at));
+        }
+    }
+    let reach = reach.enlarged(grow);
+    let size = reach.max - reach.min;
+    let block = crate::primitives::Cuboid::new(size.x, size.y, size.z).with_frame(Frame::new(reach.min, Direction::Z, Direction::X)).build(model)?;
+    cells_by_sweep(model, block, solid, steady, true, true)
+}
+
+/// The cells of `target` the product of `solid`'s sweep splits it into, those it winds round
+/// (`covered`) or those it winds round nought times (see [`cut`]).
+fn cells_by_sweep(model: &mut Model, target: Shape, solid: Shape, steady: &Steady, last_resort: bool, covered: bool) -> Result<Option<Shape>> {
     // (A screw of two whole turns or more: swept turn by turn, as [`sweep`] does, its
     // product's every turn not split against every other's.)
     if let Steady::Screw { angle, .. } = *steady {
-        if angle >= 2.0 * std::f64::consts::TAU {
+        if angle >= 2.0 * std::f64::consts::TAU && !last_resort {
             return Ok(None);
         }
     }
@@ -88,15 +120,16 @@ pub(super) fn cut(model: &mut Model, target: Shape, solid: Shape, steady: &Stead
         return Ok(None);
     }
     let mut runs = (false, 0);
-    let Some(product) = staged_sweep_with(model, solid, &stages, junctions.clone(), Resolution::Unresolved, &mut runs)? else { return Ok(None) };
+    let resolution = if last_resort { Resolution::UnresolvedFolding } else { Resolution::Unresolved };
+    let Some(product) = staged_sweep_with(model, solid, &stages, junctions.clone(), resolution, &mut runs)? else { return Ok(None) };
     let (runs_into_itself, folds) = runs;
     // (Nor where it folds: the sheets past the folds are left out of the product, which then
     // bounds no cell of the swept set where they would.)
-    if folds > 0 {
+    if folds > 0 && !last_resort {
         return Ok(None);
     }
     // (A product not running into itself is the swept solid: cut by it.)
-    if !runs_into_itself {
+    if !runs_into_itself && !covered {
         return crate::boolean::difference(model, target, product).map(Some);
     }
     let reach = crate::properties::bounding_box(model, target);
@@ -133,17 +166,59 @@ pub(super) fn cut(model: &mut Model, target: Shape, solid: Shape, steady: &Stead
         };
         let Some(p) = found else { return Ok(None) };
         let Some(winding) = classifier.winding(p) else { return Ok(None) };
-        if (winding >= 1) != cover.covers(p) {
+        let inside = winding >= 1;
+        if inside != cover.covers(p) {
             return Ok(None);
         }
-        if winding == 0 {
+        // (And points spread through the cell, up to sixteen of a grid over its box, each
+        // covered by some place of the motion as the cell is taken to be: a cell the product
+        // should have split, where its sheets are left out, holds points either side of the
+        // swept set's boundary, which one point need not tell. By the motion itself: near
+        // where the product folds, how often it winds round a point says nothing.)
+        let in_cell = crate::boolean::PointClassifier::new(model, cell)?;
+        let b = crate::properties::bounding_box(model, cell);
+        let mut spread = 0;
+        'grid: for i in 0..4 {
+            for j in 0..4 {
+                for k in 0..4 {
+                    if spread >= 16 {
+                        break 'grid;
+                    }
+                    let f = |a: f64, lo: f64, hi: f64| lo + (hi - lo) * (a + 0.5) / 4.0;
+                    let q = Point::new(f(i as f64, b.min.x, b.max.x), f(j as f64, b.min.y, b.max.y), f(k as f64, b.min.z, b.max.z));
+                    if in_cell.locate(q) != crate::boolean::PointLocation::Inside {
+                        continue;
+                    }
+                    spread += 1;
+                    if cover.covers(q) != inside {
+                        return Ok(None);
+                    }
+                }
+            }
+        }
+        if inside == covered {
             kept.push(cell);
         }
     }
     if kept.is_empty() {
         return Ok(None);
     }
-    super::super::joined(model, &kept).map(Some)
+    let result = super::super::joined(model, &kept)?;
+    // (And the body itself, at places along the motion, where it lies inside the target: its
+    // point there in no cell kept. A product bounding too few cells (sheets left out, as where
+    // it folds) keeps cells the body passes through, one of whose points may yet be clear of
+    // it.)
+    let Some(inner) = crate::boolean::point_inside(model, solid)? else { return Ok(None) };
+    let in_target = crate::boolean::PointClassifier::new(model, target)?;
+    let in_result = crate::boolean::PointClassifier::new(model, result)?;
+    for k in 0..=8 {
+        let p = inner.transformed(&steady.at(k as f64 / 8.0));
+        let wrong = if covered { in_result.locate(p) != crate::boolean::PointLocation::Inside } else { in_target.locate(p) == crate::boolean::PointLocation::Inside && in_result.locate(p) != crate::boolean::PointLocation::Outside };
+        if wrong {
+            return Ok(None);
+        }
+    }
+    Ok(Some(result))
 }
 
 /// What [`staged_sweep`] does with a product running into itself.
@@ -155,8 +230,11 @@ enum Resolution {
     Strict,
     /// Not built: `None`.
     Deferred,
-    /// Not resolved: the product as it is, running into itself or not (for [`cut`]).
+    /// Not resolved: the product as it is, running into itself or not (for [`cut`]); not built
+    /// where it folds.
     Unresolved,
+    /// [`Self::Unresolved`], built where it folds too (its sheets past the folds left out).
+    UnresolvedFolding,
 }
 
 /// [`sweep`] as one product, in stages of at most a quarter turn.
@@ -893,7 +971,7 @@ fn staged_sweep_with(model: &mut Model, solid: Shape, stages: &[Steady], junctio
     let inside = if folds > 0 { sheets_inside(model, solid, &faces, &sides, stages, &places, size)? } else { Default::default() };
     let mut builder = Builder::new(model, stages, junctions, size, reach)?;
     let product = builder.product(&faces, &sides, &inside)?;
-    if resolution == Resolution::Unresolved {
+    if matches!(resolution, Resolution::Unresolved | Resolution::UnresolvedFolding) {
         return Ok(Some(product));
     }
     // (Where the split fails, the product as it is: a solid running into itself, its volume
