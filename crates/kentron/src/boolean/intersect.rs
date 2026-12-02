@@ -2137,6 +2137,10 @@ impl Section {
                 let mut first_fit: Option<(crate::geometry::curve::BSplineCurve, f64)> = None;
                 // (A free-form section's first fit, where it would have stood before.)
                 let mut stood: Option<crate::geometry::curve::BSplineCurve> = None;
+                // (A traced section's refinement where only a few of its stretches stray: the
+                // last fit's error and the best fit so far.)
+                let mut graded: Option<(crate::geometry::curve::BSplineCurve, f64)> = None;
+                let mut graded_last: Option<(f64, usize)> = None;
                 // (A section of exact points refined where its fit strays: the parameters of
                 // the next fit, its points as before and the middles of the stretches between
                 // them where the fit strayed too far, so that a section bending sharply
@@ -2235,15 +2239,39 @@ impl Section {
                     // converge, are no measure.)
                     // (Each stretch's error, for the exact points' refinement.)
                     let mut strays: Vec<f64> = Vec::new();
+                    // (A point seeming off either surface by more than a tenth of the
+                    // classifying distance measured again by the general search, kept
+                    // if less: the foot sought from a grid over the surface may miss,
+                    // where the distance runs along a narrow valley the steps cannot
+                    // follow. A swept circle's half met near the start of the sweep,
+                    // its directions across and along it all but parallel where the
+                    // circle runs along the motion: a point lying on it seemed 0.12 off,
+                    // and fits as close as 5.6e-7 and 8e-10 did not seem to converge.)
+                    // (The section's error, the largest of these, settled lazily: the points
+                    // taken from the largest reading down, each measured again, until the
+                    // largest measured again is within a tenth of the next reading.)
+                    let measured = |surface: &Surface, p: Point| {
+                        let d = geom::signed_distance(surface, p).abs();
+                        if d > 0.1 * on_tol() && geom::freeform(surface) { d.min(crate::geometry::extrema::nearest_on_surface(p, surface, None).2) } else { d }
+                    };
                     let error = match self {
                         Section::Sampled(_, _, t) => {
                             let m = kept.len().max(2) * 2;
-                            (0..m)
+                            let mut readings: Vec<(f64, Point)> = (0..m)
                                 .map(|i| {
                                     let p = curve.point(c0 + (c1 - c0) * (i as f64 + 0.5) / m as f64);
-                                    geom::signed_distance(&t.base, p).abs().max(geom::signed_distance(&t.other, p).abs())
+                                    (geom::signed_distance(&t.base, p).abs().max(geom::signed_distance(&t.other, p).abs()), p)
                                 })
-                                .fold(0.0, f64::max)
+                                .collect();
+                            readings.sort_by(|a, b| b.0.total_cmp(&a.0));
+                            let mut settled: f64 = 0.0;
+                            for &(reading, p) in &readings {
+                                if settled >= 0.9 * reading {
+                                    break;
+                                }
+                                settled = settled.max(measured(&t.base, p).max(measured(&t.other, p)));
+                            }
+                            settled
                         }
                         _ => {
                             strays = kept_params.windows(2).map(|w| geom::project_among(&as_curve, c0, c1, Some(&samples), self.point(0.5 * (w[0] + w[1]))).1).collect();
@@ -2254,6 +2282,64 @@ impl Section {
                     let close_enough = if exact { error <= 0.5 * on_tol() } else { (n == 48 && error <= 0.5 * on_tol()) || error <= 0.1 * on_tol() };
                     if error <= 1e-9 * size || count >= 3072 || (traced && close_enough) {
                         break curve;
+                    }
+                    // (A traced section of which only a few stretches stray, as at a turn too
+                    // tight for its samples (where a swept circle's rim meets a plane square to
+                    // the motion at its start, the section turns round within 6e-5 at its end,
+                    // the samples 0.04 apart; doubling them all, its error fell only by a
+                    // square root): those stretches halved, while the error falls by at least a
+                    // tenth each time, to a budget as doubling's. Where that stops, the best
+                    // fit of these stands. Not a free-form section's first fit within a
+                    // ten-thousandth, which stands or is refined as below.)
+                    let standing = !exact && n == 48 && graded_last.is_none() && error <= 1e-4;
+                    if traced && kept.len() > 2 && !standing {
+                        let goal = if exact { 0.5 * on_tol() } else { 0.1 * on_tol() };
+                        let mut chords = vec![0.0];
+                        for w in kept.windows(2) {
+                            chords.push(chords.last().expect("a chord") + w[0].distance(w[1]));
+                        }
+                        let total = *chords.last().expect("a chord");
+                        let (p0, p1) = (kept_params[0], *kept_params.last().expect("a parameter"));
+                        let at: Vec<f64> = if ((c1 - c0) - total).abs() <= 1e-9 * total.max(1.0) {
+                            chords.iter().map(|c| c0 + c).collect()
+                        } else {
+                            kept_params.iter().map(|&t| c0 + (c1 - c0) * (t - p0) / (p1 - p0)).collect()
+                        };
+                        let Section::Sampled(_, _, surfaces) = self else { unreachable!("a traced section") };
+                        let stray: Vec<f64> = at.windows(2).map(|w| {
+                            let p = curve.point(0.5 * (w[0] + w[1]));
+                            measured(&surfaces.base, p).max(measured(&surfaces.other, p))
+                        }).collect();
+                        let straying = stray.iter().filter(|&&e| e > goal).count();
+                        let best = match graded.take() {
+                            Some((best, best_error)) if best_error <= error => (best, best_error),
+                            _ => (curve.clone(), error),
+                        };
+                        // (Two rounds in a row no better than the best by a tenth: stopped.
+                        // One alone may not be, the first halving falling at the turn's
+                        // stretch while its neighbours start to ring.)
+                        let misses = match graded_last {
+                            Some((last_best, misses)) if error > 0.9 * last_best => misses + 1,
+                            _ => 0,
+                        };
+                        let progress = misses < 2;
+                        if straying > 0 && 4 * straying <= stray.len() && progress && spent + kept.len() + straying <= 2 * 3072 {
+                            let mut next = Vec::with_capacity(kept.len() + straying);
+                            for (w, &e) in kept_params.windows(2).zip(&stray) {
+                                next.push(w[0]);
+                                if e > goal {
+                                    next.push(0.5 * (w[0] + w[1]));
+                                }
+                            }
+                            next.push(p1);
+                            graded_last = Some((best.1, misses));
+                            graded = Some((best.0, best.1));
+                            refined = Some(next);
+                            continue;
+                        }
+                        if graded_last.is_some() {
+                            break best.0;
+                        }
                     }
                     if !traced && strays.len() + 1 == kept_params.len() {
                         let mut next = Vec::with_capacity(2 * kept_params.len());
