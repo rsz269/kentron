@@ -1089,8 +1089,61 @@ fn extrusions_along(fa: &Face, fb: &Face) -> Option<Vec<Section>> {
     let (extrusion, extruded, other) = match (&fa.surface, &fb.surface) {
         (Surface::Extrusion(e), o @ (Surface::Extrusion(_) | Surface::Cylinder(_))) => (e, fa, o),
         (o @ Surface::Cylinder(_), Surface::Extrusion(e)) => (e, fb, o),
+        _ => return strips_along(fa, fb),
+    };
+    along_extrusion(extrusion, extruded.u_range, other, [&fa.bbox, &fb.bbox])
+}
+
+/// A B-spline strip straight one way, along one vector everywhere (degree 1 and one span
+/// along v, its two rows of poles that vector apart, alike weighted, as a slide sweeps a
+/// curve): the extrusion of its first row along the vector, its u the strip's. `None` for
+/// other surfaces (and periodic strips).
+fn strip_extrusion(surface: &Surface) -> Option<crate::geometry::surface::ExtrusionSurface> {
+    use crate::geometry::ParametricSurface;
+    let Surface::BSpline(b) = surface else { return None };
+    if b.v_degree() != 1 || b.v_knots().len() != 2 || b.v_pole_count() != 2 || b.is_u_periodic() {
+        return None;
+    }
+    let poles = b.poles();
+    let by = poles.first()?[1] - poles[0][0];
+    let size = poles.iter().flatten().map(|p| (*p - Point::ORIGIN).length()).fold(by.length(), f64::max);
+    if !(by.length() > 1e-9 * size) || poles.iter().any(|row| (row[1] - row[0] - by).length() > 1e-12 * size) {
+        return None;
+    }
+    if b.weights().is_some_and(|w| w.iter().any(|row| row[0] != row[1])) {
+        return None;
+    }
+    let row: Vec<Point> = poles.iter().map(|row| row[0]).collect();
+    let mut basis = crate::geometry::curve::BSplineCurve::try_new(row, b.u_knots().to_vec(), b.u_multiplicities().to_vec(), b.u_degree()).ok()?;
+    if let Some(w) = b.weights() {
+        basis = basis.with_weights(w.iter().map(|row| row[0]).collect());
+    }
+    Some(crate::geometry::surface::ExtrusionSurface::new(Curve::BSpline(basis), Direction::from_vector(by)))
+}
+
+/// [`extrusions_along`] for B-spline strips straight along one direction (see
+/// [`strip_extrusion`]), against each other or an extrusion or cylinder along it: the lines
+/// where their curves cross seen along it, as their extrusions meet.
+fn strips_along(fa: &Face, fb: &Face) -> Option<Vec<Section>> {
+    if !matches!(fa.surface, Surface::BSpline(_)) && !matches!(fb.surface, Surface::BSpline(_)) {
+        return None;
+    }
+    let view = |s: &Surface| match s {
+        Surface::Extrusion(_) | Surface::Cylinder(_) => Some(s.clone()),
+        _ => strip_extrusion(s).map(Surface::Extrusion),
+    };
+    let (a, b) = (view(&fa.surface)?, view(&fb.surface)?);
+    let (extrusion, extruded, other) = match (&a, &b) {
+        (Surface::Extrusion(e), o @ (Surface::Extrusion(_) | Surface::Cylinder(_))) => (e, fa, o),
+        (o @ Surface::Cylinder(_), Surface::Extrusion(e)) => (e, fb, o),
         _ => return None,
     };
+    along_extrusion(extrusion, extruded.u_range, other, [&fa.bbox, &fb.bbox])
+}
+
+/// [`extrusions_along`] for `extrusion` over `u_range` against `other` along its direction,
+/// the faces' boxes `boxes`.
+fn along_extrusion(extrusion: &crate::geometry::surface::ExtrusionSurface, u_range: (f64, f64), other: &Surface, boxes: [&(Point, Point); 2]) -> Option<Vec<Section>> {
     let d = Vector::from(extrusion.direction());
     let other_direction = match other {
         Surface::Extrusion(e) => Vector::from(e.direction()),
@@ -1106,7 +1159,7 @@ fn extrusions_along(fa: &Face, fb: &Face) -> Option<Vec<Section>> {
         }
     }
     let curve = extrusion.basis();
-    let (t0, t1) = swept_range(curve, extruded.u_range);
+    let (t0, t1) = swept_range(curve, u_range);
     if !(t1 > t0) {
         return Some(Vec::new());
     }
@@ -1115,7 +1168,6 @@ fn extrusions_along(fa: &Face, fb: &Face) -> Option<Vec<Section>> {
         Heights::Unsure => return None,
         Heights::Roots(roots) => roots,
     };
-    let boxes = [&fa.bbox, &fb.bbox];
     let on_other = |p: Point| {
         let uv = geom::uv_of(other, p);
         geom::surface_point(other, uv).distance(p) <= 10.0 * TOL
