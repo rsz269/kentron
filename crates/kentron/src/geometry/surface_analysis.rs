@@ -205,7 +205,7 @@ enum Kind {
 /// and the distance from the boundary iso to the middle one where it is attained (`None`:
 /// decided without measuring).
 #[derive(Clone, Copy, Debug)]
-enum Closure {
+pub(crate) enum Closure {
     Decided(bool),
     Measured { gap: f64, middle: f64 },
 }
@@ -469,8 +469,16 @@ impl<'a> SurfaceInverse<'a> {
     /// All singular places, ascending `spread` (computed once).
     pub(crate) fn singular_places(&mut self) -> &[SingularPlace] {
         if self.places.is_none() {
-            let mut places = self.find_places();
-            places.sort_by(|a, b| a.spread.total_cmp(&b.spread));
+            let find = || {
+                let mut places = self.find_places();
+                places.sort_by(|a, b| a.spread.total_cmp(&b.spread));
+                places
+            };
+            // (A B-spline surface's, kept with it: the same for every edge projected onto it.)
+            let places = match self.surface {
+                Surface::BSpline(b) => b.shared().singular_places.get_or_init(find).clone(),
+                _ => find(),
+            };
             self.places = Some(places);
         }
         self.places.as_deref().expect("places")
@@ -543,7 +551,7 @@ impl<'a> SurfaceInverse<'a> {
     /// Geometric closure in `u` (computed once; `preci` used only for the verdict).
     pub(crate) fn closed_in_u(&mut self, preci: f64) -> bool {
         if self.closure_u.is_none() {
-            self.closure_u = Some(self.closure(true));
+            self.closure_u = Some(self.kept_closure(true));
         }
         verdict(self.closure_u.expect("closure"), preci)
     }
@@ -551,9 +559,18 @@ impl<'a> SurfaceInverse<'a> {
     /// Geometric closure in `v` (computed once; `preci` used only for the verdict).
     pub(crate) fn closed_in_v(&mut self, preci: f64) -> bool {
         if self.closure_v.is_none() {
-            self.closure_v = Some(self.closure(false));
+            self.closure_v = Some(self.kept_closure(false));
         }
         verdict(self.closure_v.expect("closure"), preci)
+    }
+
+    /// [`Self::closure`], kept with a B-spline surface (the same for every edge projected
+    /// onto it).
+    fn kept_closure(&self, in_u: bool) -> Closure {
+        match self.surface {
+            Surface::BSpline(b) => *b.shared().closures[usize::from(!in_u)].get_or_init(|| self.closure(in_u)),
+            _ => self.closure(in_u),
+        }
     }
 
     fn closure(&self, in_u: bool) -> Closure {

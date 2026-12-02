@@ -262,6 +262,20 @@ fn net_resolution(net: &Net, tolerance_3d: f64) -> (f64, f64) {
 
 /// The parameter steps `(u, v)` of a B-spline surface for a 3D distance.
 pub(crate) fn bspline_surface_resolution(surface: &BSplineSurface, tolerance_3d: f64) -> (f64, f64) {
+    // (Kept with the surface for the first distance asked for: each edge projected onto it
+    // asks again, along u and along v.)
+    let kept = &surface.shared().resolution;
+    if let Some(&(bits, steps)) = kept.get() {
+        if bits == tolerance_3d.to_bits() {
+            return steps;
+        }
+    }
+    let steps = bspline_surface_resolution_of(surface, tolerance_3d);
+    let _ = kept.set((tolerance_3d.to_bits(), steps));
+    steps
+}
+
+fn bspline_surface_resolution_of(surface: &BSplineSurface, tolerance_3d: f64) -> (f64, f64) {
     let (u, v) = (surface.u_knot_vector(), surface.v_knot_vector());
     let net = Net {
         poles: surface.poles(),

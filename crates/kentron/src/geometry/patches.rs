@@ -118,6 +118,13 @@ pub(crate) struct SurfaceShared {
     pub(crate) rulings: OnceLock<Option<Rulings>>,
     /// The segment and screw a strip was swept from, where it was (see [`super::screw_strip`]).
     pub(crate) screw: OnceLock<super::screw_strip::ScrewStrip>,
+    /// Its parameter steps for a 3D distance, with that distance (by bits): the first asked
+    /// for (see `geometry::resolution`).
+    pub(crate) resolution: OnceLock<(u64, (f64, f64))>,
+    /// Where it collapses an iso to a point, and whether it closes along u and along v (see
+    /// `geometry::surface_analysis`): found for each edge projected onto it otherwise.
+    pub(crate) singular_places: OnceLock<Vec<super::surface_analysis::SingularPlace>>,
+    pub(crate) closures: [OnceLock<super::surface_analysis::Closure>; 2],
 }
 
 impl PartialEq for PatchCache {
