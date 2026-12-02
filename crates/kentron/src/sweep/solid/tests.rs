@@ -257,6 +257,32 @@ fn a_ball_screwed_round_a_helix_tighter_than_itself() {
     assert_close("volume", volume, total * h * h, 1e-3);
 }
 
+/// The ball screwed round the helix tighter than itself (as above), ten times larger, and
+/// turned rigidly so that the screw's axis is (1, 2, 2)/3: the same solid scaled and turned.
+/// Where its product runs into itself, the curve the start ball's sphere meets the first
+/// sheet past the fold in ends at the corner where the fold meets the sheet's start, where the
+/// sheet's two directions are parallel and its normal is not found: met there all the same
+/// (the larger once missed it by more than the tolerance, the turned one found the sheet's
+/// normal wrongly there).
+#[test]
+fn a_ball_screwed_round_a_helix_tighter_than_itself_larger_and_turned() {
+    let sweep = |scale: f64, w: Direction, u: Direction| {
+        let mut model = Model::new();
+        let centre = Point::ORIGIN + Vector::from(u) * (1.5 * scale);
+        let ball = Sphere::new(2.0 * scale).with_frame(Frame::from_z(centre, w)).build(&mut model).unwrap();
+        let swept = solid(&mut model, ball, &RigidMotion::Screw { axis: Axis::new(Point::ORIGIN, w), lead: 3.0 * scale, from: 0.0, to: 2.0 * TAU }).unwrap();
+        check(&model, swept);
+        measure(&model, swept)
+    };
+    let (volume, area) = sweep(1.0, Direction::Z, Direction::X);
+    let (larger, larger_area) = sweep(10.0, Direction::Z, Direction::X);
+    assert_close("volume ten times larger", larger, 1e3 * volume, 1e-8);
+    assert_close("area ten times larger", larger_area, 1e2 * area, 1e-8);
+    let (turned, turned_area) = sweep(1.0, Direction::new(1.0, 2.0, 2.0), Direction::new(2.0, -2.0, 1.0));
+    assert_close("volume turned", turned, volume, 1e-8);
+    assert_close("area turned", turned_area, area, 1e-8);
+}
+
 /// A torus slid square to its axis, far enough that its hole is passed over: it grazes the
 /// motion along its two rims and two of its tube's circles, which cross one another, and its
 /// near side and then its far side pass over its hole (the product runs into itself there).

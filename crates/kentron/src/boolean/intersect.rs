@@ -4638,11 +4638,32 @@ impl Graph {
                     // (Not at the edge's own ends: those are vertices already.)
                     let q = c.point(s);
                     // (Only where the surfaces touch there, nearly tangent: elsewhere a section
-                    // crossing the edge is found where the edge crosses the face.)
-                    let (n1, n2) = (geom::normal_at_point(&traced.base, q), geom::normal_at_point(&traced.other, q));
-                    let sine = n1.cross(n2).length() / (n1.length() * n2.length()).max(1e-300);
-                    if sine >= TANGENT_SINE || (gap(t) > reach && sine > 1e-3) {
-                        continue;
+                    // crossing the edge is found where the edge crosses the face. Where a
+                    // surface's normal there is not found, at a corner where its parameters
+                    // fold (where a swept sheet's fold meets the sheet's end, its two directions
+                    // parallel there), as the normals there turning away from the surface's own
+                    // a thousandth of the edge to either side tell: from those points, the
+                    // surfaces' touching along the edge seen just beside it; only at the edge's
+                    // own vertex.)
+                    let at_vertex = [e.start, e.end].into_iter().any(|v| q.distance(self.vertices.points[v]) <= reach);
+                    let normals = |x: Point| {
+                        let (n1, n2) = (geom::normal_at_point(&traced.base, x), geom::normal_at_point(&traced.other, x));
+                        let unit = |n: Vector| n * (1.0 / n.length().max(1e-300));
+                        (unit(n1), unit(n2))
+                    };
+                    let sine_of = |(n1, n2): (Vector, Vector)| n1.cross(n2).length();
+                    let apart = |sine: f64| sine >= TANGENT_SINE || (gap(t) > reach && sine > 1e-3);
+                    let at_q = normals(q);
+                    if apart(sine_of(at_q)) {
+                        if !at_vertex {
+                            continue;
+                        }
+                        let beside = 1e-3 * (e.last - e.first);
+                        let around: Vec<(Vector, Vector)> = [s - beside, s + beside].into_iter().filter(|&x| x > e.first && x < e.last).map(|x| normals(c.point(x))).collect();
+                        let unfound = !around.is_empty() && around.iter().all(|n| n.0.cross(at_q.0).length() > TANGENT_SINE || n.1.cross(at_q.1).length() > TANGENT_SINE);
+                        if !unfound || apart(around.iter().map(|&n| sine_of(n)).fold(0.0, f64::max)) {
+                            continue;
+                        }
                     }
                     // (There the section ends on that vertex: met exactly, as where two faces
                     // lying nearly on one another meet at a corner they share and part from it.)
