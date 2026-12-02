@@ -164,6 +164,33 @@ pub(super) fn region(candidates: &[Candidate], cover: &dyn Cover, outline: Outli
     let kept = |p: P2| outline.inside(p) > 0.0 && cover.depth(p) <= eps;
     // (Each candidate's on its own: taken together.)
     let kept_on = crate::parallel::map(candidates, |candidate| kept_intervals(candidate, &kept, size));
+    // (An end of a kept stretch near a break, the points between all but on the boundary:
+    // taken to the break. Where a candidate leaves the tool's outline at the start or the end
+    // of the motion, the outline beside the junction is covered only to the second order of
+    // the distance from it, so that how deep it lies passes the threshold some way off the
+    // junction (a key carried along a spline: 1e-4 of its length short of where its side's
+    // envelope meets its outline, and the loop did not close there).)
+    let ambiguous = |p: P2| outline.inside(p) > 0.0 && cover.depth(p).abs() <= 1e4 * eps;
+    let kept_on: Vec<Vec<(f64, f64)>> = candidates
+        .iter()
+        .zip(kept_on)
+        .map(|(candidate, intervals)| {
+            let (a, b) = candidate.range;
+            let span = b - a;
+            let snap = |e: f64| -> f64 {
+                if (e - a).abs() <= 1e-12 * span.abs() || (e - b).abs() <= 1e-12 * span.abs() {
+                    return e;
+                }
+                let Some(&near) = candidate.breaks.iter().filter(|&&x| (x - e).abs() <= 1e-2 * span.abs()).min_by(|x, y| (*x - e).abs().total_cmp(&(*y - e).abs())) else { return e };
+                if (near - e).abs() <= 1e-14 * span.abs() {
+                    return e;
+                }
+                let between = (1..16).all(|k| ambiguous(candidate.at(e + (near - e) * k as f64 / 16.0)));
+                if between { near } else { e }
+            };
+            intervals.into_iter().map(|(from, to)| (snap(from), snap(to))).filter(|&(from, to)| to - from > 1e-12 * span.abs()).collect()
+        })
+        .collect();
     for (index, intervals) in kept_on.into_iter().enumerate() {
         for (from, to) in intervals {
             let piece = Piece::Candidate { index, from, to };
@@ -485,16 +512,67 @@ fn chain(candidates: &[Candidate], pieces: Vec<Piece>, size: f64) -> Result<Vec<
             current = chosen;
         }
         let n = order.len();
-        // Each junction where two pieces meet: halfway between their ends.
+        let mut chained: Vec<Piece> = order.iter().map(|&k| pieces[k]).collect();
+        // Each junction where two pieces meet: halfway between their ends; where two
+        // candidates meet crossing, where they cross (each piece's end found on its own, as
+        // where it passes into the swept set, lies off the crossing by as much as the cover's
+        // threshold allows along it: two envelopes crossing at a shallow angle, their ends
+        // 6.8e-7 apart, and neither curve could be fitted through the halfway point).
         let junctions: Vec<P2> = (0..n)
             .map(|i| {
-                let (a, b) = (ends[order[(i + n - 1) % n]].1, ends[order[i]].0);
-                [0.5 * (a[0] + b[0]), 0.5 * (a[1] + b[1])]
+                let (before, after) = ((i + n - 1) % n, i);
+                let (a, b) = (ends[order[before]].1, ends[order[after]].0);
+                let halfway = [0.5 * (a[0] + b[0]), 0.5 * (a[1] + b[1])];
+                if let (Piece::Candidate { index: i1, from: f1, to: t1 }, Piece::Candidate { index: i2, from: f2, to: t2 }) = (chained[before], chained[after]) {
+                    if let Some((s, u, p)) = crossing(&candidates[i1], t1, &candidates[i2], f2, norm(sub(a, b)), size) {
+                        chained[before] = Piece::Candidate { index: i1, from: f1, to: s };
+                        chained[after] = Piece::Candidate { index: i2, from: u, to: t2 };
+                        return p;
+                    }
+                }
+                halfway
             })
             .collect();
-        loops.push(Loop { pieces: order.iter().map(|&k| pieces[k]).collect(), junctions });
+        loops.push(Loop { pieces: chained, junctions });
     }
     Ok(loops)
+}
+
+/// Where candidates `c1` (near parameter `s`) and `c2` (near `u`) cross, found by Newton
+/// steps from there: `None` where the steps do not settle, or settle farther than a hundred
+/// times `gap` (how far apart the two ends lie) from where they start, or the two run all but
+/// along each other (no crossing to tell).
+fn crossing(c1: &Candidate, s: f64, c2: &Candidate, u: f64, gap: f64, size: f64) -> Option<(f64, f64, P2)> {
+    if c1 as *const _ == c2 as *const _ {
+        return None;
+    }
+    let derivative = |c: &Candidate, x: f64| {
+        let h = 1e-6 * (c.range.1 - c.range.0).abs();
+        let (p, q) = (c.at(x - h), c.at(x + h));
+        [(q[0] - p[0]) / (2.0 * h), (q[1] - p[1]) / (2.0 * h)]
+    };
+    let (s0, u0) = (s, u);
+    let (mut s, mut u) = (s, u);
+    for _ in 0..30 {
+        let d = sub(c1.at(s), c2.at(u));
+        if norm(d) <= 1e-13 * size {
+            break;
+        }
+        let (a, b) = (derivative(c1, s), derivative(c2, u));
+        // d + a·ds − b·du = 0.
+        let det = cross(a, [-b[0], -b[1]]);
+        if det.abs() <= 1e-9 * norm(a) * norm(b) {
+            return None;
+        }
+        let ds = cross([-d[0], -d[1]], [-b[0], -b[1]]) / det;
+        let du = cross(a, [-d[0], -d[1]]) / det;
+        s += ds;
+        u += du;
+    }
+    let p = c1.at(s);
+    let settled = norm(sub(p, c2.at(u))) <= 1e-11 * size;
+    let near = norm(sub(p, c1.at(s0))) <= 100.0 * gap.max(1e-12 * size) && norm(sub(p, c2.at(u0))) <= 100.0 * gap.max(1e-12 * size);
+    (settled && near).then_some((s, u, p))
 }
 
 /// A sure bound on how fast a function of the motion's parameter changes: `over(t0, t1)` no
