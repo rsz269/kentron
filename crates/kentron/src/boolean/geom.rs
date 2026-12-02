@@ -712,7 +712,12 @@ impl CellHulls {
             return false;
         }
         let (mut lo, mut hi) = ([f64::INFINITY; 2], [f64::NEG_INFINITY; 2]);
-        let mut seen: Vec<[f64; 2]> = Vec::new();
+        // (Its points and hull in buffers kept by the thread: a ray passes by many cells.)
+        thread_local! {
+            static BUFFERS: std::cell::RefCell<(Vec<[f64; 2]>, Vec<[f64; 2]>)> = const { std::cell::RefCell::new((Vec::new(), Vec::new())) };
+        }
+        BUFFERS.with_borrow_mut(|(seen, hull)| {
+        seen.clear();
         for p in self.points(k) {
             let q = p - origin;
             let (a, b) = (q.dot(e1), q.dot(e2));
@@ -728,7 +733,8 @@ impl CellHulls {
         // (Sides between points as good as one, as rounding leaves the copies of a pole,
         // point any way: passed over, the hull taken larger.)
         let shortest = 1e-6 * (hi[0] - lo[0]).max(hi[1] - lo[1]);
-        !convex_hull_2d(&mut seen).windows(2).any(|w| {
+        convex_hull_2d_into(seen, hull);
+        !hull.windows(2).any(|w| {
             let (a, b) = (w[0], w[1]);
             let (ex, ey) = (b[0] - a[0], b[1] - a[1]);
             let length = ex.hypot(ey);
@@ -736,33 +742,36 @@ impl CellHulls {
             // the side, by more than the margin.)
             length > shortest && (ex * (0.0 - a[1]) - ey * (0.0 - a[0])) / length < -margin
         })
+        })
     }
 }
 
-/// The convex hull of `points` (reordered), counter-clockwise, its first point again at
-/// its end (monotone chain); all of them in a line, its ends.
-fn convex_hull_2d(points: &mut [[f64; 2]]) -> Vec<[f64; 2]> {
-    points.sort_by(|a, b| a[0].total_cmp(&b[0]).then(a[1].total_cmp(&b[1])));
+/// The convex hull of `points` (reordered) into `out` (cleared first), counter-clockwise, its
+/// first point again at its end (monotone chain: the lower chain, then the upper one in the
+/// same buffer); all of them in a line, its ends.
+fn convex_hull_2d_into(points: &mut [[f64; 2]], out: &mut Vec<[f64; 2]>) {
+    // (Unstable: points ordering equal are the same point.)
+    points.sort_unstable_by(|a, b| a[0].total_cmp(&b[0]).then(a[1].total_cmp(&b[1])));
     let cross = |o: [f64; 2], a: [f64; 2], b: [f64; 2]| (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
-    let chain = |points: &mut dyn Iterator<Item = [f64; 2]>| {
-        let mut chain: Vec<[f64; 2]> = Vec::new();
-        for p in points {
-            while chain.len() >= 2 && cross(chain[chain.len() - 2], chain[chain.len() - 1], p) <= 0.0 {
-                chain.pop();
-            }
-            chain.push(p);
-        }
-        chain
-    };
-    let mut lower = chain(&mut points.iter().copied());
-    let mut upper = chain(&mut points.iter().rev().copied());
-    lower.pop();
-    upper.pop();
-    lower.extend(upper);
-    if let Some(&first) = lower.first() {
-        lower.push(first);
+    out.clear();
+    // (Fewer than two points: none, as the two chains, each its one point dropped, leave.)
+    if points.len() < 2 {
+        return;
     }
-    lower
+    for &p in points.iter() {
+        while out.len() >= 2 && cross(out[out.len() - 2], out[out.len() - 1], p) <= 0.0 {
+            out.pop();
+        }
+        out.push(p);
+    }
+    // (The upper chain starts from the lower's last point, kept once.)
+    let lower = out.len();
+    for &p in points.iter().rev().skip(1) {
+        while out.len() > lower && cross(out[out.len() - 2], out[out.len() - 1], p) <= 0.0 {
+            out.pop();
+        }
+        out.push(p);
+    }
 }
 
 /// The B-spline (flat knots `flat`, degree `degree`) with `poles` (homogeneous) and the
