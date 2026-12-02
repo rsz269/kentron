@@ -109,6 +109,29 @@ where the exact one has the top's.
   faces tangent to it, or fillets of such pairs built without the boolean (the rounds and
   the strip in one cut). Making the query count such a crease as smooth would only hide it.
 
+### A vertex of four faces with no inscribed ball, rounded as if it had one
+
+*Found 2026-12-02.*
+
+![A sketch of a pyramid on a rectangle with every edge rounded: kentron keeps the apex a point, where the faces' planes moved in by the radius meet apart; the right shape splits the apex into a short ridge rounded by a cylinder closed by sphere patches](known-gaps/apex-ridge.svg)
+
+brep-bench's `fillet/rectangular-pyramid-all-edges`: the pyramid on the rectangle from
+(−10, −6, 0) to (10, 6, 0) with its apex at (0, 0, 12), all eight edges rounded to 3/2. The
+rectangle has no inscribed circle, so no ball touches all four faces at the apex: the planes
+3/2 inside the long faces meet lower than those inside the short ones. The right solid is the
+pyramid shrunk by 3/2 (a hip roof, its apex a short ridge) grown by 3/2. kentron's fillet
+rounds the apex as one corner: 851.4455 where the right volume is 848.6910. Its offset
+inwards with the intersection join (`offset::shape(…, −1.5, Join::Intersection)`) keeps the
+apex a point too: 253.40 where the hip roof holds 245.74.
+
+- **Repro:** the bench case, with `blend::fillet` on all eight edges; or `offset::shape` by
+  −1.5 with `Join::Intersection`.
+- **Worked round:** in the bench's kentron case, the hip roof is built from its corners in
+  closed form and grown with `offset::shape` (arc join), which is exact.
+- **Needed:** a corner of more than three faces whose moved surfaces do not meet in one
+  point split along the edges they do meet in, in the fillet's corner filling and in the
+  offset's intersection join alike.
+
 ## Offsets and shells
 
 ### A revolved profile's offset cut along its seam plane
