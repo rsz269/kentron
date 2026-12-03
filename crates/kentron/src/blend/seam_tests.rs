@@ -134,3 +134,97 @@ fn a_box_bosss_root_rounds_are_mitred_at_all_four_corners() {
     let want = 4.0 * 20.0 * (1.0 - PI / 4.0) * r * r + 4.0 * 2.0 * (5.0 / 6.0 - PI / 4.0) * r.powi(3);
     assert!((added - want).abs() < 1e-8 * want, "{added} against {want}");
 }
+
+/// Two root rounds of a boss, r = 1, meeting at its sharp outside corner where one of the
+/// boss's walls leans: the boss stands over x < 0, y > z tan 12.5° on a plate z < 0, both run
+/// out to x = −10 and y = 10, its front root (along x) and side root (along y) rounded. The
+/// front round stands closer to its edge (r cot 51.25°) than the side round, so the two
+/// cylinders do not meet on the plane bisecting the corner: each carries on past the corner,
+/// the material under both, as CAD parts draw them (and as NIST's CTC-05 has its block's
+/// root). Added volume and area integrated independently in the rounds' cross-sections
+/// (`scipy.integrate.quad`, to 1e-13): `10 A_front + (10 A_side − tan 12.5° ∫∫ z) +
+/// ∫₀ʳ g(h_side(x)) dx`, `g(h)` the front round's section below height `h`; the area
+/// likewise, with the sliver of the front face's plane carried on past the corner where the
+/// side round stands above the front one.
+#[test]
+fn concave_rounds_meet_where_their_surfaces_cross_past_a_corner_with_a_leaning_wall() {
+    let (w, r, lean) = (10.0, 1.0, 12.5f64.to_radians());
+    let mut model = Model::new();
+    let plate = Cuboid::from_corners(Point::new(-w, -w, -2.0), Point::new(w, w, 0.0)).build(&mut model).unwrap();
+    let section = [(0.0, 0.0), (w, 0.0), (w, 4.0), (4.0 * lean.tan(), 4.0)].map(|(y, z)| Point::new(-w, y, z));
+    let sides: Vec<Shape> = (0..4).map(|i| make::edge_between(&mut model, section[i], section[(i + 1) % 4]).unwrap()).collect();
+    let wire = make::wire(&mut model, &sides).unwrap();
+    let face = make::planar_face(&mut model, wire).unwrap();
+    let boss = sweep::extrude(&mut model, face, Vector::new(w, 0.0, 0.0)).unwrap().shape;
+    let part = boolean::union(&mut model, plate, boss).unwrap();
+    let front = edge_through(&mut model, part, Point::new(-5.0, 0.0, 0.0));
+    let side = edge_through(&mut model, part, Point::new(0.0, 5.0, 0.0));
+    let (volume, area) = (properties::volume(&model, part).mass, properties::area(&model, part).mass);
+    let rounded = fillet(&mut model, part, &[front, side], r).unwrap();
+    assert!(validity::check(&model, rounded).is_valid());
+    let added = properties::volume(&model, rounded).mass - volume;
+    let (want, want_area) = (3.462_216_537_197, -6.338_556_027_481);
+    assert!((added - want).abs() < 1e-8 * want, "{added} against {want}");
+    let area = properties::area(&model, rounded).mass - area;
+    assert!((area - want_area).abs() < 1e-8 * want_area.abs(), "{area} against {want_area}");
+}
+
+/// Two root rounds, r = 1, of a boss whose outside corner is 135° (its walls along y = 0
+/// and along the diagonal, the latter 8√2 long and ending square at a wall across it): each
+/// round fills what lies beside its own wall, and past both walls, in the 45° between the
+/// planes through the corner square to them, what lies under both, `h(max(u, w))` (u and w
+/// the distances from the two walls' planes, `h(u) = r − √(r² − (r − u)²)`): by symmetry
+/// `2 tan 22.5° ∫₀ʳ h(u) u du = 2 tan 22.5° (5/6 − π/4) r³`, beside
+/// `(1 − π/4) r² (10 + 8√2)` along the walls. The area likewise: `(π/2 − 2) r` per length
+/// along the walls, the two ends' sections, and past the corner `tan 22.5° (π − 3) r²`
+/// (the two rounds' pieces, `2 tan 22.5° r² (π/2 − 1)`, less the floor they cover).
+#[test]
+fn concave_rounds_meet_past_an_obtuse_outside_corner_under_both() {
+    let r = 1.0;
+    let mut model = Model::new();
+    let plate = Cuboid::from_corners(Point::new(-10.0, -10.0, -2.0), Point::new(10.0, 10.0, 0.0)).build(&mut model).unwrap();
+    let outline = [(0.0, 0.0), (8.0, 8.0), (6.0, 10.0), (-10.0, 10.0), (-10.0, 0.0)].map(|(x, y)| Point::new(x, y, 0.0));
+    let sides: Vec<Shape> = (0..5).map(|i| make::edge_between(&mut model, outline[i], outline[(i + 1) % 5]).unwrap()).collect();
+    let wire = make::wire(&mut model, &sides).unwrap();
+    let face = make::planar_face(&mut model, wire).unwrap();
+    let boss = sweep::extrude(&mut model, face, Vector::new(0.0, 0.0, 4.0)).unwrap().shape;
+    let part = boolean::union(&mut model, plate, boss).unwrap();
+    let edges = [Point::new(-5.0, 0.0, 0.0), Point::new(4.0, 4.0, 0.0)].map(|p| edge_through(&mut model, part, p));
+    let (volume, area) = (properties::volume(&model, part).mass, properties::area(&model, part).mass);
+    let rounded = fillet(&mut model, part, &edges, r).unwrap();
+    assert!(validity::check(&model, rounded).is_valid());
+    let (t, length) = ((PI / 8.0).tan(), 10.0 + 8.0 * 2f64.sqrt());
+    let added = properties::volume(&model, rounded).mass - volume;
+    let want = (1.0 - PI / 4.0) * r * r * length + 2.0 * t * (5.0 / 6.0 - PI / 4.0) * r.powi(3);
+    assert!((added - want).abs() < 1e-8 * want, "{added} against {want}");
+    let area = properties::area(&model, rounded).mass - area;
+    let want_area = (PI / 2.0 - 2.0) * r * length + 2.0 * (1.0 - PI / 4.0) * r * r + t * (PI - 3.0) * r * r;
+    assert!((area - want_area).abs() < 1e-8 * want_area.abs(), "{area} against {want_area}");
+}
+
+/// A drum of radius 5 flattened at x = 3 standing on a plate, its root rounded by 1 all
+/// round: the round along the flat (a cylinder) and the one round the drum (a torus) carry
+/// on past the two outside corners until they meet, the material under both, instead of
+/// stopping there capped flat. Added volume and area integrated independently over the
+/// floor and along the rounds' sections (`scipy.integrate.quad`, to 1e-13): under the flat's
+/// round inside the drum, under the drum's behind the flat, under the lower of the two past
+/// the corners.
+#[test]
+fn a_round_along_a_flat_and_one_round_a_drum_meet_past_their_outside_corners() {
+    let r = 1.0;
+    let mut model = Model::new();
+    let plate = Cuboid::from_corners(Point::new(-10.0, -10.0, -2.0), Point::new(10.0, 10.0, 0.0)).build(&mut model).unwrap();
+    let drum = crate::primitives::Cylinder::new(5.0, 4.0).build(&mut model).unwrap();
+    let flat = Cuboid::from_corners(Point::new(-10.0, -10.0, -1.0), Point::new(3.0, 10.0, 5.0)).build(&mut model).unwrap();
+    let boss = boolean::intersection(&mut model, drum, flat).unwrap();
+    let part = boolean::union(&mut model, plate, boss).unwrap();
+    let edges = [Point::new(3.0, 0.0, 0.0), Point::new(-5.0, 0.0, 0.0)].map(|p| edge_through(&mut model, part, p));
+    let (volume, area) = (properties::volume(&model, part).mass, properties::area(&model, part).mass);
+    let rounded = fillet(&mut model, part, &edges, r).unwrap();
+    assert!(validity::check(&model, rounded).is_valid());
+    let added = properties::volume(&model, rounded).mass - volume;
+    let (want, want_area) = (6.776_475_431_587, -12.482_881_262_092);
+    assert!((added - want).abs() < 1e-8 * want, "{added} against {want}");
+    let area = properties::area(&model, rounded).mass - area;
+    assert!((area - want_area).abs() < 1e-8 * want_area.abs(), "{area} against {want_area}");
+}

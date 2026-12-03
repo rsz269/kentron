@@ -1430,6 +1430,16 @@ fn fillet_solid_edges_as(model: &mut Model, shape: Shape, edges: &[(Shape, f64)]
         Ok(result)
     };
     let mut mitred = mitres(&corners);
+    // (Two concave fillets ending at a sharp outside corner meet where their surfaces cross,
+    // not on a mitre plane: see `outside_corner_partners`.)
+    let partners = outside_corner_partners(&corners);
+    for (ends, partnered) in mitred.iter_mut().zip(&partners) {
+        for (end, partner) in ends.iter_mut().zip(partnered) {
+            if partner.is_some() {
+                *end = None;
+            }
+        }
+    }
     // (Where the ball swings round a pivot from one fillet on to the other, no mitre: the
     // tools end square at the vertex, the torus between them. Not for an offset's rounds.)
     let toric = if ROUNDING_AN_OFFSET.with(|f| f.get()) { Vec::new() } else { toric_corners(model, shape, &corners, &mitred) };
@@ -1450,7 +1460,9 @@ fn fillet_solid_edges_as(model: &mut Model, shape: Shape, edges: &[(Shape, f64)]
     let sound = std::cell::OnceCell::new();
     for (i, ((((corner, radius), extend), mitre), overhang)) in corners.iter().zip(extended).zip(&mitred).zip(&overhangs).enumerate() {
         let (extend, beyond) = if corner.convex { (extend, Vec::new()) } else { concave_ends(model, shape, &corners, i)? };
+        let extend = outside_corner_runs(corner, *radius, extend, &partners[i]);
         let tool = corner.tool(model, *radius, mitre_runs(corner, *radius, extend, mitre))?;
+        let tool = met_past_outside_corners(model, &corners, &partners, i, tool)?;
         // (Where the other fillet at a mitred end has another radius, the two surfaces do not
         // meet on the mitre plane: the tool cut back square at the other edge instead, and
         // with what lies in both tools run on past the corner, which the fillets take away
@@ -1526,6 +1538,7 @@ fn fillet_solid_edges_as(model: &mut Model, shape: Shape, edges: &[(Shape, f64)]
     result = take_tools(model, result, shape, &sound, &tools, true, closed, &keep)?;
     result = take_tools(model, result, shape, &sound, &fills, false, closed, &keep)?;
     let result = merged_at_caps(model, result, &caps)?;
+    let result = merged_past_outside_corners(model, result, &corners, &partners)?;
     // (A concave fillet whose edge ends at the apex of a rim's horn torus, rolled on past
     // it, over the rim's cylinders, to where its ball sits in the torus.)
     let apexes = if ROUNDING_AN_OFFSET.with(|f| f.get()) { Vec::new() } else { apex_ends(model, shape, &corners) };
@@ -2203,7 +2216,8 @@ fn mitres(corners: &[(Corner, f64)]) -> Vec<[Option<(Point, Vector)>; 2]> {
                 // (Straight edges only: where an arc's blend meets another's, their surfaces
                 // meet otherwise.)
                 // (Concave ones too: two root rounds meeting at a sharp outside corner of a
-                // boss, run on past it and cut back to the mitre.)
+                // boss, run on past it and cut back to the mitre, where
+                // `outside_corner_partners` does not meet them otherwise.)
                 if !matches!(corner.path, Path::Line { .. }) {
                     return None;
                 }
@@ -2491,6 +2505,186 @@ fn unequal_mitres(corners: &[(Corner, f64)], mitred: &[[Option<(Point, Vector)>;
         shared.push((j, ends));
     }
     (mitre, shared)
+}
+
+/// One concave fillet's end at a sharp outside corner where another concave fillet ends
+/// (see [`outside_corner_partners`]): the other fillet, and the normals, pointing to each
+/// fillet's own side, of the planes through the vertex bounding where each fillet's wall
+/// stands beside it.
+#[derive(Clone, Copy)]
+struct OutsideEnd {
+    other: usize,
+    own: Vector,
+    theirs: Vector,
+}
+
+/// Where two concave fillets end at one vertex, no third there, the vertex a sharp outside
+/// corner on a face both fillets bound (the root rounds of a boss meeting at its outside
+/// corner): per corner and end, the other fillet there.
+///
+/// The two fillets meet there as CAD parts draw them: each surface carries on past the
+/// corner until it meets the other, the material under both. A point beside one fillet's
+/// wall (the face other than the shared one), and not beside the other's, lies under that
+/// fillet; elsewhere near the corner it lies under both. Beside a wall means on its side of
+/// the plane through the edge where the two walls meet (the corner's edge) and along the
+/// wall's normal: for a box boss the other wall's plane, for a leaning wall the leaning
+/// plane, for a drum's wall the plane through its axis, for walls meeting at a shallow
+/// crease the plane square to each across the crease. Where both walls stand square to the
+/// shared face and the fillets are straight and of one radius, the fillets so meet on the
+/// mitre plane bisecting the corner.
+fn outside_corner_partners(corners: &[(Corner, f64)]) -> Vec<[Option<OutsideEnd>; 2]> {
+    let end_point = |c: &Corner, k: usize| if k == 1 { c.end } else { c.origin };
+    // (From the end into the edge.)
+    let inward = |c: &Corner, k: usize| c.direction_at(end_point(c, k)) * if k == 1 { -1.0 } else { 1.0 };
+    // (A face's normal out of the material at `p`.)
+    let outward = |(_, surface, sign): &(NodeId, Surface, f64), p: Point| -> Option<Vector> {
+        let (u, v) = surface.parameters(p)?;
+        let (_, du, dv) = surface.d1(u, v);
+        Some(du.cross(dv).normalized() * *sign)
+    };
+    let mut found = vec![[None; 2]; corners.len()];
+    for (i, (corner, _)) in corners.iter().enumerate() {
+        if corner.convex || corner.ends().is_empty() {
+            continue;
+        }
+        for k in 0..2 {
+            let p = end_point(corner, k);
+            let at: Vec<(usize, usize)> = corners
+                .iter()
+                .enumerate()
+                .filter(|&(j, (other, _))| j != i && !other.ends().is_empty())
+                .flat_map(|(j, (other, _))| (0..2).filter(move |&e| end_point(other, e).distance(p) <= tolerance::LINEAR).map(move |e| (j, e)))
+                .collect();
+            let [(j, e)] = at[..] else { continue };
+            let other = &corners[j].0;
+            if other.convex {
+                continue;
+            }
+            let (di, dj) = (inward(corner, k), inward(other, e));
+            if di.dot(dj).abs() >= 1.0 - tolerance::ANGULAR {
+                continue;
+            }
+            // The face both bound (or faces on one plane, as a union leaves a face split).
+            let shared = (0..2).flat_map(|a| (0..2).map(move |b| (a, b))).find(|&(a, b)| corner.faces[a].0 == other.faces[b].0 || on_one_plane(&corner.faces[a], &other.faces[b]));
+            let Some((fi, fj)) = shared else { continue };
+            // (Outside on it: each edge leaves the vertex away from the side of the other the
+            // shared face lies on. At an inside corner the tools, square at their ends, meet
+            // as they should adding to each other.)
+            let (_, into_i) = corner.past(k == 1, 0.0);
+            let (_, into_j) = other.past(e == 1, 0.0);
+            if !(dj.dot(into_i[fi]) < -tolerance::ANGULAR && di.dot(into_j[fj]) < -tolerance::ANGULAR) {
+                continue;
+            }
+            let (Some(ni), Some(nj)) = (outward(&corner.faces[1 - fi], p), outward(&other.faces[1 - fj], p)) else { continue };
+            // The corner's edge, and the planes through it along each wall's normal.
+            let along = ni.cross(nj);
+            if along.length() <= tolerance::ANGULAR.sqrt() {
+                continue;
+            }
+            let (own, theirs) = (ni.cross(along).normalized(), nj.cross(along).normalized());
+            let own = if own.dot(di) >= 0.0 { own } else { -own };
+            let theirs = if theirs.dot(dj) >= 0.0 { theirs } else { -theirs };
+            found[i][k] = Some(OutsideEnd { other: j, own, theirs });
+        }
+    }
+    found
+}
+
+/// A concave tool's runs past its edge's ends, on past an outside corner far enough to meet
+/// the other fillet there across its whole section (see [`outside_corner_partners`]).
+fn outside_corner_runs(corner: &Corner, size: f64, run: [f64; 2], partners: &[Option<OutsideEnd>; 2]) -> [f64; 2] {
+    let far = match corner.path {
+        Path::Line { .. } => 4.0 * size,
+        // (An arc's not round to meet itself.)
+        Path::Arc { radius, angle, .. } => (4.0 * size).min(0.5 * (TAU - angle) * radius),
+    };
+    [0, 1].map(|k| if partners[k].is_some() { run[k].max(far) } else { run[k] })
+}
+
+/// How far about an outside corner its fillets' tools are cut to where their walls stand
+/// (see [`outside_corner_partners`]): past their runs on past it.
+fn outside_corner_reach(size: f64, other: f64) -> f64 {
+    6.0 * size.max(other)
+}
+
+/// Corner `i`'s tool, run on past its outside corners, kept near each where its wall stands
+/// beside it and the other fillet's does not, and with what it shares there with the other
+/// fillet's tool run on (taken by the first of the two): see [`outside_corner_partners`].
+fn met_past_outside_corners(model: &mut Model, corners: &[(Corner, f64)], partners: &[[Option<OutsideEnd>; 2]], i: usize, tool: Shape) -> Result<Shape> {
+    if partners[i].iter().all(Option::is_none) {
+        return Ok(tool);
+    }
+    let mut kept = tool;
+    let mut pieces = Vec::new();
+    for (k, partner) in partners[i].iter().enumerate() {
+        let Some(OutsideEnd { other: j, own, theirs }) = *partner else { continue };
+        let p = if k == 1 { corners[i].0.end } else { corners[i].0.origin };
+        let reach = outside_corner_reach(corners[i].1, corners[j].1);
+        let near = |model: &mut Model| crate::primitives::Cuboid::from_corners(p - Vector::new(reach, reach, reach), p + Vector::new(reach, reach, reach)).build(model);
+        // (About the corner, all but where this wall stands beside the tool and the other's
+        // does not, taken from it.)
+        let beside = half_space(model, p, own, 2.0 * reach)?;
+        let not_theirs = half_space(model, p, -theirs, 2.0 * reach)?;
+        let beside = boolean::intersection(model, beside, not_theirs)?;
+        let around = near(model)?;
+        let elsewhere = boolean::difference(model, around, beside)?;
+        kept = boolean::difference(model, kept, elsewhere)?;
+        if j > i {
+            let (other, r) = &corners[j];
+            let theirs = other.tool(model, *r, outside_corner_runs(other, *r, [0.0; 2], &partners[j]))?;
+            let both = boolean::intersection(model, tool, theirs)?;
+            let around = near(model)?;
+            pieces.push(boolean::intersection(model, both, around)?);
+        }
+    }
+    let mut joined = false;
+    for piece in pieces {
+        if model.explore(piece, NodeKind::Solid).next().is_some() {
+            kept = boolean::union(model, kept, piece)?;
+            joined = true;
+        }
+    }
+    // (The tool's faces on one surface either side of where the piece joins it made one.)
+    if joined {
+        kept = crate::unify::unify_same_domain(model, kept)?;
+    }
+    Ok(kept)
+}
+
+/// The half-space on the side `towards` points to of the plane through `p` square to it, as
+/// a box reaching `reach` about `p`.
+fn half_space(model: &mut Model, p: Point, towards: Vector, reach: f64) -> Result<Shape> {
+    let x = perpendicular(towards);
+    let y = towards.cross(x);
+    let frame = Frame::new(p - x * reach - y * reach, Direction::from_vector(towards), Direction::from_vector(x));
+    crate::primitives::Cuboid::new(2.0 * reach, 2.0 * reach, reach).with_frame(frame).build(model)
+}
+
+/// `result` with the faces of fillets met past an outside corner (see
+/// [`outside_corner_partners`]) made one with the pieces of their surfaces the other fillet's
+/// tool carried there.
+fn merged_past_outside_corners(model: &mut Model, result: Shape, corners: &[(Corner, f64)], partners: &[[Option<OutsideEnd>; 2]]) -> Result<Shape> {
+    let near: Vec<(Point, f64)> = corners
+        .iter()
+        .zip(partners)
+        .flat_map(|((corner, radius), ends)| [(corner.origin, ends[0]), (corner.end, ends[1])].into_iter().filter(|(_, partner)| partner.is_some()).map(move |(p, _)| (p, outside_corner_reach(*radius, *radius))))
+        .collect();
+    if near.is_empty() {
+        return Ok(result);
+    }
+    let faces = model.unique_subshapes(result, NodeKind::Face);
+    let merged = |model: &Model, f: Shape| {
+        if matches!(model.surface(f).map(untrimmed), Some(Surface::Plane(_)) | None) {
+            return false;
+        }
+        let b = crate::properties::bounding_box(model, f);
+        near.iter().any(|&(p, reach)| [(p.x, b.min.x, b.max.x), (p.y, b.min.y, b.max.y), (p.z, b.min.z, b.max.z)].iter().all(|&(q, lo, hi)| q >= lo - reach && q <= hi + reach))
+    };
+    let kept: crate::hashing::FastSet<NodeId> = faces.iter().filter(|&&f| !merged(model, f)).map(|f| f.node).collect();
+    if kept.len() + 1 >= faces.len() {
+        return Ok(result);
+    }
+    crate::unify::unify_same_domain_keeping(model, result, crate::unify::UnifyOptions { faces: true, edges: false, same_surface_only: false }, &kept)
 }
 
 /// The tool's runs past its edge's ends, far enough past a mitred end for the mitre to cut
