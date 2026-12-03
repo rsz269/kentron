@@ -278,3 +278,52 @@ fn a_round_along_a_flat_and_one_round_a_drum_meet_past_their_outside_corners() {
     let area = properties::area(&model, rounded).mass - area;
     assert!((area - want_area).abs() < 1e-8 * want_area.abs(), "{area} against {want_area}");
 }
+
+/// The face of `shape` through `at`.
+fn face_through(model: &mut Model, shape: Shape, at: Point) -> Shape {
+    let v = make::vertex(model, at);
+    let near: Vec<Shape> = model.unique_subshapes(shape, NodeKind::Face).into_iter().filter(|&f| distance::distance(model, v, f).unwrap().value < 1e-7).collect();
+    assert_eq!(near.len(), 1, "one face through {at:?}");
+    near[0]
+}
+
+/// The planar face bounded by the polygon `points`.
+fn polygon_face(model: &mut Model, points: &[Point]) -> Shape {
+    let edges: Vec<Shape> = (0..points.len()).map(|i| make::edge_between(model, points[i], points[(i + 1) % points.len()]).unwrap()).collect();
+    let wire = make::wire(model, &edges).unwrap();
+    make::planar_face(model, wire).unwrap()
+}
+
+/// A block 100 × 120 × 60 with a notch in its +x side between y = 40 and 80, the notch's
+/// sides leaning 10° (closing in towards its back at x = 60), its underside cut sloping 5°
+/// (falling towards -x); both concave upright edges of the notch and the underside's whole
+/// loop rounded by 10 in one call. Along the underside the rounds pass from the notch's walls
+/// onto the concave corners' rounds and back, joined in the sections where their contacts
+/// cross the tangent seams between them: the fillets carried on past their ends must stay on
+/// the corners' near side, not jump to the far side of the full cylinders (whose offsets a
+/// section across the axis meets twice). The part is symmetric about y = 60, so its centroid
+/// lies on that plane; one joint misplaced shows there, and in the tolerance the fillets
+/// then take to cover it.
+#[test]
+fn underside_rounds_past_a_notchs_rounded_concave_corners_stay_on_their_near_side() {
+    let mut model = Model::new();
+    let lean = 40.0 * 10f64.to_radians().tan();
+    let outline = [(0.0, 0.0), (100.0, 0.0), (100.0, 40.0), (60.0, 40.0 + lean), (60.0, 80.0 - lean), (100.0, 80.0), (100.0, 120.0), (0.0, 120.0)];
+    let plan: Vec<Point> = outline.iter().map(|&(x, y)| Point::new(x, y, 0.0)).collect();
+    let floor = polygon_face(&mut model, &plan);
+    let block = sweep::extrude(&mut model, floor, Vector::new(0.0, 0.0, 60.0)).unwrap().shape;
+    let under = |x: f64| 10.0 - (100.0 - x) * 5f64.to_radians().tan();
+    let side = polygon_face(&mut model, &[Point::new(-10.0, -10.0, under(-10.0)), Point::new(110.0, -10.0, under(110.0)), Point::new(110.0, -10.0, 100.0), Point::new(-10.0, -10.0, 100.0)]);
+    let above = sweep::extrude(&mut model, side, Vector::new(0.0, 140.0, 0.0)).unwrap().shape;
+    let part = boolean::intersection(&mut model, block, above).unwrap();
+    let underside = face_through(&mut model, part, Point::new(30.0, 60.0, under(30.0)));
+    let mut edges = model.unique_subshapes(underside, NodeKind::Edge);
+    edges.push(edge_through(&mut model, part, Point::new(60.0, 40.0 + lean, 30.0)));
+    edges.push(edge_through(&mut model, part, Point::new(60.0, 80.0 - lean, 30.0)));
+    let rounded = fillet(&mut model, part, &edges, 10.0).unwrap();
+    assert!(validity::check(&model, rounded).is_valid());
+    let worst = model.unique_subshapes(rounded, NodeKind::Edge).iter().map(|&e| model.tolerance(e)).fold(0.0, f64::max);
+    assert!(worst < 1e-4, "an edge's tolerance {worst}");
+    let y = properties::volume(&model, rounded).center_of_mass.y;
+    assert!((y - 60.0).abs() < 1e-7, "the centroid at y = {y}");
+}

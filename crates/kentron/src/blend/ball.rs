@@ -277,11 +277,14 @@ fn rolling_past(model: &Model, shape: Shape, edge: Shape, radius: &dyn Fn(f64) -
 fn rolling_with(model: &Model, shape: Shape, edge: Shape, profile: &Profile, far: usize) -> Result<Rolling> {
     // (On the faces' surfaces carried on past their patches, else, where a section is not
     // found so, on the patches themselves.)
-    rolling_on(model, shape, edge, profile, far, true).or_else(|e| rolling_on(model, shape, edge, profile, far, false).map_err(|_| e))
+    rolling_on(model, shape, edge, profile, far, true, true).or_else(|e| rolling_on(model, shape, edge, profile, far, false, true).map_err(|_| e))
 }
 
-/// [`rolling_with`], on the faces' surfaces carried on past their patches (`carry`) or not.
-fn rolling_on(model: &Model, shape: Shape, edge: Shape, profile: &Profile, far: usize, carry: bool) -> Result<Rolling> {
+/// [`rolling_with`], on the faces' surfaces carried on past their patches (`carry`) or not;
+/// `rejoin`: the sections past the start found again from the ball at the start where, on a
+/// sweep after the first, they leapt away from it (a fillet's own sections; a boolean's tool,
+/// which keeps past its ends only what it cuts, takes them as found).
+fn rolling_on(model: &Model, shape: Shape, edge: Shape, profile: &Profile, far: usize, carry: bool, rejoin: bool) -> Result<Rolling> {
     let id = EdgeId::try_from(edge.node).map_err(|n| Error::InvalidInput(format!("{n:?} is not an edge")))?;
     let forward = Shape { orientation: Orientation::Forward, ..edge };
     let (curve, t0, t1) = model.edge_curve(forward).ok_or_else(|| Error::InvalidInput("a degenerate edge has no fillet".into()))?;
@@ -556,7 +559,43 @@ fn rolling_on(model: &Model, shape: Shape, edge: Shape, profile: &Profile, far: 
             for side in &sides {
                 side.last.set(None);
             }
-            let before = if vanishing[0] { Vec::new() } else { past(t0, t_min, past_steps(0)) };
+            let carried = last_offset.get().is_some();
+            let mut before = if vanishing[0] { Vec::new() } else { past(t0, t_min, past_steps(0)) };
+            // (Each ball is found from the last one's centre, which on a sweep after the first is
+            // at the other end: there, round a curved face, the first ball past the start may be
+            // found on the face's far side (a full cylinder's offset meets a section across its
+            // axis twice), further from the ball at the start than the two balls' widths and the
+            // way along the spine between them. Then found again from that ball. A chamfer's
+            // sections are run from their neighbours already.)
+            if let (Some(first), false, true, true) = (before.first(), is_chamfer, carried, rejoin) {
+                // (What the next sections start from, as it was, unless the sweep is taken again.)
+                let kept = last_offset.get();
+                let feet = [sides[0].last.get(), sides[1].last.get()];
+                last_offset.set(None);
+                let mut taken = None;
+                if let Ok(start) = section_at(t0) {
+                    let jumped = |s: &Section| {
+                        let along = spine_at(s.t).ok().zip(spine_at(t0).ok()).map_or(0.0, |((p, _), (q, _))| p.distance(q));
+                        s.center.distance(start.center) > s.radius + start.radius + along
+                    };
+                    if jumped(first) {
+                        let again = past(t0, t_min, past_steps(0));
+                        // (Taken only where that one carries on from the ball at the start.)
+                        if again.first().is_some_and(|s| !jumped(s)) {
+                            taken = Some(again);
+                        }
+                    }
+                }
+                match taken {
+                    Some(again) => before = again,
+                    None => {
+                        last_offset.set(kept);
+                        for (side, foot) in sides.iter().zip(feet) {
+                            side.last.set(foot);
+                        }
+                    }
+                }
+            }
             restart(before.first());
             // (On from the section past the start nearest it.)
             let mut sections: Vec<Section> = before.into_iter().rev().collect();
@@ -865,7 +904,7 @@ pub(super) fn rolling_tool(model: &mut Model, shape: Shape, edge: Shape, radius:
     // and the section there strays off the other face, the tool's contact edge with it, by
     // more than the fillet's depth where the faces are near flat.)
     let solid = !loose && model.explore(shape, NodeKind::Solid).next().is_some() && crate::boolean::closed_shells(model, shape);
-    let Rolling { sections, convex, closed, t0, t1, .. } = rolling_on(model, shape, edge, &Profile::Ball(radius), 1, solid)?;
+    let Rolling { sections, convex, closed, t0, t1, .. } = rolling_on(model, shape, edge, &Profile::Ball(radius), 1, solid, false)?;
     let span = (t1 - t0).abs() * 1e-9;
     // (Not past an end where another edge carries this one on smoothly, as the next of a
     // chain filleted with it: the faces' intersection followed on may curl back into the
