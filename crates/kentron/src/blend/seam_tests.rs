@@ -1,14 +1,15 @@
 //! Fillets whose contacts cross tangent seams onto the faces beyond, concave fillets
-//! meeting at a sharp outside corner or three at a corner, and a concave round of a drafted
-//! wall ending on the floor.
+//! meeting at a sharp outside corner or three at a corner, a concave round of a drafted wall
+//! ending on the floor, and a round whose contact ends a little way round a cone from its
+//! seam.
 
 use std::f64::consts::PI;
 
 use crate::geometry::surface::{Plane, Surface};
 use crate::geometry::ParametricCurve;
-use crate::math::{Direction, Point, Vector};
+use crate::math::{Direction, Frame, Point, Vector};
 use crate::offset::{self, Join};
-use crate::primitives::Cuboid;
+use crate::primitives::{Cone, Cuboid, Cylinder};
 use crate::topology::{Model, NodeKind, Shape};
 use crate::{boolean, distance, draft, make, properties, sweep, validity};
 
@@ -368,4 +369,48 @@ fn a_drafted_walls_concave_round_leaves_the_floor_one_face() {
     assert_eq!(edges.len(), 7, "the floor's edges");
     let floor_rounded = fillet(&mut model, rounded, &edges, 5.0).unwrap();
     assert!(validity::check(&model, floor_rounded).is_valid());
+}
+
+/// A boss tapering 3° (a cone of radius 100 at its face, axis along -y) standing 40 out of a
+/// wall drafted 2°, the root rounded by 10 all round, then a counterbore of radius 60 cut 8
+/// deep into the boss's face; with the cone's seam at each of four places round it. The
+/// round's section at the root's vertex on the seam leans with the wall, so its contact on
+/// the cone ends some 0.3 round from the seam (0.003 of a turn): it must stay there, not be
+/// taken onto the seam as though it were on it, or the contact's curve on the cone strays
+/// from the edge by that much, the edge's tolerance grows to cover it and the counterbore's
+/// cut comes out wrong. The cut takes away `π 60² 8` wherever the seam is.
+#[test]
+fn a_round_ending_near_a_cones_seam_keeps_its_contact_off_the_seam() {
+    let draft = 2f64.to_radians();
+    for x_dir in [Direction::X, Direction::NEG_X, Direction::NEG_Z, Direction::new(0.6, 0.0, 0.8)] {
+        let mut model = Model::new();
+        let plan: Vec<Point> = [(-200.0, 700.0), (200.0, 700.0), (200.0, 780.0), (-200.0, 780.0)].iter().map(|&(x, y)| Point::new(x, y, 0.0)).collect();
+        let top = polygon_face(&mut model, &plan);
+        let wall = sweep::extrude_drafted(&mut model, top, Vector::new(0.0, 0.0, -300.0), draft).unwrap();
+        let taper = 3f64.to_radians().tan();
+        let frame = Frame::new(Point::new(0.0, 820.0, -140.0), Direction::NEG_Y, x_dir);
+        let boss = Cone::new(100.0, 100.0 + 60.0 * taper, 60.0).with_frame(frame).build(&mut model).unwrap();
+        let body = boolean::union(&mut model, wall, boss).unwrap();
+        let root: Vec<Shape> = model
+            .unique_subshapes(body, NodeKind::Edge)
+            .into_iter()
+            .filter(|&e| {
+                let (a, b) = model.edge_vertices(e);
+                let Some((curve, t0, t1)) = model.edge_curve(e) else { return false };
+                a.node == b.node && curve.point(0.5 * (t0 + t1)).y < 800.0
+            })
+            .collect();
+        assert_eq!(root.len(), 1, "the boss's root");
+        let rounded = fillet(&mut model, body, &root, 10.0).unwrap();
+        assert!(validity::check(&model, rounded).is_valid());
+        let worst = model.unique_subshapes(rounded, NodeKind::Edge).iter().map(|&e| model.tolerance(e)).fold(0.0, f64::max);
+        assert!(worst < 1e-4, "an edge's tolerance {worst} with the seam along {x_dir:?}");
+        let bore = Cylinder::new(60.0, 18.0).with_frame(Frame::new(Point::new(0.0, 830.0, -140.0), Direction::NEG_Y, Direction::Z)).build(&mut model).unwrap();
+        let before = properties::volume(&model, rounded).mass;
+        let bored = boolean::difference(&mut model, rounded, bore).unwrap();
+        assert!(validity::check(&model, bored).is_valid());
+        let taken = before - properties::volume(&model, bored).mass;
+        let want = PI * 60.0 * 60.0 * 8.0;
+        assert!((taken - want).abs() < 1e-7 * want, "{taken} against {want} with the seam along {x_dir:?}");
+    }
 }

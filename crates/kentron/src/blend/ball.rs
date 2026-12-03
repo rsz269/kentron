@@ -661,28 +661,35 @@ fn rolling_on(model: &Model, shape: Shape, edge: Shape, profile: &Profile, far: 
                 }
                 (last.center, last.contacts) = (center, contacts);
             }
-            // (A contact at an end on a bound its face closes across (to within the face's
-            // seam's tolerance), taken onto the bound on the side its neighbour is: its curve on
-            // the face then runs on to the seam without a leap.)
+            // (A contact at an end on a bound its face closes across (as near it as the
+            // sections are found), taken onto the bound on the side its neighbour is: its curve
+            // on the face then runs on to the seam without a leap. Not one merely near the
+            // bound in its parameters: a contact a little way round a large cone from its seam
+            // is no nearer it for that.)
             if sections.len() > 1 {
                 let n = sections.len();
-                let onto = |x: f64, near: f64, lo: f64, hi: f64| -> f64 {
-                    let close = 1e-3 * (hi - lo);
-                    if x - lo > close && hi - x > close {
+                let on_bound = 1e3 * target;
+                let onto = |x: f64, near: f64, lo: f64, hi: f64, gap: &dyn Fn(f64) -> f64| -> f64 {
+                    let bound = if x - lo < hi - x { lo } else { hi };
+                    if !(gap(bound) <= on_bound) {
                         return x;
                     }
                     if (near - lo).abs() < (hi - near).abs() { lo } else { hi }
                 };
                 for i in 0..2 {
-                    let (u0, u1, v0, v1) = sides[i].surface.bounds();
+                    let surface = &sides[i].surface;
+                    let (u0, u1, v0, v1) = surface.bounds();
                     for (end, next) in [(0, 1), (n - 1, n - 2)] {
                         let near = sections[next].contact_uv[i];
                         let uv = &mut sections[end].contact_uv[i];
+                        let at = surface.point(uv.x, uv.y);
                         if sides[i].closed[0] {
-                            uv.x = onto(uv.x, near.x, u0, u1);
+                            let v = uv.y;
+                            uv.x = onto(uv.x, near.x, u0, u1, &|u| surface.point(u, v).distance(at));
                         }
                         if sides[i].closed[1] {
-                            uv.y = onto(uv.y, near.y, v0, v1);
+                            let u = uv.x;
+                            uv.y = onto(uv.y, near.y, v0, v1, &|v| surface.point(u, v).distance(at));
                         }
                     }
                 }
