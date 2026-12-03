@@ -1485,6 +1485,9 @@ fn fillet_solid_edges_as(model: &mut Model, shape: Shape, edges: &[(Shape, f64)]
         }
         if let Path::Line { .. } = corner.path {
             caps.extend(cap_planes(model, tool, corner.tangent));
+            if !corner.convex {
+                caps.extend(planes_ended_on(model, shape, tool, corner.tangent));
+            }
         }
         if corner.convex != pending.1 {
             result = take_tools(model, result, shape, &sound, &pending.0, pending.1, closed, &keep)?;
@@ -1610,6 +1613,28 @@ fn cap_planes(model: &Model, tool: Shape, along: Vector) -> Vec<Plane> {
         .into_iter()
         .filter_map(|f| plane_of_face(model, f))
         .filter(|p| Vector::from(p.normal()).dot(along).abs() >= 1.0 - tolerance::ANGULAR)
+        .collect()
+}
+
+/// The planes of `tool`'s planar faces that lie on a planar face of `shape` across the
+/// straight edge it rounds (along `along`), not along it: where a concave fillet's tool, added
+/// to the solid, ends on a face its edge runs into at a slant (an upright edge of a drafted
+/// wall on the floor), its end is a face of its own on that face's plane, to be merged with it.
+fn planes_ended_on(model: &Model, shape: Shape, tool: Shape, along: Vector) -> Vec<Plane> {
+    let along = along.normalized();
+    let reach = crate::properties::bounding_box(model, tool).enlarged(10.0 * tolerance::LINEAR);
+    let theirs: Vec<Plane> = model
+        .unique_subshapes(shape, NodeKind::Face)
+        .into_iter()
+        .filter(|&f| crate::properties::bounding_box(model, f).overlaps(&reach))
+        .filter_map(|f| plane_of_face(model, f))
+        .collect();
+    let same = |a: &Plane, b: &Plane| a.normal().dot(b.normal()).abs() >= 1.0 - tolerance::ANGULAR && a.distance(b.origin()).abs() <= tolerance::LINEAR;
+    model
+        .unique_subshapes(tool, NodeKind::Face)
+        .into_iter()
+        .filter_map(|f| plane_of_face(model, f))
+        .filter(|p| Vector::from(p.normal()).dot(along).abs() >= 0.5 && theirs.iter().any(|q| same(p, q)))
         .collect()
 }
 

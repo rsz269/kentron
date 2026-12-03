@@ -1,9 +1,10 @@
-//! Fillets whose contacts cross tangent seams onto the faces beyond, and concave fillets
-//! meeting at a sharp outside corner or three at a corner.
+//! Fillets whose contacts cross tangent seams onto the faces beyond, concave fillets
+//! meeting at a sharp outside corner or three at a corner, and a concave round of a drafted
+//! wall ending on the floor.
 
 use std::f64::consts::PI;
 
-use crate::geometry::surface::Plane;
+use crate::geometry::surface::{Plane, Surface};
 use crate::geometry::ParametricCurve;
 use crate::math::{Direction, Point, Vector};
 use crate::offset::{self, Join};
@@ -326,4 +327,45 @@ fn underside_rounds_past_a_notchs_rounded_concave_corners_stay_on_their_near_sid
     assert!(worst < 1e-4, "an edge's tolerance {worst}");
     let y = properties::volume(&model, rounded).center_of_mass.y;
     assert!((y - 60.0).abs() < 1e-7, "the centroid at y = {y}");
+}
+
+/// An L-shaped block 100 × 100 (its arms 40 wide), drafted 3° in down to 60 deep, its one
+/// concave upright edge rounded by 10. The round's tool, added to the solid, ends on the
+/// floor at a slant (the edge leans with the draft): its end there is merged into the floor,
+/// one face, so that rounding the floor's edges next finds the round's arc in its loop.
+///
+/// Expected: the floor is the L inset by `60 tan 3°`, with the corner between the two walls
+/// and the round's section filled. That section is an ellipse: the round's axis runs along
+/// the walls' crease, whose direction has a height `k = cos α / √(1 + sin² α)`, so squeezed
+/// by `k` along the diagonal it is a circle of radius 10, the walls' lines then meeting at
+/// `θ`, `cos θ = (k² − 1)/(k² + 1)`; the filled corner is `r²(cot(θ/2) − (π − θ)/2)/k`.
+#[test]
+fn a_drafted_walls_concave_round_leaves_the_floor_one_face() {
+    let (alpha, depth, r) = (3f64.to_radians(), 60.0, 10.0);
+    let mut model = Model::new();
+    let plan: Vec<Point> = [(0.0, 0.0), (100.0, 0.0), (100.0, 40.0), (40.0, 40.0), (40.0, 100.0), (0.0, 100.0)].iter().map(|&(x, y)| Point::new(x, y, 0.0)).collect();
+    let top = polygon_face(&mut model, &plan);
+    let block = sweep::extrude_drafted(&mut model, top, Vector::new(0.0, 0.0, -depth), alpha).unwrap();
+    let inset = |z: f64| -z * alpha.tan();
+    let corner = edge_through(&mut model, block, Point::new(40.0 - inset(-30.0), 40.0 - inset(-30.0), -30.0));
+    let rounded = fillet(&mut model, block, &[corner], r).unwrap();
+    assert!(validity::check(&model, rounded).is_valid());
+    let floor: Vec<Shape> = model
+        .unique_subshapes(rounded, NodeKind::Face)
+        .into_iter()
+        .filter(|&f| matches!(model.surface(f), Some(Surface::Plane(p)) if Vector::from(p.normal()).z.abs() > 1.0 - 1e-12 && (p.origin().z + depth).abs() < 1e-9))
+        .collect();
+    assert_eq!(floor.len(), 1, "faces on the floor");
+    let d = inset(-depth);
+    let l_shape = (100.0 - 2.0 * d) * (40.0 - 2.0 * d) + (40.0 - 2.0 * d) * 60.0;
+    let k = alpha.cos() / (1.0 + alpha.sin().powi(2)).sqrt();
+    let theta = ((k * k - 1.0) / (k * k + 1.0)).acos();
+    let filled = r * r * (1.0 / (theta / 2.0).tan() - (PI - theta) / 2.0) / k;
+    let want = l_shape + filled;
+    let area = properties::area(&model, floor[0]).mass;
+    assert!((area - want).abs() < 1e-7 * want, "{area} against {want}");
+    let edges = model.unique_subshapes(floor[0], NodeKind::Edge);
+    assert_eq!(edges.len(), 7, "the floor's edges");
+    let floor_rounded = fillet(&mut model, rounded, &edges, 5.0).unwrap();
+    assert!(validity::check(&model, floor_rounded).is_valid());
 }
