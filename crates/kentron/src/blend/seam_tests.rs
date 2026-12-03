@@ -1,5 +1,5 @@
 //! Fillets whose contacts cross tangent seams onto the faces beyond, and concave fillets
-//! meeting at a sharp outside corner.
+//! meeting at a sharp outside corner or three at a corner.
 
 use std::f64::consts::PI;
 
@@ -200,6 +200,56 @@ fn concave_rounds_meet_past_an_obtuse_outside_corner_under_both() {
     let area = properties::area(&model, rounded).mass - area;
     let want_area = (PI / 2.0 - 2.0) * r * length + 2.0 * (1.0 - PI / 4.0) * r * r + t * (PI - 3.0) * r * r;
     assert!((area - want_area).abs() < 1e-8 * want_area.abs(), "{area} against {want_area}");
+}
+
+/// A hub of radius R = 4 (about the upright through (0, −2)) against a wall y < 0 on a plate
+/// z < 0, both 3 high and run out to x = ±10, its three roots rounded by r = 1 (the wall's
+/// and the hub's on the plate, the hub's on the wall): where the three meet, the ball
+/// touching the plate, the wall and the hub closes the corner with a piece of sphere, as the
+/// rolling ball leaves it. Closed form of the ball's closing: over the floor a column is
+/// filled to `r − √(r² − D²)`, D its distance from the centres' region in the plane z = r
+/// (y ≥ r outside the circle R + r), and right up where D > r (the upright round); split by
+/// where that region's nearest point lies: along its line, `2(10 − x_c)(1 − π/4)r²`; round
+/// its circle, `(π − 2φ)(R(1 − π/4)r² + (5/6 − π/4)r³)`, `sin φ = (r + 2)/(R + r)`; at its
+/// corner (x_c, r), twice `(π/2 − φ)r³/6` and the upright round's section times its height.
+/// The sphere's piece: `(π/2 − φ)r²`.
+#[test]
+fn three_concave_rounds_meeting_at_a_hub_against_a_wall_close_with_a_sphere() {
+    let (big, a, r, w, height) = (4.0f64, 2.0f64, 1.0f64, 10.0, 3.0);
+    let mut model = Model::new();
+    let plate = Cuboid::from_corners(Point::new(-w, -w, -2.0), Point::new(w, w, 0.0)).build(&mut model).unwrap();
+    let wall = Cuboid::from_corners(Point::new(-w, -w, -1.0), Point::new(w, 0.0, height)).build(&mut model).unwrap();
+    let hub = crate::primitives::Cylinder::new(big, height + 1.0).with_frame(crate::math::Frame::from_z(Point::new(0.0, -a, -1.0), Direction::Z)).build(&mut model).unwrap();
+    let part = boolean::union(&mut model, plate, wall).unwrap();
+    let part = boolean::union(&mut model, part, hub).unwrap();
+    let xv = (big * big - a * a).sqrt();
+    let points = [Point::new(7.0, 0.0, 0.0), Point::new(-7.0, 0.0, 0.0), Point::new(0.0, big - a, 0.0), Point::new(xv, 0.0, 1.5), Point::new(-xv, 0.0, 1.5)];
+    let edges: Vec<Shape> = points.iter().map(|&p| edge_through(&mut model, part, p)).collect();
+    let volume = properties::volume(&model, part).mass;
+    let rounded = fillet(&mut model, part, &edges, r).unwrap();
+    assert!(validity::check(&model, rounded).is_valid());
+    let added = properties::volume(&model, rounded).mass - volume;
+    // (∫ √(ρ² − u²) du.)
+    let primitive = |u: f64, rho: f64| 0.5 * (u * (rho * rho - u * u).max(0.0).sqrt() + rho * rho * (u / rho).asin());
+    let phi = ((r + a) / (big + r)).asin();
+    let xc = (big + r) * phi.cos();
+    let x_touch = big * phi.cos();
+    let section = r * (xc - x_touch) + primitive(x_touch - xc, r) - (-a * (xv - x_touch) + primitive(xv, big) - primitive(x_touch, big));
+    let want = 2.0 * (w - xc) * (1.0 - PI / 4.0) * r * r
+        + (PI - 2.0 * phi) * (big * (1.0 - PI / 4.0) * r * r + (5.0 / 6.0 - PI / 4.0) * r.powi(3))
+        + 2.0 * ((PI / 2.0 - phi) * r.powi(3) / 6.0 + height * section);
+    assert!((added - want).abs() < 1e-9 * want, "{added} against {want}");
+    let spheres: Vec<f64> = model
+        .unique_subshapes(rounded, NodeKind::Face)
+        .into_iter()
+        .filter(|&f| matches!(model.surface(f), Some(crate::geometry::surface::Surface::Sphere(_))))
+        .map(|f| properties::area(&model, f).mass)
+        .collect();
+    assert_eq!(spheres.len(), 2);
+    for area in spheres {
+        let want = (PI / 2.0 - phi) * r * r;
+        assert!((area - want).abs() < 1e-9 * want, "{area} against {want}");
+    }
 }
 
 /// A drum of radius 5 flattened at x = 3 standing on a plate, its root rounded by 1 all

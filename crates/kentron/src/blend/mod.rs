@@ -1847,8 +1847,17 @@ fn beyond_wall(model: &mut Model, wall: &(NodeId, Surface, f64), p: Point, reach
 /// touching the three planes leaves in the corner, as OCCT's corner (an eighth of a sphere
 /// at a square corner), past what the three fillets add, which stop square at the corner.
 /// The solid between the planes and the planes through the ball's centre alongside them
-/// (a box at a square corner), less the ball.
+/// (a box at a square corner), less the ball. (Where the fillets run along arcs or the faces
+/// are cylinders, as [`concave_round_corner_fill`] finds it.)
 fn concave_corner_fill(model: &mut Model, corners: &[(Corner, f64)], at: &[usize], vertex: Point) -> Result<Option<Shape>> {
+    match concave_plane_corner_fill(model, corners, at, vertex)? {
+        Some(fill) => Ok(Some(fill)),
+        None => concave_round_corner_fill(model, corners, at, vertex),
+    }
+}
+
+/// [`concave_corner_fill`] at three planes along straight fillets.
+fn concave_plane_corner_fill(model: &mut Model, corners: &[(Corner, f64)], at: &[usize], vertex: Point) -> Result<Option<Shape>> {
     let radius = corners[at[0]].1;
     let mut faces: Vec<(NodeId, Surface, f64)> = Vec::new();
     let mut along = Vec::with_capacity(3);
@@ -1908,6 +1917,114 @@ fn concave_corner_fill(model: &mut Model, corners: &[(Corner, f64)], at: &[usize
         }
     }
     Ok(Some(fill))
+}
+
+/// [`concave_corner_fill`] where the three fillets may run along arcs and the faces may be
+/// cylinders (a hub standing on a plate against a rib's side, rounded at its root and the
+/// rib's): the ball touching the three faces, and the region whose nearest point among the
+/// ball's possible centres is that centre (on the corner's side of the planes through it
+/// square to the three paths the ball rolls away along), within the corner's opening (on the
+/// air's side of the three faces), less the ball. The fillets stop square at the corner, as
+/// before.
+fn concave_round_corner_fill(model: &mut Model, corners: &[(Corner, f64)], at: &[usize], vertex: Point) -> Result<Option<Shape>> {
+    let [first, ..] = at[..] else { return Ok(None) };
+    let radius = corners[first].1;
+    let mut faces: Vec<(NodeId, Surface, f64)> = Vec::new();
+    for &i in at {
+        let (corner, r) = &corners[i];
+        if corner.convex || (r - radius).abs() > tolerance::LINEAR {
+            return Ok(None);
+        }
+        for face in &corner.faces {
+            if !faces.iter().any(|f| f.0 == face.0) {
+                faces.push(face.clone());
+            }
+        }
+    }
+    if at.len() != 3 || faces.len() != 3 || faces.iter().any(|f| !matches!(f.1, Surface::Plane(_) | Surface::Cylinder(_)) || f.1.parameters(vertex).is_none()) {
+        return Ok(None);
+    }
+    // Signed distances from the surfaces, positive in the air; the centre lies `radius` out
+    // from each (Newton, from where it would lie between their tangent planes).
+    let outward = |(_, surface, sign): &(NodeId, Surface, f64), p: Point| -> Option<(Point, Vector)> {
+        let (u, v) = surface.parameters(p)?;
+        let (foot, du, dv) = surface.d1(u, v);
+        Some((foot, du.cross(dv).normalized() * *sign))
+    };
+    let distance = |face: &(NodeId, Surface, f64), p: Point| outward(face, p).map(|(foot, n)| (p - foot).dot(n));
+    let normals: Vec<Vector> = faces.iter().map(|f| outward(f, vertex).map(|(_, n)| n)).collect::<Option<_>>().ok_or_else(|| Error::Failed("no normal at a corner".into()))?;
+    let Some(c) = solve3([0, 1, 2].map(|k| [normals[0], normals[1], normals[2]].map(|n| [n.x, n.y, n.z][k])), [radius; 3]) else { return Ok(None) };
+    let mut center = vertex + Vector::new(c[0], c[1], c[2]);
+    let residual = |p: Point| -> Option<[f64; 3]> { Some([distance(&faces[0], p)? - radius, distance(&faces[1], p)? - radius, distance(&faces[2], p)? - radius]) };
+    let h = 1e-7 * radius.max(1.0);
+    let mut converged = false;
+    for _ in 0..50 {
+        let Some(f) = residual(center) else { return Ok(None) };
+        if f.iter().all(|x| x.abs() <= 1e-12 * radius.max(1.0)) {
+            converged = true;
+            break;
+        }
+        let mut columns = [[0.0; 3]; 3];
+        for (k, d) in [Vector::new(h, 0.0, 0.0), Vector::new(0.0, h, 0.0), Vector::new(0.0, 0.0, h)].into_iter().enumerate() {
+            let Some(g) = residual(center + d) else { return Ok(None) };
+            columns[k] = [(g[0] - f[0]) / h, (g[1] - f[1]) / h, (g[2] - f[2]) / h];
+        }
+        let Some(step) = solve3(columns, f) else { return Ok(None) };
+        center = center - Vector::new(step[0], step[1], step[2]);
+    }
+    if !converged {
+        return Ok(None);
+    }
+    // The paths the ball rolls away along from the centre, one per fillet: their directions
+    // there, away from the corner.
+    let mut away = Vec::with_capacity(3);
+    for &i in at {
+        let corner = &corners[i].0;
+        let from_origin = corner.origin.distance(vertex) <= tolerance::LINEAR;
+        let along_edge = corner.direction_at(vertex) * if from_origin { 1.0 } else { -1.0 };
+        let d = match &corner.path {
+            Path::Line { .. } => along_edge,
+            Path::Arc { axis, .. } => {
+                let z = Vector::from(axis.direction);
+                let t = z.cross(center - foot(*axis, center));
+                if t.dot(along_edge) >= 0.0 { t } else { -t }
+            }
+        };
+        let Some(d) = Direction::try_from_vector(d) else { return Ok(None) };
+        // (The centre past the corner along every path.)
+        if (center - vertex).dot(Vector::from(d)) <= tolerance::LINEAR {
+            return Ok(None);
+        }
+        away.push(d);
+    }
+    let reach = 4.0 * (center.distance(vertex) + radius);
+    let mut fill = half_space(model, center, -Vector::from(away[0]), reach)?;
+    for d in &away[1..] {
+        let side = half_space(model, center, -Vector::from(*d), reach)?;
+        fill = boolean::intersection(model, fill, side)?;
+    }
+    for (face, n) in faces.iter().zip(&normals) {
+        fill = match &face.1 {
+            Surface::Plane(_) => {
+                let side = half_space(model, vertex, *n, reach)?;
+                boolean::intersection(model, fill, side)?
+            }
+            Surface::Cylinder(cylinder) => {
+                let axis = surface_axis(&face.1);
+                let z = Vector::from(axis.direction);
+                let foot = foot(axis, vertex);
+                // (Its normal facing its axis, a hole: the air inside it.)
+                let hole = n.dot(foot - vertex) > 0.0;
+                let frame = Frame::new(foot - z * reach, axis.direction, Direction::from_vector(perpendicular(z)));
+                let solid = crate::primitives::Cylinder::new(cylinder.radius(), 2.0 * reach).with_frame(frame).build(model)?;
+                if hole { boolean::intersection(model, fill, solid)? } else { boolean::difference(model, fill, solid)? }
+            }
+            _ => unreachable!(),
+        };
+    }
+    let ball = crate::primitives::Sphere::new(radius).with_frame(Frame::new(center, Direction::Z, Direction::X)).build(model)?;
+    let fill = boolean::difference(model, fill, ball)?;
+    Ok(model.explore(fill, NodeKind::Solid).next().is_some().then_some(fill))
 }
 
 /// A fillet tool's faces as made from the `edges` it rounds (for the history: the faces the
