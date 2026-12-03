@@ -666,7 +666,12 @@ fn joint(model: &Model, shape: Shape, vertex: VertexId, stripes: &[Stripe], a: (
             // sphere's seam: the fillets joined where their contacts on that face cross it,
             // for the contacts' ends to lie on it, not across their sections through the
             // vertex, whose contacts there miss it a little.)
-            let (va1, vb1) = if common.len() == 2 { seam_joint(model, vertex, sa, sb, jb, va1, vb1).unwrap_or((va1, vb1)) } else { (va1, vb1) };
+            // (Faces tangent pairwise: joined where the contacts cross the seams between them.)
+            let (va1, vb1) = if common.len() == 2 {
+                seam_joint(model, vertex, sa, sb, jb, va1, vb1).unwrap_or((va1, vb1))
+            } else {
+                tangent_seam_joint(model, vertex, sa, sb, jb, va1, vb1).unwrap_or((va1, vb1))
+            };
             let ends: Vec<Point> = (0..2).map(|i| {
                 let (pa, pb) = (sa.rolling.contacts[i].point(va1), sb.rolling.contacts[if i == 0 { jb } else { 1 - jb }].point(vb1));
                 pa + (pb - pa) * 0.5
@@ -900,40 +905,97 @@ fn seam_joint(model: &Model, vertex: VertexId, sa: &Stripe, sb: &Stripe, jb: usi
         else {
             continue;
         };
-        let (curve, first, last) = model.edge_curve(Shape::from(edge))?;
-        // Along the contact, from `t` a tenth of the fillet's length either way: where it
-        // comes nearest the edge (sampled, then by thirds).
-        let crossing = |s: &Stripe, c: usize, t: f64| -> (f64, f64) {
-            let contact = &s.rolling.contacts[c];
-            let (lo, hi) = (s.ts[0].min(s.ts[s.ts.len() - 1]), s.ts[0].max(s.ts[s.ts.len() - 1]));
-            let reach = 0.1 * (s.rolling.t1 - s.rolling.t0).abs();
-            let (x0, x1) = ((t - reach).max(lo), (t + reach).min(hi));
-            let gap = |w: f64| crate::geometry::extrema::nearest_on_curve(contact.point(w), &curve, first, last).distance;
-            let n = 64;
-            let (mut best, mut at) = (f64::INFINITY, t);
-            for j in 0..=n {
-                let w = x0 + (x1 - x0) * j as f64 / n as f64;
-                let d = gap(w);
-                if d < best {
-                    (best, at) = (d, w);
-                }
-            }
-            let step = (x1 - x0) / n as f64;
-            let (mut x, mut y) = ((at - step).max(x0), (at + step).min(x1));
-            for _ in 0..100 {
-                let (p, q) = (x + (y - x) / 3.0, y - (y - x) / 3.0);
-                if gap(p) < gap(q) { y = q } else { x = p }
-            }
-            let w = 0.5 * (x + y);
-            (w, gap(w))
-        };
-        let (wa, gap_a) = crossing(sa, i, va1);
-        let (wb, gap_b) = crossing(sb, if i == 0 { jb } else { 1 - jb }, vb1);
-        let size = 1.0 + (model.point(Shape::from(vertex)) - Point::ORIGIN).length();
-        let near = (1e-9 * size).max(10.0 * sa.rolling.target.max(sb.rolling.target));
+        let curve = model.edge_curve(Shape::from(edge))?;
+        let tenth = |s: &Stripe| 0.1 * (s.rolling.t1 - s.rolling.t0).abs();
+        let (wa, gap_a) = contact_crossing(sa, i, va1, tenth(sa), &curve);
+        let (wb, gap_b) = contact_crossing(sb, if i == 0 { jb } else { 1 - jb }, vb1, tenth(sb), &curve);
+        let near = joint_near(model, vertex, sa, sb);
         return (gap_a.max(gap_b) <= near).then_some((wa, wb));
     }
     None
+}
+
+/// How near a contact must come to an edge at a joint at `vertex` to meet it.
+fn joint_near(model: &Model, vertex: VertexId, sa: &Stripe, sb: &Stripe) -> f64 {
+    let size = 1.0 + (model.point(Shape::from(vertex)) - Point::ORIGIN).length();
+    (1e-9 * size).max(10.0 * sa.rolling.target.max(sb.rolling.target))
+}
+
+/// Where contact `c` of fillet `s` comes nearest `curve` (an edge's, over its range), within
+/// `reach` of spine parameter `t` either way (sampled, then by thirds): its spine parameter
+/// and how near it comes.
+fn contact_crossing(s: &Stripe, c: usize, t: f64, reach: f64, (curve, first, last): &(Curve, f64, f64)) -> (f64, f64) {
+    let contact = &s.rolling.contacts[c];
+    let (lo, hi) = (s.ts[0].min(s.ts[s.ts.len() - 1]), s.ts[0].max(s.ts[s.ts.len() - 1]));
+    let (x0, x1) = ((t - reach).max(lo), (t + reach).min(hi));
+    let gap = |w: f64| crate::geometry::extrema::nearest_on_curve(contact.point(w), curve, *first, *last).distance;
+    let n = 64;
+    let (mut best, mut at) = (f64::INFINITY, t);
+    for j in 0..=n {
+        let w = x0 + (x1 - x0) * j as f64 / n as f64;
+        let d = gap(w);
+        if d < best {
+            (best, at) = (d, w);
+        }
+    }
+    let step = (x1 - x0) / n as f64;
+    let (mut x, mut y) = ((at - step).max(x0), (at + step).min(x1));
+    for _ in 0..100 {
+        let (p, q) = (x + (y - x) / 3.0, y - (y - x) / 3.0);
+        if gap(p) < gap(q) { y = q } else { x = p }
+    }
+    let w = 0.5 * (x + y);
+    (w, gap(w))
+}
+
+/// Where fillets `sa` and `sb` (side 0 of `sa` on side `jb` of `sb`) join at `vertex` along
+/// edges going on into one another, each of their faces going on smoothly into the other's
+/// across an edge through the vertex (a tangent seam, as a wall's into its round): the ball
+/// rolls on across the seams, its contacts passing from one fillet's faces onto the other's
+/// where they cross the seams, which need not be in the section through the vertex (where the
+/// faces lean, the contacts leave them further along). Each fillet's spine parameter where
+/// both its contacts cross the seams in one section (each fillet's surface, rolled on its
+/// faces carried on past them, is the ball's up to there), if both do within the fillets'
+/// width of the vertex. (Contacts crossing in different sections need a piece rolled between
+/// one fillet's face on one side and the other's on the other; not built here.)
+fn tangent_seam_joint(model: &Model, vertex: VertexId, sa: &Stripe, sb: &Stripe, jb: usize, va1: f64, vb1: f64) -> Option<(f64, f64)> {
+    let v_node: crate::topology::NodeId = vertex.into();
+    let at_vertex = |face: Shape| -> Vec<EdgeId> {
+        model.explore(face, NodeKind::Edge).filter(|&e| { let (p, q) = model.edge_vertices(e); p.node == v_node || q.node == v_node }).filter_map(|e| EdgeId::try_from(e.node).ok()).collect()
+    };
+    let near = joint_near(model, vertex, sa, sb);
+    // (Parameters per unit of length along each spine: the reach is the fillets' width.)
+    let width = sa.rolling.contacts[0].point(va1).distance(sa.rolling.contacts[1].point(va1));
+    let per_length = |s: &Stripe| {
+        let span = (s.rolling.t1 - s.rolling.t0).abs();
+        let length = s.rolling.sections.first().zip(s.rolling.sections.last()).map(|(a, b)| a.center.distance(b.center)).unwrap_or(0.0);
+        if length > 0.0 { span / length } else { span }
+    };
+    let (reach_a, reach_b) = (2.0 * width * per_length(sa), 2.0 * width * per_length(sb));
+    let mut found = [(0.0, 0.0); 2];
+    for (i, slot) in found.iter_mut().enumerate() {
+        let ib = if i == 0 { jb } else { 1 - jb };
+        let (fa, fb) = (sa.rolling.sides[i].face, sb.rolling.sides[ib].face);
+        let on_b = at_vertex(fb);
+        let between: Vec<EdgeId> = at_vertex(fa).into_iter().filter(|e| on_b.contains(e)).collect();
+        let [edge] = between[..] else { return None };
+        let curve = model.edge_curve(Shape::from(edge))?;
+        let (wa, gap_a) = contact_crossing(sa, i, va1, reach_a, &curve);
+        let (wb, gap_b) = contact_crossing(sb, ib, vb1, reach_b, &curve);
+        if gap_a.max(gap_b) > near {
+            return None;
+        }
+        *slot = (wa, wb);
+    }
+    // (One section of each: both contacts on their seams there.)
+    let (wa, wb) = (0.5 * (found[0].0 + found[1].0), 0.5 * (found[0].1 + found[1].1));
+    let on_seams = (0..2).all(|i| {
+        let ib = if i == 0 { jb } else { 1 - jb };
+        let (pa, pb) = (sa.rolling.contacts[i].point(wa), sb.rolling.contacts[ib].point(wb));
+        let (qa, qb) = (sa.rolling.contacts[i].point(found[i].0), sb.rolling.contacts[ib].point(found[i].1));
+        pa.distance(qa).max(pb.distance(qb)) <= near
+    });
+    on_seams.then_some((wa, wb))
 }
 
 /// Fillet `s`'s end `k` (0 at its edge's start), where from its vertex each face goes on

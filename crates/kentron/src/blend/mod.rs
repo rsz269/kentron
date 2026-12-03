@@ -13,6 +13,8 @@ mod tight;
 mod setback_tests;
 #[cfg(test)]
 mod tight_tests;
+#[cfg(test)]
+mod seam_tests;
 
 pub use corner2d::{chamfer_2d, fillet_2d, fillet_wire_2d, Corner2d};
 pub use sections::{fillet_conic, fillet_conic_edges, fillet_g2, ConicFilletEdge, ConicSection};
