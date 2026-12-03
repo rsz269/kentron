@@ -1,3 +1,5 @@
+<p align="center"><img src="https://raw.githubusercontent.com/rsz269/kentron/main/docs/logo/kentron-mark.svg" alt="kentron logo: a cube drilled through its top, its nearest corner rounded by a sphere" width="160"></p>
+
 # kentron
 
 [![CI](https://github.com/rsz269/kentron/actions/workflows/ci.yml/badge.svg)](https://github.com/rsz269/kentron/actions/workflows/ci.yml)

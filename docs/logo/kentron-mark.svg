@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-104 -104 208 208" width="208" height="208" role="img" aria-label="kentron">
+  <title>kentron</title>
+  <defs>
+    <radialGradient id="ball" cx="0.36" cy="0.30" r="0.72">
+      <stop offset="0" stop-color="#FFF3DC"/>
+      <stop offset="0.42" stop-color="#F6B14C"/>
+      <stop offset="1" stop-color="#C8690F"/>
+    </radialGradient>
+    <clipPath id="hole"><ellipse cx="0" cy="-54" rx="29" ry="16.7"/></clipPath>
+  </defs>
+  <path d="M0 -100 L86.6 -50 L0 0 L-86.6 -50 Z" fill="#8DB8FF"/>
+  <path d="M-86.6 -50 L0 0 L0 100 L-86.6 50 Z" fill="#3D6FE0"/>
+  <path d="M86.6 -50 L86.6 50 L0 100 L0 0 Z" fill="#1F3F99"/>
+  <g clip-path="url(#hole)">
+    <rect x="-40" y="-80" width="80" height="60" fill="#2A54C2"/>
+    <ellipse cx="0" cy="-40" rx="29" ry="16.7" fill="#0E1C47"/>
+  </g>
+  <path d="M-31.18 -18 C-13.96 -8.06 13.96 -8.06 31.18 -18 C13.96 -8.06 0 16.12 0 36 C0 16.12 -13.96 -8.06 -31.18 -18 Z" fill="url(#ball)"/>
+</svg>
