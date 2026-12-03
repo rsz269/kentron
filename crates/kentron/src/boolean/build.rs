@@ -253,7 +253,7 @@ impl Output {
                     let piece = &pieces[arc.piece];
                     piece.rep == arc.piece && face_data.boundary.iter().any(|b| b.edge == piece.edge)
                 };
-                let along_pieces: Option<Vec<(usize, bool)>> = (arcs.len() == face_data.boundary.len() && arcs.iter().all(|&(ai, _)| own(ai)))
+                let along_pieces: Option<Vec<(usize, bool)>> = (arcs.len() == face_data.boundary.len() && k.region.passengers.len() == face_data.passengers.len() && arcs.iter().all(|&(ai, _)| own(ai)))
                     .then(|| arcs.iter().map(|&(ai, forward)| (arcs_of[k.face][ai].piece, forward)).collect());
                 if let Some(along_pieces) = along_pieces {
                     let mut whole = true;
@@ -291,6 +291,16 @@ impl Output {
                             out.deviation = out.deviation.max(strays.0.get(&out.id).copied().unwrap_or(0.0));
                             if out.curve.is_some() {
                                 uses.entry(out.id).or_default().push(EdgeUse { face: ki, along, sign });
+                            }
+                        }
+                        // (And its wires left out of the graph, as the face has them.)
+                        for carried in &face_data.passengers {
+                            for c in model.children(Shape { orientation: Orientation::Forward, ..carried.wire }).collect::<Vec<_>>() {
+                                let Ok(id) = crate::topology::CoEdgeId::try_from(c.node) else { continue };
+                                let (edge, orientation) = (model[id].edge, model[id].orientation);
+                                if model.edge_curve(Shape::from(edge)).is_some() {
+                                    uses.entry(edge).or_default().push(EdgeUse { face: ki, along: orientation.compose(carried.wire.orientation) == Orientation::Forward, sign });
+                                }
                             }
                         }
                         let face = Shape::from(origin);
@@ -332,6 +342,25 @@ impl Output {
                 }
                 let wire = model.add_wire(&coedges)?;
                 model.add(face, wire.into())?;
+            }
+            // Its face's wires left out of the graph that it holds, as they are: their edges
+            // and pcurves the face's own.
+            for &pi in &k.region.passengers {
+                let carried = &face_data.passengers[pi];
+                let mut coedges = Vec::new();
+                for c in model.children(Shape { orientation: Orientation::Forward, ..carried.wire }).collect::<Vec<_>>() {
+                    let id = crate::topology::CoEdgeId::try_from(c.node).map_err(|_| Error::InvalidInput("a wire without coedges".into()))?;
+                    let (edge, orientation) = (model[id].edge, model[id].orientation);
+                    let (pcurve, first, last) = model.effective_pcurve(id).ok_or_else(|| Error::InvalidInput("an edge without a pcurve".into()))?;
+                    let coedge = model.add_coedge(edge, orientation)?;
+                    model.set_pcurve_with_range(coedge, pcurve, first, last)?;
+                    if model.edge_curve(Shape::from(edge)).is_some() {
+                        uses.entry(edge).or_default().push(EdgeUse { face: ki, along: orientation.compose(carried.wire.orientation) == Orientation::Forward, sign });
+                    }
+                    coedges.push(coedge);
+                }
+                let wire = model.add_wire(&coedges)?;
+                model.add(face, Shape { orientation: carried.wire.orientation, ..Shape::from(wire) })?;
             }
             faces.push(if sign > 0.0 { face } else { face.reversed() });
         }
@@ -763,7 +792,9 @@ fn region_face<'a>(graph: &'a Graph, k: &'a Kept) -> RegionFace<'a> {
         RegionFace { surface: &data.surface, bbox: sample.bbox, polygons: sample.polylines.iter().map(|p| &p[..]).collect(), periods: data.periods, ranges: (sample.u_range, sample.v_range) }
     } else {
         let face = &graph.faces[k.face];
-        RegionFace { surface: &face.surface, bbox: face.bbox, polygons: k.region.polygons.iter().map(|p| &p[..]).collect(), periods: [face.u_period, face.v_period], ranges: (face.u_range, face.v_range) }
+        // (With the wires left out of the graph it holds.)
+        let carried = k.region.passengers.iter().flat_map(|&pi| face.passengers[pi].polylines().iter().map(|p| &p[..]));
+        RegionFace { surface: &face.surface, bbox: face.bbox, polygons: k.region.polygons.iter().map(|p| &p[..]).chain(carried).collect(), periods: [face.u_period, face.v_period], ranges: (face.u_range, face.v_range) }
     }
 }
 

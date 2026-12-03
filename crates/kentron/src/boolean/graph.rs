@@ -205,6 +205,26 @@ pub(super) struct BoundaryUse {
     pub along: bool,
 }
 
+/// A wire of a face left out of the graph (far from the other operand), carried into the
+/// result with the region holding it.
+pub(super) struct Passenger {
+    /// The wire as the face has it.
+    pub wire: Shape,
+    /// The face's polylines (one an edge) and those of this wire among them.
+    pub polylines: std::sync::Arc<Vec<geom::Polyline>>,
+    pub range: std::ops::Range<usize>,
+    /// A box sure to hold it in (u, v).
+    pub uv_box: (Uv, Uv),
+    /// A point of it in (u, v).
+    pub probe: Uv,
+}
+
+impl Passenger {
+    pub fn polylines(&self) -> &[geom::Polyline] {
+        &self.polylines[self.range.clone()]
+    }
+}
+
 /// A face of an operand.
 pub(super) struct Face {
     pub operand: usize,
@@ -248,6 +268,10 @@ pub(super) struct Face {
     pub regions_key: Option<FaceId>,
     /// The operand's face it is (for the history [`super::record_end`] gives).
     pub source: Option<FaceId>,
+    /// Its wires left out of `boundary`, far from the other operand
+    /// ([`super::far::FarData::passengers`]): each goes, as it is, with the region holding
+    /// it.
+    pub passengers: Vec<Passenger>,
     /// Its place among the operands' faces (far ones included).
     pub seq: usize,
     /// How far its edges may stray from its surface (their tolerances, read from a file).
@@ -860,6 +884,31 @@ impl Graph {
                 shell_of.entry(face.node).or_default().push((face.placement, container));
             }
         }
+        // Wires to leave out ([`super::far::FarData::passengers`]): not where one of their
+        // vertices is on another edge the graph takes (it may make that vertex anew).
+        let mut passengers: HashMap<NodeId, Vec<usize>> = far.passengers.iter().map(|(n, w)| (*n, w.clone())).collect();
+        if !passengers.is_empty() {
+            let wire_vertices = |wire: Shape| -> Vec<NodeId> { model.explore(wire, NodeKind::Edge).flat_map(|e| model.explore(e, NodeKind::Vertex)).map(|v| v.node).collect() };
+            let mut busy: crate::hashing::FastSet<NodeId> = Default::default();
+            for face in model.explore(shape, NodeKind::Face).filter(|f| far.get(&f.node).is_none()) {
+                let skipped = passengers.get(&face.node);
+                for (wi, wire) in model.children(Shape { orientation: Orientation::Forward, ..face }).enumerate() {
+                    if !skipped.is_some_and(|l| l.contains(&wi)) {
+                        busy.extend(wire_vertices(wire));
+                    }
+                }
+            }
+            for (node, list) in passengers.iter_mut() {
+                let wires: Vec<Shape> = model.children(Shape::new(*node)).collect();
+                list.retain(|&wi| {
+                    wires.get(wi).is_some_and(|&w| {
+                        wire_vertices(w).iter().all(|v| !busy.contains(v))
+                            && model.children(w).all(|c| CoEdgeId::try_from(c.node).is_ok_and(|id| matches!(model[id].orientation, Orientation::Forward | Orientation::Reversed)))
+                    })
+                });
+            }
+            passengers.retain(|_, list| list.len() >= super::far::PASSENGERS_LEAST);
+        }
         let mut known: HashMap<NodeId, Vec<(Transform, usize)>> = HashMap::default();
         let mut on_faces = Seen::default();
         for face in model.explore(shape, NodeKind::Face) {
@@ -905,7 +954,24 @@ impl Graph {
             let mut boundary = Vec::new();
             let mut drift: f64 = 0.0;
             let mut wires = Vec::new();
-            for wire in model.children(Shape { orientation: Orientation::Forward, ..face }) {
+            // (Its wires left out, with the face's data their polylines are among.)
+            let carried = passengers.get(&face.node).and_then(|list| Some((list, super::far::face_data(model, Shape { orientation: Orientation::Forward, ..face })?)));
+            let mut carried_out: Vec<Passenger> = Vec::new();
+            for (wi, wire) in model.children(Shape { orientation: Orientation::Forward, ..face }).enumerate() {
+                if let Some((list, data)) = &carried {
+                    if list.contains(&wi) {
+                        let range = data.wires[wi].clone();
+                        let corners = data.edges[range.clone()].iter().flat_map(|e| {
+                            let (lo, hi) = e.bbox;
+                            (0..8).map(move |i| Point::new(if i & 1 == 0 { lo.x } else { hi.x }, if i & 2 == 0 { lo.y } else { hi.y }, if i & 4 == 0 { lo.z } else { hi.z }))
+                        });
+                        let uv_box = corners.map(|p| geom::uv_of(&data.surface, p)).fold(([f64::INFINITY; 2], [f64::NEG_INFINITY; 2]), |(lo, hi), q| ([lo[0].min(q[0]), lo[1].min(q[1])], [hi[0].max(q[0]), hi[1].max(q[1])]));
+                        let probe = data.sample.polylines[range.start][0];
+                        far_uses.extend(data.edges[range.clone()].iter().filter(|e| e.curve.is_some()).map(|e| Use::Model(e.edge)));
+                        carried_out.push(Passenger { wire, polylines: data.sample.polylines.clone(), range, uv_box, probe });
+                        continue;
+                    }
+                }
                 let wire_start = boundary.len();
                 for coedge in model.children(wire) {
                     let coedge_id = CoEdgeId::try_from(coedge.node).expect("a wire holds coedges");
@@ -976,8 +1042,11 @@ impl Graph {
             added.drift = drift;
             (added.solid, added.container) = (solid, if solid { None } else { container });
             added.origin = origin;
+            let carrying = !carried_out.is_empty();
+            added.passengers = carried_out;
             // (Its regions, in its own parameters, are the same wherever it is placed.)
-            added.regions_key = FaceId::try_from(face.node).ok().filter(|_| recognized.is_none());
+            // (Not with wires left out, which another operation may take.)
+            added.regions_key = FaceId::try_from(face.node).ok().filter(|_| recognized.is_none() && !carrying);
             added.source = FaceId::try_from(face.node).ok();
             added.seq = self.seq;
             self.seq += 1;
@@ -1157,6 +1226,7 @@ impl Graph {
             origin: None,
             regions_key: None,
             source: None,
+            passengers: Vec::new(),
             seq: 0,
             drift: 0.0,
             samples: Default::default(),

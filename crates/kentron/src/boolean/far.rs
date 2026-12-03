@@ -43,6 +43,8 @@ pub(super) struct FaceData {
     pub sample: FaceSample,
     pub periods: [Option<f64>; 2],
     pub edges: Vec<BoundaryEdge>,
+    /// Its wires, as ranges of `edges` (and of the sample's polylines, one an edge).
+    pub wires: Vec<std::ops::Range<usize>>,
     /// A box sure to hold the face; `None` on surfaces without one.
     pub hull: Option<BoundingBox>,
 }
@@ -203,7 +205,7 @@ fn compute(model: &Model, face: Shape, output: Surface) -> Option<Arc<FaceData>>
         _ => None,
     };
     let periods = [surface.u_period(), surface.v_period()];
-    Some(Arc::new(FaceData { surface, output, sample, periods, edges, hull }))
+    Some(Arc::new(FaceData { surface, output, sample, periods, edges, wires, hull }))
 }
 
 /// Finds, for all of the operands' unplaced faces and edges at once, what the graph keeps in
@@ -252,7 +254,26 @@ pub(super) fn prepare(model: &Model, shapes: [Shape; 2], shape_edges: [&[Shape];
 
 /// Faces far from the other operand (unplaced, by node), with their data and whether they
 /// lie within the operands' overlap, only apart from the other's faces.
-pub(super) type FarData = crate::hashing::FastMap<NodeId, (Arc<FaceData>, bool)>;
+#[derive(Default)]
+pub(super) struct FarData {
+    pub faces: crate::hashing::FastMap<NodeId, (Arc<FaceData>, bool)>,
+    /// Of the other faces (by node), wires far from the other operand, each by its place
+    /// among the face's: holes of a planar face, their edges on no other face the graph
+    /// takes, clear of the other operand's box. The graph leaves them out (a plate drilled
+    /// hole after hole has hundreds, each sampled finely): the region holding each takes
+    /// it as it is.
+    pub passengers: crate::hashing::FastMap<NodeId, Vec<usize>>,
+}
+
+impl FarData {
+    pub fn get(&self, face: &NodeId) -> Option<&(Arc<FaceData>, bool)> {
+        self.faces.get(face)
+    }
+}
+
+/// How many wires of a face far from the other operand are worth leaving out of the graph
+/// (each then found its region apart): a few are as quickly taken with the rest.
+pub(super) const PASSENGERS_LEAST: usize = 8;
 
 /// The faces of `a` and of `b` (unplaced, by node) far from the other operand: only between
 /// operands made of solids whose every face has a sure box.
@@ -330,7 +351,7 @@ pub(super) fn choose(model: &Model, a: Shape, b: Shape, prepared: &Prepared, pla
     );
     let near: Vec<Vec<BoundingBox>> = hulls.iter().map(|list| list.iter().filter(|(_, h)| common.is_some_and(|c| c.overlaps(h))).map(|(_, h)| *h).collect()).collect();
     let trees: Vec<crate::math::Bvh> = near.iter().map(|boxes| crate::math::Bvh::new(boxes)).collect();
-    let far = |k: usize| {
+    let far = |k: usize| -> crate::hashing::FastMap<NodeId, (Arc<FaceData>, bool)> {
         hulls[k]
             .iter()
             .zip(&boundaries[k])
@@ -344,7 +365,44 @@ pub(super) fn choose(model: &Model, a: Shape, b: Shape, prepared: &Prepared, pla
             })
             .collect()
     };
-    [far(0), far(1)]
+    let faces = [far(0), far(1)];
+    let passengers = [0, 1].map(|k| {
+        let other = widened(&[ba, bb][1 - k]);
+        // (How many of the faces the graph takes use each edge.)
+        let mut uses: crate::hashing::FastMap<EdgeId, usize> = Default::default();
+        let taken: Vec<usize> = (0..hulls[k].len()).filter(|&i| !faces[k].contains_key(&hulls[k][i].0)).collect();
+        for &i in &taken {
+            for e in &boundaries[k][i].edges {
+                *uses.entry(e.edge).or_default() += 1;
+            }
+        }
+        let mut found: crate::hashing::FastMap<NodeId, Vec<usize>> = Default::default();
+        for &i in &taken {
+            let ((n, _), d) = (&hulls[k][i], &boundaries[k][i]);
+            if repeated[k].contains(n) || placed[k].contains(n) || !matches!(d.surface, Surface::Plane(_)) || d.wires.len() <= PASSENGERS_LEAST {
+                continue;
+            }
+            let boxes: Vec<BoundingBox> = d.wires.iter().map(|r| d.edges[r.clone()].iter().fold(BoundingBox::EMPTY, |mut b, e| {
+                b.add_box(&BoundingBox::new(e.bbox.0, e.bbox.1));
+                b
+            })).collect();
+            // (Holes only: inside the box of the face's outer wire, the widest.)
+            let size = |b: &BoundingBox| b.min.distance(b.max);
+            let Some(outer) = (0..boxes.len()).max_by(|&x, &y| size(&boxes[x]).total_cmp(&size(&boxes[y]))) else { continue };
+            let within = |b: &BoundingBox| b.min.x >= boxes[outer].min.x && b.min.y >= boxes[outer].min.y && b.min.z >= boxes[outer].min.z && b.max.x <= boxes[outer].max.x && b.max.y <= boxes[outer].max.y && b.max.z <= boxes[outer].max.z;
+            let wires: Vec<usize> = (0..d.wires.len())
+                .filter(|&w| w != outer && within(&boxes[w]) && !widened(&boxes[w]).overlaps(&other))
+                .filter(|&w| d.edges[d.wires[w].clone()].iter().all(|e| uses.get(&e.edge) == Some(&1) && !edges[1 - k].contains(&e.edge)))
+                .collect();
+            if wires.len() >= PASSENGERS_LEAST {
+                found.insert(*n, wires);
+            }
+        }
+        found
+    });
+    let [fa, fb] = faces;
+    let [pa, pb] = passengers;
+    [FarData { faces: fa, passengers: pa }, FarData { faces: fb, passengers: pb }]
 }
 
 /// Where each far face of `graph` lies with respect to the other operand: outside it, but

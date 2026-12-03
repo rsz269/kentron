@@ -52,6 +52,62 @@ impl KeptInteriors<'_> {
     }
 }
 
+impl KeptInteriors<'_> {
+    /// `p` kept as the point last found for regions under `edge`, tried first next time.
+    fn remember(&self, edge: crate::topology::EdgeId, p: Uv) {
+        self.model.update_derived::<Interiors>(edge.into(), 0, |kept| {
+            Interiors(std::iter::once((self.surface, None, p)).chain(kept.iter().flat_map(|k| k.0.iter().copied()).take(5)).collect())
+        });
+    }
+}
+
+/// The face's wires left out of the graph (`passengers`), each given to the region of the
+/// face holding it, whose point is found again where it may lie in one of them. False where
+/// one is held by no region or by more than one.
+pub(super) fn carry_passengers(regions: &mut [Region], passengers: &[super::graph::Passenger], arcs: &[ArcOnFace], kept: Option<&KeptInteriors>) -> bool {
+    let boxes: Vec<(Uv, Uv)> = regions.iter().map(|r| r.polygons.first().map_or(([f64::INFINITY; 2], [f64::NEG_INFINITY; 2]), |p| geom::polyline_box(p))).collect();
+    for (pi, p) in passengers.iter().enumerate() {
+        let q = p.probe;
+        let mut holders = (0..regions.len()).filter(|&ri| {
+            let (lo, hi) = boxes[ri];
+            q[0] >= lo[0] && q[0] <= hi[0] && q[1] >= lo[1] && q[1] <= hi[1] && geom::inside_polylines(&regions[ri].polygons, q)
+        });
+        let Some(ri) = holders.next() else { return false };
+        if holders.next().is_some() {
+            return false;
+        }
+        regions[ri].passengers.push(pi);
+    }
+    for (ri, r) in regions.iter_mut().enumerate() {
+        if r.passengers.is_empty() {
+            continue;
+        }
+        let (lo, hi) = boxes[ri];
+        let clear = 1e-3 * (hi[0] - lo[0]).hypot(hi[1] - lo[1]);
+        let p = r.interior;
+        let within = |&pi: &usize| {
+            let (a, b) = passengers[pi].uv_box;
+            p[0] >= a[0] - clear && p[0] <= b[0] + clear && p[1] >= a[1] - clear && p[1] <= b[1] + clear
+        };
+        if !r.passengers.iter().any(within) {
+            continue;
+        }
+        // (Among all its boundary, those wires' too.)
+        let mut all: Vec<&[Uv]> = r.polygons.iter().map(|p| &p[..]).collect();
+        for &pi in &r.passengers {
+            all.extend(passengers[pi].polylines().iter().map(|q| &q[..]));
+        }
+        let obstacles: Vec<&[Uv]> = arcs.iter().map(|a| a.uv.as_slice()).collect();
+        r.interior = geom::interior_point_among(&all, &geom::Obstacles::new(&obstacles));
+        if let Some(k) = kept {
+            if let Some(edge) = r.loops[0].iter().filter_map(|&(a, _)| k.edges[a]).min() {
+                k.remember(edge, r.interior);
+            }
+        }
+    }
+    true
+}
+
 /// A stretch of an edge between consecutive split points.
 pub(super) struct Piece {
     pub edge: usize,
@@ -134,13 +190,16 @@ pub(super) struct Region {
     pub loops: Vec<Vec<(usize, bool)>>,
     pub polygons: Vec<Vec<Uv>>,
     pub interior: Uv,
+    /// The face's wires left out of the graph that it holds (by their place among the
+    /// face's [`super::graph::Passenger`]s).
+    pub passengers: Vec<usize>,
 }
 
 impl Region {
     /// The region of a face kept whole without being split (its loops and polygons are the
     /// face's own; see `Kept::far`).
     pub fn whole() -> Region {
-        Region { loops: Vec::new(), polygons: Vec::new(), interior: [f64::NAN; 2] }
+        Region { loops: Vec::new(), polygons: Vec::new(), interior: [f64::NAN; 2], passengers: Vec::new() }
     }
 }
 
@@ -902,7 +961,7 @@ pub(super) fn split_face_exact<P: AsRef<[Uv]>>(arcs: &[ArcOnFace], pieces: &[Pie
             let mut holes = holes;
             for (i, (cycle, poly)) in outers.into_iter().enumerate() {
                 if i == face {
-                    let mut r = Region { loops: vec![cycle], polygons: vec![poly], interior: [0.0, 0.0] };
+                    let mut r = Region { loops: vec![cycle], polygons: vec![poly], interior: [0.0, 0.0], passengers: Vec::new() };
                     // (Each hole attached once: moved, not copied.)
                     for &h in &attached {
                         r.loops.push(std::mem::take(&mut holes[h].0));
@@ -910,17 +969,18 @@ pub(super) fn split_face_exact<P: AsRef<[Uv]>>(arcs: &[ArcOnFace], pieces: &[Pie
                     }
                     fast.push(r);
                 } else if islands.contains(&i) {
-                    fast.push(Region { loops: vec![cycle], polygons: vec![poly], interior: [0.0, 0.0] });
+                    fast.push(Region { loops: vec![cycle], polygons: vec![poly], interior: [0.0, 0.0], passengers: Vec::new() });
                 }
             }
             set_interiors(&mut fast);
-            fast.retain(|r| geom::inside_polylines(face_polylines, r.interior) || r.loops.iter().flatten().any(|&(a, forward)| arcs[a].along == Some(forward)));
+            // (Along the face's boundary first: told without going round all of it.)
+            fast.retain(|r| r.loops.iter().flatten().any(|&(a, forward)| arcs[a].along == Some(forward)) || geom::inside_polylines(face_polylines, r.interior));
             return fast;
         }
     }
     let mut regions: Vec<Region> = outers
         .into_iter()
-        .map(|(cycle, poly)| Region { loops: vec![cycle], polygons: vec![poly], interior: [0.0, 0.0] })
+        .map(|(cycle, poly)| Region { loops: vec![cycle], polygons: vec![poly], interior: [0.0, 0.0], passengers: Vec::new() })
         .collect();
     // The boxes of the outer loops, to rule out most regions cheaply.
     let boxes: Vec<(Uv, Uv)> = regions
@@ -988,15 +1048,16 @@ pub(super) fn split_face_exact<P: AsRef<[Uv]>>(arcs: &[ArcOnFace], pieces: &[Pie
     // polylines, which may lie off the face's, sampled apart.)
     // (The face's boundary indexed where many regions are tested against a long one.)
     let segments: usize = face_polylines.iter().map(|p| p.as_ref().len()).sum();
-    let index = (regions.len() > 2 && segments >= 64).then(|| geom::InsidePolylines::new(face_polylines));
-    let inside = |p: Uv| index.as_ref().map_or_else(|| geom::inside_polylines(face_polylines, p), |index| index.contains(face_polylines, p));
+    let indexed = regions.len() > 2 && segments >= 64;
+    let index: std::cell::OnceCell<geom::InsidePolylines> = std::cell::OnceCell::new();
+    let inside = |p: Uv| if indexed { index.get_or_init(|| geom::InsidePolylines::new(face_polylines)).contains(face_polylines, p) } else { geom::inside_polylines(face_polylines, p) };
     // (A face without a boundary is its whole surface, as a whole plane: every region lies
     // on it, as `BOPAlgo_BuilderFace::PerformAreas` keeps every growth loop of such a face.
     // The part outside them, of hole loops only, is not built: docs/known-gaps.md.)
     if face_polylines.is_empty() {
         return regions;
     }
-    regions.retain(|r| inside(r.interior) || r.loops.iter().flatten().any(|&(a, forward)| arcs[a].along == Some(forward)));
+    regions.retain(|r| r.loops.iter().flatten().any(|&(a, forward)| arcs[a].along == Some(forward)) || inside(r.interior));
     regions
 }
 

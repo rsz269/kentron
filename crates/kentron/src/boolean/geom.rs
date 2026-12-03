@@ -2266,6 +2266,29 @@ pub(super) fn inside_polylines<P: AsRef<[Uv]>>(polylines: &[P], p: Uv) -> bool {
     inside
 }
 
+/// [`inside_polylines`], with the polylines' boxes (in (u, v)): those the ray cannot cross,
+/// passing below, above or behind it, are not gone through. The same answer.
+pub(super) fn inside_polylines_boxed<P: AsRef<[Uv]>>(polylines: &[P], boxes: &[(Uv, Uv)], p: Uv) -> bool {
+    let q = ray_turn(p);
+    let mut inside = false;
+    for (poly, &(lo, hi)) in polylines.iter().zip(boxes) {
+        // (The box's corners turned hold its points turned, but for rounding: a margin.)
+        let corners = [lo, [hi[0], lo[1]], hi, [lo[0], hi[1]]].map(ray_turn);
+        let margin = 1e-12 * (1.0 + lo[0].abs().max(lo[1].abs()).max(hi[0].abs()).max(hi[1].abs()));
+        let (low, high) = corners.iter().fold((f64::INFINITY, f64::NEG_INFINITY), |(a, b), c| (a.min(c[1]), b.max(c[1])));
+        let ahead = corners.iter().fold(f64::NEG_INFINITY, |a, c| a.max(c[0]));
+        if q[1] < low - margin || q[1] > high + margin || q[0] > ahead + margin {
+            continue;
+        }
+        for w in poly.as_ref().windows(2) {
+            if crosses_ray(ray_turn(w[0]), ray_turn(w[1]), q) {
+                inside = !inside;
+            }
+        }
+    }
+    inside
+}
+
 /// A point turned so that [`inside_polylines`]' ray, along the turned u, is not along u or v
 /// (where boundaries run).
 fn ray_turn(q: Uv) -> Uv {
@@ -2442,19 +2465,22 @@ pub(super) fn polyline_box(points: &[Uv]) -> (Uv, Uv) {
 /// region.
 pub(super) struct Obstacles<'a> {
     polylines: Vec<&'a [Uv]>,
+    boxes: Vec<(Uv, Uv)>,
     tree: Bvh,
 }
 
 impl<'a> Obstacles<'a> {
     pub fn new(polylines: &[&'a [Uv]]) -> Self {
-        let boxes: Vec<BoundingBox> = polylines
-            .iter()
-            .map(|o| {
-                let (lo, hi) = polyline_box(o);
-                BoundingBox::new(Point::new(lo[0], lo[1], 0.0), Point::new(hi[0], hi[1], 0.0))
-            })
-            .collect();
-        Obstacles { polylines: polylines.to_vec(), tree: Bvh::new(&boxes) }
+        let boxes: Vec<(Uv, Uv)> = polylines.iter().map(|o| polyline_box(o)).collect();
+        let tree = Bvh::new(&boxes.iter().map(|&(lo, hi)| BoundingBox::new(Point::new(lo[0], lo[1], 0.0), Point::new(hi[0], hi[1], 0.0))).collect::<Vec<_>>());
+        Obstacles { polylines: polylines.to_vec(), boxes, tree }
+    }
+
+    /// Those meeting both boxes, in no particular order.
+    fn meeting_both(&self, a: (Uv, Uv), b: (Uv, Uv)) -> impl Iterator<Item = &'a [Uv]> + '_ {
+        let query = BoundingBox::new(Point::new(a.0[0], a.0[1], 0.0), Point::new(a.1[0], a.1[1], 0.0));
+        let meets = move |(lo, hi): (Uv, Uv)| lo[0] <= b.1[0] && hi[0] >= b.0[0] && lo[1] <= b.1[1] && hi[1] >= b.0[1];
+        self.tree.overlapping(&query).into_iter().filter(move |&i| meets(self.boxes[i])).map(move |i| self.polylines[i])
     }
 
     /// Those meeting the box `(lo, hi)`, in their order.
@@ -2506,9 +2532,11 @@ pub(super) fn interior_point_among<P: AsRef<[Uv]>>(polylines: &[P], obstacles: &
 /// must be (a region's point from the last time it was split, its boundary since cut a
 /// little more, as a plate's face drilled hole after hole).
 pub(super) fn interior_point_hinted<P: AsRef<[Uv]>>(polylines: &[P], obstacles: &Obstacles, hint: Option<Uv>) -> Uv {
-    // Only obstacles meeting the region's box can cut it.
-    let region_box = region_box(polylines);
-    let obstacles = obstacles.meeting(region_box);
+    // (Each polyline's box: those of a face pierced by hundreds of holes, most far from
+    // the hint, skipped whole.)
+    let boxes: Vec<(Uv, Uv)> = polylines.iter().map(|p| polyline_box(p.as_ref())).collect();
+    let region_box = boxes.iter().fold(([f64::INFINITY; 2], [f64::NEG_INFINITY; 2]), |(lo, hi), (a, b)| ([lo[0].min(a[0]), lo[1].min(a[1])], [hi[0].max(b[0]), hi[1].max(b[1])]));
+    let all_obstacles = obstacles;
     let (lo, hi) = (region_box.0[1].min(region_box.1[1]), region_box.1[1]);
     let size = (region_box.1[0] - region_box.0[0]).hypot(region_box.1[1] - region_box.0[1]);
     // (On a strip far longer than it is wide, as on a cylinder of a small solid, where an
@@ -2528,10 +2556,21 @@ pub(super) fn interior_point_hinted<P: AsRef<[Uv]>>(polylines: &[P], obstacles: 
             let far = p[0] < a[0].min(b[0]) - clear || p[0] > a[0].max(b[0]) + clear || p[1] < a[1].min(b[1]) - clear || p[1] > a[1].max(b[1]) + clear;
             far || segment_distance((a, b), p) >= clear
         };
-        if p[0] >= region_box.0[0] && p[0] <= region_box.1[0] && p[1] >= lo && p[1] <= hi && inside_polylines(polylines, p) && polylines.iter().all(|q| q.as_ref().windows(2).all(clear_of)) && obstacles.iter().all(|o| o.windows(2).all(clear_of)) {
+        let around = ([p[0] - clear, p[1] - clear], [p[0] + clear, p[1] + clear]);
+        let near = |&(a, b): &(Uv, Uv)| !(p[0] < a[0] - clear || p[0] > b[0] + clear || p[1] < a[1] - clear || p[1] > b[1] + clear);
+        if p[0] >= region_box.0[0]
+            && p[0] <= region_box.1[0]
+            && p[1] >= lo
+            && p[1] <= hi
+            && inside_polylines_boxed(polylines, &boxes, p)
+            && polylines.iter().zip(&boxes).filter(|(_, b)| near(b)).all(|(q, _)| q.as_ref().windows(2).all(clear_of))
+            && all_obstacles.meeting_both(around, region_box).all(|o| o.windows(2).all(clear_of))
+        {
             return p;
         }
     }
+    // Only obstacles meeting the region's box can cut it.
+    let obstacles = all_obstacles.meeting(region_box);
     // The boundary's segments, then the obstacles': one list, seen in its two parts.
     let mut segments: Vec<(Uv, Uv)> = polylines.iter().flat_map(|p| p.as_ref().windows(2).map(|w| (w[0], w[1]))).collect();
     let boundary_count = segments.len();

@@ -658,7 +658,14 @@ fn operands_placed(model: &Model, a: Shape, b: Shape, use_far: bool, placed_far:
     // The operands' edges, found once for the steps that go through them all.
     let edges = [a, b].map(|s| model.unique_subshapes(s, crate::topology::NodeKind::Edge));
     let prepared = far::prepare(model, [a, b], [&edges[0], &edges[1]]);
-    let far = if use_far { far::choose(model, a, b, &prepared, placed_far) } else { Default::default() };
+    let mut far: [far::FarData; 2] = if use_far { far::choose(model, a, b, &prepared, placed_far) } else { Default::default() };
+    // (Wires are left out only where the result's history is not recorded: it is of the
+    // faces the graph builds.)
+    if model.history().is_some() || RECORDING_ON.load(std::sync::atomic::Ordering::Relaxed) > 0 {
+        for f in &mut far {
+            f.passengers.clear();
+        }
+    }
     graph.add_operand(model, a, 0, &far[0])?;
     graph.add_operand(model, b, 1, &far[1])?;
     for k in 0..2 {
@@ -763,7 +770,8 @@ fn run_graph(model: &mut Model, a: Shape, b: Shape, operation: Operation, use_fa
 fn run_graph_on(model: &mut Model, a: Shape, b: Shape, operation: Operation, use_far: bool) -> Result<Option<(Shape, Vec<Shape>, bool)>> {
     let placed_far = [0, 1].map(|k| operation.keeps(k, State::Outside).is_none());
     let mut graph = operands_placed(model, a, b, use_far, placed_far)?;
-    if !graph.far.is_empty() && (graph.open != [false, false] || graph.dimension != [3, 3] || !graph.only_solids()) {
+    let left_out = !graph.far.is_empty() || graph.faces.iter().any(|f| !f.passengers.is_empty());
+    if left_out && (graph.open != [false, false] || graph.dimension != [3, 3] || !graph.only_solids()) {
         return Ok(None);
     }
     if !graph.only_solids() {
@@ -816,9 +824,16 @@ fn classified(model: &Model, graph: &mut Graph) -> (Vec<split::Piece>, Vec<Vec<s
     // holes' areas and perimeters counted, as a ring's between circles close together.)
     let thin = |polygons: &[Vec<geom::Uv>]| {
         let (lo, hi) = geom::polyline_box(&polygons[0]);
-        let perimeter: f64 = polygons.iter().flat_map(|p| p.windows(2)).map(|w| (w[1][0] - w[0][0]).hypot(w[1][1] - w[0][1])).sum();
         let area: f64 = polygons.iter().map(|p| geom::signed_area(p)).sum();
-        2.0 * area.abs() < 1e-3 * (hi[0] - lo[0]).hypot(hi[1] - lo[1]) * perimeter
+        let diagonal = (hi[0] - lo[0]).hypot(hi[1] - lo[1]);
+        // (Not thin even by the steps' u and v added, more than their lengths: told without
+        // their lengths, along the hundreds of holes of a drilled face.)
+        let over: f64 = polygons.iter().flat_map(|p| p.windows(2)).map(|w| (w[1][0] - w[0][0]).abs() + (w[1][1] - w[0][1]).abs()).sum();
+        if 2.0 * area.abs() >= 1e-3 * diagonal * over {
+            return false;
+        }
+        let perimeter: f64 = polygons.iter().flat_map(|p| p.windows(2)).map(|w| (w[1][0] - w[0][0]).hypot(w[1][1] - w[0][1])).sum();
+        2.0 * area.abs() < 1e-3 * diagonal * perimeter
     };
     let found = crate::parallel::map(&faces, |&fi| {
         let arcs = &arcs_of[fi];
@@ -857,11 +872,18 @@ fn classified(model: &Model, graph: &mut Graph) -> (Vec<split::Piece>, Vec<Vec<s
                         }
                     }
                 }
+                // (Its wires left out, each with the region holding it.)
+                if !face.passengers.is_empty() && !split::carry_passengers(&mut regions, &face.passengers, arcs, Some(&kept)) {
+                    return None;
+                }
                 regions
             }
         };
-        regions_of_face.into_iter().map(|region| (fi, region, State::Outside)).collect::<Vec<_>>()
+        Some(regions_of_face.into_iter().map(|region| (fi, region, State::Outside)).collect::<Vec<_>>())
     });
+    // (A wire left out held by no region, or by more than one: the graph is built again with
+    // all faces.)
+    let Some(found) = found.into_iter().collect::<Option<Vec<_>>>() else { return (pieces, arcs_of, Vec::new(), None) };
     let mut regions: Vec<(usize, split::Region, State)> = found.into_iter().flatten().collect();
     // Where each region lies: regions joined across edges the other operand does not touch
     // lie alike, so of a large group of them only some are classified (a spread of them),
@@ -1216,6 +1238,58 @@ mod tests {
         let at_once = properties::volume(&model, all).mass;
         assert!((one_by_one - want).abs() < 1e-9 * want, "one by one {one_by_one}, closed form {want}");
         assert!((at_once - want).abs() < 1e-9 * want, "at once {at_once}, closed form {want}");
+    }
+
+    /// A plate drilled hole after hole (its faces' holes far from the next tool left out of
+    /// the graph, each going with the region holding it), then cut again between holes,
+    /// notched under its top face and cut round a hole, a boss joined on top and the plate met with a box over half of it: each
+    /// volume in closed form, each result valid.
+    #[test]
+    fn a_plate_drilled_hole_after_hole_then_cut_joined_and_met() {
+        let (n, r, t) = (6usize, 0.3, 1.0);
+        let side = 2.0 * n as f64;
+        let hole_area = PI * r * r;
+        let mut model = Model::new();
+        let plate = Cuboid::new(side, side, t).build(&mut model).unwrap();
+        let drill = |model: &mut Model, x: f64, y: f64, radius: f64| Cylinder::new(radius, t + 2.0).with_frame(Frame::from_z(Point::new(x, y, -1.0), Direction::Z)).build(model).unwrap();
+        let mut drilled = plate;
+        for k in 0..n * n {
+            let hole = drill(&mut model, 1.0 + 2.0 * (k / n) as f64, 1.0 + 2.0 * (k % n) as f64, r);
+            drilled = difference(&mut model, drilled, hole).unwrap();
+        }
+        let mut want = (side * side - (n * n) as f64 * hole_area) * t;
+        let check = |model: &Model, shape: Shape, want: f64, what: &str| {
+            assert!(validity::check(model, shape).is_valid(), "{what}: {:?}", validity::check(model, shape));
+            let got = properties::volume(model, shape).mass;
+            assert!((got - want).abs() < 1e-9 * want, "{what}: {got} against {want}");
+        };
+        check(&model, drilled, want, "drilled");
+        // Between four holes, apart from them.
+        let between = drill(&mut model, 2.0, 2.0, r);
+        drilled = difference(&mut model, drilled, between).unwrap();
+        want -= hole_area * t;
+        check(&model, drilled, want, "a hole between four");
+        // A notch in a side, up to just under the top face (near it, not meeting it: the
+        // top face kept whole, its holes with it).
+        let notch = Cuboid::new(1.5, 1.0, 0.69).with_frame(Frame::from_z(Point::new(-1.0, 5.5, 0.3), Direction::Z)).build(&mut model).unwrap();
+        drilled = difference(&mut model, drilled, notch).unwrap();
+        want -= 0.5 * 1.0 * 0.69;
+        check(&model, drilled, want, "a notch under the top face");
+        // Round a hole, taking it in.
+        let round = drill(&mut model, 5.0, 5.0, 1.2);
+        drilled = difference(&mut model, drilled, round).unwrap();
+        want -= (PI * 1.2 * 1.2 - hole_area) * t;
+        check(&model, drilled, want, "a wide hole round one");
+        // A boss standing on the top face, between holes.
+        let boss = Cylinder::new(0.5, 1.0).with_frame(Frame::from_z(Point::new(2.0, 4.0, t), Direction::Z)).build(&mut model).unwrap();
+        let joined = union(&mut model, drilled, boss).unwrap();
+        check(&model, joined, want + PI * 0.25, "a boss joined on top");
+        // Met with a box over the holes at x = 1, 3, 5 (the wide one, the one between, the
+        // notch).
+        let half = Cuboid::new(7.5, side + 2.0, t + 2.0).with_frame(Frame::from_z(Point::new(-1.0, -1.0, -1.0), Direction::Z)).build(&mut model).unwrap();
+        let met = intersection(&mut model, drilled, half).unwrap();
+        let left = (6.5 * side - (3 * n) as f64 * hole_area - hole_area - (PI * 1.2 * 1.2 - hole_area)) * t - 0.5 * 0.69;
+        check(&model, met, left, "met with a box over half");
     }
 
     /// The column under a face on part of a curved Bézier patch's parameters (an extruded
