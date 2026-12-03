@@ -2202,7 +2202,9 @@ fn mitres(corners: &[(Corner, f64)]) -> Vec<[Option<(Point, Vector)>; 2]> {
             [false, true].map(|at_end| -> Option<(Point, Vector)> {
                 // (Straight edges only: where an arc's blend meets another's, their surfaces
                 // meet otherwise.)
-                if !matches!(corner.path, Path::Line { .. }) || !corner.convex {
+                // (Concave ones too: two root rounds meeting at a sharp outside corner of a
+                // boss, run on past it and cut back to the mitre.)
+                if !matches!(corner.path, Path::Line { .. }) {
                     return None;
                 }
                 let p = if at_end { corner.end } else { corner.origin };
@@ -2225,7 +2227,7 @@ fn mitres(corners: &[(Corner, f64)]) -> Vec<[Option<(Point, Vector)>; 2]> {
                     .collect();
                 let [(j, other_end)] = others[..] else { return None };
                 let other = &corners[j].0;
-                if !other.convex || !matches!(other.path, Path::Line { .. }) {
+                if other.convex != corner.convex || !matches!(other.path, Path::Line { .. }) {
                     return None;
                 }
                 let (di, dj) = (inward(corner, at_end), inward(other, other_end));
@@ -2494,7 +2496,11 @@ fn unequal_mitres(corners: &[(Corner, f64)], mitred: &[[Option<(Point, Vector)>;
 /// The tool's runs past its edge's ends, far enough past a mitred end for the mitre to cut
 /// it back across its whole section.
 fn mitre_runs(corner: &Corner, size: f64, run: [f64; 2], mitre: &[Option<(Point, Vector)>; 2]) -> [f64; 2] {
-    let cap = corner.run_cap(size);
+    // (A concave tool, mitred, runs on as a straight convex one does.)
+    let cap = match corner.path {
+        Path::Line { length } if !corner.convex => size + length,
+        _ => corner.run_cap(size),
+    };
     [0, 1].map(|k| if mitre[k].is_some() { run[k].max((4.0 * size).min(cap)) } else { run[k] })
 }
 
