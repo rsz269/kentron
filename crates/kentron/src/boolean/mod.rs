@@ -383,10 +383,12 @@ fn near_origin(model: &mut Model, a: Shape, b: Shape, operation: fn(&mut Model, 
     // origin to be far from it as the test below asks: the box holds them, so its centre
     // lies within half its diagonal of each, and that diagonal is at least theirs. Twice
     // that, for rounding. The box then need not be found.)
-    let vertices: Vec<crate::math::Point> = [a, b].iter().flat_map(|&s| model.explore(s, crate::topology::NodeKind::Vertex)).map(|v| model.point(v)).collect();
-    if !vertices.is_empty() {
-        let corners = BoundingBox::from_points(vertices.iter().copied());
-        let nearest = vertices.iter().map(|p| (*p - crate::math::Point::ORIGIN).length()).fold(f64::INFINITY, f64::min);
+    // (Gone through only until that is known: the box only grows, the nearest only nears.)
+    let (mut corners, mut nearest) = (BoundingBox::EMPTY, f64::INFINITY);
+    for v in [a, b].iter().flat_map(|&s| model.explore(s, crate::topology::NodeKind::Vertex)) {
+        let p = model.point(v);
+        corners.add_point(p);
+        nearest = nearest.min((p - crate::math::Point::ORIGIN).length());
         if (corners.max - corners.min).length() * 99.5 >= 2.0 * nearest {
             return Ok(None);
         }

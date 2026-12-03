@@ -69,6 +69,8 @@ impl Vertices {
 pub(super) struct FaceSample {
     /// (Shared with the samples kept, not copied: a face's may be long.)
     pub polylines: std::sync::Arc<Vec<geom::Polyline>>,
+    /// Each polyline's box, in (u, v).
+    pub boxes: std::sync::Arc<Vec<(Uv, Uv)>>,
     pub u_range: (f64, f64),
     pub v_range: (f64, f64),
     pub bbox: (Point, Point),
@@ -243,6 +245,8 @@ pub(super) struct Face {
     pub boundary: Vec<BoundaryUse>,
     /// The boundary sampled in (u, v), for locating points.
     pub polylines: std::sync::Arc<Vec<geom::Polyline>>,
+    /// Each of `polylines`' boxes.
+    pub polyline_boxes: std::sync::Arc<Vec<(Uv, Uv)>>,
     pub u_period: Option<f64>,
     /// The period of `v` (a surface of revolution of a circle), if periodic.
     pub v_period: Option<f64>,
@@ -363,6 +367,11 @@ impl Face {
     pub fn inside_polylines(&self, uv: Uv) -> bool {
         if self.polylines.iter().map(|p| p.len()).sum::<usize>() < 64 {
             return geom::inside_polylines(&self.polylines, uv);
+        }
+        // (Many polylines, as along the holes of a drilled face: those the ray cannot cross
+        // passed by their boxes, the same answer without indexing them all.)
+        if self.polylines.len() >= 16 && self.polyline_boxes.len() == self.polylines.len() {
+            return geom::inside_polylines_boxed(&self.polylines[..], &self.polyline_boxes, uv);
         }
         self.inside_index.get_or_init(|| geom::InsidePolylines::new(&self.polylines)).contains(&self.polylines, uv)
     }
@@ -1188,11 +1197,11 @@ impl Graph {
                     None => self.sample_face(&surface.transformed(&Transform::translation(-by)), &boundary),
                 });
                 let moved = |(lo, hi): (Point, Point)| if by == Vector::ZERO { (lo, hi) } else { (lo + by, hi + by) };
-                FaceSample { polylines: kept.polylines.clone(), u_range: kept.u_range, v_range: kept.v_range, bbox: moved(kept.bbox), extent: moved(kept.extent) }
+                FaceSample { polylines: kept.polylines.clone(), boxes: kept.boxes.clone(), u_range: kept.u_range, v_range: kept.v_range, bbox: moved(kept.bbox), extent: moved(kept.extent) }
             }
             None => self.sample_face(&surface, &boundary),
         };
-        let FaceSample { polylines, u_range, v_range, bbox, extent } = sample;
+        let FaceSample { polylines, boxes: polyline_boxes, u_range, v_range, bbox, extent } = sample;
         let surface = near_face(surface, u_range, v_range);
         let (u_period, v_period) = (surface.u_period(), surface.v_period());
         let closed_bounds = {
@@ -1213,6 +1222,7 @@ impl Graph {
             outward,
             boundary,
             polylines,
+            polyline_boxes,
             u_period,
             v_period,
             u_range,
@@ -1321,12 +1331,13 @@ pub(super) fn sample_face(surface: &Surface, boundary: &[(&Curve2, f64, f64)]) -
         // (From the polylines' boxes: the least and greatest of their points.)
         let u_range = sampled.iter().fold((f64::INFINITY, f64::NEG_INFINITY), |(lo, hi), (_, b)| (lo.min(b.0[0]), hi.max(b.1[0])));
         let v_range = sampled.iter().fold((f64::INFINITY, f64::NEG_INFINITY), |(lo, hi), (_, b)| (lo.min(b.0[1]), hi.max(b.1[1])));
+        let boxes: Vec<(Uv, Uv)> = sampled.iter().map(|(_, b)| *b).collect();
         let polylines: Vec<geom::Polyline> = sampled.into_iter().map(|(p, _)| p).collect();
         if polylines.is_empty() {
             // Without a boundary: the whole (unbounded) surface.
             let far = crate::tolerance::INFINITE;
             let bbox = (Point::new(-far, -far, -far), Point::new(far, far, far));
-            return FaceSample { polylines: Default::default(), u_range: (-far, far), v_range: (-far, far), bbox, extent: bbox };
+            return FaceSample { polylines: Default::default(), boxes: Default::default(), u_range: (-far, far), v_range: (-far, far), bbox, extent: bbox };
         }
         // The box of a grid over the face's parameter rectangle (a curved face may bulge
         // beyond its boundary).
@@ -1373,7 +1384,7 @@ pub(super) fn sample_face(surface: &Surface, boundary: &[(&Curve2, f64, f64)]) -
         };
         let extent = geom::bounding_box(points.iter().copied(), bulge + geom::LOOSE_ON_TOL);
         let bbox = geom::bounding_box(points, margin);
-        FaceSample { polylines: std::sync::Arc::new(polylines), u_range, v_range, bbox, extent }
+        FaceSample { polylines: std::sync::Arc::new(polylines), boxes: std::sync::Arc::new(boxes), u_range, v_range, bbox, extent }
     }
 }
 
