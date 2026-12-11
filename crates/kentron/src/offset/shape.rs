@@ -407,6 +407,18 @@ pub fn thick_solid(model: &mut Model, shape: Shape, removed: &[Shape], thickness
     if thickness < 0.0 && walls_meet(model, shape, removed, result, -thickness)? {
         return Err(Error::InvalidInput(format!("walls {} thick meeting inside the solid (a shell as thick as the part)", -thickness)));
     }
+    // Walls more than the part: a floor past the opening, the cavity inside out and its volume
+    // added. And with faces moved to meet where they cross (`Intersection`), nothing hollowed
+    // out: the moved faces passing through one another bound no cavity, and no walls. (With
+    // `Arc`, the walls are the points within `thickness` of the closed faces, which past that
+    // limit are the whole part: so it is returned.)
+    if thickness < 0.0 {
+        let part = crate::properties::volume(model, shape).mass.abs();
+        let most = if join == Join::Intersection { 1.0 - 1e-9 } else { 1.0 + 1e-9 };
+        if crate::properties::volume(model, result).mass >= part * most {
+            return Err(Error::InvalidInput(format!("walls {} thick leaving no cavity (a shell as thick as the part)", -thickness)));
+        }
+    }
     Ok(result)
 }
 
@@ -2595,7 +2607,8 @@ mod tests {
 
     /// A box 6 x 4 x 3 hollowed inwards, open at the top: walls `t` thick leave the cavity
     /// (6 − 2t)(4 − 2t)(3 − t); at t past 2 the side walls pass through each other, and past 3
-    /// every wall passes the one across: refused.
+    /// every wall passes the one across: refused. So it is just past 2, the side walls' faces
+    /// all but meeting, and, of a box 10 x 8 x 3, just past 3, the floor just past the opening.
     #[test]
     fn a_shell_as_thick_as_the_part_is_refused() {
         for (t, fits) in [(1.0, true), (1.9, true), (2.5, false), (3.5, false)] {
@@ -2610,6 +2623,13 @@ mod tests {
                 let v = volume(&model, r).mass;
                 assert!((v - expected).abs() < 1e-6 * expected, "{t}: {v}, not {expected}");
             }
+        }
+        for (size, t) in [([6.0, 4.0, 3.0], 2.0001), ([10.0, 8.0, 3.0], 3.0001)] {
+            let mut model = Model::new();
+            let b = Cuboid::new(size[0], size[1], size[2]).build(&mut model).unwrap();
+            let top = model.unique_subshapes(b, NodeKind::Face).into_iter().find(|&f| crate::properties::bounding_box(&model, f).min.z > 2.999).unwrap();
+            let result = thick_solid(&mut model, b, &[top], -t, Join::Intersection);
+            assert!(result.is_err(), "{t}: {result:?}");
         }
     }
 

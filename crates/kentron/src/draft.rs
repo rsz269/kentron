@@ -34,6 +34,11 @@ pub struct DraftedFace {
 #[doc(alias = "BRepOffsetAPI_DraftAngle")]
 #[doc(alias = "depouille")]
 pub fn draft(model: &mut Model, shape: Shape, direction: Direction, faces: &[DraftedFace]) -> Result<Shape> {
+    // (Drafted by a right angle a face lies square to the pull, and past it it leans the other
+    // way: no draft.)
+    if let Some(f) = faces.iter().find(|f| !(f.angle.abs() < std::f64::consts::FRAC_PI_2)) {
+        return Err(Error::InvalidInput(format!("a draft by {} radians: a right angle or more", f.angle)));
+    }
     match drafted(model, shape, direction, faces, true) {
         Ok(drafted) => Ok(drafted),
         Err(e) => cut_by_drafted_planes(model, shape, direction, faces)?.ok_or(e),
@@ -933,6 +938,18 @@ mod tests {
             let (v, a) = (volume(&model, moved).mass, crate::properties::area(&model, moved).mass);
             assert!((v - expected_volume).abs() < 1e-9 * expected_volume, "{rise}: {v} vs {expected_volume}");
             assert!((a - expected_area).abs() < 1e-9 * expected_area, "{rise}: {a} vs {expected_area}");
+        }
+    }
+
+    /// A face drafted by a right angle or more has no slope to take: refused.
+    #[test]
+    fn a_draft_by_a_right_angle_or_more_is_refused() {
+        for angle in [std::f64::consts::FRAC_PI_2, 1.6, -2.0] {
+            let mut model = Model::new();
+            let block = Cuboid::from_corners(Point::ORIGIN, Point::new(4.0, 4.0, 4.0)).build(&mut model).unwrap();
+            let face = face_through(&model, block, Point::new(4.0, 2.0, 2.0));
+            let drafted = DraftedFace { face, angle, neutral: Plane::new(Point::ORIGIN, Direction::Z) };
+            assert!(draft(&mut model, block, Direction::Z, &[drafted]).is_err(), "{angle}");
         }
     }
 }

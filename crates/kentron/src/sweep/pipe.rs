@@ -601,6 +601,9 @@ pub(super) fn pipe_along(model: &mut Model, profile: Shape, pieces: &[SpinePiece
         let same = first.rows().iter().flatten().zip(last.rows().iter().flatten()).all(|(a, b)| (a - b).abs() <= 1e-7 * (1.0 + a.abs()));
         start.distance(end) <= tolerance::LINEAR && t0.dot(t1) >= 1.0 - 1e-9 && same
     };
+    if twist.is_none() && bend_tighter_than(model, profile, pieces, &motions) {
+        return Err(Error::InvalidInput("a profile reaching past the axis of a bend it is swept round: the sweep would cross itself".into()));
+    }
     let sweep = sweep_by_motions(model, profile, motions, closed)?;
     // (Where the spine's edges meet only within their shared vertices' tolerances, the
     // pieces' sweeps meet as closely: the tolerances raised to cover that.)
@@ -608,6 +611,31 @@ pub(super) fn pipe_along(model: &mut Model, profile: Shape, pieces: &[SpinePiece
         cover_gaps(model, sweep.shape)?;
     }
     Ok(sweep)
+}
+
+/// Whether the face `profile`, carried square to the spine round one of its arcs, reaches to
+/// both sides of the arc's axis: what lies past the axis is swept backwards, into what is
+/// swept before the bend (a spine of one arc is a revolution, which looks for itself).
+fn bend_tighter_than(model: &Model, profile: Shape, pieces: &[SpinePiece], motions: &[PieceMotion]) -> bool {
+    if profile.kind() != NodeKind::Face || pieces.len() < 2 || !pieces.iter().any(|p| matches!(p.curve, Curve::Circle(_))) {
+        return false;
+    }
+    let points = super::boundary_points(model, profile, 64);
+    pieces.iter().zip(motions).any(|(piece, motion)| {
+        let Curve::Circle(circle) = &piece.curve else { return false };
+        let (centre, normal) = (circle.frame().origin(), Vector::from(circle.frame().z()));
+        // Across the axis, towards the spine, where the arc starts.
+        let out = piece.curve.point(piece.first) - centre;
+        let (out, tangent) = (out.normalized(), normal.cross(out).normalized());
+        let Some(start) = motion.transforms.first() else { return false };
+        let (mut near, mut off) = (f64::INFINITY, 0.0f64);
+        for p in &points {
+            let d = p.transformed(start) - centre;
+            near = near.min(d.dot(out));
+            off = off.max(d.dot(tangent).abs());
+        }
+        off <= 1e3 * tolerance::LINEAR && near < -10.0 * tolerance::LINEAR
+    })
 }
 
 /// Sweeps `profile` (unplaced) through the rigid `motions`, one after another (each starting

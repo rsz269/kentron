@@ -682,7 +682,9 @@ pub(crate) fn profile_fault(model: &Model, profile: Shape) -> Option<String> {
     if profile.kind() != NodeKind::Face {
         return None;
     }
-    if !crate::validity::self_crossing_loops(model, profile).is_empty() {
+    // (Or an edge runs round its closed curve more than once, over itself.)
+    let laps = |e: Shape| model.edge_curve(e).is_some_and(|(curve, first, last)| curve.period().is_some_and(|p| (last - first).abs() > p * (1.0 + 1e-9)));
+    if model.unique_subshapes(profile, NodeKind::Edge).into_iter().any(laps) || !crate::validity::self_crossing_loops(model, profile).is_empty() {
         return Some("a profile whose loop crosses itself".into());
     }
     if !crate::validity::holes_outside(model, profile).is_empty() {
@@ -2310,6 +2312,38 @@ mod tests {
             assert!(validity::check(&model, result.as_ref().unwrap().shape).is_valid());
             let v = properties::volume(&model, result.unwrap().shape).mass;
             assert!((v - expected).abs() < 1e-9 * expected, "{x0} {angle}: {v} against {expected}");
+        }
+    }
+
+    /// A disc swept along a line, a quarter turn of radius 5 and a line: up to the bend's
+    /// radius built (its volume, by Pappus, the disc's area times the path), past it refused,
+    /// as the sweep would cross itself at the bend's axis.
+    #[test]
+    fn a_profile_wider_than_the_bend_it_is_swept_round_is_refused() {
+        use crate::geometry::curve::Circle;
+        use crate::math::Direction;
+        let frame = Frame::new(Point::ORIGIN, Direction::Z, Direction::X);
+        let disc = |model: &mut Model, r: f64| {
+            let edge = crate::make::edge_from_curve_range(model, Curve::Circle(Circle::new(frame, r)), 0.0, std::f64::consts::TAU).unwrap();
+            let wire = crate::make::wire(model, &[edge]).unwrap();
+            crate::make::planar_face(model, wire).unwrap()
+        };
+        for (r, fits) in [(2.5, true), (4.99, true), (5.01, false)] {
+            let mut model = Model::new();
+            let face = disc(&mut model, r);
+            let quarter = std::f64::consts::FRAC_PI_2;
+            let up = crate::make::edge_between(&mut model, Point::ORIGIN, Point::new(0.0, 0.0, 10.0)).unwrap();
+            let bend = Circle::new(Frame::new(Point::new(5.0, 0.0, 10.0), Direction::Y, -Direction::X), 5.0);
+            let arc = crate::make::edge_from_curve_range(&mut model, Curve::Circle(bend), 0.0, quarter).unwrap();
+            let on = crate::make::edge_between(&mut model, Point::new(5.0, 0.0, 15.0), Point::new(15.0, 0.0, 15.0)).unwrap();
+            let spine = crate::make::wire(&mut model, &[up, arc, on]).unwrap();
+            let swept = pipe(&mut model, face, spine);
+            assert_eq!(swept.is_ok(), fits, "{r}: {:?}", swept.as_ref().err());
+            if let Ok(s) = swept {
+                let expected = std::f64::consts::PI * r * r * (20.0 + 5.0 * quarter);
+                let v = properties::volume(&model, s.shape).mass;
+                assert!((v - expected).abs() < 1e-6 * expected, "{v}, not {expected}");
+            }
         }
     }
 }

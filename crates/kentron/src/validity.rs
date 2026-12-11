@@ -794,7 +794,9 @@ fn boundary_crossing_near(model: &Model, coedges: &[CoEdgeId], surface: &Surface
         let Some((curve, first, last)) = model.effective_pcurve(c) else { continue };
         let n = match &curve {
             Curve2::Line(_) => 1,
-            other => (8 * (other.breaks().iter().filter(|&&t| t > first && t < last).count() + 1)).clamp(16, 512),
+            // (An odd number: a circle's corners then fall off its quarters, where crossing lines
+            // through its centre or touching its box meet it, and a corner on a line shows none.)
+            other => (8 * (other.breaks().iter().filter(|&&t| t > first && t < last).count() + 1)).clamp(16, 512) | 1,
         };
         let params: Vec<f64> = (0..=n).map(|i| first + (last - first) * i as f64 / n as f64).collect();
         let points = params.iter().map(|&t| curve.point(t)).collect();
