@@ -1166,6 +1166,25 @@ fn fillet_solid_edges_as(model: &mut Model, shape: Shape, edges: &[(Shape, f64)]
         let corner = Corner::of(model, shape, edge, false)?.filter(|_| elementary && elementary_around(model, shape, edge));
         classified.push((edge, radius, corner));
     }
+    // (A round along an arc ending on a plane whose contact on a face never reaches that
+    // plane, carried on round the arc's axis as far as it goes: the round has no end there.)
+    for &(edge, radius) in edges.iter() {
+        if let Some(corner) = Corner::of(model, shape, edge, false)? {
+            if !contacts_reach_end_planes(model, shape, &corner, radius, edges) {
+                return Err(Error::InvalidInput(format!("a fillet of {radius} along the arc never reaches the face at its end")));
+            }
+            // (Nor a ball rolling all round a closed circle whose centre would pass the
+            // circle's axis, as a cylinder's rim rounded past its radius: no ball of the radius
+            // fits. On the axis, the end taken whole. An arc short of a circle may round
+            // tighter, its neighbours carrying the round on.)
+            if let (&Path::Arc { axis, .. }, Ok((center, _, _)), true) = (&corner.path, corner.ball(radius), corner.ends().is_empty()) {
+                let out = corner.origin - foot(axis, corner.origin);
+                if out.length() > tolerance::LINEAR && (center - foot(axis, center)).dot(out.normalized()) < -tolerance::LINEAR {
+                    return Err(Error::InvalidInput(format!("no ball of radius {radius} fits the arc: its centre would pass the arc's axis")));
+                }
+            }
+        }
+    }
     // Fillets of parallel straight edges across one planar face, apart, whose contacts on
     // it pass each other (as round both long edges of a strip narrower than twice the
     // radius): no fillet there leaves the face between them, as OCCT finds. (Contacts
@@ -3263,10 +3282,16 @@ fn chamfer_solid_edges(model: &mut Model, shape: Shape, edges: &[ChamferedEdge])
     }
     let runs = extensions(model, shape, &sized);
     let mut tools = Vec::with_capacity(corners.len());
-    for (((corner, distances), &extend), mitre) in corners.iter().zip(&runs).zip(&mitred) {
+    for (i, (((corner, distances), &extend), mitre)) in corners.iter().zip(&runs).zip(&mitred).enumerate() {
+        // (A concave one ends on the face at its end as a concave fillet does: run on past it
+        // and cut back to it.)
+        let (extend, beyond) = if corner.convex || mixed.iter().any(|m| m.ends.iter().any(|e| e.0 == i)) { (extend, Vec::new()) } else { concave_ends(model, shape, &sized, i)? };
         let section = corner.bevel_section(model, *distances)?;
         let tool = corner.sweep_section(model, section, mitre_runs(corner, distances[0].max(distances[1]), extend, mitre))?;
-        let tool = mitred_tool(model, tool, mitre)?;
+        let mut tool = mitred_tool(model, tool, mitre)?;
+        for (solid, keep_inside) in beyond {
+            tool = if keep_inside { boolean::intersection(model, tool, solid)? } else { boolean::difference(model, tool, solid)? };
+        }
         record_tool(model, tool, &corner.edges);
         tools.push((tool, corner.convex));
     }
@@ -5380,6 +5405,47 @@ impl Corner {
     }
 }
 
+/// Whether, at each end of `corner`'s arc where one other face meets it, a plane, the
+/// circles the fillet's contacts (of `radius`) run on about the arc's axis each reach that
+/// plane: where one does not, carried on as far as it goes, its contact never meets the
+/// plane's edge on its face, and the fillet does not end on it. (Not a contact on a face
+/// another of `edges` ending there runs along too: the two fillets meet there instead.) True
+/// for straight edges and where no ball of the radius fits.
+fn contacts_reach_end_planes(model: &Model, shape: Shape, corner: &Corner, radius: f64, edges: &[(Shape, f64)]) -> bool {
+    let Path::Arc { axis, .. } = corner.path else { return true };
+    let Ok((_, c0, c1)) = corner.ball(radius) else { return true };
+    let a = Vector::from(axis.direction);
+    let faces = model.unique_subshapes(shape, NodeKind::Face);
+    for p in corner.ends() {
+        let at = |v: Shape| model.point(v).distance(p) <= tolerance::LINEAR;
+        let others: Vec<Shape> = edges
+            .iter()
+            .map(|&(e, _)| e)
+            .filter(|e| !corner.edges.contains(&e.node) && {
+                let (va, vb) = model.edge_vertices(*e);
+                at(va) || at(vb)
+            })
+            .collect();
+        let around: Vec<Shape> = faces.iter().copied().filter(|&f| !corner.faces.iter().any(|c| c.0 == f.node) && model.explore(f, NodeKind::Vertex).any(at)).collect();
+        let [face] = around[..] else { continue };
+        let Some(Surface::Plane(plane)) = model.surface(face).map(|s| untrimmed(s).transformed(&face.placement)) else { continue };
+        let n = Vector::from(plane.normal());
+        let across = (1.0 - n.dot(a).powi(2)).max(0.0).sqrt();
+        for (i, c) in [c0, c1].into_iter().enumerate() {
+            let shared = faces.iter().find(|f| f.node == corner.faces[i].0).is_some_and(|&f| model.explore(f, NodeKind::Edge).any(|e| others.iter().any(|o| o.node == e.node)));
+            if shared {
+                continue;
+            }
+            let f = foot(axis, c);
+            let rho = c.distance(f);
+            if n.dot(f - p).abs() > rho * across + 1e-6 * radius.max(rho) {
+                return false;
+            }
+        }
+    }
+    true
+}
+
 /// A face's trace in the cross-section of the edge at `origin`, if the fillet along the
 /// edge is a cylinder or a torus.
 fn trace(surface: &Surface, path: &Path, origin: Point) -> Option<Trace> {
@@ -5493,7 +5559,7 @@ mod tests {
     use std::f64::consts::PI;
 
     use super::*;
-    use crate::primitives::Cuboid;
+    use crate::primitives::{Cuboid, Cylinder};
     use crate::{properties, validity};
 
     /// A box's edge blended by a given quartic section, curvature-continuous with both faces
@@ -8114,6 +8180,60 @@ mod tests {
         let theta = PI / 4.0;
         let want = 500.0 - 0.5 * 0.01 * 0.01 * 5.0 - 2.0 * 5.0 * 1e-6 * ((theta / 2.0).tan() - theta / 2.0);
         assert!((v - want).abs() < 1e-9, "{v}, not {want}");
+    }
+
+    /// A square hole cut down into a ball (radius 8.32) to its middle, its wall x = 3.23
+    /// rounded 2.3 where it meets the ball: the ball's contact on the wall runs on a circle of
+    /// radius 2.38 about the x axis, short of the hole's end walls at y = -3.09 and 2.96, so
+    /// carried on as far as it goes it never reaches either: the round has no end, and is
+    /// refused. A smaller ball reaches them and rounds the rim.
+    #[test]
+    fn a_rim_round_whose_contact_never_reaches_its_end_faces_is_refused() {
+        let mut model = Model::new();
+        let ball = crate::primitives::Sphere::new(8.324390914093328).build(&mut model).unwrap();
+        let hole = Cuboid::from_corners(Point::new(1.6152104611386522, -3.0937178739569173, 0.0), Point::new(3.2304209222773044, 2.963321355313029, 10.324390914093328)).build(&mut model).unwrap();
+        let s = boolean::difference(&mut model, ball, hole).unwrap();
+        let at = crate::make::vertex(&mut model, Point::new(3.2304209222773044, -0.06519825932194445, 7.671741258836485));
+        let rim = model.unique_subshapes(s, NodeKind::Edge).into_iter().find(|&e| crate::distance::distance(&mut model, at, e).unwrap().value < 1e-7).unwrap();
+        assert!(matches!(fillet(&mut model, s, &[rim], 2.3028506064664613), Err(Error::InvalidInput(_))));
+        let rounded = fillet(&mut model, s, &[rim], 0.5).unwrap();
+        assert!(validity::check(&model, rounded).is_valid());
+    }
+
+    /// A cylinder (radius 5) whose top rim is rounded 5 takes the whole end, a hemisphere; a
+    /// ball 2·10⁻⁵ larger fits nowhere: its centre would lie past the axis. Refused.
+    #[test]
+    fn a_cylinders_rim_rounded_past_its_radius_is_refused() {
+        let mut model = Model::new();
+        let c = Cylinder::new(5.0, 12.0).build(&mut model).unwrap();
+        let at = crate::make::vertex(&mut model, Point::new(5.0, 0.0, 12.0));
+        let rim = model.unique_subshapes(c, NodeKind::Edge).into_iter().find(|&e| crate::distance::distance(&mut model, at, e).unwrap().value < 1e-7).unwrap();
+        assert!(matches!(fillet(&mut model, c, &[rim], 5.0 + 2e-5), Err(Error::InvalidInput(_))));
+    }
+
+    /// A square post standing on a ball (radius 9.079 about the origin, the post 3.178 square
+    /// from 2.724 up), the foot of its wall x = x0 chamfered 0.649: the edge a circle about the
+    /// x axis, the chamfer the cone between its contacts, and at each end, where the post's
+    /// side face stands, the chamfer runs on as if the wall did and that face's plane cuts it
+    /// off: no cap of its own. The volume and area are worked independently by quadrature over
+    /// the turned section, cut by the side faces' planes.
+    #[test]
+    fn a_post_foot_chamfered_on_a_ball_ends_on_the_posts_side_faces() {
+        let r = 9.079352005895856;
+        let (x0, y0, z0, side, h) = (-1.5888975243069825, -1.7947811628028312, 2.7238056017687566, 3.177795048613965, 8.990257757414293);
+        let mut model = Model::new();
+        let ball = crate::primitives::Sphere::new(r).build(&mut model).unwrap();
+        let post = Cuboid::from_corners(Point::new(x0, y0, z0), Point::new(x0 + side, y0 + side, z0 + h)).build(&mut model).unwrap();
+        let s = boolean::union(&mut model, ball, post).unwrap();
+        let (y, z) = (-0.6421142256107695, 8.916149775855303);
+        let at = crate::make::vertex(&mut model, Point::new(x0, y, z));
+        let foot = model.unique_subshapes(s, NodeKind::Edge).into_iter().find(|&e| crate::distance::distance(&mut model, at, e).unwrap().value < 1e-7).unwrap();
+        let cut = chamfer(&mut model, s, &[foot], 0.6487229191367895).unwrap();
+        assert!(validity::check(&model, cut).is_valid());
+        let v = properties::volume(&model, cut).mass;
+        let a = properties::area(&model, cut).mass;
+        assert!((v - 3163.335262654).abs() < 1e-7 * v, "{v}");
+        assert!((a - 1071.190375685).abs() < 1e-7 * a, "{a}");
     }
 }
 
