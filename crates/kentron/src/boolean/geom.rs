@@ -1298,11 +1298,79 @@ pub(super) fn ray_hits(surface: &Surface, origin: Point, direction: Vector, bbox
             Some(hits) => hits?,
             None => numeric_ray_hits(surface, origin, direction, bbox)?,
         },
-        Surface::Revolution(_) => numeric_ray_hits(surface, origin, direction, bbox)?,
+        Surface::Revolution(r) => match revolved_circle(r) {
+            // (A circle turned about an axis in its plane: a torus, spindle-shaped where the
+            // circle crosses the axis, as the ball of a round whose centre stands nearly still
+            // turns. Its quartic, not the signed distance's sign changes, which inside the
+            // spindle's lemon find the wrong sheet.)
+            Some(torus) => {
+                let hits = crate::geometry::int_line_surface::torus_roots(&torus, origin, direction);
+                // (A ray grazing the torus, its double root one hit, or through a point on the
+                // axis, where the spindle's sheets meet: ambiguous, another ray taken.)
+                let f = torus.frame();
+                let (o, z) = (f.origin(), Vector::from(f.z()));
+                let d = direction.normalized();
+                let grazing = hits.iter().any(|&t| {
+                    let p = origin + direction * t;
+                    let q = p - o;
+                    let flat = q - z * q.dot(z);
+                    if flat.length() <= 1e-9 * torus.minor_radius() {
+                        return true;
+                    }
+                    // (Off the circle the point lies on: the near one, or across the axis on a
+                    // spindle's inner sheet.)
+                    let near = o + flat.normalized() * torus.major_radius();
+                    let far = o - flat.normalized() * torus.major_radius();
+                    let tube = if ((p - near).length() - torus.minor_radius()).abs() <= ((p - far).length() - torus.minor_radius()).abs() { near } else { far };
+                    let n = p - tube;
+                    n.length() <= 1e-9 * torus.minor_radius() || n.normalized().dot(d).abs() <= 1e-6
+                });
+                if grazing {
+                    return None;
+                }
+                // (Only within the face's box, as the numeric search looks: the rest of the
+                // torus is no part of it.)
+                let margin = 1e-6 * (torus.major_radius() + torus.minor_radius()) + on_tol();
+                hits.into_iter()
+                    .filter(|&t| {
+                        let p = origin + direction * t;
+                        p.x >= bbox.0.x - margin && p.x <= bbox.1.x + margin && p.y >= bbox.0.y - margin && p.y <= bbox.1.y + margin && p.z >= bbox.0.z - margin && p.z <= bbox.1.z + margin
+                    })
+                    .collect::<Vec<f64>>()
+            }
+            None => numeric_ray_hits(surface, origin, direction, bbox)?,
+        },
         other if freeform(other) => numeric_ray_hits(surface, origin, direction, bbox)?,
         other => unsupported(other),
     };
     Some(hits.into_iter().filter(|&t| t > on_tol()).collect())
+}
+
+/// The torus a surface of revolution is where its basis is a circle (or an arc of one) in a
+/// plane holding the axis: centred at the foot of the circle's centre on the axis.
+fn revolved_circle(r: &crate::geometry::surface::RevolutionSurface) -> Option<crate::geometry::surface::Torus> {
+    use crate::geometry::curve::Curve;
+    let circle = match r.basis() {
+        Curve::Circle(c) => c,
+        Curve::Trimmed(t) => match t.basis() {
+            Curve::Circle(c) => c,
+            _ => return None,
+        },
+        _ => return None,
+    };
+    let axis = r.axis();
+    let z = Vector::from(axis.direction);
+    let n = Vector::from(circle.frame().z());
+    let scale = circle.radius().max((circle.center() - axis.origin).length()).max(1.0);
+    // (The axis in the circle's plane: square to its normal, its origin on the plane.)
+    if n.dot(z).abs() > 1e-9 || n.dot(axis.origin - circle.center()).abs() > 1e-9 * scale {
+        return None;
+    }
+    let foot = axis.origin + z * (circle.center() - axis.origin).dot(z);
+    let x = circle.center() - foot;
+    let x = if x.length() > 1e-12 * scale { x.normalized() } else { n.cross(z).normalized() };
+    let frame = crate::math::Frame::new(foot, axis.direction, crate::math::Direction::from_vector(x));
+    Some(crate::geometry::surface::Torus::new(frame, circle.center().distance(foot), circle.radius()))
 }
 
 /// An extrusion's B-spline basis in Bezier pieces: each piece's parameters and its poles,

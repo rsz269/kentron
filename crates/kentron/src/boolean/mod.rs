@@ -4640,4 +4640,31 @@ mod tests {
             assert!((volume - expected).abs() < 1e-8 * expected, "volume {volume}, expected {expected}");
         }
     }
+
+    /// A prism on a rounded heptagon (corner radius 3.7167) whose top loop is rounded
+    /// 3.7130: at each corner the ball's centre all but stands still, and the corner's round
+    /// is a circle turned about an axis 0.0037 from its centre, a spindle torus. Points well
+    /// inside the solid, some within the spindle's lemon, are inside: the rays from them meet
+    /// those faces where the torus's quartic says, not where the signed distance changes sign
+    /// (on the wrong sheet within the lemon); and points beside the top, outside.
+    #[test]
+    fn points_beside_spindle_torus_corners_are_placed_by_the_torus() {
+        let mut model = Model::new();
+        let text = include_str!("../io/step/tests/prism_top_rounded_at_its_corner_radius.step");
+        let solid = crate::io::step::read(&mut model, &mut text.as_bytes()).unwrap();
+        let classifier = PointClassifier::new(&model, solid).unwrap();
+        for (x, y, z) in [
+            (-5.5535899965209845, 0.3290491860972562, 3.4458305220880745),
+            (-3.8814852503251656, 1.7652911711602108, 4.044957833260386),
+            (0.20588190704239118, -0.676320203446811, 6.141903422363479),
+            (-2.4880646284953167, 2.3397879651853923, 7.63972170029426),
+            (-0.25859163356755754, 4.063278347260937, 10.136085496845562),
+            (-0.4443810498115379, -3.3573052422309924, 9.337249081949144),
+        ] {
+            assert_eq!(classifier.locate(Point::new(x, y, z)), PointLocation::Inside, "{x} {y} {z}");
+        }
+        for (x, y, z) in [(5.5, 5.5, 12.0), (-5.9, 4.0, 12.3), (0.0, 0.0, 12.6), (0.0, 0.0, -0.5)] {
+            assert_eq!(classifier.locate(Point::new(x, y, z)), PointLocation::Outside, "{x} {y} {z}");
+        }
+    }
 }

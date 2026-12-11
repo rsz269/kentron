@@ -293,7 +293,7 @@ fn closed_form_roots(basis: &Surface, origin: Point, d: Vector) -> Vec<f64> {
 
 /// The real roots of the torus's quartic along the line, re-based at the line's point
 /// nearest the centre, polished and checked on the torus.
-fn torus_roots(t: &super::surface::Torus, origin: Point, d: Vector) -> Vec<f64> {
+pub(crate) fn torus_roots(t: &super::surface::Torus, origin: Point, d: Vector) -> Vec<f64> {
     let f = t.frame();
     let local = |v: Vector| (v.dot(Vector::from(f.x())), v.dot(Vector::from(f.y())), v.dot(Vector::from(f.z())));
     let (big, small) = (t.major_radius(), t.minor_radius());
@@ -319,7 +319,10 @@ fn torus_roots(t: &super::surface::Torus, origin: Point, d: Vector) -> Vec<f64> 
     let at = |s: f64| (qx + dx * s, qy + dy * s, qz + dz * s);
     let off_torus = |s: f64| {
         let (x, y, z) = at(s);
-        ((x.hypot(y) - big).hypot(z) - small).abs()
+        // (Off either circle the tube turns about: a spindle torus's inner sheet, where the
+        // circle has crossed the axis, lies on the one across it.)
+        let rho = x.hypot(y);
+        ((rho - big).hypot(z) - small).abs().min(((rho + big).hypot(z) - small).abs())
     };
     let guard = 1e-6 * (big + small);
     let mut out: Vec<f64> = Vec::new();
