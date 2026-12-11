@@ -414,3 +414,32 @@ fn a_round_ending_near_a_cones_seam_keeps_its_contact_off_the_seam() {
         assert!((taken - want).abs() < 1e-7 * want, "{taken} against {want} with the seam along {x_dir:?}");
     }
 }
+
+/// A hole drilled through a slab whose top curves both ways, its rim chamfered by 1: the
+/// chamfer's contact on the hole starts a few thousandths past the hole's seam, where the rim's
+/// vertex is, so it crosses the seam just before its end (its start, one point with the end, is
+/// nearest the seam of all its samples). Split there.
+#[test]
+fn a_chamfers_contact_crossing_the_seam_just_before_its_end_is_split_there() {
+    let knots = vec![0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0];
+    let heights = vec![vec![5.0, 6.5, 7.0, 6.5], vec![5.0, 6.5, 7.0, 6.5], vec![6.0, 7.5, 7.0, 6.0], vec![6.0, 7.5, 7.0, 6.0]];
+    for (x, y) in [(14.5, 9.0), (5.5, 13.0)] {
+        let mut model = Model::new();
+        let slab = crate::primitives::Slab::new(20.0, 20.0, knots.clone(), knots.clone(), heights.clone()).build(&mut model).unwrap();
+        let drill = Cylinder::new(3.0, 11.0).with_frame(Frame::new(Point::new(x, y, -1.0), Direction::Z, Direction::X)).build(&mut model).unwrap();
+        let drilled = boolean::difference(&mut model, slab, drill).unwrap();
+        let rim: Vec<Shape> = model
+            .unique_subshapes(drilled, NodeKind::Edge)
+            .into_iter()
+            .filter(|&e| {
+                let (a, b) = model.edge_vertices(e);
+                let Some((curve, t0, t1)) = model.edge_curve(e) else { return false };
+                a.node == b.node && curve.point(0.5 * (t0 + t1)).z > 3.0
+            })
+            .collect();
+        assert_eq!(rim.len(), 1, "the hole's rim");
+        let chamfered = super::chamfer(&mut model, drilled, &rim, 1.0).unwrap();
+        assert!(validity::check(&model, chamfered).is_valid());
+        assert!(properties::volume(&model, chamfered).mass < properties::volume(&model, drilled).mass - 5.0);
+    }
+}

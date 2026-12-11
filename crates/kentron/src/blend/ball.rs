@@ -2538,12 +2538,21 @@ impl Rebuild<'_> {
                     }
                 }
                 let step = (v_end[i] - v_start[i]) / n as f64;
-                let (mut lo, mut hi) = (at - step, at + step);
-                for _ in 0..80 {
-                    let (a, b) = (lo + (hi - lo) / 3.0, hi - (hi - lo) / 3.0);
-                    if gap(a) < gap(b) { hi = b } else { lo = a }
-                }
-                let v = 0.5 * (lo + hi);
+                let nearest = |mut lo: f64, mut hi: f64| {
+                    for _ in 0..80 {
+                        let (a, b) = (lo + (hi - lo) / 3.0, hi - (hi - lo) / 3.0);
+                        if gap(a) < gap(b) { hi = b } else { lo = a }
+                    }
+                    0.5 * (lo + hi)
+                };
+                // (The contact's two ends are one point: where that is the nearest, the seam may
+                // be crossed just after the start or just before the end.)
+                let v = if at == v_start[i] || at == v_end[i] {
+                    let (after, before) = (nearest(v_start[i], v_start[i] + step), nearest(v_end[i] - step, v_end[i]));
+                    if gap(after) <= gap(before) { after } else { before }
+                } else {
+                    nearest(at - step, at + step)
+                };
                 let span = (v_end[i] - v_start[i]).abs();
                 // (Not where the contact's start or end is on the edge already, to within a
                 // little, and it crosses as near that as that is to the edge: the same meeting,
