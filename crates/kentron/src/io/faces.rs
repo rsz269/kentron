@@ -171,8 +171,12 @@ pub(crate) fn finish_face(model: &mut Model, gaps: &mut Gaps, face: Shape, surfa
         }
     }
     let mut loops = Vec::with_capacity(sided.len());
+    let sole = sided.len() == 1;
     for (outer, mut coedges) in sided {
         seam_sides_by_sense(&mut coedges, same_sense);
+        if sole {
+            sides_by_sense(model, gaps, &mut coedges, &surface, same_sense);
+        }
         loops.push((outer, close_at_poles(model, coedges, &surface)?));
     }
     band_side_by_sense(&mut loops, &surface, same_sense);
@@ -265,6 +269,106 @@ fn seam_sides_by_sense(coedges: &mut [Coedge], same_sense: bool) {
         if i < j {
             let swapped = coedges[j].2.clone();
             coedges[j].2 = std::mem::replace(&mut coedges[i].2, swapped);
+        }
+    }
+}
+
+/// True where the surface's u-lines shrink to a point (a sphere's pole, a cone's apex, where
+/// a revolution's meridian meets its axis), about as near as files' curves end there.
+fn at_pole(surface: &Surface, p: Point2) -> bool {
+    let (_, du, dv) = surface.d1(p.x, p.y);
+    du.length() <= 1e-6 * dv.length()
+}
+
+/// A face's one loop on a surface periodic in u, its pcurves placed so that it would run the
+/// other way round than the file's face sense has it (the seam's uses exchanged, or a part
+/// of the loop between poles a period away): which of the surface's two parts the loop
+/// bounds is told only by that way round. Its seams' uses exchanged, and its parts between
+/// seams and poles moved by a period, as makes it run the file's way; left as it is where
+/// none does, or where the faces already read across its edges would be run worse.
+fn sides_by_sense(model: &Model, gaps: &Gaps, coedges: &mut Vec<Coedge>, surface: &Surface, same_sense: bool) {
+    use crate::math::{Transform2, Transformable2, Vector2};
+    let Some(period) = surface.u_period() else { return };
+    let n = coedges.len();
+    let as_one = |c: &[Coedge]| [(true, c.to_vec())];
+    if n < 2 {
+        return;
+    }
+    let right = |c: &[Coedge]| {
+        let points: Vec<Point2> = c.iter().flat_map(|c| (0..=16).map(move |k| c.2.point(if c.1 { c.3 + (c.4 - c.3) * k as f64 / 16.0 } else { c.4 + (c.3 - c.4) * k as f64 / 16.0 }))).collect();
+        let area: f64 = (0..points.len()).map(|k| (points[k], points[(k + 1) % points.len()])).map(|(p, q)| 0.5 * (p.x * q.y - q.x * p.y)).sum();
+        let (low, high) = uv_box(c);
+        // (Whichever sign rounding gives an area of nothing is none.)
+        area.abs() > 1e-9 * (1.0 + (high.x - low.x) * (high.y - low.y)) && (area > 0.0) == same_sense
+    };
+    if right(coedges) {
+        return;
+    }
+    let seam = |i: usize| (0..n).any(|j| j != i && coedges[j].0 == coedges[i].0);
+    let seams: Vec<bool> = (0..n).map(seam).collect();
+    let pole_after: Vec<bool> = (0..n).map(|i| at_pole(surface, coedge_ends(&coedges[i]).1) || at_pole(surface, coedge_ends(&coedges[(i + 1) % n]).0)).collect();
+    // (Not a loop round the whole period.)
+    if !pole_after.contains(&true) && round_period(&as_one(coedges), surface).is_some() {
+        return;
+    }
+    // The loop's parts: what lies between one pole or seam and the next moves as one.
+    let Some(start) = (0..n).find(|&i| seams[i] != seams[(i + 1) % n] || pole_after[i]).map(|i| (i + 1) % n) else { return };
+    let mut parts: Vec<Vec<usize>> = Vec::new();
+    for k in 0..n {
+        let i = (start + k) % n;
+        let before = (i + n - 1) % n;
+        if seams[i] {
+            continue;
+        }
+        match parts.last_mut() {
+            Some(part) if k > 0 && !seams[before] && !pole_after[before] => part.push(i),
+            _ => parts.push(vec![i]),
+        }
+    }
+    if parts.is_empty() || parts.len() > 6 {
+        return;
+    }
+    let moved = |c: &Coedge, dx: f64| (c.0, c.1, c.2.transformed(&Transform2::translation(Vector2::new(dx, 0.0))), c.3, c.4);
+    // (Its pieces joined end to end but at poles.)
+    let joined = |c: &[Coedge]| (0..n).all(|i| pole_after[i] || (coedge_ends(&c[i]).1.x - coedge_ends(&c[(i + 1) % n]).0.x).abs() <= 1e-3 * period);
+    let mut best: Option<(usize, Vec<Coedge>)> = None;
+    for exchanged in [false, true] {
+        let mut base = coedges.clone();
+        if exchanged {
+            if !seams.contains(&true) {
+                break;
+            }
+            for i in 0..n {
+                if let (true, Some(j)) = (seams[i], (0..n).find(|&j| j != i && coedges[j].0 == coedges[i].0)) {
+                    base[i].2 = coedges[j].2.clone();
+                }
+            }
+        }
+        for choice in 0..3usize.pow(parts.len() as u32) {
+            let mut placed = base.clone();
+            let (mut rest, mut moves) = (choice, usize::from(exchanged));
+            for part in &parts {
+                let dx = [0.0, period, -period][rest % 3];
+                moves += usize::from(rest % 3 != 0);
+                rest /= 3;
+                if dx != 0.0 {
+                    for &i in part {
+                        placed[i] = moved(&base[i], dx);
+                    }
+                }
+            }
+            if best.as_ref().is_some_and(|(m, _)| *m <= moves) || !joined(&placed) || !right(&placed) {
+                continue;
+            }
+            let (low, high) = uv_box(&placed);
+            if high.x - low.x <= period * (1.0 + 1e-3) {
+                best = Some((moves, placed));
+            }
+        }
+    }
+    if let Some((_, placed)) = best {
+        if agreement(model, gaps, &as_one(&placed), surface, same_sense) >= agreement(model, gaps, &as_one(coedges), surface, same_sense) {
+            *coedges = placed;
         }
     }
 }
@@ -457,8 +561,11 @@ fn close_at_poles(model: &mut Model, coedges: Vec<(EdgeId, bool, Curve2, f64, f6
             continue;
         }
         let (p, q) = (surface.point(end.x, end.y), surface.point(start.x, start.y));
-        let (_, du, dv) = surface.d1(end.x, end.y);
-        let singular = du.length().min(dv.length()) <= 1e-9 * du.length().max(dv.length()).max(1e-300);
+        // (Of the two ends, either: a curve fitted to the surface may end a little off it.)
+        let singular = [end, start].iter().any(|p| {
+            let (_, du, dv) = surface.d1(p.x, p.y);
+            du.length().min(dv.length()) <= 1e-9 * du.length().max(dv.length()).max(1e-300)
+        });
         if !singular || p.distance(q) > 1e-6 * (1.0 + p.distance(Point::ORIGIN)) {
             continue;
         }
@@ -691,8 +798,13 @@ pub(crate) fn align_periods(coedges: &mut [(EdgeId, bool, Curve2, f64, f64)], su
     // (Or two edges along one meridian, where a file models the seam so.)
     let n = coedges.len();
     let middle = |c: &(EdgeId, bool, Curve2, f64, f64)| c.2.point(0.5 * (c.3 + c.4));
+    // (All along each other, not two edges merely touching at their middles.)
+    let quarter = |c: &(EdgeId, bool, Curve2, f64, f64), s: f64| c.2.point(c.3 + s * (c.4 - c.3));
+    let along = |a: &(EdgeId, bool, Curve2, f64, f64), b: &(EdgeId, bool, Curve2, f64, f64)| {
+        middle(a).distance(middle(b)) <= 1e-9 && (a.0 == b.0 || [0.25, 0.75].iter().any(|&s| quarter(a, 0.25).distance(quarter(b, s)) <= 1e-6))
+    };
     for i in 0..n {
-        let Some(_) = (0..i).find(|&j| middle(&coedges[i]).distance(middle(&coedges[j])) <= 1e-9) else { continue };
+        let Some(_) = (0..i).find(|&j| along(&coedges[i], &coedges[j])) else { continue };
         let (start, end) = ends(&coedges[i]);
         let (previous, next) = (ends(&coedges[(i + n - 1) % n]).1, ends(&coedges[(i + 1) % n]).0);
         let shifts: Vec<crate::math::Vector2> = [pu.map(|p| crate::math::Vector2::new(p, 0.0)), pv.map(|p| crate::math::Vector2::new(0.0, p))]

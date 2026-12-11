@@ -2338,6 +2338,24 @@ mod tests {
         assert!((area - expected).abs() < 1e-6 * expected, "area {area}");
     }
 
+    /// Faces whose loops alone do not tell which of their surface's two parts they bound: half
+    /// a lemon (a circle's arc turned about its chord) between two curves from tip to tip, and
+    /// a ball cut across its seam and over its pole. Read by the file's face sense, not turned inside out.
+    #[test]
+    fn loops_over_poles_and_seams_bound_the_side_the_face_sense_says() {
+        for (file, volume) in [
+            (include_str!("tests/lemon_halved_between_its_tips.step"), 6940.64983374),
+            (include_str!("tests/ball_cut_over_its_pole_across_its_seam.step"), 7720.96372361),
+        ] {
+            let mut model = Model::new();
+            let shape = read(&mut model, &mut file.as_bytes()).unwrap();
+            let report = crate::validity::check(&model, shape);
+            assert!(report.is_valid(), "{report:?}");
+            let read = crate::properties::volume(&model, shape).mass;
+            assert!((read - volume).abs() < 1e-6 * volume, "{read} against {volume}");
+        }
+    }
+
     /// The union of two overlapping spheres written to STEP and read back: each sphere face
     /// is bounded by its seam and the circle where the spheres meet, and the file's faces
     /// must come back as the same closed solid (each seam used once each way).
