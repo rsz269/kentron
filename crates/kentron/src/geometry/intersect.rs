@@ -816,7 +816,8 @@ fn equal_cylinders(c1: &Cylinder, c2: &Cylinder, tol: f64) -> Option<QuadricInte
         // The major axis, in the plane across the minor one (along a × b).
         let major = Vector::from(normal).cross(Vector::from(across));
         let frame = Frame::new(center, normal, Direction::from_vector(major));
-        ellipses.push(Ellipse::new(frame, r / cut, r));
+        // (Never shorter than the minor one, as a cosine rounded just past 1 would make it.)
+        ellipses.push(Ellipse::new(frame, (r / cut).max(r), r));
     }
     Some(QuadricIntersection::Ellipses(ellipses))
 }
@@ -1004,7 +1005,8 @@ fn plane_cylinder(plane: &Plane, cylinder: &Cylinder, tol: f64) -> QuadricInters
     let minor = z.cross(n).normalized();
     let major = n.cross(minor);
     let frame = Frame::new(center, plane.normal(), Direction::from_vector(major));
-    Q::Ellipses(vec![Ellipse::new(frame, r / cos.abs(), r)])
+    // (Never shorter than the minor one, as a cosine rounded just past 1 would make it.)
+    Q::Ellipses(vec![Ellipse::new(frame, (r / cos.abs()).max(r), r)])
 }
 
 /// A branch of the intersection of a ruled elementary surface (cylinder or cone: points

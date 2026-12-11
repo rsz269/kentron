@@ -402,8 +402,26 @@ fn roll(model: &Model, shape: Shape, edge: Shape, radius: &dyn Fn(f64) -> f64, c
     let (curve, t0, t1) = model.edge_curve(Shape { orientation: Orientation::Forward, ..edge }).ok_or_else(|| Error::InvalidInput("a degenerate edge has no fillet".into()))?;
     let (va, vb) = model.edge_vertices(Shape { orientation: Orientation::Forward, ..edge });
     let side_set = sides(model, shape, edge, [f0, f1]);
-    let spine = Spine::new(vec![(curve, t0, t1)], va.node == vb.node);
-    roll_on(model, &spine, side_set, [(f0, along0), (f1, along1)], radius, count, switches)
+    let closed = va.node == vb.node;
+    let spine = Spine::new(vec![(curve.clone(), t0, t1)], closed);
+    let rolled = roll_on(model, &spine, side_set, [(f0, along0), (f1, along1)], radius, count, switches);
+    // (Around a closed edge on a periodic curve whose contacts switch just at its start, as
+    // where the ball rides a rim the edge's start lies within: rolled from elsewhere round
+    // it, the radius law turned with it.)
+    match rolled {
+        Err(Error::InvalidInput(ref why)) if closed && why.contains("switch at the closed edge's start") && curve.period().is_some_and(|p| ((t1 - t0) - p).abs() <= 1e-9 * p) => {
+            for k in 1..8 {
+                let shift = (t1 - t0) * k as f64 / 8.0;
+                let turned = Spine::new(vec![(curve.clone(), t0 + shift, t1 + shift)], true);
+                let law = |s: f64| radius((s + k as f64 / 8.0).fract());
+                if let Ok(rolled) = roll_on(model, &turned, sides(model, shape, edge, [f0, f1]), [(f0, along0), (f1, along1)], &law, count, switches) {
+                    return Ok(rolled);
+                }
+            }
+            rolled
+        }
+        other => other,
+    }
 }
 
 /// [`roll`] along `spine`, between the sides `side_set`; `faces` the faces at the spine's
@@ -717,13 +735,13 @@ struct Drawing<'a> {
 fn by_booleans(model: &mut Model, shape: Shape, rolled: Rolled, radius: f64, drawing: &Drawing) -> Result<Shape> {
     let Drawing { wedge, straight } = *drawing;
     let Rolled { mut sections, supports, breaks, side_set, convex, closed, tangents } = rolled;
-    if !convex && !closed {
-        return Err(Error::InvalidInput("run-over fillets of open concave edges are not supported yet".into()));
-    }
     // (Faces through the sections lie on what the ball touches where that is a plane or a
     // rim, ruled ones exactly. Along a curved face, smooth ones, on it within the
     // interpolation's error.)
     let curved = supports.iter().any(|s| (0..2).any(|k| s[k].1.is_none() && !matches!(side_set[k].0[s[k].0].surface, Surface::Plane(_))));
+    // (And at an open concave edge, where the ball rides a rim: its contact runs along the
+    // rim's curve, which faces ruled between the sections would cut across.)
+    let curved = curved || (!convex && !closed && supports.iter().any(|s| s.iter().any(|k| k.1.is_some())));
     // (Not over a rim with more of the solid beyond, where the face there is not a quadric:
     // the faces through the sections would run along it too near to cut cheaply.)
     for (section, support) in sections.iter().zip(&supports) {
@@ -737,6 +755,14 @@ fn by_booleans(model: &mut Model, shape: Shape, rolled: Rolled, radius: f64, dra
             if !matches!(boolean::classify_point(model, shape, past), Ok(boolean::PointLocation::Outside)) {
                 return Err(Error::InvalidInput("run-over fillets past bosses that are not quadrics are not supported yet".into()));
             }
+        }
+    }
+    if !convex && !closed {
+        open_concave_ends(model, shape, &sections, &supports, tangents)?;
+        // (A rim it rides sharp: across a smooth one the face runs on into the next.)
+        let smooth_rim = supports.iter().any(|s| (0..2).any(|k| s[k].1.is_some_and(|rim| side_set[k].0[s[k].0].edge_shapes.get(rim).is_some_and(|&e| super::smooth(model, shape, e)))));
+        if smooth_rim {
+            return Err(Error::InvalidInput("a run-over fillet along an open concave edge riding a smooth edge".into()));
         }
     }
     let (sections, breaks) = if closed {
@@ -909,7 +935,16 @@ fn by_booleans(model: &mut Model, shape: Shape, rolled: Rolled, radius: f64, dra
         // At a concave edge, what the wedge takes away is for the ball's arc to bound (the
         // wedge lies within the solid but for its part in the ball): the solid's faces as
         // the wedge trims them, and the arc, sewn.
-        let arcs = loft::loft_breaking(model, &lens_wires, &loft::LoftOptions { solid: false, ruled: !curved, spacing: loft::Spacing::ByMeanDistance, ..Default::default() }, &breaks).map_err(|e| Error::Failed(format!("lofting the fillet: {e}")))?;
+        // (Along an open edge, over the edge's own sections, not those carried on past its
+        // ends: the wedge reaches past them, and the fillet's ends are capped where it stops.
+        // Ruled as the wedge is, so that the two meet along the contacts.)
+        let (arc_wires, arc_breaks, ruled) = if closed {
+            (&lens_wires[..], breaks.clone(), !curved)
+        } else {
+            let n = lens_wires.len();
+            (&lens_wires[1..n - 1], breaks.iter().filter(|&&b| b > 1 && b < n - 2).map(|&b| b - 1).collect(), !curved)
+        };
+        let arcs = loft::loft_breaking(model, arc_wires, &loft::LoftOptions { solid: false, ruled, spacing: loft::Spacing::ByMeanDistance, ..Default::default() }, &arc_breaks).map_err(|e| Error::Failed(format!("lofting the fillet: {e}")))?;
         let walls: Vec<Surface> = model.unique_subshapes(wedge, NodeKind::Face).iter().filter_map(|&f| model.surface(f).map(|s| s.transformed(&f.placement))).collect();
         let mut faces = keep(model, cut, &walls);
         faces.extend(model.unique_subshapes(arcs, NodeKind::Face));
@@ -920,6 +955,7 @@ fn by_booleans(model: &mut Model, shape: Shape, rolled: Rolled, radius: f64, dra
     let [shell] = shells[..] else {
         return Err(Error::Failed(format!("a run-over fillet whose pieces do not close ({} shells)", shells.len())));
     };
+    let shell = if closed { shell } else { capped(model, shell, 1e-5 * radius.max(1.0))? };
     // (Open, its pieces not meeting edge to edge, it cannot come out right: told before
     // the faces are merged and the result measured and checked.)
     let mut uses: std::collections::HashMap<crate::topology::NodeId, (usize, usize)> = std::collections::HashMap::new();
@@ -947,6 +983,76 @@ fn by_booleans(model: &mut Model, shape: Shape, rolled: Rolled, radius: f64, dra
         return Err(Error::Failed("a run-over fillet that does not come out right".into()));
     }
     Ok(result)
+}
+
+/// Where a run-over fillet along an open concave edge can be closed at its ends: neither
+/// narrowing to nothing there nor with the solid going on past them, so that the ends of
+/// what it adds lie in the planes of its end sections, square to the edge. And where the
+/// ball keeps to the edge's own faces, riding their rims (where it would reach past a face's
+/// edge onto another face, the round runs on as if the face did, trimmed where it meets what
+/// is there: not this way).
+fn open_concave_ends(model: &Model, shape: Shape, sections: &[Section], supports: &[[Support; 2]], tangents: [Vector; 2]) -> Result<()> {
+    let refuse = |why: &str| Err(Error::InvalidInput(format!("a run-over fillet along an open concave edge {why}")));
+    if supports.iter().any(|s| s.iter().any(|k| k.0 != 0)) {
+        return refuse("rolling onto faces beyond its own");
+    }
+    let (Some(&first), Some(&last)) = (sections.first(), sections.last()) else { return refuse("with no sections") };
+    if narrows(&first) || narrows(&last) {
+        return refuse("narrowing to nothing at an end");
+    }
+    let classifier = boolean::PointClassifier::new(model, shape)?;
+    // (Just past each end, within what the fillet adds: nothing of the solid there.)
+    for (s, out) in [(first, -tangents[0]), (last, tangents[1])] {
+        let inside = s.at + ((s.contacts[0] - s.at) + (s.contacts[1] - s.at)) * 0.3;
+        if !matches!(classifier.locate(inside + out.normalized() * (1e-3 * s.radius)), boolean::PointLocation::Outside) {
+            return refuse("where the solid goes on past its end");
+        }
+    }
+    Ok(())
+}
+
+/// `shell` with its holes closed: each loop of its edges used by one face only, where it lies
+/// in a plane, filled by a planar face (the ends of a fillet along an open concave edge, in
+/// the planes of its end sections), all sewn again.
+fn capped(model: &mut Model, shell: Shape, tolerance: f64) -> Result<Shape> {
+    use crate::hashing::FastMap;
+    let mut uses: FastMap<crate::topology::NodeId, (usize, Shape)> = FastMap::default();
+    for e in model.explore(shell, NodeKind::Edge) {
+        if !model.is_degenerate(e) {
+            uses.entry(e.node).or_insert((0, e)).0 += 1;
+        }
+    }
+    let mut free: Vec<Shape> = uses.values().filter(|(n, _)| *n == 1).map(|&(_, e)| Shape { orientation: Orientation::Forward, ..e }).collect();
+    if free.is_empty() {
+        return Ok(shell);
+    }
+    let ends = |model: &Model, e: Shape| {
+        let (a, b) = model.edge_vertices(e);
+        (model.point(a), model.point(b))
+    };
+    let mut faces: Vec<Shape> = model.unique_subshapes(shell, NodeKind::Face);
+    while let Some(start) = free.pop() {
+        // Chained end to end, by where they meet.
+        let mut chain = vec![start];
+        let (origin, mut at) = ends(model, start);
+        while at.distance(origin) > tolerance {
+            let Some(k) = free.iter().position(|&e| { let (a, b) = ends(model, e); a.distance(at) <= tolerance || b.distance(at) <= tolerance }) else {
+                return Err(Error::Failed("a run-over fillet whose open end is no loop".into()));
+            };
+            let e = free.swap_remove(k);
+            let (a, b) = ends(model, e);
+            at = if a.distance(at) <= tolerance { b } else { a };
+            chain.push(e);
+        }
+        let wire = make::wire_within(model, &chain, tolerance)?;
+        faces.push(make::planar_face(model, wire).map_err(|e| Error::Failed(format!("a run-over fillet's open end: {e}")))?);
+    }
+    let sewn = sew::sew(model, &faces, &sew::SewOptions { tolerance, ..Default::default() })?;
+    let shells = model.unique_subshapes(sewn, NodeKind::Shell);
+    let [shell] = shells[..] else {
+        return Err(Error::Failed(format!("a run-over fillet whose capped pieces make {} shells", shells.len())));
+    };
+    Ok(shell)
 }
 
 /// `shape` with the chain `edges` (going on into one another smoothly at shared vertices)
@@ -1296,11 +1402,16 @@ fn polygon(model: &mut Model, points: &[Point]) -> Result<Shape> {
 
 /// The ball's arc in a section, from the first contact to the second on the edge's side.
 fn arc(model: &mut Model, s: &Section) -> Result<Shape> {
+    let edge = arc_edge(model, s)?;
+    make::wire(model, &[edge])
+}
+
+/// [`arc`]'s edge.
+fn arc_edge(model: &mut Model, s: &Section) -> Result<Shape> {
     let (a, b) = (s.contacts[0] - s.center, s.contacts[1] - s.center);
     let angle = a.cross(b).length().atan2(a.dot(b));
     let circle = Circle::new(Frame::new(s.center, Direction::from_vector(a.cross(b)), Direction::from_vector(a)), s.radius);
-    let edge = make::edge_from_curve_range(model, Curve::Circle(circle), 0.0, angle)?;
-    make::wire(model, &[edge])
+    make::edge_from_curve_range(model, Curve::Circle(circle), 0.0, angle)
 }
 
 /// The lens in a section between the ball's arc (from the first contact to the second,
@@ -1403,5 +1514,30 @@ mod tests {
             let (u, v, _) = nearest_on_surface(Point::new(7.0, 0.0, 0.0), &bounded.surface, None);
             assert_eq!(bounded.locate((u, v)), Some(false));
         }
+    }
+
+    /// A plate with a wall standing on it, a hole bored through the wall along x whose
+    /// bottom is 0.75 above the plate, and the concave edge where the wall meets the plate
+    /// rounded 1.5: where the ball's contact on the wall would fall in the hole, it rides
+    /// the hole's rim. The volume is the suite's closed form (`fillets/rides-a-hole-rim`).
+    #[test]
+    fn a_round_at_a_walls_foot_rides_the_rim_of_a_hole_through_the_wall() {
+        use crate::math::Frame;
+        use crate::primitives::Cuboid;
+        let mut model = Model::new();
+        let plate = Cuboid::from_corners(Point::new(0.0, 0.0, -4.0), Point::new(24.0, 12.0, 0.0)).build(&mut model).unwrap();
+        let wall = Cuboid::from_corners(Point::new(12.0, 0.0, 0.0), Point::new(15.0, 12.0, 9.0)).build(&mut model).unwrap();
+        let base = boolean::union(&mut model, plate, wall).unwrap();
+        let hole = Cylinder::new(2.5, 8.0).with_frame(Frame::new(Point::new(9.0, 6.0, 3.25), Direction::X, Direction::Y)).build(&mut model).unwrap();
+        let bored = boolean::difference(&mut model, base, hole).unwrap();
+        let foot = model
+            .unique_subshapes(bored, NodeKind::Edge)
+            .into_iter()
+            .find(|&e| model.edge_curve(e).is_some_and(|(c, a, b)| c.point(0.5 * (a + b)).distance(Point::new(12.0, 6.0, 0.0)) < 1e-9))
+            .unwrap();
+        let rounded = crate::blend::fillet(&mut model, bored, &[foot], 1.5).unwrap();
+        assert!(crate::validity::check(&model, rounded).is_valid());
+        let v = crate::properties::volume(&model, rounded).mass;
+        assert!((v - 1422.480436365).abs() < 1e-7 * v, "{v}");
     }
 }

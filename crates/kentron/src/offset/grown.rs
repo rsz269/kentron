@@ -517,7 +517,7 @@ fn build(model: &mut Model, points: &[Point], faces: &[Face], edges: &[Edge], mi
         let make = |flip: bool| {
             let z = if flip { -m } else { m };
             let frame = Frame::new(v, Direction::from_vector(z), Direction::from_vector(major));
-            let ellipse = Ellipse::new(frame, d / m.dot(a).abs(), d);
+            let ellipse = Ellipse::new(frame, (d / m.dot(a).abs()).max(d), d);
             let param = |p: Point| {
                 let r = p - v;
                 (r.dot(Vector::from(frame.y())) / d).atan2(r.dot(Vector::from(frame.x())) * m.dot(a).abs() / d)
