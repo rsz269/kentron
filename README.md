@@ -52,12 +52,6 @@ kentron is 99% vibe coded: written almost entirely by an AI coding agent (Claude
 Code), with a human setting the direction and judging the results. Every change is checked
 against the tests below before it is committed.
 
-<!-- effort -->
-So far (2026-09-25 to 2026-12-03): about 516 hours of the agent's active work, 38.9 million
-tokens written by it, and 15.0 billion tokens processed in all (nearly all of them its
-conversation's context, read back from the cache).
-<!-- /effort -->
-
 ## Tests
 
 About 13,510 tests run. About 1,040 of them are known gaps, marked as expected failures, so
