@@ -1173,14 +1173,15 @@ fn fillet_solid_edges_as(model: &mut Model, shape: Shape, edges: &[(Shape, f64)]
             if !contacts_reach_end_planes(model, shape, &corner, radius, edges) {
                 return Err(Error::InvalidInput(format!("a fillet of {radius} along the arc never reaches the face at its end")));
             }
-            // (Nor a ball rolling all round a closed circle whose centre would pass the
+            // (Nor a ball rolling all round a closed circle whose contact would pass the
             // circle's axis, as a cylinder's rim rounded past its radius: no ball of the radius
-            // fits. On the axis, the end taken whole. An arc short of a circle may round
-            // tighter, its neighbours carrying the round on.)
-            if let (&Path::Arc { axis, .. }, Ok((center, _, _)), true) = (&corner.path, corner.ball(radius), corner.ends().is_empty()) {
+            // fits. Its centre may pass the axis where the round between the contacts does not,
+            // as a shallow round of a turned step. On the axis, the end taken whole. An arc
+            // short of a circle may round tighter, its neighbours carrying the round on.)
+            if let (&Path::Arc { axis, .. }, Ok((_, c0, c1)), true) = (&corner.path, corner.ball(radius), corner.ends().is_empty()) {
                 let out = corner.origin - foot(axis, corner.origin);
-                if out.length() > tolerance::LINEAR && (center - foot(axis, center)).dot(out.normalized()) < -tolerance::LINEAR {
-                    return Err(Error::InvalidInput(format!("no ball of radius {radius} fits the arc: its centre would pass the arc's axis")));
+                if out.length() > tolerance::LINEAR && [c0, c1].iter().any(|&c| (c - foot(axis, c)).dot(out.normalized()) < -tolerance::LINEAR) {
+                    return Err(Error::InvalidInput(format!("no ball of radius {radius} fits the arc: its contact would pass the arc's axis")));
                 }
             }
         }
@@ -4090,7 +4091,9 @@ fn tangent_chains_keeping(model: &Model, shape: Shape, edges: &[(Shape, f64)], k
             // (By the faces' outward normals: faces tangent back to back, the material on
             // either side of them, meet where the edge's line turns from convex to concave, as
             // a boss overhanging a block's side; the chain stops there.)
-            let point = model.point(Shape::from(crate::topology::VertexId::try_from(at).expect("a vertex")));
+            // (Placed as the shape is, where the faces' normals are taken.)
+            let Some(vertex) = model.explore(shape, NodeKind::Vertex).find(|v| v.node == at) else { continue };
+            let point = model.point(vertex);
             let tangent_to = |f: NodeId, g: NodeId| match (outward_normal_at(model, shape, f, point), outward_normal_at(model, shape, g, point)) {
                 (Some(a), Some(b)) => a.dot(b) >= 1.0 - tolerance::ANGULAR.sqrt().max(kink),
                 _ => false,
@@ -5550,6 +5553,12 @@ fn contacts_reach_end_planes(model: &Model, shape: Shape, corner: &Corner, radiu
             }
             let f = foot(axis, c);
             let rho = c.distance(f);
+            // (A contact on the axis, where the arc's radius is the round's, stays one point
+            // all along: the round closes over it, a sphere at a rounded box's corner, and the
+            // round of the edge beyond takes over at the end.)
+            if rho <= tolerance::LINEAR {
+                continue;
+            }
             if n.dot(f - p).abs() > rho * across + 1e-6 * radius.max(rho) {
                 return false;
             }
@@ -8347,6 +8356,80 @@ mod tests {
         assert!(matches!(fillet(&mut model, c, &[rim], 5.0 + 2e-5), Err(Error::InvalidInput(_))));
     }
 
+    /// A rod of radius 3 widening by a cone to 10 and back, turned about the x axis, its four
+    /// circles where the cone meets the rods rounded 18 (a casting pocket): the round is
+    /// shallow (the cone leans 35°), so the ball's centre passes the axis, but its contacts
+    /// stay clear of it and the round is made. The volume is `π ∫ r(x)² dx` over the rounded
+    /// meridian, each corner's arc tangent to its two lines, by the midpoint rule.
+    #[test]
+    fn a_shallow_round_whose_centre_passes_the_axis_is_made() {
+        let profile = [(-60.0, 3.0), (-35.0, 3.0), (-25.0, 10.0), (25.0, 10.0), (35.0, 3.0), (60.0, 3.0)];
+        let radius = 18.0;
+        let mut model = Model::new();
+        let mut outline = vec![(-60.0, 0.0)];
+        outline.extend(profile);
+        outline.push((60.0, 0.0));
+        let edges: Vec<Shape> = (0..outline.len())
+            .map(|i| {
+                let (a, b) = (outline[i], outline[(i + 1) % outline.len()]);
+                crate::make::edge_between(&mut model, Point::new(a.0, a.1, 0.0), Point::new(b.0, b.1, 0.0)).unwrap()
+            })
+            .collect();
+        let wire = crate::make::wire(&mut model, &edges).unwrap();
+        let face = crate::make::planar_face(&mut model, wire).unwrap();
+        let axis = crate::math::Axis::new(Point::ORIGIN, crate::math::Direction::X);
+        let rod = crate::sweep::revolve(&mut model, face, axis, std::f64::consts::TAU).unwrap().shape;
+        let circles: Vec<Shape> = profile[1..5]
+            .iter()
+            .map(|&(x, r)| {
+                let at = crate::make::vertex(&mut model, Point::new(x, 0.0, r));
+                model.unique_subshapes(rod, NodeKind::Edge).into_iter().find(|&e| crate::distance::distance(&mut model, at, e).unwrap().value < 1e-7).unwrap()
+            })
+            .collect();
+        let rounded = fillet(&mut model, rod, &circles, radius).unwrap();
+        assert!(validity::check(&model, rounded).is_valid());
+        // Each corner's arc: its centre `radius` from both lines, on the inside of the turn,
+        // and the x range between its tangent points.
+        let arcs: Vec<(f64, f64, f64, f64, f64)> = (1..5)
+            .map(|i| {
+                let (p, q, n) = (profile[i - 1], profile[i], profile[i + 1]);
+                let unit = |a: (f64, f64), b: (f64, f64)| {
+                    let (dx, dy) = (b.0 - a.0, b.1 - a.1);
+                    let l = dx.hypot(dy);
+                    (dx / l, dy / l)
+                };
+                let (u, w) = (unit(p, q), unit(q, n));
+                // (Left of the way along where the profile turns left, else right.)
+                let turn = (u.0 * w.1 - u.1 * w.0).signum();
+                let nu = (-u.1 * turn, u.0 * turn);
+                // The tangent points `t` either side of the corner, the centre `radius` in from
+                // the first.
+                let half = 0.5 * (u.0 * w.0 + u.1 * w.1).clamp(-1.0, 1.0).acos();
+                let t = radius * half.tan();
+                let (a, b) = ((q.0 - u.0 * t, q.1 - u.1 * t), (q.0 + w.0 * t, q.1 + w.1 * t));
+                let c = (a.0 + nu.0 * radius, a.1 + nu.1 * radius);
+                (c.0, c.1, a.0, b.0, turn)
+            })
+            .collect();
+        let r_at = |x: f64| {
+            for &(cx, cy, a, b, turn) in &arcs {
+                if x >= a && x <= b {
+                    let h = (radius * radius - (x - cx) * (x - cx)).max(0.0).sqrt();
+                    // (A left turn's centre above the profile, its arc below the centre.)
+                    return if turn > 0.0 { cy - h } else { cy + h };
+                }
+            }
+            let i = (1..profile.len()).find(|&i| x <= profile[i].0).unwrap();
+            let (p, q) = (profile[i - 1], profile[i]);
+            p.1 + (q.1 - p.1) * (x - p.0) / (q.0 - p.0)
+        };
+        let n = 2_000_000;
+        let h = 120.0 / n as f64;
+        let want: f64 = (0..n).map(|k| { let r = r_at(-60.0 + h * (k as f64 + 0.5)); PI * r * r * h }).sum();
+        let v = properties::volume(&model, rounded).mass;
+        assert!((v - want).abs() < 1e-7 * want, "{v} against {want}");
+    }
+
     /// A square post standing on a ball (radius 9.079 about the origin, the post 3.178 square
     /// from 2.724 up), the foot of its wall x = x0 chamfered 0.649: the edge a circle about the
     /// x axis, the chamfer the cone between its contacts, and at each end, where the post's
@@ -8370,6 +8453,85 @@ mod tests {
         let a = properties::area(&model, cut).mass;
         assert!((v - 3163.335262654).abs() < 1e-7 * v, "{v}");
         assert!((a - 1071.190375685).abs() < 1e-7 * a, "{a}");
+    }
+
+    /// A box 10 × 8 × 3 with its upright edges rounded 0.5, then its top outline (lines and
+    /// the corner arcs) rounded 0.5 too: at the arcs the ball's contact on the top is one
+    /// point on each arc's axis, and the corners close as eighths of a sphere (no refusal for a
+    /// contact that never reaches the face at the arc's end: it is on the axis). Each straight
+    /// run takes r²(1 − π/4) of section; each corner, turned through a quarter about its axis,
+    /// that section at its centroid's r/6 from the axis (Pappus): πr³/12.
+    #[test]
+    fn a_rounded_boxs_top_outline_rounded_at_the_corner_radius_closes_in_spheres() {
+        use crate::geometry::curve::Curve;
+        use crate::geometry::ParametricCurve;
+        let (a, b, h, r) = (10.0, 8.0, 3.0, 0.5);
+        let mut model = Model::new();
+        let block = Cuboid::from_corners(Point::new(0.0, 0.0, 0.0), Point::new(a, b, h)).build(&mut model).unwrap();
+        let upright: Vec<Shape> = model
+            .unique_subshapes(block, NodeKind::Edge)
+            .into_iter()
+            .filter(|&e| matches!(model.edge_curve(e), Some((Curve::Line(l), _, _)) if l.direction.z().abs() > 0.5))
+            .collect();
+        let rounded = fillet(&mut model, block, &upright, r).unwrap();
+        let top: Vec<Shape> = model
+            .unique_subshapes(rounded, NodeKind::Edge)
+            .into_iter()
+            .filter(|&e| {
+                let (curve, first, last) = model.edge_curve(e).unwrap();
+                let (p, q) = (curve.point(first), curve.point(last));
+                (p.z - h).abs() < 1e-9 && (q.z - h).abs() < 1e-9
+            })
+            .collect();
+        assert_eq!(top.len(), 8);
+        // (The corner arcs alone, as a fillet built in stages meets them: the elementary
+        // construction takes them, its contact on the top at a point of each arc's axis.)
+        let arcs: Vec<(Shape, f64)> = top.iter().filter(|&&e| matches!(model.edge_curve(e), Some((Curve::Circle(_), _, _)))).map(|&e| (e, r)).collect();
+        assert_eq!(arcs.len(), 4);
+        assert!(fillet_solid_edges_as(&mut model, rounded, &arcs, true, false, &[]).is_ok());
+        let capped = fillet(&mut model, rounded, &top, r).unwrap();
+        assert!(validity::check(&model, capped).is_valid());
+        let section = r * r * (1.0 - PI / 4.0);
+        let want = h * (a * b - (4.0 - PI) * r * r) - section * 2.0 * ((a - 2.0 * r) + (b - 2.0 * r)) - PI * r.powi(3) / 3.0;
+        let v = properties::volume(&model, capped).mass;
+        assert!((v - want).abs() < 1e-7 * want, "{v} against {want}");
+    }
+
+    /// A plate 17.85 × 30.5 × 3.25 with its upright edges rounded 2.25, its top and bottom
+    /// outlines' straight edges named for a chamfer of 0.5: each outline is one tangent chain,
+    /// its arcs carried in (the faces either side meet edge to edge, outward alike), so the
+    /// chamfer is as of the whole outlines, wherever the plate is placed.
+    #[test]
+    fn a_rounded_plates_straight_edges_chamfered_carry_the_chamfer_round_its_arcs() {
+        use crate::geometry::curve::Curve;
+        let build = |lines_only: bool| {
+            let mut model = Model::new();
+            let plate = Cuboid::from_corners(Point::new(-8.925, -15.25, 0.0), Point::new(8.925, 15.25, 3.25)).build(&mut model).unwrap();
+            let upright: Vec<Shape> = model
+                .unique_subshapes(plate, NodeKind::Edge)
+                .into_iter()
+                .filter(|&e| matches!(model.edge_curve(e), Some((Curve::Line(l), _, _)) if l.direction.z().abs() > 0.5))
+                .collect();
+            let rounded = fillet(&mut model, plate, &upright, 2.25).unwrap();
+            // (Moved further than the rounds' radius, as a script places the plate before
+            // chamfering it: the faces' normals are taken where the shape is placed.)
+            let rounded = Shape { placement: crate::math::Transform::translation(Vector::new(3.9, 0.0, 0.0)), ..rounded };
+            let named: Vec<Shape> = model
+                .unique_subshapes(rounded, NodeKind::Edge)
+                .into_iter()
+                .filter(|&e| match model.edge_curve(e) {
+                    Some((Curve::Line(l), _, _)) => l.direction.z().abs() < 0.5,
+                    Some((Curve::Circle(_), _, _)) => !lines_only,
+                    _ => false,
+                })
+                .collect();
+            let cut = chamfer(&mut model, rounded, &named, 0.5).unwrap();
+            assert!(validity::check(&model, cut).is_valid());
+            (properties::volume(&model, cut).mass, model.unique_subshapes(cut, NodeKind::Face).len())
+        };
+        let (lines, whole) = (build(true), build(false));
+        assert_eq!(lines.1, whole.1, "faces: {lines:?} against {whole:?}");
+        assert!((lines.0 - whole.0).abs() < 1e-9 * whole.0, "{lines:?} against {whole:?}");
     }
 
     /// A block [−10, 10]² × [0, 10] with a boss [5, 15] × [−5, 5] × [10, 15] on top overhanging
