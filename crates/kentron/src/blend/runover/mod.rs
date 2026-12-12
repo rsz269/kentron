@@ -739,7 +739,152 @@ pub(super) fn fillet_along(model: &mut Model, shape: Shape, edge: Shape, law: &d
     // (Finer along curved edges, where the faces through the sections are smooth.)
     let straight = matches!(model.edge_curve(edge), Some((Curve::Line(_), _, _)));
     let rolled = roll(model, shape, edge, law, if straight { 48 } else { 192 }, Switches::Bisected)?;
-    by_booleans(model, shape, rolled, radius, &Drawing::default())
+    let built = by_booleans(model, shape, rolled, radius, &Drawing::default());
+    match built {
+        // (Along a straight edge whose section is to be the same all along, where the faces
+        // split along the contacts do not close (as where the solid goes on past an end
+        // beside what a concave fillet adds, or a convex one runs on past the face it rolled
+        // onto): what it adds or takes away, put on or cut whole.)
+        Err(e) if straight => {
+            let rolled = roll(model, shape, edge, law, 32, Switches::Ignored)?;
+            constant_fill(model, shape, &rolled).map_err(|_| e)
+        }
+        other => other,
+    }
+}
+
+/// The section a fillet along a straight open edge keeps all along, as `rolled` found it
+/// (in its own place): at a concave edge, the ball's section where it is the same everywhere
+/// (the ball's centre and contacts as far from the edge and the same way). At a convex one,
+/// the section where a contact lies on a face beyond the edge's own (an earlier round across
+/// a smooth edge, curving toward the ball, which it rolled onto), the same wherever it does,
+/// those places one run along the edge, and the face ending where the run does: past there
+/// the ball would ride the face's sharp edge, which a ball within the solid cannot, and the
+/// fillet runs on with the section it has, as if the face did.
+fn constant_section(rolled: &Rolled) -> Option<Section> {
+    let Rolled { sections, supports, side_set, convex, closed, .. } = rolled;
+    let (first, last) = (sections.first()?, sections.last()?);
+    if *closed || sections.len() < 2 {
+        return None;
+    }
+    let run = last.at - first.at;
+    let tolerance = 1e-9 * (first.radius.max(1.0) + run.length());
+    let along = run.normalized();
+    // (`s` the section `t` moved along the edge.)
+    let same = |s: &Section, t: &Section| {
+        let by = s.at - t.at;
+        let moved = |p: Point, q: Point| (p - by).distance(q) <= tolerance;
+        (by - along * by.dot(along)).length() <= tolerance && moved(s.center, t.center) && moved(s.contacts[0], t.contacts[0]) && moved(s.contacts[1], t.contacts[1]) && (s.radius - t.radius).abs() <= tolerance
+    };
+    let section = if !*convex {
+        sections.iter().all(|s| same(s, first)).then_some(*first)?
+    } else {
+        // (The sections with a contact on a face beyond, on that face itself.)
+        let beyond: Vec<usize> = (0..sections.len()).filter(|&i| supports[i].iter().any(|k| k.0 != 0 && k.1.is_none())).collect();
+        let (&a, &b) = (beyond.first()?, beyond.last()?);
+        if b - a + 1 != beyond.len() {
+            return None;
+        }
+        let s = sections[a];
+        let k = (0..2).find(|&k| supports[a][k].0 != 0)?;
+        let face = supports[a][k].0;
+        if !beyond.iter().all(|&i| supports[i][k] == (face, None) && same(&sections[i], &s)) {
+            return None;
+        }
+        // (Elsewhere the face beyond has ended: the contact moved there lies off it.)
+        let bounded = &side_set[k].0[face];
+        for (i, t) in sections.iter().enumerate() {
+            if beyond.contains(&i) {
+                continue;
+            }
+            let p = s.contacts[k] + (t.at - s.at);
+            let (u, v, d) = nearest_on_surface(p, &bounded.surface, None);
+            if d > 1e-6 * (1.0 + s.radius) || bounded.contains((u, v)) {
+                return None;
+            }
+        }
+        s
+    };
+    (!narrows(&section) && (section.center - section.at).dot(along).abs() <= tolerance).then_some(section)
+}
+
+/// The fillet along a straight open edge with a section the same all along (see
+/// [`constant_section`]): the region in the section between the ball's arc and the lines from
+/// the contacts to the edge's point, run along the edge, and added to the solid at a concave
+/// edge or cut from it at a convex one. What the fillet adds is that region less what of it
+/// lies in the solid already, and what it takes away the region's part in the solid, so the
+/// lines from the contacts to the edge must run through the solid at a concave edge and
+/// outside it at a convex one (or along its faces): along a face's line, or across a face
+/// beyond that bulges out of the solid (concave) or curves into it (convex). At a concave
+/// edge the region ends flush with the edge's ends; at a convex one it runs on past them,
+/// where nothing of the solid lies within it.
+fn constant_fill(model: &mut Model, shape: Shape, rolled: &Rolled) -> Result<Shape> {
+    let refuse = |why: &str| Err(Error::InvalidInput(format!("a fillet with one section all along {why}")));
+    let Rolled { sections, supports, side_set, convex, tangents, .. } = rolled;
+    let convex = *convex;
+    let Some(section) = constant_section(rolled) else { return refuse("whose section changes along the edge") };
+    if !convex {
+        open_concave_ends(model, shape, sections, supports, side_set, *tangents)?;
+    }
+    let (first, last) = (sections[0], sections[sections.len() - 1]);
+    let run = last.at - first.at;
+    let along = run.normalized();
+    let reach = section.radius;
+    // (The section at a point of the edge, by how far along it.)
+    let at = |t: f64| {
+        let by = first.at + run * t - section.at;
+        Section { at: section.at + by, center: section.center + by, contacts: [section.contacts[0] + by, section.contacts[1] + by], ..section }
+    };
+    // (The lines from the contacts to the edge through the solid at a concave edge, outside it
+    // at a convex one: their points, a hair off them away from the region, not on the wrong
+    // side, along the edge. And at a convex edge, nothing of the solid just past its ends
+    // within the region.)
+    let classifier = boolean::PointClassifier::new(model, shape)?;
+    let wrong = if convex { boolean::PointLocation::Inside } else { boolean::PointLocation::Outside };
+    for f in [0.02, 0.25, 0.5, 0.75, 0.98] {
+        let s = at(f);
+        let middle = s.contacts[0] + (s.contacts[1] - s.contacts[0]) * 0.5;
+        for c in s.contacts {
+            for i in 1..8 {
+                let p = s.at + (c - s.at) * (i as f64 / 8.0);
+                if classifier.locate(p - (middle - p) * 1e-6) == wrong {
+                    return refuse("whose region's sides cross the solid");
+                }
+            }
+        }
+    }
+    if convex {
+        for (s, out) in [(at(0.0), -along), (at(1.0), along)] {
+            let inside = s.at + ((s.contacts[0] - s.at) + (s.contacts[1] - s.at)) * 0.3;
+            for d in [1e-3, 0.5, 1.0] {
+                if classifier.locate(inside + out * (d * reach)) != boolean::PointLocation::Outside {
+                    return refuse("where the solid goes on past its end");
+                }
+            }
+        }
+    }
+    let start = if convex { at(0.0).at - along * reach } else { first.at };
+    let s = Section { at: start, center: start + (section.center - section.at), contacts: [start + (section.contacts[0] - section.at), start + (section.contacts[1] - section.at)], ..section };
+    let arc = arc_edge(model, &s)?;
+    let (c0, c1) = model.edge_vertices(arc);
+    let corner = make::vertex(model, s.at);
+    let back = make::edge(model, c1, corner)?;
+    let out = make::edge(model, corner, c0)?;
+    let wire = make::wire(model, &[arc, back, out])?;
+    let face = make::planar_face(model, wire)?;
+    let length = run.length() + if convex { 2.0 * reach } else { 0.0 };
+    let region = crate::sweep::extrude(model, face, along * length)?.shape;
+    let result = if convex { boolean::difference(model, shape, region)? } else { boolean::union(model, shape, region)? };
+    let result = unify::unify_same_domain(model, result)?;
+    // (Checked: valid, and what it adds or takes away no more than the region, nor less than
+    // nothing.)
+    let (before, after, most) = (super::volume_of(model, shape), super::volume_of(model, result), super::volume_of(model, region).abs());
+    let slack = 1e-6 * before.abs().max(1.0);
+    let change = if convex { before - after } else { after - before };
+    if !crate::validity::check(model, result).is_valid() || change < -slack || change > most + slack {
+        return Err(Error::Failed("a fillet with one section all along that does not come out right".into()));
+    }
+    Ok(result)
 }
 
 /// How [`by_booleans`] draws the wedge and the lens where not as for a fillet along an edge.
@@ -784,12 +929,7 @@ fn by_booleans(model: &mut Model, shape: Shape, rolled: Rolled, radius: f64, dra
         }
     }
     if !convex && !closed {
-        open_concave_ends(model, shape, &sections, &supports, tangents)?;
-        // (A rim it rides sharp: across a smooth one the face runs on into the next.)
-        let smooth_rim = supports.iter().any(|s| (0..2).any(|k| s[k].1.is_some_and(|rim| side_set[k].0[s[k].0].edge_shapes.get(rim).is_some_and(|&e| super::smooth(model, shape, e)))));
-        if smooth_rim {
-            return Err(Error::InvalidInput("a run-over fillet along an open concave edge riding a smooth edge".into()));
-        }
+        open_concave_ends(model, shape, &sections, &supports, &side_set, tangents)?;
     }
     let (sections, breaks) = if closed {
         (sections, breaks)
@@ -1012,13 +1152,28 @@ fn by_booleans(model: &mut Model, shape: Shape, rolled: Rolled, radius: f64, dra
 /// Where a run-over fillet along an open concave edge can be closed at its ends: neither
 /// narrowing to nothing there nor with the solid going on past them, so that the ends of
 /// what it adds lie in the planes of its end sections, square to the edge. And where the
-/// ball keeps to the edge's own faces, riding their rims (where it would reach past a face's
-/// edge onto another face, the round runs on as if the face did, trimmed where it meets what
-/// is there: not this way).
-fn open_concave_ends(model: &Model, shape: Shape, sections: &[Section], supports: &[[Support; 2]], tangents: [Vector; 2]) -> Result<()> {
+/// ball keeps to the edge's own faces, riding their rims, or rolls on across a smooth edge
+/// onto a face beyond that curves away from it (an earlier convex round: the ball rolls
+/// over onto it). Where it would reach past a face's sharp edge onto another face, or across
+/// a smooth edge onto one curving toward it, the round runs on as if the face did, trimmed
+/// where it meets what is there: not this way.
+fn open_concave_ends(model: &Model, shape: Shape, sections: &[Section], supports: &[[Support; 2]], side_set: &[Side; 2], tangents: [Vector; 2]) -> Result<()> {
     let refuse = |why: &str| Err(Error::InvalidInput(format!("a run-over fillet along an open concave edge {why}")));
-    if supports.iter().any(|s| s.iter().any(|k| k.0 != 0)) {
-        return refuse("rolling onto faces beyond its own");
+    for (s, support) in sections.iter().zip(supports) {
+        for k in 0..2 {
+            let (j, _) = support[k];
+            if j == 0 {
+                continue;
+            }
+            if !rolls_onto_convex(model, shape, &side_set[k], j, s.contacts[k]) {
+                return refuse("rolling onto faces beyond its own");
+            }
+        }
+    }
+    // (A rim it rides sharp: across a smooth one the face runs on into the next.)
+    let smooth_rim = supports.iter().any(|s| (0..2).any(|k| s[k].1.is_some_and(|rim| side_set[k].0[s[k].0].edge_shapes.get(rim).is_some_and(|&e| super::smooth(model, shape, e)))));
+    if smooth_rim {
+        return refuse("riding a smooth edge");
     }
     let (Some(&first), Some(&last)) = (sections.first(), sections.last()) else { return refuse("with no sections") };
     if narrows(&first) || narrows(&last) {
@@ -1033,6 +1188,40 @@ fn open_concave_ends(model: &Model, shape: Shape, sections: &[Section], supports
         }
     }
     Ok(())
+}
+
+/// Whether face `j` of `side` (not its first, the edge's own face) meets that face along a
+/// smooth edge and bulges out of the solid at `contact`, a point of it: the contact lies
+/// behind the plane tangent to both faces at the edge's point nearest it. (A ball outside the
+/// solid touching it there rolls over onto it.)
+fn rolls_onto_convex(model: &Model, shape: Shape, side: &Side, j: usize, contact: Point) -> bool {
+    let (own, beyond) = (&side.0[0], &side.0[j]);
+    let shared = own.edge_shapes.iter().zip(&own.edges).filter(|(e, _)| beyond.edge_shapes.iter().any(|f| f.node == e.node));
+    let mut found = false;
+    for (&e, (curve, a, b)) in shared {
+        if !super::smooth(model, shape, e) {
+            return false;
+        }
+        let q = nearest_on_curve(contact, curve, *a, *b).point;
+        let (u, v, _) = nearest_on_surface(q, &own.surface, None);
+        let (_, du, dv) = own.surface.d1(u, v);
+        let n = du.cross(dv);
+        if !(n.length() > 0.0) {
+            return false;
+        }
+        let n = if own.face.orientation == Orientation::Reversed { -n.normalized() } else { n.normalized() };
+        // (The contact on the edge itself, the faces meeting smoothly there: nothing to tell
+        // by, nor anything to roll onto.)
+        let size = 1e-9 * (1.0 + (q - Point::ORIGIN).length());
+        if q.distance(contact) <= size {
+            continue;
+        }
+        if (contact - q).dot(n) >= -size {
+            return false;
+        }
+        found = true;
+    }
+    found
 }
 
 /// `shell` with its holes closed: each loop of its edges used by one face only, where it lies
@@ -1245,9 +1434,29 @@ fn roll_chain(model: &Model, shape: Shape, edges: &[Shape], radius: &dyn Fn(f64)
         (Side(bounded, Vec::new()), own)
     };
     let ((s0, own0), (s1, own1)) = (side(0), side(1));
-    let spine = Spine::new(pieces, closed);
-    let rolled = roll_on(model, &spine, [s0, s1], sided[0], radius, count, switches)?;
-    Ok((rolled, own0.into_iter().zip(own1).map(|(a, b)| [a, b]).collect()))
+    let own: Vec<[usize; 2]> = own0.into_iter().zip(own1).map(|(a, b)| [a, b]).collect();
+    let spine = Spine::new(pieces.clone(), closed);
+    let rolled = roll_on(model, &spine, [s0, s1], sided[0], radius, count, switches);
+    match rolled {
+        // (Around a closed chain whose contacts switch just at its start, as where the faces
+        // beyond meet there: rolled from half way along its first edge instead, that edge's
+        // two halves its first piece and its last, the radius law turned with it.)
+        Err(Error::InvalidInput(ref why)) if closed && why.contains("switch at the closed edge's start") => {
+            let (curve, a, b) = pieces[0].clone();
+            let m = 0.5 * (a + b);
+            let mut turned = vec![(curve.clone(), m, b)];
+            turned.extend(pieces[1..].iter().cloned());
+            turned.push((curve, a, m));
+            let shift = spine.fraction(0.5);
+            let law = |s: f64| radius((s + shift).fract());
+            let (s0, s1) = (side(0).0, side(1).0);
+            let rolled = roll_on(model, &Spine::new(turned, true), [s0, s1], sided[0], &law, count, switches)?;
+            let mut own = own;
+            own.push(own[0]);
+            Ok((rolled, own))
+        }
+        rolled => Ok((rolled?, own)),
+    }
 }
 
 /// The edges of `shape` made as tolerant as their faces' pcurves stray from them, where that
@@ -1486,16 +1695,72 @@ impl KnownFaces {
 /// where it must roll onto the faces beyond. (Not where a contact leaves its face across an
 /// edge from one of the edge's ends, as a face narrowing to its end: the fillet's end meets
 /// the faces there as at any end. Unless `narrowing`: for an edge of a chain, whose ends are
-/// not the fillet's.)
-pub(super) fn rolls_off(model: &Model, faces: [Shape; 2], tangent: Vector, length: f64, contacts: [Point; 2], ends: [Point; 2], known: &KnownFaces, narrowing: bool) -> bool {
+/// not the fillet's.) With `within`, the solid the faces bound and whether the edge is
+/// convex, only where the ball would roll on across a smooth edge as the contract has it:
+/// a convex fillet's contact leaving its face across a smooth edge onto a face bulging out of
+/// the solid too, as an earlier convex round, does not (the fillet runs on there as if its
+/// face did, trimmed against that face), and a concave fillet's does only onto such a face
+/// (see [`bulges_past`]).
+#[allow(clippy::too_many_arguments)]
+pub(super) fn rolls_off(model: &Model, within: Option<(Shape, bool)>, faces: [Shape; 2], tangent: Vector, length: f64, contacts: [Point; 2], ends: [Point; 2], known: &KnownFaces, narrowing: bool) -> bool {
     const SAMPLES: usize = 32;
     faces.iter().zip(contacts).any(|(&face, contact)| {
         (0..=SAMPLES).any(|i| {
             // (Not at the very ends, where the contact meets the faces there.)
             let s = length * (0.02 + 0.96 * i as f64 / SAMPLES as f64);
-            off_face(model, face, contact + tangent.normalized() * s, length, ends, known, narrowing)
+            let p = contact + tangent.normalized() * s;
+            off_face(model, face, p, length, ends, known, narrowing)
+                && match within {
+                    None => true,
+                    Some((shape, true)) => bulges_past(model, shape, face, p, known) != Some(true),
+                    Some((shape, false)) => bulges_past(model, shape, face, p, known) == Some(true),
+                }
         })
     })
+}
+
+/// Where `p`, a point of `face`'s surface off the face, lies past a smooth edge of it (the
+/// boundary edge nearest it): whether the face across bulges out of the solid there, its
+/// surface lying behind the plane tangent to `face`'s surface at `p` (on the material's side),
+/// as an earlier convex round's. A convex fillet's ball reaching past such an edge runs on as
+/// if its face did and is trimmed against the face across, along a crease; one curving the
+/// other way, toward the ball, it rolls onto. A concave fillet's ball, outside the solid,
+/// rolls onto a face that bulges out and runs on past one that does not. `None` past a sharp
+/// edge, or with no one face across.
+pub(super) fn bulges_past(model: &Model, shape: Shape, face: Shape, p: Point, known: &KnownFaces) -> Option<bool> {
+    let bounded = known.get(model, face)?;
+    let Some((i, q)) = bounded
+        .edges
+        .iter()
+        .enumerate()
+        .map(|(i, (c, a, b))| (i, nearest_on_curve(p, c, *a, *b).point))
+        .min_by(|x, y| x.1.distance(p).total_cmp(&y.1.distance(p)))
+    else {
+        return None;
+    };
+    let edge = bounded.edge_shapes[i];
+    if !super::smooth(model, shape, edge) {
+        return None;
+    }
+    // (The face across the edge.)
+    let across: Vec<Shape> = model.explore(shape, NodeKind::Face).filter(|f| f.node != face.node && model.explore(*f, NodeKind::Edge).any(|e| e.node == edge.node)).collect();
+    let [other] = across[..] else { return None };
+    let surface = model.surface(other)?.transformed(&other.placement);
+    // (`face`'s outward normal at `p`.)
+    let (u, v, _) = nearest_on_surface(p, &bounded.surface, None);
+    let (_, du, dv) = bounded.surface.d1(u, v);
+    let n = du.cross(dv);
+    if !(n.length() > 0.0) {
+        return None;
+    }
+    let n = if face.orientation == Orientation::Reversed { -n.normalized() } else { n.normalized() };
+    // (Off the face by no more than a rounding error: nothing to tell by.)
+    let size = 1e-9 * (1.0 + (q - Point::ORIGIN).length());
+    if p.distance(q) <= size {
+        return None;
+    }
+    let (a, b, _) = nearest_on_surface(p, &surface, None);
+    Some((surface.point(a, b) - p).dot(n) < -size)
 }
 
 /// Whether `p`, a point of `face`'s surface (within `1e-6·(1 + size)`), lies off the face as
@@ -1519,6 +1784,7 @@ pub(super) fn off_face(model: &Model, face: Shape, p: Point, size: f64, ends: [P
 mod tests {
     use super::*;
     use crate::primitives::Cylinder;
+    use std::f64::consts::{FRAC_PI_2, PI};
 
     /// A disc's middle level with where its circle starts and ends: on the face, though the
     /// circle's two ends lie a rounding error apart there and a ray from the point along
@@ -1618,5 +1884,325 @@ mod tests {
         let v = crate::properties::volume(&model, rounded).mass;
         let want = 2160.0 + 160.0 * g - 20.0 * ridden(r, g);
         assert!((v - want).abs() < 1e-7 * want, "{v} against {want}");
+    }
+
+    /// A piece of a closed plane loop: a segment, or an arc about `center` of `radius` from
+    /// angle `from` turning by `sweep` (counter-clockwise where positive).
+    enum Piece {
+        Line([f64; 2], [f64; 2]),
+        Arc { center: [f64; 2], radius: f64, from: f64, sweep: f64 },
+    }
+
+    /// The area (by Green's theorem, ½∮ x dy − y dx; positive counter-clockwise) and length
+    /// of a closed loop of pieces.
+    fn measured(loop_: &[Piece]) -> (f64, f64) {
+        let (mut area, mut length) = (0.0, 0.0);
+        for piece in loop_ {
+            match *piece {
+                Piece::Line(a, b) => {
+                    area += 0.5 * (a[0] * b[1] - b[0] * a[1]);
+                    length += (b[0] - a[0]).hypot(b[1] - a[1]);
+                }
+                Piece::Arc { center: [cx, cy], radius: r, from, sweep } => {
+                    let to = from + sweep;
+                    area += 0.5 * (r * r * sweep + r * (cx * (to.sin() - from.sin()) - cy * (to.cos() - from.cos())));
+                    length += r * sweep.abs();
+                }
+            }
+        }
+        (area, length)
+    }
+
+    /// Of a closed loop of pieces (counter-clockwise) in the plane of a section turned about
+    /// the axis x = 0: its area's moment about the axis, ∫ x dA = ½∮ x² dy, and each piece's
+    /// length and ∫ x dl (for Pappus's theorems: what the section sweeps turned).
+    fn moments(loop_: &[Piece]) -> (f64, Vec<(f64, f64)>) {
+        let mut moment = 0.0;
+        let mut pieces = Vec::new();
+        for piece in loop_ {
+            match *piece {
+                Piece::Line(a, b) => {
+                    let (dx, dy) = (b[0] - a[0], b[1] - a[1]);
+                    moment += 0.5 * dy * (a[0] * a[0] + a[0] * dx + dx * dx / 3.0);
+                    pieces.push((dx.hypot(dy), dx.hypot(dy) * 0.5 * (a[0] + b[0])));
+                }
+                Piece::Arc { center: [cx, _], radius: r, from, sweep } => {
+                    let to = from + sweep;
+                    // ∫ (cx + r cos θ)² r cos θ dθ.
+                    let f = |t: f64| r * (cx * cx * t.sin() + cx * r * (t + (2.0 * t).sin() / 2.0) + r * r * (t.sin() - t.sin().powi(3) / 3.0));
+                    moment += 0.5 * (f(to) - f(from));
+                    pieces.push((r * sweep.abs(), r * (cx * sweep.abs() + r * (to.sin() - from.sin()) * sweep.signum())));
+                }
+            }
+        }
+        (moment, pieces)
+    }
+
+    /// The prism `h` high on the outline `points` (counter-clockwise, in z = 0).
+    fn prism(model: &mut Model, points: &[[f64; 2]], h: f64) -> Shape {
+        let n = points.len();
+        let edges: Vec<Shape> = (0..n)
+            .map(|i| {
+                let (p, q) = (points[i], points[(i + 1) % n]);
+                make::edge_between(model, Point::new(p[0], p[1], 0.0), Point::new(q[0], q[1], 0.0)).unwrap()
+            })
+            .collect();
+        let wire = make::wire(model, &edges).unwrap();
+        let face = make::planar_face(model, wire).unwrap();
+        crate::sweep::extrude(model, face, Vector::new(0.0, 0.0, h)).unwrap().shape
+    }
+
+    /// The edge of `shape` through `p`.
+    fn edge_at(model: &mut Model, shape: Shape, p: Point) -> Shape {
+        let v = make::vertex(model, p);
+        let near: Vec<Shape> = model.unique_subshapes(shape, NodeKind::Edge).into_iter().filter(|&e| crate::distance::distance(model, v, e).unwrap().value < 1e-9).collect();
+        assert_eq!(near.len(), 1, "one edge at {p:?}");
+        near[0]
+    }
+
+    /// An L prism's convex corner beside a short step rounded first, then the concave corner
+    /// at the step's other end by a radius wider than what the step leaves: the concave
+    /// round's ball, outside the solid, would touch the step's line past the first round's
+    /// edge, so it rolls over onto the first round (which bulges out of the solid), the two
+    /// making an S-curve. The prism on the loop that leaves, its circles worked in the plane:
+    /// the concave one's centre 2.8 from the wall and 2.8 + 1.5 from the convex one's.
+    #[test]
+    fn a_concave_round_rolls_onto_an_earlier_convex_round() {
+        let (w, t, arm, top, h) = (9.0, 4.0, 5.5, 10.0, 4.0);
+        let (ro, ri) = (1.5, 2.8);
+        let mut model = Model::new();
+        let l = prism(&mut model, &[[0.0, 0.0], [w, 0.0], [w, t], [arm, t], [arm, top], [0.0, top]], h);
+        let outer = edge_at(&mut model, l, Point::new(w, t, 1.0));
+        let l = crate::blend::fillet(&mut model, l, &[outer], ro).unwrap();
+        let inner = edge_at(&mut model, l, Point::new(arm, t, 1.0));
+        let rounded = crate::blend::fillet(&mut model, l, &[inner], ri).unwrap();
+        assert!(crate::validity::check(&model, rounded).is_valid());
+        // The circles: the convex one about (w − ro, t − ro), the concave one about
+        // (arm + ri, yc), touching it.
+        let (convex, x) = ([w - ro, t - ro], arm + ri);
+        let yc = convex[1] + ((ro + ri).powi(2) - (x - convex[0]).powi(2)).sqrt();
+        let turn = (yc - convex[1]).atan2(x - convex[0]);
+        let (area, length) = measured(&[
+            Piece::Line([0.0, 0.0], [w, 0.0]),
+            Piece::Line([w, 0.0], [w, t - ro]),
+            Piece::Arc { center: convex, radius: ro, from: 0.0, sweep: turn },
+            Piece::Arc { center: [x, yc], radius: ri, from: turn + PI, sweep: -turn },
+            Piece::Line([arm, yc], [arm, top]),
+            Piece::Line([arm, top], [0.0, top]),
+            Piece::Line([0.0, top], [0.0, 0.0]),
+        ]);
+        let (volume, surface) = (area * h, 2.0 * area + length * h);
+        let v = crate::properties::volume(&model, rounded).mass;
+        let a = crate::properties::area(&model, rounded).mass;
+        assert!((v - volume).abs() < 1e-7 * volume, "{v} against {volume}");
+        assert!((a - surface).abs() < 1e-7 * surface, "{a} against {surface}");
+    }
+
+    /// A house `w × d × 3` under a slab 2 thick grown by `g` all round, the slab's lower rim
+    /// along one side rounded 0.45 first, then the eave along that side (where the wall meets
+    /// the slab's underside) by 0.9: the gap is narrower than the two rounds' reach, so the
+    /// eave's ball rolls onto the rim's round. The slab goes on past the eave's ends, beside
+    /// what the eave's round adds, which ends flush with the house's end walls. In the section
+    /// across the side (u out from the wall, z up), the eave's circle touches the wall and the
+    /// rim's circle about (g − 0.45, 0.45); the solid is the slab and house with the rim's
+    /// round all along and the eave's section over the house's length.
+    #[test]
+    fn an_eave_rolls_onto_the_round_of_a_rim_the_slab_carries_on_past() {
+        use crate::primitives::Cuboid;
+        let (w, d, tall, g, thick) = (11.0, 8.0, 3.0, 1.1, 2.0);
+        let (r_rim, r_eave) = (0.45, 0.9);
+        let mut model = Model::new();
+        let house = Cuboid::from_corners(Point::new(0.0, 0.0, -tall), Point::new(w, d, 0.0)).build(&mut model).unwrap();
+        let slab = Cuboid::from_corners(Point::new(-g, -g, 0.0), Point::new(w + g, d + g, thick)).build(&mut model).unwrap();
+        let base = boolean::union(&mut model, house, slab).unwrap();
+        let rim = edge_at(&mut model, base, Point::new(w / 2.0, -g, 0.0));
+        let base = crate::blend::fillet(&mut model, base, &[rim], r_rim).unwrap();
+        let eave = edge_at(&mut model, base, Point::new(w / 2.0, 0.0, 0.0));
+        let rounded = crate::blend::fillet(&mut model, base, &[eave], r_eave).unwrap();
+        assert!(crate::validity::check(&model, rounded).is_valid());
+        // The section's circles, u out from the wall: the rim's about (g − r_rim, r_rim), the
+        // eave's about (r_eave, zc) touching the wall and the rim's circle, at the angle
+        // `turn` about the rim's centre (and turn + π about the eave's).
+        let rim_center = [g - r_rim, r_rim];
+        let zc = rim_center[1] - ((r_eave + r_rim).powi(2) - (r_eave - rim_center[0]).powi(2)).sqrt();
+        let turn = (zc - rim_center[1]).atan2(r_eave - rim_center[0]);
+        // What the eave adds: from the wall's foot down the wall, round the eave's arc onto the
+        // rim's circle, back along it to the underside and along that to the wall.
+        let (added, _) = measured(&[
+            Piece::Line([0.0, 0.0], [0.0, zc]),
+            Piece::Arc { center: [r_eave, zc], radius: r_eave, from: PI, sweep: turn },
+            Piece::Arc { center: rim_center, radius: r_rim, from: turn, sweep: -FRAC_PI_2 - turn },
+            Piece::Line([g - r_rim, 0.0], [0.0, 0.0]),
+        ]);
+        let added = added.abs();
+        // The section's changes: the rim's round (area and boundary), then the eave's (its arc
+        // for the wall's piece, the underside left by the rim and the rim's arc to the contact).
+        let (da_rim, dp_rim) = (-(1.0 - PI / 4.0) * r_rim * r_rim, (FRAC_PI_2 - 2.0) * r_rim);
+        let dp_eave = r_eave * turn.abs() - zc.abs() - (g - r_rim) - r_rim * (turn + FRAC_PI_2);
+        let v0 = w * d * tall + (w + 2.0 * g) * (d + 2.0 * g) * thick;
+        let a0 = 2.0 * (w + 2.0 * g) * (d + 2.0 * g) + 2.0 * (w + d + 4.0 * g) * thick + 2.0 * (w + d) * tall;
+        // (The rim's round along the slab's whole side, w + 2g, its ends on the slab's end
+        // faces; the eave's along the house's w, its ends faces of what it adds.)
+        let volume = v0 + (w + 2.0 * g) * da_rim + w * added;
+        let surface = a0 + (w + 2.0 * g) * dp_rim + 2.0 * da_rim + w * dp_eave + 2.0 * added;
+        let v = crate::properties::volume(&model, rounded).mass;
+        let a = crate::properties::area(&model, rounded).mass;
+        assert!((v - volume).abs() < 1e-7 * volume, "{v} against {volume}");
+        assert!((a - surface).abs() < 1e-7 * surface, "{a} against {surface}");
+    }
+
+    /// A prism on a 2 × 10 rectangle, the corner B = (2, 0) rounded 1.2 and then A = (0, 0)
+    /// by 1.5: A's ball would touch AB past where B's round leaves it. B's round curves the
+    /// same way as A's, so A's runs on as if AB did (its circle still tangent to AB's line
+    /// and DA) and is trimmed against B's along the crease where the two circles cross; it
+    /// does not roll onto B's round. The loop is DA down to A's circle, round it to the
+    /// crossing, round B's circle to BC.
+    #[test]
+    fn a_convex_round_runs_on_past_an_earlier_convex_round_and_is_trimmed() {
+        let (len, tall, h) = (2.0, 10.0, 3.0);
+        let (rb, ra) = (1.2, 1.5);
+        let mut model = Model::new();
+        let block = prism(&mut model, &[[0.0, 0.0], [len, 0.0], [len, tall], [0.0, tall]], h);
+        let b = edge_at(&mut model, block, Point::new(len, 0.0, 1.0));
+        let block = crate::blend::fillet(&mut model, block, &[b], rb).unwrap();
+        let a = edge_at(&mut model, block, Point::new(0.0, 0.0, 1.0));
+        let rounded = crate::blend::fillet(&mut model, block, &[a], ra).unwrap();
+        assert!(crate::validity::check(&model, rounded).is_valid());
+        // The circles about (ra, ra) and (len − rb, rb) cross below the line between their
+        // centres: P, along that line from A's centre by m and off it by q.
+        let (ca, cb) = ([ra, ra], [len - rb, rb]);
+        let (dx, dy) = (cb[0] - ca[0], cb[1] - ca[1]);
+        let dist = dx.hypot(dy);
+        let m = (dist * dist + ra * ra - rb * rb) / (2.0 * dist);
+        let q = (ra * ra - m * m).sqrt();
+        let (ux, uy) = (dx / dist, dy / dist);
+        // (Of the two crossings, the one nearer AB.)
+        let p = [[ca[0] + ux * m + uy * q, ca[1] + uy * m - ux * q], [ca[0] + ux * m - uy * q, ca[1] + uy * m + ux * q]];
+        let p = if p[0][1] < p[1][1] { p[0] } else { p[1] };
+        let (ta, tb) = ((p[1] - ca[1]).atan2(p[0] - ca[0]).rem_euclid(2.0 * PI), (p[1] - cb[1]).atan2(p[0] - cb[0]).rem_euclid(2.0 * PI));
+        let (area, length) = measured(&[
+            Piece::Arc { center: ca, radius: ra, from: PI, sweep: ta - PI },
+            Piece::Arc { center: cb, radius: rb, from: tb, sweep: 2.0 * PI - tb },
+            Piece::Line([len, rb], [len, tall]),
+            Piece::Line([len, tall], [0.0, tall]),
+            Piece::Line([0.0, tall], [0.0, ra]),
+        ]);
+        let (volume, surface) = (area * h, 2.0 * area + length * h);
+        let v = crate::properties::volume(&model, rounded).mass;
+        let a = crate::properties::area(&model, rounded).mass;
+        assert!((v - volume).abs() < 1e-7 * volume, "{v} against {volume}");
+        assert!((a - surface).abs() < 1e-7 * surface, "{a} against {surface}");
+    }
+
+    /// The eave of a house under a wider slab rounded 0.8 first, then the slab's lower rim on
+    /// that side by 0.4: the gap 1 is under the two rounds' reach, so the rim's ball rolls onto
+    /// the eave's round, a concave one curving toward it. Past the eave's ends the round it
+    /// rolled on ends at a sharp convex edge, which a ball within the solid cannot ride, so the
+    /// rim runs on to the slab's ends with the section it has over the eave, its circle there
+    /// crossing the underside. In the section across the side (u out from the wall, z up): the
+    /// eave's circle about (0.8, −0.8), the rim's touching it and the slab's side.
+    #[test]
+    fn a_rim_rolls_onto_an_eave_and_runs_on_past_its_ends() {
+        use crate::primitives::Cuboid;
+        let (w, d, tall, thick) = (11.0, 8.0, 3.0, 2.0);
+        let (r_eave, r_rim) = (0.8, 0.4);
+        let g = r_eave + 0.5 * r_rim;
+        let mut model = Model::new();
+        let house = Cuboid::from_corners(Point::new(0.0, 0.0, -tall), Point::new(w, d, 0.0)).build(&mut model).unwrap();
+        let slab = Cuboid::from_corners(Point::new(-g, -g, 0.0), Point::new(w + g, d + g, thick)).build(&mut model).unwrap();
+        let base = boolean::union(&mut model, house, slab).unwrap();
+        let eave = edge_at(&mut model, base, Point::new(w / 2.0, 0.0, 0.0));
+        let base = crate::blend::fillet(&mut model, base, &[eave], r_eave).unwrap();
+        let rim = edge_at(&mut model, base, Point::new(w / 2.0, -g, 0.0));
+        let rounded = crate::blend::fillet(&mut model, base, &[rim], r_rim).unwrap();
+        assert!(crate::validity::check(&model, rounded).is_valid());
+        // The rim's circle about (g − r_rim, zr), r_eave + r_rim from the eave's centre; its
+        // contact with the eave's at the angle `down` about its own centre (`up` about the
+        // eave's), and its crossing of the underside at `cross`.
+        let eave_center = [r_eave, -r_eave];
+        let rx = g - r_rim;
+        let zr = eave_center[1] + ((r_eave + r_rim).powi(2) - (rx - eave_center[0]).powi(2)).sqrt();
+        let down = (eave_center[1] - zr).atan2(eave_center[0] - rx);
+        let up = down + PI;
+        let cross = -(zr / r_rim).asin();
+        // What the rim's round takes away, over the eave (from the slab's corner up the side,
+        // round the rim's arc to the eave's, back along that to the underside) and past it
+        // (round the rim's arc to the underside).
+        let (over, _) = measured(&[
+            Piece::Line([g, 0.0], [g, zr]),
+            Piece::Arc { center: [rx, zr], radius: r_rim, from: 0.0, sweep: down },
+            Piece::Arc { center: eave_center, radius: r_eave, from: up, sweep: FRAC_PI_2 - up },
+            Piece::Line([r_eave, 0.0], [g, 0.0]),
+        ]);
+        let (end, _) = measured(&[
+            Piece::Line([g, 0.0], [g, zr]),
+            Piece::Arc { center: [rx, zr], radius: r_rim, from: 0.0, sweep: cross },
+            Piece::Line([rx + r_rim * cross.cos(), 0.0], [g, 0.0]),
+        ]);
+        let (over, end) = (over.abs(), end.abs());
+        let k = 1.0 - PI / 4.0;
+        let da_over = k * r_eave * r_eave - over;
+        let dp_over = (FRAC_PI_2 - 2.0) * r_eave - zr - (g - r_eave) - r_eave * (up - FRAC_PI_2) + r_rim * down.abs();
+        let da_end = -end;
+        let dp_end = -zr - (g - (rx + r_rim * cross.cos())) + r_rim * cross.abs();
+        let v0 = w * d * tall + (w + 2.0 * g) * (d + 2.0 * g) * thick;
+        let a0 = 2.0 * (w + 2.0 * g) * (d + 2.0 * g) + 2.0 * (w + d + 4.0 * g) * thick + 2.0 * (w + d) * tall;
+        let volume = v0 + w * da_over + 2.0 * g * da_end;
+        let surface = a0 + w * dp_over + 2.0 * g * dp_end + 2.0 * da_over;
+        let v = crate::properties::volume(&model, rounded).mass;
+        let a = crate::properties::area(&model, rounded).mass;
+        assert!((v - volume).abs() < 1e-7 * volume, "{v} against {volume}");
+        assert!((a - surface).abs() < 1e-7 * surface, "{a} against {surface}");
+    }
+
+    /// A house with its upright corners rounded 1.2 under a slab grown by 1.1 all round (its
+    /// corners rounded 2.3), the slab's lower rim rounded 0.45 all round first, then the eaves
+    /// (one chain round the house) by 0.9: the eaves' ball, outside the solid, rolls onto the
+    /// rim's round all round. Its section across a side (s out from a corner's axis, z up) is
+    /// worked in the plane, and the solid by Pappus's theorems: the section along the straight
+    /// runs and a quarter turn of it about each corner's axis.
+    #[test]
+    fn eaves_round_a_house_roll_onto_the_slabs_rounded_rim_all_round() {
+        use crate::primitives::Cuboid;
+        let (w, d, rho, tall, g, thick) = (12.0, 8.0, 1.2, 3.0, 1.1, 2.0);
+        let (r_rim, r_eave) = (0.45, 0.9);
+        let mut model = Model::new();
+        let house = Cuboid::from_corners(Point::new(0.0, 0.0, -tall), Point::new(w, d, 0.0)).build(&mut model).unwrap();
+        let uprights: Vec<Shape> = [[0.0, 0.0], [w, 0.0], [w, d], [0.0, d]].iter().map(|c| edge_at(&mut model, house, Point::new(c[0], c[1], -1.0))).collect();
+        let house = crate::blend::fillet(&mut model, house, &uprights, rho).unwrap();
+        let slab = Cuboid::from_corners(Point::new(-g, -g, 0.0), Point::new(w + g, d + g, thick)).build(&mut model).unwrap();
+        let uprights: Vec<Shape> = [[-g, -g], [w + g, -g], [w + g, d + g], [-g, d + g]].iter().map(|c| edge_at(&mut model, slab, Point::new(c[0], c[1], 1.0))).collect();
+        let slab = crate::blend::fillet(&mut model, slab, &uprights, rho + g).unwrap();
+        let base = boolean::union(&mut model, house, slab).unwrap();
+        let rim = edge_at(&mut model, base, Point::new(w / 2.0, -g, 0.0));
+        let base = crate::blend::fillet(&mut model, base, &[rim], r_rim).unwrap();
+        let eave = edge_at(&mut model, base, Point::new(w / 2.0, 0.0, 0.0));
+        let rounded = crate::blend::fillet(&mut model, base, &[eave], r_eave).unwrap();
+        assert!(crate::validity::check(&model, rounded).is_valid());
+        // The section: the rim's circle about (rho + g − r_rim, r_rim), the eave's about
+        // (rho + r_eave, zc) touching the wall and it, at the angle `turn` about the rim's
+        // centre.
+        let rim_center = [rho + g - r_rim, r_rim];
+        let zc = rim_center[1] - ((r_eave + r_rim).powi(2) - (rho + r_eave - rim_center[0]).powi(2)).sqrt();
+        let turn = (zc - rim_center[1]).atan2(rho + r_eave - rim_center[0]);
+        let section = [
+            Piece::Line([0.0, -tall], [rho, -tall]),
+            Piece::Line([rho, -tall], [rho, zc]),
+            Piece::Arc { center: [rho + r_eave, zc], radius: r_eave, from: PI, sweep: turn },
+            Piece::Arc { center: rim_center, radius: r_rim, from: turn, sweep: -turn },
+            Piece::Line([rho + g, r_rim], [rho + g, thick]),
+            Piece::Line([rho + g, thick], [0.0, thick]),
+            Piece::Line([0.0, thick], [0.0, -tall]),
+        ];
+        let (area, _) = measured(&section);
+        let (moment, pieces) = moments(&section);
+        let (core, runs) = ((w - 2.0 * rho) * (d - 2.0 * rho), 2.0 * (w - 2.0 * rho + d - 2.0 * rho));
+        let volume = core * (thick + tall) + runs * area + 2.0 * PI * moment;
+        // (Every piece but the axis, the last.)
+        let surface = 2.0 * core + pieces[..pieces.len() - 1].iter().map(|&(len, x)| runs * len + 2.0 * PI * x).sum::<f64>();
+        let v = crate::properties::volume(&model, rounded).mass;
+        let a = crate::properties::area(&model, rounded).mass;
+        assert!((v - volume).abs() < 1e-7 * volume, "{v} against {volume}");
+        assert!((a - surface).abs() < 1e-7 * surface, "{a} against {surface}");
     }
 }

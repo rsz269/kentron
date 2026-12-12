@@ -333,7 +333,7 @@ impl Corner {
     fn shaped_rolls_off(&self, model: &Model, faces: [Shape; 2], contacts: [Point; 2], known: &runover::KnownFaces) -> Result<bool> {
         let ends = [self.origin, self.end];
         Ok(match self.path {
-            Path::Line { length } => runover::rolls_off(model, faces, self.tangent, length, contacts, ends, known, false),
+            Path::Line { length } => runover::rolls_off(model, None, faces, self.tangent, length, contacts, ends, known, false),
             Path::Arc { axis, radius, angle } => {
                 let z = Vector::from(axis.direction);
                 let foot = axis.origin + z * (self.origin - axis.origin).dot(z);

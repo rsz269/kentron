@@ -1308,7 +1308,7 @@ fn fillet_solid_edges_as(model: &mut Model, shape: Shape, edges: &[(Shape, f64)]
                 // whole chain to find out is not.)
                 let off = runover::is_chain(model, &chain) && {
                     let (faces, known) = (model.unique_subshapes(local, NodeKind::Face), runover::KnownFaces::default());
-                    members.iter().any(|&i| classified[i].2.as_ref().is_some_and(|c| rolls_off_among(model, &faces, c, radius, &known, true)))
+                    members.iter().any(|&i| classified[i].2.as_ref().is_some_and(|c| rolls_off_among(model, local, &faces, c, radius, &known, true)))
                 };
                 if off && runover::chain_needed(model, local, &chain, radius * unscale) {
                     let before = fault_kinds(model, local);
@@ -2104,22 +2104,20 @@ fn not_in_turn(e: &Error) -> bool {
     matches!(e, Error::InvalidInput(m) if NOT_IN_TURN.iter().any(|known| m.starts_with(known)))
 }
 
-/// Whether `corner`'s fillet of `radius` (along a straight edge, convex) would touch its
-/// faces off their bounds: where the ball must roll on onto the faces beyond.
+/// Whether `corner`'s fillet of `radius` (along a straight edge) would touch its faces off
+/// their bounds: where the ball must roll on onto the faces beyond. (At a concave edge, only
+/// across a smooth edge onto a face bulging out of the solid: see [`runover::rolls_off`].)
 fn rolls_off(model: &Model, shape: Shape, corner: &Corner, radius: f64) -> bool {
-    rolls_off_among(model, &model.unique_subshapes(shape, NodeKind::Face), corner, radius, &runover::KnownFaces::default(), false)
+    rolls_off_among(model, shape, &model.unique_subshapes(shape, NodeKind::Face), corner, radius, &runover::KnownFaces::default(), false)
 }
 
 /// [`rolls_off`], the shape's faces given (and those measured already).
-fn rolls_off_among(model: &Model, faces: &[Shape], corner: &Corner, radius: f64, known: &runover::KnownFaces, narrowing: bool) -> bool {
+fn rolls_off_among(model: &Model, shape: Shape, faces: &[Shape], corner: &Corner, radius: f64, known: &runover::KnownFaces, narrowing: bool) -> bool {
     let Path::Line { length } = corner.path else { return false };
-    if !corner.convex {
-        return false;
-    }
     let Ok((_, t1, t2)) = corner.ball(radius) else { return false };
     let find = |node: NodeId| faces.iter().copied().find(|f| f.node == node);
     let (Some(a), Some(b)) = (find(corner.faces[0].0), find(corner.faces[1].0)) else { return false };
-    runover::rolls_off(model, [a, b], corner.tangent, length, [t1, t2], [corner.origin, corner.end], known, narrowing)
+    runover::rolls_off(model, Some((shape, corner.convex)), [a, b], corner.tangent, length, [t1, t2], [corner.origin, corner.end], known, narrowing)
 }
 
 /// Whether the ball of the fillet along `corner` (straight and convex), of radius `radius(s)`
