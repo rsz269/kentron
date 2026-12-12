@@ -54,10 +54,10 @@ against the tests below before it is committed.
 
 ## Tests
 
-About 13,510 tests run. About 1,040 of them are known gaps, marked as expected failures, so
+About 14,150 tests run. About 1,010 of them are known gaps, marked as expected failures, so
 `cargo test` is green.
 
-- **OCCT's DRAW scripts:** 9,760 of 10,796 pass (90%). Scripts that need OCCT's unpublished
+- **OCCT's DRAW scripts:** 9,808 of 10,810 pass (91%). Scripts that need OCCT's unpublished
   test models are not run.
 - **OCCT's GTests** for geometry and topology, translated by hand.
 - **USD BRep's tests:** 212 cases, translated.
@@ -65,13 +65,13 @@ About 13,510 tests run. About 1,040 of them are known gaps, marked as expected f
 - **CadQuery 2.8.0's test suite,** unchanged: 700 of 701 pass. 29 tests of OCCT internals
   and 37 of OCAF documents, which pykentron does not support, are left out
   ([list](crates/pykentron/tests/cadquery_excluded.txt)).
-- **809 CadQuery scripts from 154 public projects:** of the 794 whose results don't depend
-  on a kernel's face order, 727 build as on CadQuery, 27 differ only where CadQuery's result
-  is wrong, 2 fail where no valid result exists (CadQuery's results are invalid), and 38 fail
+- **809 CadQuery scripts from 154 public projects:** of the 790 whose results don't depend
+  on a kernel's face order, 725 build as on CadQuery, 24 differ only where CadQuery's result
+  is wrong, 2 fail where no valid result exists (CadQuery's results are invalid), and 39 fail
   ([details](crates/pykentron/tests/found/README.md)).
 - **44 CadQuery models from a private project** build. The 42 that return their parts match
   CadQuery's volumes within 0.1%, every part valid.
-- **Own tests:** 433 unit tests, and 58 cases compared with CadQuery.
+- **Own tests:** 1,014 unit tests, and 61 cases compared with CadQuery.
 
 ## Third-party benchmarks
 
@@ -80,11 +80,11 @@ with an adapter for kentron:
 
 - **[brep-bench](https://brepbench.org)** ([repository](https://github.com/bmander/brep-bench)):
   modelling cases built with each kernel's own operations and graded on the STEP files they
-  write. kentron 0.23.0 passes 570 of 605 cases.
+  write. kentron 0.24.0 passes 577 of 612 cases.
 - **[brep-conformance](https://github.com/springcraft-ai/brep-conformance):** a conformance
   suite run through each kernel's adapter
-  ([kentron's](https://github.com/rsz269/brep-conformance-kentron)). kentron 0.23.0 passes
-  3,625 of its 3,650 cases.
+  ([kentron's](https://github.com/rsz269/brep-conformance-kentron)). kentron 0.24.0 passes
+  4,919 of its 5,169 cases.
 
 Both figures are from runs on our machine; the benchmarks' own published results follow
 their next runs.
@@ -95,13 +95,13 @@ A complex five-part CadQuery model, median of 5 runs:
 
 | | wall time | CPU time | peak memory |
 |---|---|---|---|
-| pykentron, `fast` profile (default) | 3.5 s | 3.9 s | 381 MB |
-| pykentron, `low-memory` profile | 3.9 s | 4.3 s | 267 MB |
-| CadQuery 2.8 / OCCT | 40.0 s | 116.0 s | 1,076 MB |
+| pykentron, `fast` profile (default) | 3.5 s | 3.9 s | 380 MB |
+| pykentron, `low-memory` profile | 3.9 s | 4.3 s | 266 MB |
+| CadQuery 2.8 / OCCT | 40.1 s | 122.0 s | 1,076 MB |
 
-- The 726 public CadQuery scripts that build as on CadQuery (2026-12-03): 296 s in all
-  against CadQuery's 1,266 s, faster on 688.
-- Assembly and sketch constraints: 4–80× faster than CadQuery's solvers (15× typical, 58× on
+- The 726 public CadQuery scripts that build as on CadQuery (2026-12-12): 293 s in all
+  against CadQuery's 1,255 s, faster on 698.
+- Assembly and sketch constraints: 4–80× faster than CadQuery's solvers (15× typical, 59× on
   CadQuery's own sketch solver test), with the same solutions.
 - `PYKENTRON_PROFILE` picks the allocator: `fast` (mimalloc, the default) or `low-memory`
   (the system's).
@@ -129,23 +129,14 @@ An existing CadQuery script runs unchanged with `pykentron-run script.py`, or af
   `RUSTFLAGS=`.
 - `cargo test` runs everything. Most of OCCT's converted tests need its test dataset, a
   separate download: [`crates/occt-tests/README.md`](crates/occt-tests/README.md).
-- [`tools/run_tests.py`](tools/run_tests.py) runs the test binaries in parallel (about 61 s
-  on 16 threads). `--quick` skips the expected failures (about 39 s).
+- [`tools/run_tests.py`](tools/run_tests.py) runs the test binaries in parallel (about 51 s
+  on 16 threads). `--quick` skips the expected failures (about 33 s).
 - pykentron from source: `python3 crates/pykentron/build.py`
   ([`crates/pykentron/README.md`](crates/pykentron/README.md)).
 
 ## Licence
 
 [AGPL-3.0-or-later](LICENSE).
-
-- **No OCCT code.** kentron contains no code derived from OCCT's source. Releases up to
-  0.19.3 held parts translated from OCCT (LGPL-2.1); since then they have been written again,
-  clean-room: one agent wrote behavioural specifications from them, and others, who had not
-  seen them or OCCT's source, wrote the new code from those specifications. OCCT is still used
-  as a reference for behaviour, run as a separate program.
-- **Not shipped:** [`crates/occt-tests`](crates/occt-tests) is a test crate only: it is not
-  published, and nothing in kentron or pykentron depends on it, so it is in no build of
-  either.
 
 Third-party parts keep their own licences:
 
