@@ -4272,10 +4272,17 @@ pub fn fillet_linear(model: &mut Model, shape: Shape, edges: &[(Shape, f64, f64)
     on_solids(model, shape, reach, |model, shape, found| {
         let found: Option<Vec<Shape>> = edges.iter().map(|&(e, _, _)| found(model, shape, e)).collect();
         let found = found.ok_or_else(|| Error::Failed("an edge to fillet not found again on the shell made solid".into()))?;
+        // The rolling runs along the edge's curve, from its first vertex forward: a reversed
+        // edge's first vertex (the radius `first`) is the curve's end.
+        let found: Vec<(Shape, f64, f64)> = found
+            .into_iter()
+            .zip(edges)
+            .map(|(e, &(_, first, last))| if e.orientation == Orientation::Reversed { (Shape { orientation: Orientation::Forward, ..e }, last, first) } else { (e, first, last) })
+            .collect();
         // (Law_Linear::Value, from the start of the edge's length to its end.)
         let radii: Vec<Box<dyn Fn(f64) -> f64 + '_>> =
-            edges.iter().map(|&(_, first, last)| Box::new(move |s: f64| first + (last - first) * s.clamp(0.0, 1.0)) as Box<dyn Fn(f64) -> f64>).collect();
-        let edges: Vec<(Shape, &dyn Fn(f64) -> f64)> = found.into_iter().zip(&radii).map(|(e, radius)| (e, radius.as_ref())).collect();
+            found.iter().map(|&(_, first, last)| Box::new(move |s: f64| first + (last - first) * s.clamp(0.0, 1.0)) as Box<dyn Fn(f64) -> f64>).collect();
+        let edges: Vec<(Shape, &dyn Fn(f64) -> f64)> = found.iter().zip(&radii).map(|(&(e, _, _), radius)| (e, radius.as_ref())).collect();
         fillet_solid_evolving(model, shape, &edges)
     })
 }
@@ -8368,6 +8375,46 @@ mod linear_fillet_tests {
         let volume = properties::volume(&model, rounded).mass;
         let expected = 6000.0 - 70.0 * (1.0 - PI / 4.0);
         assert!((volume - expected).abs() < 1e-3, "{volume} {expected}");
+    }
+
+    /// The top arc of a half cylinder (radius 10, height 12) rounded from radius 1 at the angle
+    /// 0 to 2 at π, named from its first vertex as `Model::edge_vertices` gives it, the edge as
+    /// the solid uses it and turned the other way: each section's circle touches the top on the
+    /// spiral ρ = 10 − r(θ) and the side on the helix z = 12 − r(θ), r(θ) = 1 + θ/π, the
+    /// boundary smooth there with the top's normal and the side's.
+    #[test]
+    fn a_half_cylinders_arc_rounded_from_the_named_end() {
+        let (big, h) = (10.0, 12.0);
+        let radius = |t: f64| 1.0 + t / PI;
+        for turned in [false, true] {
+            let mut model = Model::new();
+            let solid = crate::primitives::Cylinder::new(big, h).with_angle(PI).build(&mut model).unwrap();
+            let arc = model
+                .unique_subshapes(solid, NodeKind::Edge)
+                .into_iter()
+                .find(|&e| {
+                    let (a, b) = model.edge_vertices(e);
+                    model.point(a).z > h - 1e-9 && model.point(b).z > h - 1e-9 && matches!(model.edge_curve(e), Some((Curve::Circle(_), _, _)))
+                })
+                .unwrap();
+            let arc = if turned { arc.reversed() } else { arc };
+            let (first, _) = model.edge_vertices(arc);
+            let at_zero = model.point(first).x > 0.0;
+            let (r_first, r_last) = if at_zero { (radius(0.0), radius(PI)) } else { (radius(PI), radius(0.0)) };
+            let rounded = fillet_linear(&mut model, solid, &[(arc, r_first, r_last)]).unwrap();
+            assert!(validity::check(&model, rounded).is_valid());
+            for i in 1..8 {
+                let t = PI * i as f64 / 8.0;
+                let (sin, cos) = t.sin_cos();
+                let r = radius(t);
+                let top = Point::new((big - r) * cos, (big - r) * sin, h);
+                let side = Point::new(big * cos, big * sin, h - r);
+                let found = properties::normals(&mut model, rounded, &[top, side]).unwrap();
+                let (n_top, n_side) = (found[0].expect("a normal on the top's contact"), found[1].expect("a normal on the side's contact"));
+                assert!((n_top.z() - 1.0).abs() < 1e-6, "{turned} {i} {n_top:?}");
+                assert!((n_side.x() - cos).abs() < 1e-6 && (n_side.y() - sin).abs() < 1e-6, "{turned} {i} {n_side:?}");
+            }
+        }
     }
 
     /// The same radius at both ends: the fillet `fillet` makes.
