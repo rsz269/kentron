@@ -731,6 +731,15 @@ pub(super) fn fillet(model: &mut Model, shape: Shape, edge: Shape, radius: f64) 
 pub(super) fn fillet_along(model: &mut Model, shape: Shape, edge: Shape, law: &dyn Fn(f64) -> f64) -> Result<Shape> {
     // (Its largest radius, for scales.)
     let radius = largest(law);
+    // Round a whole circle, the same all round: what it takes away or adds, turned whole
+    // (exact, of the turned arc a torus).
+    if let Some((Curve::Circle(circle), first, last)) = model.edge_curve(edge) {
+        if (last - first - std::f64::consts::TAU).abs() <= 1e-9 && largest(law) - law(0.5) <= 1e-12 * radius.max(1.0) && law(0.0) == law(0.5) {
+            if let Ok(result) = roll(model, shape, edge, law, 16, Switches::Ignored).and_then(|rolled| revolved_fill(model, shape, &rolled, &circle)) {
+                return Ok(result);
+            }
+        }
+    }
     // Built directly (on a copy, whose edges it splits), where it can be; otherwise by
     // boolean operations.
     if let Ok(result) = directly(model, shape, edge, law) {
@@ -883,6 +892,80 @@ fn constant_fill(model: &mut Model, shape: Shape, rolled: &Rolled) -> Result<Sha
     let change = if convex { before - after } else { after - before };
     if !crate::validity::check(model, result).is_valid() || change < -slack || change > most + slack {
         return Err(Error::Failed("a fillet with one section all along that does not come out right".into()));
+    }
+    Ok(result)
+}
+
+/// The fillet round the whole of a circle whose ball `rolled` found the same all round (each
+/// section the first turned about the circle's axis): the region between the ball's arc and
+/// the edge in one section, its sides from the edge to the contacts along the solid's faces,
+/// turned about the axis and cut away (at a convex edge) or added (at a concave one). Refused
+/// where the sections differ, or a side of the region leaves the solid's boundary (a face
+/// curving in the section, which the side's chord does not follow).
+fn revolved_fill(model: &mut Model, shape: Shape, rolled: &Rolled, circle: &Circle) -> Result<Shape> {
+    let refuse = |why: &str| Err(Error::InvalidInput(format!("a fillet round a circle {why}")));
+    let Rolled { sections, convex, closed, .. } = rolled;
+    let convex = *convex;
+    if !*closed || sections.len() < 3 {
+        return refuse("not rolled all round");
+    }
+    let (o, z) = (circle.center(), Vector::from(circle.frame().z()));
+    // A point in the section's own terms: along the axis, and out from it.
+    let meridian = |p: Point| {
+        let q = p - o;
+        let h = q.dot(z);
+        (h, (q - z * h).length())
+    };
+    let first = sections[0];
+    let scale = first.radius.max(circle.radius()).max(1.0);
+    let tolerance = 1e-9 * scale;
+    let same = |p: Point, q: Point| {
+        let ((a, b), (c, d)) = (meridian(p), meridian(q));
+        (a - c).abs() <= tolerance && (b - d).abs() <= tolerance
+    };
+    for s in sections.iter() {
+        if !(same(s.at, first.at) && same(s.center, first.center) && same(s.contacts[0], first.contacts[0]) && same(s.contacts[1], first.contacts[1]) && (s.radius - first.radius).abs() <= tolerance) {
+            return refuse("whose sections differ round it");
+        }
+    }
+    // (The section and the axis in one plane: the ball's centre in the edge point's half
+    // plane through the axis.)
+    let out = (first.at - o) - z * (first.at - o).dot(z);
+    let normal = z.cross(out).normalized();
+    if [first.center, first.contacts[0], first.contacts[1]].iter().any(|&p| (p - first.at).dot(normal).abs() > tolerance) {
+        return refuse("whose section leaves its plane");
+    }
+    // The region's sides from the edge to the contacts on the solid's boundary, just off them
+    // away from the region not on the wrong side.
+    let classifier = boolean::PointClassifier::new(model, shape)?;
+    let wrong = if convex { boolean::PointLocation::Inside } else { boolean::PointLocation::Outside };
+    let middle = first.contacts[0] + (first.contacts[1] - first.contacts[0]) * 0.5;
+    for c in first.contacts {
+        for i in 1..8 {
+            let p = first.at + (c - first.at) * (i as f64 / 8.0);
+            if classifier.locate(p) != boolean::PointLocation::Boundary || classifier.locate(p - (middle - p) * 1e-6) == wrong {
+                return refuse("whose region's sides leave the solid's faces");
+            }
+        }
+    }
+    let arc = arc_edge(model, &first)?;
+    let (c0, c1) = model.edge_vertices(arc);
+    let corner = make::vertex(model, first.at);
+    let back = make::edge(model, c1, corner)?;
+    let away = make::edge(model, corner, c0)?;
+    let wire = make::wire(model, &[arc, back, away])?;
+    let face = make::planar_face(model, wire)?;
+    let axis = crate::math::Axis::new(o, circle.frame().z());
+    let region = crate::sweep::revolve(model, face, axis, std::f64::consts::TAU)?.shape;
+    let result = if convex { boolean::difference(model, shape, region)? } else { boolean::union(model, shape, region)? };
+    let result = unify::unify_same_domain(model, result)?;
+    // (Checked: valid, and what it adds or takes away no more than the region, nor less than
+    // nothing.)
+    let (before, after, most) = (super::volume_of(model, shape), super::volume_of(model, result), super::volume_of(model, region).abs());
+    let slack = 1e-6 * before.abs().max(1.0);
+    let change = if convex { before - after } else { after - before };
+    if !crate::validity::check(model, result).is_valid() || change < -slack || change > most + slack {
+        return Err(Error::Failed("a fillet round a circle that does not come out right".into()));
     }
     Ok(result)
 }
@@ -2204,5 +2287,37 @@ mod tests {
         let a = crate::properties::area(&model, rounded).mass;
         assert!((v - volume).abs() < 1e-7 * volume, "{v} against {volume}");
         assert!((a - surface).abs() < 1e-7 * surface, "{a} against {surface}");
+    }
+
+    /// A disc of radius 11.1 and 6 thick with a boss of radius 8.1 and 1.75 tall on it, the
+    /// boss's top rim rounded 1.747: the ball, its contact on the boss's side short of its
+    /// reach, rides the boss's foot all round. The volume less the corner the round takes,
+    /// turned: `2π ∫ x·(top − z(x)) dx` over the corner by Pappus, worked by the midpoint
+    /// rule, `z(x)` the ball's arc clipped to the boss.
+    #[test]
+    fn a_turned_bosss_top_round_rides_its_foot_all_round() {
+        use crate::primitives::Cylinder;
+        let (disc, boss, top, r) = (11.103399388087883, 8.103399388087883, 7.746984912704014, 1.746986659690674);
+        let g = top - 6.0;
+        let mut model = Model::new();
+        let plate = Cylinder::new(disc, 6.0).build(&mut model).unwrap();
+        let post = Cylinder::new(boss, g).with_frame(Frame::new(Point::new(0.0, 0.0, 6.0), Direction::Z, Direction::X)).build(&mut model).unwrap();
+        let s = boolean::union(&mut model, plate, post).unwrap();
+        let rim = edge_through(&mut model, s, Point::new(0.0, boss, top));
+        let rounded = crate::blend::fillet(&mut model, s, &[rim], r).unwrap();
+        assert!(crate::validity::check(&model, rounded).is_valid());
+        let h = (r * r - (r - g) * (r - g)).sqrt();
+        let n = 200_000;
+        let moment: f64 = (0..n)
+            .map(|i| {
+                let x = boss - h + h * (i as f64 + 0.5) / n as f64;
+                let dx = x - (boss - h);
+                let arc = top - r + (r * r - dx * dx).max(0.0).sqrt();
+                (top - (top - g).max(arc.min(top))) * x * h / n as f64
+            })
+            .sum();
+        let want = PI * disc * disc * 6.0 + PI * boss * boss * g - 2.0 * PI * moment;
+        let v = crate::properties::volume(&model, rounded).mass;
+        assert!((v - want).abs() < 1e-7 * want, "{v} against {want}");
     }
 }
