@@ -98,7 +98,7 @@ pub(in crate::blend) fn fillet_faces(model: &mut Model, shape: Shape, face_a: Sh
         Ok(side.signum())
     };
     let alongs = [along(model, faces[0], na)?, along(model, faces[1], nb)?];
-    let side = |model: &Model, f: Shape| Bounded::of(model, f).map(|b| Side(vec![b])).ok_or_else(|| Error::Failed("a face without a boundary".into()));
+    let side = |model: &Model, f: Shape| Bounded::of(model, f).map(|b| Side(vec![b], Vec::new())).ok_or_else(|| Error::Failed("a face without a boundary".into()));
     let side_set = [side(model, faces[0])?, side(model, faces[1])?];
     let rolled = roll_on(model, &spine, side_set, [(faces[0], alongs[0]), (faces[1], alongs[1])], &|_| radius, 48, Switches::Bisected)
         .map_err(|_| Error::InvalidInput("the ball does not fit between the two faces".into()))?;
@@ -184,7 +184,7 @@ pub(in crate::blend) fn full_round(model: &mut Model, shape: Shape, side_a: Shap
         supports: vec![[(0, None); 2]; sections.len()],
         sections,
         breaks: Vec::new(),
-        side_set: [Side(vec![ba]), Side(vec![bb])],
+        side_set: [Side(vec![ba], Vec::new()), Side(vec![bb], Vec::new())],
         convex: true,
         closed: false,
         tangents: [d, d],

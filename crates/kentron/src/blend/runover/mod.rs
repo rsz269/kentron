@@ -197,8 +197,10 @@ impl Bounded {
     }
 }
 
-/// One side of the edge: the faces to keep the ball's radius from.
-struct Side(Vec<Bounded>);
+/// One side of the edge: the faces to keep the ball's radius from; and along an open edge,
+/// its ends' planes (a point and the way out past it), past which a face beyond the edge's
+/// own is no matter.
+struct Side(Vec<Bounded>, Vec<(Point, Vector)>);
 
 /// What a contact lies on: a face of the side, and an edge of it or the face itself.
 type Support = (usize, Option<usize>);
@@ -220,7 +222,22 @@ impl Side {
             let (d, q, edge) = self.0[i].nearest(p);
             // (Of two as near, the first: an edge two faces share is as near on both.)
             let nearer = d < best.0 || (d == best.0 && i < best.2 .0);
-            if nearer && (q - p).dot(at - p) > 0.0 {
+            // (Not a face beyond the edge's own where it lies past an end, or in its plane as far as
+            // the face tells points on its boundary and lying past it: the ball's end
+            // section reaches over it, where a face round the end, as a slab's top round a
+            // block standing on it, goes on; the face at the end cuts the fillet there.)
+            let past = i > 0 && self.1.iter().any(|&(o, out)| {
+                let band = 2.0 * self.0[i].uv_tolerance.max(1e-9 * (1.0 + (q - o).length()));
+                let off = (q - o).dot(out);
+                // (In the plane: past where the face lies on the far side of it, nothing of it
+                // just short of the plane there.)
+                off > band || (off > -band && {
+                    let inner = q - out * (5.0 * band);
+                    let (u, v, _) = nearest_on_surface(inner, &self.0[i].surface, None);
+                    self.0[i].locate((u, v)) == Some(false)
+                })
+            });
+            if nearer && !past && (q - p).dot(at - p) > 0.0 {
                 best = (d, q, (i, edge));
             }
         }
@@ -251,7 +268,7 @@ fn sides(model: &Model, shape: Shape, edge: Shape, faces: [Shape; 2]) -> [Side; 
                 }
             }
         }
-        Side(members.into_iter().filter_map(|f| Bounded::of(model, f)).collect())
+        Side(members.into_iter().filter_map(|f| Bounded::of(model, f)).collect(), Vec::new())
     };
     [side(faces[0], faces[1]), side(faces[1], faces[0])]
 }
@@ -401,8 +418,17 @@ fn roll(model: &Model, shape: Shape, edge: Shape, radius: &dyn Fn(f64) -> f64, c
     };
     let (curve, t0, t1) = model.edge_curve(Shape { orientation: Orientation::Forward, ..edge }).ok_or_else(|| Error::InvalidInput("a degenerate edge has no fillet".into()))?;
     let (va, vb) = model.edge_vertices(Shape { orientation: Orientation::Forward, ..edge });
-    let side_set = sides(model, shape, edge, [f0, f1]);
     let closed = va.node == vb.node;
+    let mut side_set = sides(model, shape, edge, [f0, f1]);
+    if !closed {
+        use crate::geometry::ParametricCurve;
+        let (_, d0) = curve.d1(t0);
+        let (_, d1) = curve.d1(t1);
+        let ends = vec![(curve.point(t0), -d0.normalized()), (curve.point(t1), d1.normalized())];
+        for side in &mut side_set {
+            side.1 = ends.clone();
+        }
+    }
     let spine = Spine::new(vec![(curve.clone(), t0, t1)], closed);
     let rolled = roll_on(model, &spine, side_set, [(f0, along0), (f1, along1)], radius, count, switches);
     // (Around a closed edge on a periodic curve whose contacts switch just at its start, as
@@ -805,7 +831,10 @@ fn by_booleans(model: &mut Model, shape: Shape, rolled: Rolled, radius: f64, dra
             let p = s.contacts[0] + (s.contacts[1] - s.contacts[0]) * 0.5 + by.normalized() * (0.25 * s.radius);
             matches!(boolean::classify_point(model, shape, p), Ok(boolean::PointLocation::Inside))
         };
-        let (narrow_first, narrow_last) = (narrows(&first) || goes_on(model, &first, -tangents[0]), narrows(&last) || goes_on(model, &last, tangents[1]));
+        // (Nor along a concave edge: its wedge holds the solid's corner at the edge, which
+        // past an end may go on, as a ledge's top past the wall standing on it; the cove ends
+        // in the planes of its end sections, capped there.)
+        let (narrow_first, narrow_last) = (!convex || narrows(&first) || goes_on(model, &first, -tangents[0]), !convex || narrows(&last) || goes_on(model, &last, tangents[1]));
         if !narrow_first {
             sections.insert(0, carry(first, tangents[0] * -first.radius));
         }
@@ -935,15 +964,10 @@ fn by_booleans(model: &mut Model, shape: Shape, rolled: Rolled, radius: f64, dra
         // At a concave edge, what the wedge takes away is for the ball's arc to bound (the
         // wedge lies within the solid but for its part in the ball): the solid's faces as
         // the wedge trims them, and the arc, sewn.
-        // (Along an open edge, over the edge's own sections, not those carried on past its
-        // ends: the wedge reaches past them, and the fillet's ends are capped where it stops.
-        // Ruled as the wedge is, so that the two meet along the contacts.)
-        let (arc_wires, arc_breaks, ruled) = if closed {
-            (&lens_wires[..], breaks.clone(), !curved)
-        } else {
-            let n = lens_wires.len();
-            (&lens_wires[1..n - 1], breaks.iter().filter(|&&b| b > 1 && b < n - 2).map(|&b| b - 1).collect(), !curved)
-        };
+        // (Along an open edge too, over all its sections: none is carried on past the ends
+        // here, and the fillet's ends are capped in the end sections' planes. Ruled as the
+        // wedge is, so that the two meet along the contacts.)
+        let (arc_wires, arc_breaks, ruled) = (&lens_wires[..], breaks.clone(), !curved);
         let arcs = loft::loft_breaking(model, arc_wires, &loft::LoftOptions { solid: false, ruled, spacing: loft::Spacing::ByMeanDistance, ..Default::default() }, &arc_breaks).map_err(|e| Error::Failed(format!("lofting the fillet: {e}")))?;
         let walls: Vec<Surface> = model.unique_subshapes(wedge, NodeKind::Face).iter().filter_map(|&f| model.surface(f).map(|s| s.transformed(&f.placement))).collect();
         let mut faces = keep(model, cut, &walls);
@@ -1218,7 +1242,7 @@ fn roll_chain(model: &Model, shape: Shape, edges: &[Shape], radius: &dyn Fn(f64)
         let kept: Vec<Shape> = members.iter().copied().filter(|&f| Bounded::of(model, f).is_some()).collect();
         let own: Vec<usize> = sided.iter().map(|pair| kept.iter().position(|f| f.node == pair[k].0.node).unwrap_or(usize::MAX)).collect();
         let bounded: Vec<Bounded> = kept.iter().filter_map(|&f| Bounded::of(model, f)).collect();
-        (Side(bounded), own)
+        (Side(bounded, Vec::new()), own)
     };
     let ((s0, own0), (s1, own1)) = (side(0), side(1));
     let spine = Spine::new(pieces, closed);
@@ -1539,5 +1563,60 @@ mod tests {
         assert!(crate::validity::check(&model, rounded).is_valid());
         let v = crate::properties::volume(&model, rounded).mass;
         assert!((v - 1422.480436365).abs() < 1e-7 * v, "{v}");
+    }
+
+    /// The section a ball of radius `r` fills (or takes) at a wall's foot whose floor runs
+    /// only `g < r` out before a rim, the ball riding the rim: the rectangle `g × h` less the
+    /// disc's part in it, `h = √(r² − (r − g)²)`.
+    fn ridden(r: f64, g: f64) -> f64 {
+        let h = (r * r - (r - g) * (r - g)).sqrt();
+        g * h - (std::f64::consts::PI * r * r / 4.0 - 0.5 * ((r - g) * h + r * r * ((r - g) / r).asin()))
+    }
+
+    /// The edge of `shape` through `p`.
+    fn edge_through(model: &mut Model, shape: Shape, p: Point) -> Shape {
+        let at = crate::make::vertex(model, p);
+        model.unique_subshapes(shape, NodeKind::Edge).into_iter().find(|&e| crate::distance::distance(model, at, e).unwrap().value < 1e-7).unwrap()
+    }
+
+    /// A ledge 10 × 30 × 4 with a wall 4 × 20 × 6 standing on it 1.36 back from its front
+    /// edge, the wall's foot in front rounded 2.72: the ball, wider than the ledge before
+    /// the wall, rides the ledge's front rim all along, and the round ends square at the
+    /// wall's ends, where the ledge goes on (not cut into past them, nor hanging out over
+    /// the front). `V = 1680 + 20·S`.
+    #[test]
+    fn a_walls_foot_round_rides_the_ledges_front_rim_and_ends_at_the_walls_ends() {
+        use crate::primitives::Cuboid;
+        let (g, r) = (1.36119141305909, 2.723359916660669);
+        let mut model = Model::new();
+        let ledge = Cuboid::from_corners(Point::new(0.0, 0.0, 0.0), Point::new(10.0, 30.0, 4.0)).build(&mut model).unwrap();
+        let wall = Cuboid::from_corners(Point::new(g, 5.0, 4.0), Point::new(g + 4.0, 25.0, 10.0)).build(&mut model).unwrap();
+        let s = boolean::union(&mut model, ledge, wall).unwrap();
+        let foot = edge_through(&mut model, s, Point::new(g, 17.7, 4.0));
+        let rounded = crate::blend::fillet(&mut model, s, &[foot], r).unwrap();
+        assert!(crate::validity::check(&model, rounded).is_valid());
+        let v = crate::properties::volume(&model, rounded).mass;
+        let want = 1680.0 + 20.0 * ridden(r, g);
+        assert!((v - want).abs() < 1e-7 * want, "{v} against {want}");
+    }
+
+    /// A block 8 × 20 × 1.72 on a slab 12 × 30 × 6, flush with its back, its top's front
+    /// edge rounded 2.82: the ball, inside the solid, finds the front face shorter than its
+    /// reach and rides the concave edge where it meets the slab; the slab's top running
+    /// round the block's ends is no face the ball touches there. `V = 2160 + 160g − 20·S`.
+    #[test]
+    fn a_blocks_top_round_rides_its_foot_where_its_front_is_short() {
+        use crate::primitives::Cuboid;
+        let (g, r) = (1.7185241306933676, 2.82182720067547);
+        let mut model = Model::new();
+        let slab = Cuboid::from_corners(Point::new(0.0, 0.0, 0.0), Point::new(12.0, 30.0, 6.0)).build(&mut model).unwrap();
+        let block = Cuboid::from_corners(Point::new(0.0, 5.0, 6.0), Point::new(8.0, 25.0, 6.0 + g)).build(&mut model).unwrap();
+        let s = boolean::union(&mut model, slab, block).unwrap();
+        let rim = edge_through(&mut model, s, Point::new(8.0, 15.47, 6.0 + g));
+        let rounded = crate::blend::fillet(&mut model, s, &[rim], r).unwrap();
+        assert!(crate::validity::check(&model, rounded).is_valid());
+        let v = crate::properties::volume(&model, rounded).mass;
+        let want = 2160.0 + 160.0 * g - 20.0 * ridden(r, g);
+        assert!((v - want).abs() < 1e-7 * want, "{v} against {want}");
     }
 }
