@@ -4667,4 +4667,55 @@ mod tests {
             assert_eq!(classifier.locate(Point::new(x, y, z)), PointLocation::Outside, "{x} {y} {z}");
         }
     }
+
+    /// A cylinder of radius R = 7 and height 16 whose top rim is rounded R(1 − 10⁻⁷): the
+    /// round is a circle of radius r centred 7·10⁻⁷ off the axis, turned about it, a spindle
+    /// torus whose inner sheet (its lemon) lies within the classifying distance of the outer
+    /// one, which alone the round's face holds. A ray from a point inside meets both sheets
+    /// where it leaves through the dome; only the outer is a crossing. Points on a grid
+    /// through the solid and round it, placed as the closed form says (inside the stem below
+    /// the round's centre, or within r of the circle the ball's centre turns on), those within
+    /// 10⁻⁶ of the boundary passed over.
+    #[test]
+    fn rays_through_a_rim_rounded_a_hair_under_its_radius_cross_its_dome_once() {
+        use crate::geometry::ParametricCurve;
+        use crate::topology::NodeKind;
+        let (big, h) = (7.0, 16.0);
+        let r = big * (1.0 - 1e-7);
+        let mut model = Model::new();
+        let cylinder = crate::primitives::Cylinder::new(big, h).build(&mut model).unwrap();
+        let rim = model
+            .unique_subshapes(cylinder, NodeKind::Edge)
+            .into_iter()
+            .find(|&e| {
+                let (curve, a, b) = model.edge_curve(e).unwrap();
+                let p = curve.point(0.5 * (a + b));
+                (p.z - h).abs() < 1e-9 && (p.x.hypot(p.y) - big).abs() < 1e-9
+            })
+            .unwrap();
+        let rounded = crate::blend::fillet(&mut model, cylinder, &[rim], r).unwrap();
+        let classifier = PointClassifier::new(&model, rounded).unwrap();
+        let (eps, zc) = (big - r, h - r);
+        // (How far inside the boundary, negative, or outside it.)
+        let depth = |p: Point| {
+            let rho = p.x.hypot(p.y);
+            if p.z <= zc { (rho - big).max(-p.z) } else { (rho - eps).max(0.0).hypot(p.z - zc) - r }
+        };
+        let (mut inside, mut outside) = (0, 0);
+        for i in 0..14 {
+            for j in 0..14 {
+                for k in 0..20 {
+                    let p = Point::new(-8.1 + 1.17 * i as f64, -8.3 + 1.19 * j as f64, -0.9 + 0.93 * k as f64);
+                    let d = depth(p);
+                    if d.abs() <= 1e-6 {
+                        continue;
+                    }
+                    let want = if d < 0.0 { PointLocation::Inside } else { PointLocation::Outside };
+                    assert_eq!(classifier.locate(p), want, "{p:?} at {d}");
+                    if d < 0.0 { inside += 1 } else { outside += 1 }
+                }
+            }
+        }
+        assert!(inside > 500 && outside > 500, "{inside} {outside}");
+    }
 }

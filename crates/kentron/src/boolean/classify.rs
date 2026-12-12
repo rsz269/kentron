@@ -154,7 +154,7 @@ impl Graph {
                 let Some(hits) = geom::ray_hits(&face.surface, p, d, &face.bbox) else { continue 'rays };
                 for t in hits {
                     let at = p + d * t;
-                    match face.locate(at, &self.edges, &self.vertices) {
+                    match face.locate_hit(at, &self.edges, &self.vertices) {
                         Location::Inside => {
                             let along = face.outward_normal(at).dot(d);
                             // (Grazing the face: ambiguous.)
@@ -197,7 +197,7 @@ impl Graph {
                 let face = &self.faces[g];
                 let Some(hits) = geom::ray_hits(&face.surface, p, d, &face.bbox) else { continue 'rays };
                 for t in hits {
-                    match face.locate(p + d * t, &self.edges, &self.vertices) {
+                    match face.locate_hit(p + d * t, &self.edges, &self.vertices) {
                         Location::Inside => crossings += 1,
                         Location::Boundary => continue 'rays,
                         Location::Outside => {}

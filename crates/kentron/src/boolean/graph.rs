@@ -314,8 +314,9 @@ impl Face {
     /// where no copy of them across periods is within the face's ranges, the point's
     /// parameters with `v` within the face's range: past the axis the meridian turned half a
     /// turn passes through the same points, and a point near the axis may be found on that
-    /// other branch, `u` half a turn off and `v` mirrored.
-    pub fn on_face_branch(&self, p: Point, uv: Uv) -> Uv {
+    /// other branch, `u` half a turn off and `v` mirrored. The face's branch is taken where
+    /// its point is no more than `slack` farther from `p` than the point found.
+    fn on_face_branch(&self, p: Point, uv: Uv, slack: f64) -> Uv {
         let crate::geometry::surface::Surface::Revolution(r) = &self.surface else { return uv };
         if self.representatives(uv).next().is_some() {
             return uv;
@@ -326,7 +327,7 @@ impl Face {
         }
         let (u, v) = r.parameters_between(p, lo, hi);
         let off = |q: Uv| geom::surface_point(&self.surface, q).distance(p);
-        if off([u, v]) <= off(uv) + on_tol() { [u, v] } else { uv }
+        if off([u, v]) <= off(uv) + slack { [u, v] } else { uv }
     }
 
     /// `u` moved by whole periods into (or next to) the face's u range.
@@ -379,6 +380,24 @@ impl Face {
     /// Where `p` (on the face's surface) lies with respect to the face: on its boundary
     /// within [`on_tol`], else inside or outside.
     pub fn locate(&self, p: Point, edges: &[Edge], vertices: &Vertices) -> Location {
+        self.locate_on_branch(p, edges, vertices, on_tol())
+    }
+
+    /// [`Face::locate`] for a point where a ray meets the face's surface, found on it to
+    /// rounding: on the branch of a surface of revolution its parameters say, the face's own
+    /// taken instead only where it passes as near the point. A spindle torus's inner sheet
+    /// (its lemon) lies within the classifying distance of the outer one where the circle
+    /// barely crosses the axis (a rim rounded a hair under the cylinder's radius), and a ray's
+    /// hit on that sheet, no part of a face on the outer one, would otherwise count as a
+    /// second crossing of it.
+    pub fn locate_hit(&self, p: Point, edges: &[Edge], vertices: &Vertices) -> Location {
+        let scale = self.extent.0.distance(self.extent.1);
+        self.locate_on_branch(p, edges, vertices, 1e-9 * (1.0 + scale))
+    }
+
+    /// [`Face::locate`], a point found on another branch of a surface of revolution than the
+    /// face's taken onto the face's where that is no more than `slack` farther.
+    fn locate_on_branch(&self, p: Point, edges: &[Edge], vertices: &Vertices, slack: f64) -> Location {
         if self.near_boundary(p, on_tol(), edges, vertices) {
             return Location::Boundary;
         }
@@ -390,7 +409,7 @@ impl Face {
         // their size): beyond its edge.
         let reach = 1e-3 * self.extent.0.distance(self.extent.1) + on_tol();
         let Some(uv) = geom::uv_within(&self.surface, p, reach) else { return Location::Outside };
-        let uv = self.on_face_branch(p, uv);
+        let uv = self.on_face_branch(p, uv, slack);
         // (Within the polylines' sag of the boundary, by the nearest edge's own curve: a face
         // narrower than its arcs' chords stray, a sliver between circles, is told apart from
         // what lies beside it only so.)
