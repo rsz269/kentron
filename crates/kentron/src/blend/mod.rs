@@ -3946,6 +3946,13 @@ fn find_edge(model: &Model, shape: Shape, curve: &Curve, first: f64, last: f64) 
         .map(|(e, _)| Shape { orientation: Orientation::Forward, ..e })
 }
 
+/// The unit normal of face `face` (a node of `shape`) at its point nearest `p`, pointing out
+/// of the material: the surface's, turned where the face is reversed in `shape`.
+fn outward_normal_at(model: &Model, shape: Shape, face: NodeId, p: Point) -> Option<Vector> {
+    let reversed = model.explore(shape, NodeKind::Face).find(|f| f.node == face)?.orientation == Orientation::Reversed;
+    normal_at(model, shape, face, p).map(|n| if reversed { n * -1.0 } else { n })
+}
+
 /// The unit normal of face `face` (a node of `shape`) at its point nearest `p`.
 fn normal_at(model: &Model, shape: Shape, face: NodeId, p: Point) -> Option<Vector> {
     let face = model.explore(shape, NodeKind::Face).find(|f| f.node == face)?;
@@ -4028,9 +4035,12 @@ fn tangent_chains_keeping(model: &Model, shape: Shape, edges: &[(Shape, f64)], k
             // Between the same faces, or faces tangent there to the other edge's (a rounded
             // outline's line and arc; a box's edge and the mitre where two fillets of its
             // sides meet): the fillet carries on smoothly.
+            // (By the faces' outward normals: faces tangent back to back, the material on
+            // either side of them, meet where the edge's line turns from convex to concave, as
+            // a boss overhanging a block's side; the chain stops there.)
             let point = model.point(Shape::from(crate::topology::VertexId::try_from(at).expect("a vertex")));
-            let tangent_to = |f: NodeId, g: NodeId| match (normal_at(model, shape, f, point), normal_at(model, shape, g, point)) {
-                (Some(a), Some(b)) => a.dot(b).abs() >= 1.0 - tolerance::ANGULAR.sqrt().max(kink),
+            let tangent_to = |f: NodeId, g: NodeId| match (outward_normal_at(model, shape, f, point), outward_normal_at(model, shape, g, point)) {
+                (Some(a), Some(b)) => a.dot(b) >= 1.0 - tolerance::ANGULAR.sqrt().max(kink),
                 _ => false,
             };
             let (new, old): (Vec<NodeId>, Vec<NodeId>) = (
@@ -8234,6 +8244,54 @@ mod tests {
         let a = properties::area(&model, cut).mass;
         assert!((v - 3163.335262654).abs() < 1e-7 * v, "{v}");
         assert!((a - 1071.190375685).abs() < 1e-7 * a, "{a}");
+    }
+
+    /// A block [−10, 10]² × [0, 10] with a boss [5, 15] × [−5, 5] × [10, 15] on top overhanging
+    /// its +x side: the lines y = ±5 and x = 10 at z = 10 each turn from concave to convex at
+    /// the saddles (10, ±5, 10), where the faces on one side meet back to back (the block's top
+    /// and the boss's underside). The tangent chain stops there, so each round of radius r
+    /// stays on its own edges, ending square, and takes (at the four convex edges, 5 long) or
+    /// fills (at the three concave ones, 20 in all) its square section less the quarter disc,
+    /// r²(1 − π/4), along 20 of edge: V = 4500 ∓ 20·r²(1 − π/4). The area loses 2r and gains
+    /// πr/2 across along those 20, and a concave round's fill ends on nothing at its six ends,
+    /// each a new face r²(1 − π/4); a convex round's ends cancel.
+    #[test]
+    fn rounds_stop_where_an_edge_line_turns_from_convex_to_concave() {
+        let edge_through = |model: &Model, shape: Shape, p: Point| {
+            use crate::geometry::ParametricCurve;
+            model
+                .unique_subshapes(shape, NodeKind::Edge)
+                .into_iter()
+                .find(|&e| {
+                    let (curve, first, last) = model.edge_curve(e).unwrap();
+                    (0..=64).any(|k| curve.point(first + (last - first) * k as f64 / 64.0).distance(p) < 1e-9)
+                })
+                .unwrap()
+        };
+        for (r, convex) in [(1.0, true), (1.0, false), (1.7, true), (0.6, false)] {
+            let mut model = Model::new();
+            let block = Cuboid::from_corners(Point::new(-10.0, -10.0, 0.0), Point::new(10.0, 10.0, 10.0)).build(&mut model).unwrap();
+            let boss = Cuboid::from_corners(Point::new(5.0, -5.0, 10.0), Point::new(15.0, 5.0, 15.0)).build(&mut model).unwrap();
+            let base = boolean::union(&mut model, block, boss).unwrap();
+            let base = crate::unify::unify_same_domain(&mut model, base).unwrap();
+            let points: Vec<Point> = if convex {
+                vec![Point::new(12.5, 5.0, 10.0), Point::new(12.5, -5.0, 10.0), Point::new(10.0, 7.5, 10.0), Point::new(10.0, -7.5, 10.0)]
+            } else {
+                vec![Point::new(7.5, 5.0, 10.0), Point::new(7.5, -5.0, 10.0), Point::new(10.0, 0.0, 10.0)]
+            };
+            let edges: Vec<Shape> = points.iter().map(|&p| edge_through(&model, base, p)).collect();
+            let rounded = fillet(&mut model, base, &edges, r).unwrap();
+            assert!(validity::check(&model, rounded).is_valid(), "{r} {convex}");
+            let section = r * r * (1.0 - PI / 4.0);
+            let (volume, area) = if convex {
+                (4500.0 - 20.0 * section, 1900.0 + 20.0 * r * (PI / 2.0 - 2.0))
+            } else {
+                (4500.0 + 20.0 * section, 1900.0 + 20.0 * r * (PI / 2.0 - 2.0) + 6.0 * section)
+            };
+            let (v, a) = (properties::volume(&model, rounded).mass, properties::area(&model, rounded).mass);
+            assert!((v - volume).abs() < 1e-9 * volume, "{r} {convex}: volume {v} against {volume}");
+            assert!((a - area).abs() < 1e-9 * area, "{r} {convex}: area {a} against {area}");
+        }
     }
 }
 
