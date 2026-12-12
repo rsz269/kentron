@@ -340,11 +340,41 @@ fn bounded_twice(model: &Model, shape: Shape, edges: &[(Shape, f64)]) -> Result<
 
 /// `edges` less those where the faces meet smoothly; an error if that leaves none.
 fn sharp<T: Copy>(model: &Model, shape: Shape, edges: &[T], edge: impl Fn(&T) -> Shape) -> Result<Vec<T>> {
+    if let Some(e) = edges.iter().map(&edge).find(|&e| touches_itself_along(model, shape, e)) {
+        use crate::geometry::ParametricCurve;
+        let (curve, first, last) = model.edge_curve(Shape { orientation: Orientation::Forward, ..e }).ok_or_else(|| Error::InvalidInput("an edge without a curve".into()))?;
+        let at = curve.point(0.5 * (first + last));
+        return Err(Error::InvalidInput(format!("the solid touches itself along the edge at {at:?}: no blend runs along it")));
+    }
     let kept: Vec<T> = edges.iter().copied().filter(|e| !smooth(model, shape, edge(e))).collect();
     if kept.is_empty() && !edges.is_empty() {
         return Err(Error::InvalidInput("the faces at a fillet edge are tangent".into()));
     }
     Ok(kept)
+}
+
+/// Whether another edge of `shape` runs along `edge`, between the same ends: the solid touches
+/// itself there (two cubes sharing only an edge, each stored with its own), and the edge
+/// bounds four faces, two of each part, with no one corner between two faces to blend.
+fn touches_itself_along(model: &Model, shape: Shape, edge: Shape) -> bool {
+    use crate::geometry::ParametricCurve;
+    let ends = |e: Shape| {
+        model.edge_curve(Shape { orientation: Orientation::Forward, ..e }).map(|(curve, first, last)| {
+            let (a, m, b) = (curve.point(first), curve.point(0.5 * (first + last)), curve.point(last));
+            (curve, first, last, a, m, b)
+        })
+    };
+    let Some((curve, first, last, a, m, b)) = ends(edge) else { return false };
+    if a.distance(m) <= tolerance::LINEAR {
+        return false;
+    }
+    let near = |p: Point, q: Point| p.distance(q) <= tolerance::LINEAR;
+    model.unique_subshapes(shape, NodeKind::Edge).into_iter().filter(|o| o.node != edge.node).any(|other| {
+        let Some((oc, of, ol, oa, om, ob)) = ends(other) else { return false };
+        ((near(a, oa) && near(b, ob)) || (near(a, ob) && near(b, oa)))
+            && crate::geometry::extrema::nearest_on_curve(m, &oc, of, ol).distance <= tolerance::LINEAR
+            && crate::geometry::extrema::nearest_on_curve(om, &curve, first, last).distance <= tolerance::LINEAR
+    })
 }
 
 /// [`fillet_edges`] of a shape with solids.
@@ -8453,6 +8483,42 @@ mod tests {
         let a = properties::area(&model, cut).mass;
         assert!((v - 3163.335262654).abs() < 1e-7 * v, "{v}");
         assert!((a - 1071.190375685).abs() < 1e-7 * a, "{a}");
+    }
+
+    /// Two cubes of side 6 sharing only the upright edge x = y = 6, as one prism whose outline
+    /// passes through (6, 6) twice: the solid touches itself along that edge, stored once for
+    /// each cube, and neither a fillet nor a chamfer runs along it. A free edge of either cube
+    /// still rounds.
+    #[test]
+    fn blends_along_an_edge_where_the_solid_touches_itself_are_refused() {
+        use crate::geometry::ParametricCurve;
+        let s = 6.0;
+        let outline = [(0.0, 0.0), (s, 0.0), (s, s), (2.0 * s, s), (2.0 * s, 2.0 * s), (s, 2.0 * s), (s, s), (0.0, s)];
+        let mut model = Model::new();
+        let sides: Vec<Shape> = (0..outline.len())
+            .map(|i| {
+                let (a, b) = (outline[i], outline[(i + 1) % outline.len()]);
+                crate::make::edge_between(&mut model, Point::new(a.0, a.1, 0.0), Point::new(b.0, b.1, 0.0)).unwrap()
+            })
+            .collect();
+        let wire = crate::make::wire(&mut model, &sides).unwrap();
+        let face = crate::make::planar_face(&mut model, wire).unwrap();
+        let cubes = crate::sweep::extrude(&mut model, face, Vector::new(0.0, 0.0, s)).unwrap().shape;
+        let shared: Vec<Shape> = model
+            .unique_subshapes(cubes, NodeKind::Edge)
+            .into_iter()
+            .filter(|&e| {
+                let (curve, first, last) = model.edge_curve(e).unwrap();
+                curve.point(0.5 * (first + last)).distance(Point::new(s, s, 0.5 * s)) < 1e-9
+            })
+            .collect();
+        assert_eq!(shared.len(), 2);
+        assert!(matches!(fillet(&mut model, cubes, &shared[..1], 1.0), Err(Error::InvalidInput(_))));
+        assert!(matches!(chamfer(&mut model, cubes, &shared[..1], 1.0), Err(Error::InvalidInput(_))));
+        let at = crate::make::vertex(&mut model, Point::new(0.0, 0.0, 0.5 * s));
+        let free = model.unique_subshapes(cubes, NodeKind::Edge).into_iter().find(|&e| crate::distance::distance(&mut model, at, e).unwrap().value < 1e-7).unwrap();
+        let rounded = fillet(&mut model, cubes, &[free], 1.0).unwrap();
+        assert!(validity::check(&model, rounded).is_valid());
     }
 
     /// A box 10 × 8 × 3 with its upright edges rounded 0.5, then its top outline (lines and
