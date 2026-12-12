@@ -1469,7 +1469,17 @@ fn fillet_solid_edges_as(model: &mut Model, shape: Shape, edges: &[(Shape, f64)]
         extended[i][ki] = 0.0;
         extended[j][kj] = 0.0;
     }
-    let overhangs = overhanging_ends(model, shape, &corners, &extended, &mitred);
+    let mut overhangs = overhanging_ends(model, shape, &corners, &extended, &mitred);
+    // (Ends on a plane leaning forward over a face: run on and cut by it.)
+    let leaning = leaning_ends(model, shape, &corners, &extended, &mitred);
+    for (i, ends) in leaning.iter().enumerate() {
+        for (k, end) in ends.iter().enumerate() {
+            if let Some((plane, run)) = *end {
+                overhangs[i][k] = Some(plane);
+                extended[i][k] = run;
+            }
+        }
+    }
     let runs = extended.clone();
     // (The planes of the tools' ends, where the faces the tools leave there may lie on the
     // solid's own: merged into them at the end.)
@@ -2943,44 +2953,88 @@ fn extensions(model: &Model, shape: Shape, corners: &[(Corner, f64)]) -> Vec<[f6
 /// edge): that plane, facing the side of it the tool keeps. The tool ends on it, as OCCT
 /// ends a fillet on the face at its edge's end, instead of square under it.
 fn overhanging_ends(model: &Model, shape: Shape, corners: &[(Corner, f64)], extended: &[[f64; 2]], mitred: &[[Option<(Point, Vector)>; 2]]) -> Vec<[Option<(Point, Vector)>; 2]> {
-    corners
-        .iter()
-        .enumerate()
-        .map(|(i, (corner, _))| {
-            let mut planes = [None; 2];
-            if !corner.convex || corner.ends().is_empty() {
-                return planes;
-            }
-            for (k, p) in [corner.origin, corner.end].into_iter().enumerate() {
-                if extended[i][k] > 0.0 || mitred[i][k].is_some() || corners.iter().enumerate().any(|(j, (other, _))| j != i && other.ends().iter().any(|q| q.distance(p) <= tolerance::LINEAR)) {
-                    continue;
+    (0..corners.len())
+        .map(|i| [0, 1].map(|k| end_plane(model, shape, corners, extended, mitred, i, k).filter(|e| e.leaning.iter().all(|&l| l <= tolerance::ANGULAR) && e.leaning.iter().any(|&l| l < -tolerance::ANGULAR.sqrt())).map(|e| (e.point, e.normal))))
+        .collect()
+}
+
+/// The plane a convex tool's end lies on, past which material carries on (see
+/// [`end_plane`]).
+struct EndPlane {
+    point: Point,
+    /// Out of the material, facing back along the edge: the side the tool keeps.
+    normal: Vector,
+    /// The normal's component along each face's direction from the edge in the end's
+    /// cross-section: negative where the plane leans back over that face, positive where it
+    /// leans forward, the face running on past the edge's end beside the edge.
+    leaning: [f64; 2],
+}
+
+/// At end `k` of convex corner `i`, where its tool stops square (material carrying on past
+/// it, no mitre, no other edge meeting it) and the edge ends on one other face, a plane
+/// facing back along the edge but not square to it: that plane.
+fn end_plane(model: &Model, shape: Shape, corners: &[(Corner, f64)], extended: &[[f64; 2]], mitred: &[[Option<(Point, Vector)>; 2]], i: usize, k: usize) -> Option<EndPlane> {
+    let corner = &corners[i].0;
+    if !corner.convex || corner.ends().is_empty() {
+        return None;
+    }
+    let p = if k == 1 { corner.end } else { corner.origin };
+    if extended[i][k] > 0.0 || mitred[i][k].is_some() || corners.iter().enumerate().any(|(j, (other, _))| j != i && other.ends().iter().any(|q| q.distance(p) <= tolerance::LINEAR)) {
+        return None;
+    }
+    let mut faces: Vec<Shape> = Vec::new();
+    for face in model.explore(shape, NodeKind::Face) {
+        if corner.faces.iter().any(|f| f.0 == face.node) || faces.iter().any(|f| f.node == face.node) {
+            continue;
+        }
+        if model.explore(face, NodeKind::Vertex).any(|v| model.point(v).distance(p) <= tolerance::LINEAR) {
+            faces.push(face);
+        }
+    }
+    let [face] = faces[..] else { return None };
+    let Some(Surface::Plane(_)) = model.surface(face).map(untrimmed) else { return None };
+    let surface = model.surface(face).map(|s| untrimmed(s).transformed(&face.placement))?;
+    let (u, v) = surface.parameters(p)?;
+    let (_, du, dv) = surface.d1(u, v);
+    let n = du.cross(dv).normalized() * if face.orientation == Orientation::Reversed { -1.0 } else { 1.0 };
+    let out = corner.direction_at(p) * if k == 0 { -1.0 } else { 1.0 };
+    // (Facing back along the edge; square to it, nothing to cut.)
+    let (_, into) = corner.past(k == 1, 0.0);
+    let leaning = into.map(|d| d.dot(n));
+    (n.dot(out) < -tolerance::ANGULAR.sqrt() && n.dot(out) > -1.0 + tolerance::ANGULAR).then_some(EndPlane { point: p, normal: n, leaning })
+}
+
+/// For each convex fillet's corner, at each end where it stops square on a plane leaning
+/// forward over one of its faces (see [`end_plane`]; the overhangs of [`overhanging_ends`]
+/// lean back over both): the fillet runs on as if its faces did and is cut by that plane,
+/// the face at its end continued, as a hole's rim rounded where a side wall of the hole
+/// stands slanting across the round's cross-section. That plane, and how far to run the
+/// tool on past the end for its cross-section to lie wholly beyond the plane (along the
+/// edge's path, within its run's cap): `None` where it never does.
+fn leaning_ends(model: &Model, shape: Shape, corners: &[(Corner, f64)], extended: &[[f64; 2]], mitred: &[[Option<(Point, Vector)>; 2]]) -> Vec<[Option<((Point, Vector), f64)>; 2]> {
+    (0..corners.len())
+        .map(|i| {
+            [0, 1].map(|k| {
+                let end = end_plane(model, shape, corners, extended, mitred, i, k)?;
+                if end.leaning.iter().all(|&l| l <= tolerance::ANGULAR) {
+                    return None;
                 }
-                let mut faces: Vec<Shape> = Vec::new();
-                for face in model.explore(shape, NodeKind::Face) {
-                    if corner.faces.iter().any(|f| f.0 == face.node) || faces.iter().any(|f| f.node == face.node) {
-                        continue;
+                let (corner, radius) = &corners[i];
+                let outline = corner.section_outline(*radius, 16).ok()?;
+                let cap = corner.run_cap(*radius);
+                // (Each step a tenth of the radius, then as far again as the last step for
+                // the plane's cut to lie inside the tool.)
+                let step = 0.1 * radius;
+                let mut s = 0.0;
+                while s <= cap {
+                    let moved = corner.carried(k == 1, s);
+                    if outline.iter().all(|q| (q.transformed(&moved) - end.point).dot(end.normal) <= -tolerance::LINEAR) {
+                        return Some(((end.point, end.normal), (s + step).min(cap)));
                     }
-                    if model.explore(face, NodeKind::Vertex).any(|v| model.point(v).distance(p) <= tolerance::LINEAR) {
-                        faces.push(face);
-                    }
+                    s += step;
                 }
-                let [face] = faces[..] else { continue };
-                let Some(Surface::Plane(_)) = model.surface(face).map(untrimmed) else { continue };
-                let Some(surface) = model.surface(face).map(|s| untrimmed(s).transformed(&face.placement)) else { continue };
-                let Some((u, v)) = surface.parameters(p) else { continue };
-                let (_, du, dv) = surface.d1(u, v);
-                let n = du.cross(dv).normalized() * if face.orientation == Orientation::Reversed { -1.0 } else { 1.0 };
-                let out = corner.direction_at(p) * if k == 0 { -1.0 } else { 1.0 };
-                // (Facing back along the edge, and behind its end all across the tool's
-                // cross-section, leaning back from both faces; square to the edge, nothing to
-                // cut.)
-                let (_, into) = corner.past(k == 1, 0.0);
-                let leaning = into.map(|d| d.dot(n));
-                if n.dot(out) < -tolerance::ANGULAR.sqrt() && n.dot(out) > -1.0 + tolerance::ANGULAR && leaning.iter().all(|&l| l <= tolerance::ANGULAR) && leaning.iter().any(|&l| l < -tolerance::ANGULAR.sqrt()) {
-                    planes[k] = Some((p, n));
-                }
-            }
-            planes
+                None
+            })
         })
         .collect()
 }
@@ -5244,6 +5298,49 @@ impl Corner {
                 (self.origin.transformed(&turn), self.into.map(|v| v.transformed(&turn)))
             }
         }
+    }
+
+    /// The motion taking the cross-section at `origin` to the one `s` along the edge's path
+    /// past its start (or its end, `at_end`).
+    fn carried(&self, at_end: bool, s: f64) -> Transform {
+        match self.path {
+            Path::Line { length } => Transform::translation(self.tangent * if at_end { length + s } else { -s }),
+            Path::Arc { axis, radius, angle } => Transform::rotation(axis, if at_end { angle + s / radius } else { -s / radius }),
+        }
+    }
+
+    /// Points round the outline of the fillet tool's cross-section at `origin` (see
+    /// [`Corner::section`]), `n` along each of its three sides.
+    fn section_outline(&self, radius: f64, n: usize) -> Result<Vec<Point>> {
+        let o = self.origin;
+        let (center, t1, t2) = self.ball(radius)?;
+        // (Round `c` from `a` to `b`, the shorter way; straight where `c` is none.)
+        let side = |a: Point, b: Point, c: Option<Point>| -> Vec<Point> {
+            (0..n)
+                .map(|j| {
+                    let t = j as f64 / n as f64;
+                    match c {
+                        None => a + (b - a) * t,
+                        Some(c) => {
+                            let (u, v) = (a - c, b - c);
+                            let angle = u.angle(v);
+                            if angle <= 1e-12 {
+                                return a;
+                            }
+                            c + (u * ((1.0 - t) * angle).sin() + v * (t * angle).sin()) * (1.0 / angle.sin())
+                        }
+                    }
+                })
+                .collect()
+        };
+        let leg = |i: usize, from: Point, to: Point| match self.traces[i] {
+            Trace::Line => side(from, to, None),
+            Trace::Circle { center, .. } => side(from, to, Some(center)),
+        };
+        let mut points = leg(0, o, t1);
+        points.extend(side(t1, t2, Some(center)));
+        points.extend(leg(1, t2, o));
+        Ok(points)
     }
 
     /// The solid swept by a cross-section at `origin` along the edge, run past the edge's
@@ -8213,6 +8310,30 @@ mod tests {
         assert!(matches!(fillet(&mut model, s, &[rim], 2.3028506064664613), Err(Error::InvalidInput(_))));
         let rounded = fillet(&mut model, s, &[rim], 0.5).unwrap();
         assert!(validity::check(&model, rounded).is_valid());
+    }
+
+    /// A square hole (1.969 across, from 1.74 up) cut into a ball (radius 5.802 about the
+    /// origin), the rim of its wall x = x0 rounded 0.304: the round is the turned section of
+    /// a ball rolling round the rim inside the ball, run on past the rim's ends and cut by the
+    /// planes of the hole's side walls, which stand slanting across its cross-section there
+    /// (the planes through the turning axis at the rim's ends would leave slivers of the ball
+    /// under the round's ends). The volume and area are the conformance suite's, worked
+    /// independently by quadrature over the turned section between the side walls' planes.
+    #[test]
+    fn a_hole_rim_rounded_in_a_ball_ends_on_the_holes_side_walls() {
+        let (x0, y0, z0, side) = (-0.984528260604637, -1.217769085805466, 1.7404853447901918, 1.969056521209274);
+        let mut model = Model::new();
+        let ball = crate::primitives::Sphere::new(5.801617815967306).build(&mut model).unwrap();
+        let hole = Cuboid::from_corners(Point::new(x0, y0, z0), Point::new(x0 + side, y0 + side, z0 + 5.915073664279191)).build(&mut model).unwrap();
+        let s = boolean::difference(&mut model, ball, hole).unwrap();
+        let at = crate::make::vertex(&mut model, Point::new(x0, -0.2201327996605782, 5.713231566909717));
+        let rim = model.unique_subshapes(s, NodeKind::Edge).into_iter().find(|&e| crate::distance::distance(&mut model, at, e).unwrap().value < 1e-7).unwrap();
+        let rounded = fillet(&mut model, s, &[rim], 0.30389789614481755).unwrap();
+        assert!(validity::check(&model, rounded).is_valid());
+        let v = properties::volume(&model, rounded).mass;
+        let a = properties::area(&model, rounded).mass;
+        assert!((v - 802.393780241).abs() < 1e-7 * v, "{v}");
+        assert!((a - 453.644966411).abs() < 1e-7 * a, "{a}");
     }
 
     /// A cylinder (radius 5) whose top rim is rounded 5 takes the whole end, a hemisphere; a
