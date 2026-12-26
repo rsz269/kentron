@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 318" width="860" height="318" role="img" aria-label="A sketch of two boxes' corners a hair apart. Left: two vertices just over the classifying distance apart, each within it of the other's edge, so neither merges and a near-zero edge joins them. Right: in section across two top edges on one face, 5e-8 apart in the face but 1e-6 off it, so their distance is just over the classifying distance and they are not merged; the sliver between them is lost.">
+<style>.card{fill:#fcfcfb;stroke:#e3e2dd}.panel{fill:#f3f2ee}text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif;font-size:13px;fill:#0b0b0b}.title{font-size:14px;font-weight:600}.note{fill:#52514e}.small{font-size:12px}.body{fill:#8f8e86}.lit{fill:#fff;fill-opacity:.13}.tint{fill-opacity:.6}.wrong{fill:#d03b3b}.first{fill:#2a78d6}.second{fill:#eb6834}.third{fill:#1baf7a}.fourth{fill:#eda100}.sharp,.smooth,.outline,.leader,.rule,.mark,.frame,.glyph,.ink,.thin,.dash,.sketch,.ghost,.one,.two{fill:none;stroke-linecap:round;stroke-linejoin:round}.sharp{stroke:#1d1d1b;stroke-width:1}.smooth{stroke:#1d1d1b;stroke-width:.6;stroke-opacity:.38}.outline{stroke:#1d1d1b;stroke-width:1.7}.leader{stroke:#52514e;stroke-width:.9}.rule{stroke:#e3e2dd}.mark{stroke:#d03b3b;stroke-width:1.8}.frame{stroke:#0b0b0b;stroke-width:1.2}.ink{stroke:#1d1d1b;stroke-width:1.5}.thin{stroke:#52514e;stroke-width:.9}.dash{stroke:#52514e;stroke-width:.9;stroke-dasharray:4 3}.sketch,.one{stroke:#2a78d6;stroke-width:1.6}.two{stroke:#eb6834;stroke-width:1.6}.wash{fill-opacity:.22}.cut{fill:#8f8e86;fill-opacity:.4}.node{fill:#fcfcfb;stroke:#52514e}.group{fill:#e9e8e2;stroke:#52514e}.off{stroke:#d03b3b;stroke-width:1.8}.halo{paint-order:stroke;stroke:#f3f2ee;stroke-opacity:.85;stroke-width:3.5px;stroke-linejoin:round}.ghost{stroke:#8f8e86;stroke-width:1.1;stroke-dasharray:5 4}.dot{fill:#52514e}.bad{fill:#d03b3b}.good{fill:#0c8f0c}.glyph{stroke:#fff;stroke-width:1.7}@media (prefers-color-scheme:dark){.card{fill:#1a1a19;stroke:#383835}.panel{fill:#232321}text{fill:#f0efec}.note{fill:#c3c2b7}.body{fill:#4b4a45}.lit{fill-opacity:.07}.tint{fill-opacity:.55}.wrong{fill:#e04a4a}.first{fill:#3987e5}.second{fill:#d95926}.third{fill:#199e70}.fourth{fill:#c98500}.sharp,.smooth,.outline,.ink{stroke:#f0efec}.leader,.thin,.dash{stroke:#c3c2b7}.rule{stroke:#383835}.mark{stroke:#ff6b6b}.frame{stroke:#f0efec}.sketch,.one{stroke:#3987e5}.two{stroke:#d95926}.halo{stroke:#232321}.cut{fill:#4b4a45;fill-opacity:.9}.node{fill:#1a1a19;stroke:#c3c2b7}.group{fill:#2e2e2b;stroke:#c3c2b7}.off{stroke:#ff6b6b}.ghost{stroke:#77766f}.dot{fill:#c3c2b7}.bad{fill:#e04a4a}.good{fill:#22a722}.glyph{stroke:#1a1a19}}</style>
+<rect class="card" x=".5" y=".5" width="859" height="317" rx="10"/>
+<clipPath id="c1"><rect x="18" y="58" width="405" height="220" rx="6"/></clipPath>
+<rect class="panel" x="18" y="58" width="405" height="220" rx="6"/>
+<g clip-path="url(#c1)"><g transform="translate(18 58)">
+<path class="one" d="M20 120L166.1 120"/>
+<path class="two" d="M238.9 126L385 126"/>
+<circle class="dash" cx="166.1" cy="120" r="70"/>
+<circle class="dot" cx="166.1" cy="120" r="3.5"/>
+<circle class="dash" cx="238.9" cy="126" r="70"/>
+<circle class="dot" cx="238.9" cy="126" r="3.5"/>
+<path class="ink" d="M166.1 120L238.9 126"/>
+</g></g>
+<text x="20" y="31" class="title">Two vertices just over the distance apart</text>
+<text x="20" y="49" class="note small">84c5e4c9: 1.000001e-6 apart, each within 1e-6 of the other's edge</text>
+<g transform="translate(27 293.5)"><circle class="bad" r="7"/><path class="glyph" d="M-2.7 -2.7L2.7 2.7M2.7 -2.7L-2.7 2.7"/></g>
+<text x="40" y="298" class="small">a near-zero edge joins them: the mesh does not close</text>
+<path class="leader" d="M225.5 88L220.5 181"/><circle class="dot" cx="220.5" cy="181" r="2.2"/>
+<text x="230.5" y="92" class="note small halo">edge of</text>
+<text x="230.5" y="108" class="note small halo">length ~1e-6</text>
+<path class="leader" d="M37 88L135.1 129"/><circle class="dot" cx="135.1" cy="129" r="2.2"/>
+<text x="42" y="92" class="note small halo">1e-6 about</text>
+<text x="42" y="108" class="note small halo">each vertex</text>
+<clipPath id="c2"><rect x="437" y="58" width="405" height="220" rx="6"/></clipPath>
+<rect class="panel" x="437" y="58" width="405" height="220" rx="6"/>
+<g clip-path="url(#c2)"><g transform="translate(437 58)">
+<path class="one" d="M70 200L70 70"/>
+<path class="two" d="M140 200L140 88"/>
+<circle class="dash" cx="70" cy="70" r="68.6"/>
+<circle class="dot" cx="70" cy="70" r="3.5"/>
+<circle class="dot" cx="140" cy="88" r="3.5"/>
+<path class="dash" d="M70 88L140 88"/>
+</g></g>
+<text x="439" y="31" class="title">Two top edges on one face, in section</text>
+<text x="439" y="49" class="note small">b2a6bede: a's face at x = 0, b's 1e-6 off it</text>
+<g transform="translate(446 293.5)"><circle class="bad" r="7"/><path class="glyph" d="M-2.7 -2.7L2.7 2.7M2.7 -2.7L-2.7 2.7"/></g>
+<text x="459" y="298" class="small">the 5e-8 sliver has no region: a face is missing</text>
+<path class="leader" d="M598 94L577 146"/><circle class="dot" cx="577" cy="146" r="2.2"/>
+<text x="603" y="98" class="note small halo">b's top edge: 5e-8 along the face,</text>
+<text x="603" y="114" class="note small halo">1e-6 off it: √(1e-12 + 2.5e-15) &gt; 1e-6</text>
+<path class="leader" d="M452 84L507 128"/><circle class="dot" cx="507" cy="128" r="2.2"/>
+<text x="457" y="88" class="note small halo">a's top edge</text>
+<path class="leader" d="M520 244L507 238"/><circle class="dot" cx="507" cy="238" r="2.2"/>
+<text x="525" y="248" class="note small halo">a's face</text>
+</svg>

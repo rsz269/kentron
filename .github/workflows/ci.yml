@@ -1,0 +1,88 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  test:
+    name: Rust tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Test
+        run: |
+          set -o pipefail
+          cargo test --release --workspace --no-fail-fast 2>&1 | tee test.log
+      # The failing tests and how each failed, as annotations and in the run's summary
+      # (readable without the log), and the whole log kept.
+      - name: Report failing tests
+        if: failure()
+        run: |
+          awk '/^---- .* ----$/ { name = $2; n = 0; next }
+               name != "" && n < 3 && NF { msg[name] = msg[name] " " $0; n++ }
+               /^test .* FAILED$/ { failed[$2] = 1 }
+               END { for (t in failed) print t "\t" msg[t] }' test.log | sort > failures.txt
+          { echo "## Failing tests"; echo '```'; cut -c1-400 failures.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          # (In a workflow command a title escapes ':' and ',', a message '%'.)
+          head -40 failures.txt | while IFS=$'\t' read -r name message; do
+            title=$(printf '%s' "$name" | sed 's/%/%25/g; s/:/%3A/g; s/,/%2C/g')
+            echo "::error title=$title::$(printf '%s' "$message" | cut -c1-300 | sed 's/%/%25/g')"
+          done
+      - name: Keep the test log
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-log
+          path: test.log
+
+  msrv:
+    name: Minimum Rust version (1.88)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Rust 1.88
+        run: rustup toolchain install 1.88.0 --profile minimal
+      - uses: Swatinem/rust-cache@v2
+      - name: Check
+        run: cargo +1.88.0 check --workspace --all-targets
+
+  python:
+    name: pykentron against CadQuery
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Build pykentron
+        run: python crates/pykentron/build.py --quick
+      - name: Import it
+        run: python -c "import sys; sys.path.insert(0, 'crates/pykentron/python'); import pykentron as cq; assert abs(cq.Workplane().box(1, 2, 3).val().Volume() - 6) < 1e-9"
+      # (Nimbus Sans, for the comparison of text in a CFF font: without it each side takes
+      # another font in its place.)
+      - name: Install the fonts the comparison names
+        run: sudo apt-get update -q && sudo apt-get install -yq fontconfig fonts-urw-base35
+      - name: Compare with CadQuery
+        run: |
+          python -m pip install --quiet cadquery==2.8.0
+          python crates/pykentron/tests/test_against_cadquery.py
+      - name: Install it as a package, and run a CadQuery script on it
+        run: |
+          python -m pip install --quiet "./crates/pykentron[cadquery]"
+          cd /tmp
+          printf 'import cadquery as cq\nr = cq.Workplane("XY").box(2, 3, 4).faces(">Z").workplane().hole(1)\nprint(round(r.val().Volume(), 4))\n' > script.py
+          test "$(pykentron-run script.py)" = "20.8584"
+      - uses: astral-sh/setup-uv@v10.3.3
+      - name: CadQuery's own test suite (against tests/cadquery_baseline.txt)
+        run: python crates/pykentron/scripts/cadquery_tests.py

@@ -1,0 +1,561 @@
+project	script	source	licence	kentron s	kentron cpu s	cadquery s	cadquery cpu s	objects
+3DPrintedClocks	clocks/cuckoo_bits.py	MrBunsy/3DPrintedClocks@256f900	not copied (CERN-OHL-S-2.0)	0.016	0.016	0.178	0.223	3
+CadQuery-Examples	Tetrakaidecahedron.py	bragostin/CadQuery-Examples@9473c58	not copied (none)	1.329	2.336	19.660	32.772	9
+KeyCaps	driver.py	CutRightHand/KeyCaps@84c6ea1	MIT	0.127	0.108	0.792	2.258	22
+KeyCaps	playground.py	CutRightHand/KeyCaps@84c6ea1	MIT	0.001	0.001	0.007	0.007	4
+LatticeQuery	lattice_scripts/lego_brick.py	jalovisko/LatticeQuery@4d3d608	Apache-2.0	0.013	0.013	0.046	0.147	2
+LatticeQuery	lattice_scripts/support_plate.py	jalovisko/LatticeQuery@4d3d608	Apache-2.0	0.001	0.001	0.004	0.004	1
+LatticeQuery	lattice_scripts/tetra_lattice.py	jalovisko/LatticeQuery@4d3d608	Apache-2.0	1.288	2.274	19.583	32.501	8
+LatticeQuery	lattice_scripts/unit_cell.py	jalovisko/LatticeQuery@4d3d608	Apache-2.0	1.617	2.615	0.320	2.227	3
+parametric-tensile-specimens	cadquery_models/astm/ASTM638_solid.py	TanerOzpinar/parametric-tensile-specimens@cce3e1a	MIT	0.005	0.005	0.030	0.048	3
+parametric-tensile-specimens	cadquery_models/iso/527-2/type1a.py	TanerOzpinar/parametric-tensile-specimens@cce3e1a	MIT	0.003	0.003	0.022	0.032	1
+parametric-tensile-specimens	cadquery_models/iso/527-2/type1b.py	TanerOzpinar/parametric-tensile-specimens@cce3e1a	MIT	0.003	0.003	0.021	0.033	1
+parametric-tensile-specimens	cadquery_models/iso/527-2/type1b_auxetic.py	TanerOzpinar/parametric-tensile-specimens@cce3e1a	MIT	0.198	0.211	0.475	1.056	2
+parametric-tensile-specimens	cadquery_models/iso/527-2/type1b_circular.py	TanerOzpinar/parametric-tensile-specimens@cce3e1a	MIT	0.280	0.292	0.216	1.623	1
+parametric-tensile-specimens	cadquery_models/iso/527-2/type1b_grid.py	TanerOzpinar/parametric-tensile-specimens@cce3e1a	MIT	1.688	1.705	1.183	3.145	1
+parametric-tensile-specimens	cadquery_models/iso/527-2/type2.py	TanerOzpinar/parametric-tensile-specimens@cce3e1a	MIT	0.003	0.003	0.025	0.035	2
+cadquery-designs	models/bell-shaped-handle.py	VSamokhin/cadquery-designs@f6abc9f	BSD-3-Clause	0.251	0.287	0.413	0.866	4
+cadquery-designs	models/ikea-kvartal-hook-adapter.py	VSamokhin/cadquery-designs@f6abc9f	BSD-3-Clause	2.157	2.450	0.493	1.486	4
+cadquery-designs	models/mb-a205-windshield-lug.py	VSamokhin/cadquery-designs@f6abc9f	BSD-3-Clause	0.328	0.650	0.495	1.744	13
+cadquery-designs	models/phono-preamp-psu.py	VSamokhin/cadquery-designs@f6abc9f	BSD-3-Clause	2.350	2.579	5.706	15.882	24
+cadquery-designs	models/round-furniture-leg-spacer.py	VSamokhin/cadquery-designs@f6abc9f	BSD-3-Clause	0.006	0.006	0.030	0.047	3
+cadquery-designs	models/square-furniture-leg-spacer.py	VSamokhin/cadquery-designs@f6abc9f	BSD-3-Clause	0.011	0.011	0.044	0.070	3
+cadquery-designs	models/step-display-stand.py	VSamokhin/cadquery-designs@f6abc9f	BSD-3-Clause	0.561	0.571	3.697	7.039	3
+cadquery-designs	models/wrench-bits-holder.py	VSamokhin/cadquery-designs@f6abc9f	BSD-3-Clause	0.525	0.607	0.317	0.665	6
+CQCAD	aircon/window_clamp.py	Wren6991/CQCAD@7c47152	CC0-1.0	0.259	0.435	0.433	1.497	5
+CQCAD	boox-page-stand/stand-v1.py	Wren6991/CQCAD@7c47152	CC0-1.0	0.474	0.619	0.408	1.241	5
+CQCAD	boox-page-stand/stand-v3.py	Wren6991/CQCAD@7c47152	CC0-1.0	0.641	0.804	0.493	1.362	7
+CQCAD	boox-page-stand/stand-with-base.py	Wren6991/CQCAD@7c47152	CC0-1.0	0.808	0.985	0.787	2.323	10
+CQCAD	boox-page-stand/stand.py	Wren6991/CQCAD@7c47152	CC0-1.0	0.589	0.688	0.495	1.346	7
+CQCAD	qfn_box/qfn_box.py	Wren6991/CQCAD@7c47152	CC0-1.0	0.577	0.760	1.306	3.025	6
+CQCAD	random/amy_card_boxy.py	Wren6991/CQCAD@7c47152	CC0-1.0	1.009	1.381	0.863	2.794	3
+CQCAD	random/broom_clip.py	Wren6991/CQCAD@7c47152	CC0-1.0	0.051	0.079	0.081	0.131	5
+CQCAD	random/choc_block.py	Wren6991/CQCAD@7c47152	CC0-1.0	0.125	0.178	0.499	1.333	6
+CQCAD	random/pcb_sled.py	Wren6991/CQCAD@7c47152	CC0-1.0	0.215	0.370	0.370	1.184	3
+CQCAD	random/steaming_hook.py	Wren6991/CQCAD@7c47152	CC0-1.0	0.144	0.202	0.136	0.454	4
+CQCAD	random/toothbrush_holder.py	Wren6991/CQCAD@7c47152	CC0-1.0	0.085	0.174	0.131	0.268	2
+alphabets	V2/Hardware/Final/mechanical/view_enclosure.py	TheBeachLab/alphabets@1661729	MIT	0.664	0.724	2.356	8.626	1
+alphabets	V2/Hardware/Prototype/mechanical/view_enclosure.py	TheBeachLab/alphabets@1661729	MIT	0.645	0.717	1.708	6.868	1
+3d-models	models/cadquery/macbook-stand/macbook-stand.py	aoshimash/3d-models@86b8637	MIT	0.819	1.007	3.378	9.793	17
+french_cleats	src/utilities/generate_versorium_needle.py	atiretoo/french_cleats@608ea0a	not copied (CC-BY-SA-4.0)	0.014	0.021	0.077	0.185	1
+cadkit	examples/tutorial/01_box.py	aurkakoak/cadkit@212aa3f	Apache-2.0	0.002	0.002	0.020	0.023	2
+cadquery_models	yoto/card_holder.py	benpops89/cadquery_models@d536e6d	not copied (none)	0.002	0.002	0.014	0.021	4
+cad-as-code-book	_md/ch02_first_parts.py	DavidMStraub/cad-as-code-book@5766b52	not copied (CC-BY-4.0)	0.009	0.009	0.029	0.036	7
+cadquery-contrib	examples/Braille.py	CadQuery/cadquery-contrib@3543aef	MIT	0.384	0.599	0.099	0.313	1
+cadquery-contrib	examples/Classic_OCC_Bottle.py	CadQuery/cadquery-contrib@3543aef	MIT	0.036	0.036	0.033	0.035	3
+cadquery-contrib	examples/Numpy.py	CadQuery/cadquery-contrib@3543aef	MIT	0.003	0.003	0.017	0.031	2
+cadquery-contrib	examples/Panel_with_Various_Holes_for_Connector_Installation.py	CadQuery/cadquery-contrib@3543aef	MIT	2.579	2.737	10.988	11.478	2
+cadquery-contrib	examples/Parametric_Enclosure.py	CadQuery/cadquery-contrib@3543aef	MIT	0.277	0.750	0.367	1.331	10
+cadquery-contrib	examples/Reinforce_Junction_UsingFillet.py	CadQuery/cadquery-contrib@3543aef	MIT	0.043	0.062	0.063	0.127	3
+cadquery-contrib	examples/Resin_Mold.py	CadQuery/cadquery-contrib@3543aef	MIT	0.082	0.092	0.295	1.108	4
+cadquery-contrib	examples/Shelled_Cube_Inside_Chamfer_With_Logical_Selector_Operators.py	CadQuery/cadquery-contrib@3543aef	MIT	0.008	0.008	0.020	0.020	2
+cadquery-contrib	examples/Tetrakaidecahedron.py	CadQuery/cadquery-contrib@3543aef	MIT	1.578	2.899	28.367	45.955	9
+cadquery-contrib	examples/cylindrical_gear.py	CadQuery/cadquery-contrib@3543aef	MIT	3.503	3.576	5.640	17.382	4
+cadquery-contrib	examples/hexagonal_drawers/organiser_blank.py	CadQuery/cadquery-contrib@3543aef	MIT	0.147	0.265	0.593	2.524	2
+cadquery-contrib	examples/hexagonal_drawers/organiser_collets.py	CadQuery/cadquery-contrib@3543aef	MIT	0.198	0.351	0.865	3.577	3
+cadquery-models	case/case.py	tanius/cadquery-models@fa4ccf0	Unlicense	0.004	0.004	0.040	0.060	6
+cadquery-models	chuteloft/chute_loft.py	tanius/cadquery-models@fa4ccf0	Unlicense	0.007	0.007	0.024	0.024	3
+cadquery-models	demos/rounded_open_box.py	tanius/cadquery-models@fa4ccf0	Unlicense	0.097	0.105	0.010	0.010	1
+cadquery-models	demos/split_cube.py	tanius/cadquery-models@fa4ccf0	Unlicense	0.004	0.004	0.034	0.043	2
+cadquery-models	demos/stacked_boxes.py	tanius/cadquery-models@fa4ccf0	Unlicense	0.002	0.002	0.015	0.019	2
+cadquery-models	demos/svg_export.py	tanius/cadquery-models@fa4ccf0	Unlicense	0.037	0.048	0.155	0.264	4
+cadquery-models	demos/tagged_faces.py	tanius/cadquery-models@fa4ccf0	Unlicense	0.002	0.002	0.014	0.017	2
+cadquery-models	footblock/foot_block.py	tanius/cadquery-models@fa4ccf0	Unlicense	0.412	0.478	0.729	1.583	2
+cadquery-models	latchmount/latch_mount.py	tanius/cadquery-models@fa4ccf0	Unlicense	0.023	0.023	0.103	0.157	2
+cadquery-models	mollemount/caseplate.py	tanius/cadquery-models@fa4ccf0	Unlicense	0.120	0.175	0.407	1.266	10
+cadquery-models	motormount/motor_mount_l.py	tanius/cadquery-models@fa4ccf0	Unlicense	0.016	0.016	0.107	0.177	1
+cadquery-models	rodclip/rod_clip.py	tanius/cadquery-models@fa4ccf0	Unlicense	0.050	0.050	0.204	0.383	2
+cadquery-models	slidingknob/sliding_knob.py	tanius/cadquery-models@fa4ccf0	Unlicense	0.032	0.048	0.056	0.064	2
+cadquery-models	zspacer/z_spacer.py	tanius/cadquery-models@fa4ccf0	Unlicense	0.005	0.005	0.024	0.031	1
+cadquery-projects	nimble-ziptie-topplate/nimble_ziptie_topplate.py	jmwright/cadquery-projects@f563e1b	BSD (its header; the project is Apache-2.0)	0.108	0.127	1.549	1.950	2
+cadquery	examples/Ex001_Simple_Block.py	CadQuery/cadquery@5f5bc62	not copied (NOASSERTION)	0.001	0.001	0.004	0.004	2
+cadquery	examples/Ex002_Block_With_Bored_Center_Hole.py	CadQuery/cadquery@5f5bc62	not copied (NOASSERTION)	0.002	0.002	0.012	0.015	2
+cadquery	examples/Ex003_Pillow_Block_With_Counterbored_Holes.py	CadQuery/cadquery@5f5bc62	not copied (NOASSERTION)	0.012	0.012	0.043	0.070	2
+cadquery	examples/Ex004_Extruded_Cylindrical_Plate.py	CadQuery/cadquery@5f5bc62	not copied (NOASSERTION)	0.001	0.001	0.008	0.008	2
+cadquery	examples/Ex005_Extruded_Lines_and_Arcs.py	CadQuery/cadquery@5f5bc62	not copied (NOASSERTION)	0.001	0.001	0.008	0.008	2
+cadquery	examples/Ex006_Moving_the_Current_Working_Point.py	CadQuery/cadquery@5f5bc62	not copied (NOASSERTION)	0.002	0.002	0.009	0.009	2
+cadquery	examples/Ex007_Using_Point_Lists.py	CadQuery/cadquery@5f5bc62	not copied (NOASSERTION)	0.002	0.002	0.009	0.009	3
+cadquery	examples/Ex008_Polygon_Creation.py	CadQuery/cadquery@5f5bc62	not copied (NOASSERTION)	0.003	0.003	0.029	0.029	2
+cadquery	examples/Ex009_Polylines.py	CadQuery/cadquery@5f5bc62	not copied (NOASSERTION)	0.002	0.002	0.010	0.010	2
+cadquery	examples/Ex010_Defining_an_Edge_with_a_Spline.py	CadQuery/cadquery@5f5bc62	not copied (NOASSERTION)	0.002	0.002	0.007	0.007	3
+cadquery	examples/Ex011_Mirroring_Symmetric_Geometry.py	CadQuery/cadquery@5f5bc62	not copied (NOASSERTION)	0.002	0.002	0.011	0.011	3
+cadquery	examples/Ex012_Creating_Workplanes_on_Faces.py	CadQuery/cadquery@5f5bc62	not copied (NOASSERTION)	0.002	0.002	0.012	0.015	2
+cadquery	examples/Ex013_Locating_a_Workplane_on_a_Vertex.py	CadQuery/cadquery@5f5bc62	not copied (NOASSERTION)	0.002	0.002	0.017	0.017	2
+cadquery	examples/Ex014_Offset_Workplanes.py	CadQuery/cadquery@5f5bc62	not copied (NOASSERTION)	0.002	0.002	0.011	0.013	2
+cadquery	examples/Ex015_Rotated_Workplanes.py	CadQuery/cadquery@5f5bc62	not copied (NOASSERTION)	0.007	0.007	0.037	0.165	2
+cadquery	examples/Ex016_Using_Construction_Geometry.py	CadQuery/cadquery@5f5bc62	not copied (NOASSERTION)	0.004	0.004	0.018	0.044	2
+cadquery	examples/Ex017_Shelling_to_Create_Thin_Features.py	CadQuery/cadquery@5f5bc62	not copied (NOASSERTION)	0.091	0.095	0.010	0.010	2
+cadquery	examples/Ex018_Making_Lofts.py	CadQuery/cadquery@5f5bc62	not copied (NOASSERTION)	0.015	0.022	0.022	0.036	2
+cadquery	examples/Ex019_Counter_Sunk_Holes.py	CadQuery/cadquery@5f5bc62	not copied (NOASSERTION)	0.018	0.018	0.025	0.053	2
+cadquery	examples/Ex020_Rounding_Corners_with_Fillets.py	CadQuery/cadquery@5f5bc62	not copied (NOASSERTION)	0.005	0.005	0.012	0.012	2
+cadquery	examples/Ex021_Splitting_an_Object.py	CadQuery/cadquery@5f5bc62	not copied (NOASSERTION)	0.004	0.004	0.036	0.046	3
+cadquery	examples/Ex022_Revolution.py	CadQuery/cadquery@5f5bc62	not copied (NOASSERTION)	0.001	0.001	0.007	0.007	2
+cadquery	examples/Ex023_Sweep.py	CadQuery/cadquery@5f5bc62	not copied (NOASSERTION)	0.012	0.012	0.036	0.036	11
+cadquery	examples/Ex025_Swept_Helix.py	CadQuery/cadquery@5f5bc62	not copied (NOASSERTION)	0.014	0.014	0.013	0.013	4
+cadquery	examples/Ex026_Case_Seam_Lip.py	CadQuery/cadquery@5f5bc62	not copied (NOASSERTION)	0.266	0.268	0.150	0.549	4
+cadquery	examples/Ex100_Lego_Brick.py	CadQuery/cadquery@5f5bc62	not copied (NOASSERTION)	0.004	0.004	0.021	0.023	3
+cadqueryhelper	example/grid/cell_single.py	medicationforall/cadqueryhelper@5e70aa7	Apache-2.0	0.008	0.008	0.051	0.053	1
+cadqueryhelper	example/grid/cell_stretch_points.py	medicationforall/cadqueryhelper@5e70aa7	Apache-2.0	0.029	0.029	0.224	0.302	5
+cadqueryhelper	example/grid/cell_tile.py	medicationforall/cadqueryhelper@5e70aa7	Apache-2.0	0.008	0.008	0.044	0.047	1
+cadqueryhelper	example/grid/exampleGrid.py	medicationforall/cadqueryhelper@5e70aa7	Apache-2.0	0.013	0.012	0.081	0.192	5
+cadqueryhelper	example/grid/grid_arc_points.py	medicationforall/cadqueryhelper@5e70aa7	Apache-2.0	0.020	0.020	0.096	0.159	1
+cadqueryhelper	example/grid/grid_arc_points_coords.py	medicationforall/cadqueryhelper@5e70aa7	Apache-2.0	0.298	0.689	1.696	6.027	1
+cadqueryhelper	example/grid/grid_cell_basic.py	medicationforall/cadqueryhelper@5e70aa7	Apache-2.0	0.012	0.012	0.141	0.153	1
+cadqueryhelper	example/grid/grid_cell_basic_arc.py	medicationforall/cadqueryhelper@5e70aa7	Apache-2.0	0.048	0.065	0.822	0.989	1
+cadqueryhelper	example/grid/grid_cell_basic_mod.py	medicationforall/cadqueryhelper@5e70aa7	Apache-2.0	0.033	0.043	0.483	0.579	1
+cadqueryhelper	example/grid/grid_points.py	medicationforall/cadqueryhelper@5e70aa7	Apache-2.0	0.012	0.012	0.064	0.089	1
+cadqueryhelper	example/grid/grid_points_coords.py	medicationforall/cadqueryhelper@5e70aa7	Apache-2.0	0.213	0.464	1.282	4.479	1
+cadqueryhelper	example/grid/grid_points_mod.py	medicationforall/cadqueryhelper@5e70aa7	Apache-2.0	0.016	0.016	0.081	0.127	1
+cadqueryhelper	example/grid/hexagonGrid.py	medicationforall/cadqueryhelper@5e70aa7	Apache-2.0	0.013	0.011	0.067	0.128	2
+cadqueryhelper	example/grid/irregularGrid.py	medicationforall/cadqueryhelper@5e70aa7	Apache-2.0	5.473	5.493	6.058	9.676	4
+cadqueryhelper	example/grid/irregularGrid_hardCoded.py	medicationforall/cadqueryhelper@5e70aa7	Apache-2.0	0.010	0.010	0.072	0.098	1
+cadqueryhelper	example/grid/join_cells_interlock.py	medicationforall/cadqueryhelper@5e70aa7	Apache-2.0	0.015	0.015	0.156	0.193	1
+cadqueryhelper	example/grid/rotate_grid.py	medicationforall/cadqueryhelper@5e70aa7	Apache-2.0	0.009	0.009	0.075	0.127	2
+cadqueryhelper	example/grid/scheme_grid.py	medicationforall/cadqueryhelper@5e70aa7	Apache-2.0	0.010	0.010	0.084	0.111	2
+cadqueryhelper	example/grid/series.py	medicationforall/cadqueryhelper@5e70aa7	Apache-2.0	0.009	0.009	0.067	0.079	3
+cadqueryhelper	example/grid/seriesOperation.py	medicationforall/cadqueryhelper@5e70aa7	Apache-2.0	0.010	0.010	0.087	0.115	2
+cadqueryhelper	example/grid/starGrid.py	medicationforall/cadqueryhelper@5e70aa7	Apache-2.0	0.014	0.013	0.097	0.227	2
+cosyKong	case/cos_y_case.py	weteor/cosyKong@7cbfcdc	not copied (CERN-OHL-P-2.0)	0.754	1.128	1.384	3.376	5
+cq-electronics	examples/bga.py	sethfischer/cq-electronics@bf4d391	MIT	0.002	0.002	0.011	0.013	1
+cq-electronics	examples/din_clip.py	sethfischer/cq-electronics@bf4d391	MIT	0.112	0.112	0.049	0.069	1
+cq-electronics	examples/din_rail.py	sethfischer/cq-electronics@bf4d391	MIT	0.010	0.010	0.063	0.067	1
+cq-electronics	examples/pin_header.py	sethfischer/cq-electronics@bf4d391	MIT	0.034	0.032	0.298	0.297	1
+cq-electronics	examples/pitray_clip.py	sethfischer/cq-electronics@bf4d391	MIT	0.129	0.127	0.113	0.167	1
+cq-electronics	examples/raspberry_pi_3b.py	sethfischer/cq-electronics@bf4d391	MIT	0.228	0.226	1.206	1.287	1
+cq-electronics	examples/rj45_jack.py	sethfischer/cq-electronics@bf4d391	MIT	0.005	0.005	0.042	0.070	1
+cq-queryabolt	examples/assembly.py	mmalecki/cq-queryabolt@2517509	MIT	0.050	0.046	0.139	0.244	5
+cq-queryabolt	examples/simple.py	mmalecki/cq-queryabolt@2517509	MIT	0.044	0.044	0.176	0.272	3
+cqMore	examples/platonic_dice.py	JustinSDK/cqMore@a490603	Apache-2.0	0.214	0.210	0.732	5.140	3
+cq_gears	_nb/gear_rack.py	meadiode/cq_gears@e73874c	Apache-2.0	2.431	5.828	6.788	28.051	1
+cq_gears	_nb/ring_gears_and_planetary_gearsets.py	meadiode/cq_gears@e73874c	Apache-2.0	12.517	49.385	9.327	42.820	2
+cq_gears	_nb/worm_gear.py	meadiode/cq_gears@e73874c	Apache-2.0	0.762	0.965	2.185	2.382	1
+cq_warehouse	examples/captive_nuts.py	gumyr/cq_warehouse@a57bb7a	Apache-2.0	0.081	0.092	0.197	0.718	4
+cq_warehouse	examples/chain_examples.py	gumyr/cq_warehouse@a57bb7a	Apache-2.0	3.824	6.306	17.515	17.622	4
+cq_warehouse	examples/cylinder_with_holes.py	gumyr/cq_warehouse@a57bb7a	Apache-2.0	1.110	1.648	0.777	3.165	7
+cq_warehouse	examples/finger_jointed_boxes.py	gumyr/cq_warehouse@a57bb7a	Apache-2.0	0.080	0.079	0.509	0.831	4
+cq_warehouse	examples/sprocket_examples.py	gumyr/cq_warehouse@a57bb7a	Apache-2.0	2.212	3.323	4.251	4.250	3
+cq_warehouse	examples/subclass_examples.py	gumyr/cq_warehouse@a57bb7a	Apache-2.0	0.275	0.297	0.206	0.910	5
+cq_warehouse	examples/thread_examples.py	gumyr/cq_warehouse@a57bb7a	Apache-2.0	0.065	0.065	0.065	0.065	1
+cqindustry	example/barricade/stylized_panels.py	medicationforall/cqindustry@c583078	Apache-2.0	0.041	0.072	0.158	0.603	2
+cqindustry	example/barricade/wall.py	medicationforall/cqindustry@c583078	Apache-2.0	0.692	1.068	2.717	16.650	2
+cqindustry	example/barricade/wall_ruin_corner.py	medicationforall/cqindustry@c583078	Apache-2.0	0.444	0.746	2.261	14.933	2
+cqindustry	example/barricade/wall_ruin_segment.py	medicationforall/cqindustry@c583078	Apache-2.0	0.840	1.320	2.448	12.578	2
+cqindustry	example/bridge/straight.py	medicationforall/cqindustry@c583078	Apache-2.0	2.685	2.756	2.714	5.069	2
+cqindustry	example/can/can_platform.py	medicationforall/cqindustry@c583078	Apache-2.0	0.253	0.466	1.471	6.424	2
+cqindustry	example/can/can_platform_conduit.py	medicationforall/cqindustry@c583078	Apache-2.0	0.048	0.071	0.387	1.832	2
+cqindustry	example/can/can_rail.py	medicationforall/cqindustry@c583078	Apache-2.0	0.427	0.485	2.764	10.459	3
+cqindustry	example/can/can_tower.py	medicationforall/cqindustry@c583078	Apache-2.0	1.382	2.006	7.337	32.476	4
+cqindustry	example/can/can_tower_alt_ring.py	medicationforall/cqindustry@c583078	Apache-2.0	1.361	2.047	7.750	34.184	4
+cqindustry	example/can/can_tower_set.py	medicationforall/cqindustry@c583078	Apache-2.0	2.403	3.330	12.825	56.488	6
+cqindustry	example/can/can_tower_stairs.py	medicationforall/cqindustry@c583078	Apache-2.0	2.283	3.360	10.480	64.833	2
+cqindustry	example/can/round_platform.py	medicationforall/cqindustry@c583078	Apache-2.0	0.017	0.017	0.088	0.151	2
+cqindustry	example/can/round_platform_greebled_circles.py	medicationforall/cqindustry@c583078	Apache-2.0	0.249	0.291	1.278	7.281	2
+cqindustry	example/can/stair_segment.py	medicationforall/cqindustry@c583078	Apache-2.0	0.513	0.733	2.764	14.773	2
+cqindustry	example/chip/chip_can.py	medicationforall/cqindustry@c583078	Apache-2.0	0.014	0.014	0.054	0.058	2
+cqindustry	example/chip/chip_tower_set.py	medicationforall/cqindustry@c583078	Apache-2.0	0.589	0.734	2.847	8.696	2
+cqindustry	example/chip/chip_tower_set_2.py	medicationforall/cqindustry@c583078	Apache-2.0	0.636	0.799	3.301	9.478	2
+cqindustry	example/chip/chiptower_readme_example.py	medicationforall/cqindustry@c583078	Apache-2.0	1.181	1.519	8.052	20.633	2
+cqindustry	example/chip/combine.py	medicationforall/cqindustry@c583078	Apache-2.0	0.540	0.662	4.313	11.010	4
+cqindustry	example/chip/guard_rail.py	medicationforall/cqindustry@c583078	Apache-2.0	0.025	0.025	0.160	0.287	2
+cqindustry	example/chip/guard_rail_platform.py	medicationforall/cqindustry@c583078	Apache-2.0	0.076	0.089	0.691	1.327	7
+cqindustry	example/chip/platformExample.py	medicationforall/cqindustry@c583078	Apache-2.0	1.129	1.401	9.635	23.326	4
+cqindustry	example/chip/ring.py	medicationforall/cqindustry@c583078	Apache-2.0	0.078	0.100	0.302	1.254	2
+cqindustry	example/chip/ring_conduit.py	medicationforall/cqindustry@c583078	Apache-2.0	0.095	0.174	0.452	1.894	2
+cqindustry	example/chip/ring_support.py	medicationforall/cqindustry@c583078	Apache-2.0	0.064	0.077	0.226	0.803	2
+cqindustry	example/container/container.py	medicationforall/cqindustry@c583078	Apache-2.0	0.935	1.399	2.020	5.318	2
+cqindustry	example/container/containerDoor.py	medicationforall/cqindustry@c583078	Apache-2.0	0.111	0.151	0.127	0.194	2
+cqindustry	example/container/container_frame.py	medicationforall/cqindustry@c583078	Apache-2.0	0.025	0.025	0.132	0.212	2
+cqindustry	example/container/container_greeble_hack.py	medicationforall/cqindustry@c583078	Apache-2.0	1.689	2.582	5.360	20.264	10
+cqterrain	example/barrier/barrier.py	medicationforall/cqterrain@6604257	Apache-2.0	0.016	0.016	0.139	0.193	12
+cqterrain	example/barrier/barrier_alt.py	medicationforall/cqterrain@6604257	Apache-2.0	0.016	0.016	0.143	0.190	12
+cqterrain	example/barrier/barrier_greebled.py	medicationforall/cqterrain@6604257	Apache-2.0	0.116	0.160	0.557	1.308	22
+cqterrain	example/barrier/barrier_magnet_template.py	medicationforall/cqterrain@6604257	Apache-2.0	0.014	0.014	0.095	0.125	10
+cqterrain	example/board.py	medicationforall/cqterrain@6604257	Apache-2.0	0.144	0.146	0.964	1.476	1
+cqterrain	example/book/book.py	medicationforall/cqterrain@6604257	Apache-2.0	0.013	0.013	0.076	0.116	1
+cqterrain	example/book/bookcase.py	medicationforall/cqterrain@6604257	Apache-2.0	0.010	0.010	0.067	0.106	1
+cqterrain	example/book/bookcase_class.py	medicationforall/cqterrain@6604257	Apache-2.0	0.898	0.984	12.138	21.841	1
+cqterrain	example/book/books.py	medicationforall/cqterrain@6604257	Apache-2.0	0.037	0.039	0.319	0.554	1
+cqterrain	example/bridge/base_ramp.py	medicationforall/cqterrain@6604257	Apache-2.0	0.012	0.012	0.050	0.051	1
+cqterrain	example/bridge/base_straight.py	medicationforall/cqterrain@6604257	Apache-2.0	0.012	0.012	0.048	0.052	1
+cqterrain	example/bridge/bridge.py	medicationforall/cqterrain@6604257	Apache-2.0	0.012	0.012	0.054	0.060	1
+cqterrain	example/bridge/tile_bridge.py	medicationforall/cqterrain@6604257	Apache-2.0	0.087	0.115	1.261	9.959	1
+cqterrain	example/bridge/tile_straight.py	medicationforall/cqterrain@6604257	Apache-2.0	0.023	0.023	0.140	0.273	1
+cqterrain	example/building/Wall.py	medicationforall/cqterrain@6604257	Apache-2.0	0.013	0.013	0.050	0.052	1
+cqterrain	example/building/floor.py	medicationforall/cqterrain@6604257	Apache-2.0	0.013	0.013	0.050	0.052	1
+cqterrain	example/building/floorTile.py	medicationforall/cqterrain@6604257	Apache-2.0	0.057	0.083	0.208	1.439	4
+cqterrain	example/building/room.py	medicationforall/cqterrain@6604257	Apache-2.0	0.054	0.054	0.315	0.518	1
+cqterrain	example/building/room_custom_door.py	medicationforall/cqterrain@6604257	Apache-2.0	0.149	0.153	2.028	3.678	1
+cqterrain	example/building/room_with_tile.py	medicationforall/cqterrain@6604257	Apache-2.0	41.905	45.654	22.364	42.992	3
+cqterrain	example/building/wallTile.py	medicationforall/cqterrain@6604257	Apache-2.0	0.020	0.019	0.119	0.259	3
+cqterrain	example/crystal/crystal.py	medicationforall/cqterrain@6604257	Apache-2.0	0.013	0.013	0.093	0.168	1
+frenchfinity-tool-holders	frenchfinity/mount.py	drewmoseley/frenchfinity-tool-holders@3aa22c8	not copied (none)	0.498	0.488	0.586	0.618	2
+frenchfinity-tool-holders	holders/black_decker_fs350.py	drewmoseley/frenchfinity-tool-holders@3aa22c8	not copied (none)	0.401	0.398	0.485	0.517	2
+frenchfinity-tool-holders	holders/chicago_electric_62302.py	drewmoseley/frenchfinity-tool-holders@3aa22c8	not copied (none)	1.213	1.255	2.024	2.574	6
+frenchfinity-tool-holders	holders/tacklife_prs01as.py	drewmoseley/frenchfinity-tool-holders@3aa22c8	not copied (none)	1.013	1.034	1.300	1.431	6
+cup-ganizer	cup-ganizer.py	fire-h0und/cup-ganizer@a3aa16a	MIT	0.630	1.017	0.289	0.564	5
+gridfinity-cadquery	baseplate_magnet_jig.py	kmeisthax/gridfinity-cadquery@637a5c4	not copied (MIT)	0.058	0.092	0.166	0.438	2
+gridfinity-cadquery	block_test.py	kmeisthax/gridfinity-cadquery@637a5c4	MIT	0.656	1.084	0.467	1.361	1
+gridfinity-cadquery	examples/game_carts/ds.py	kmeisthax/gridfinity-cadquery@637a5c4	MIT	0.411	0.931	0.355	0.732	3
+gridfinity-cadquery	examples/game_carts/gb.py	kmeisthax/gridfinity-cadquery@637a5c4	not copied (MIT)	0.531	1.080	0.716	1.413	3
+gridfinity-cadquery	examples/game_carts/switch.py	kmeisthax/gridfinity-cadquery@637a5c4	not copied (MIT)	0.506	1.001	1.403	2.863	3
+cadquery-models	exercises/001.py	helmecke/cadquery-models@1bdb732	MIT	0.056	0.097	0.090	0.127	3
+cadquery-models	exercises/002.py	helmecke/cadquery-models@1bdb732	MIT	0.006	0.006	0.007	0.007	3
+cadquery-models	exercises/003.py	helmecke/cadquery-models@1bdb732	MIT	0.023	0.027	0.046	0.072	3
+cadquery-models	exercises/004.py	helmecke/cadquery-models@1bdb732	MIT	0.012	0.012	0.052	0.166	3
+cadquery-models	exercises/006.py	helmecke/cadquery-models@1bdb732	MIT	0.014	0.014	0.051	0.062	4
+cadquery-models	exercises/009.py	helmecke/cadquery-models@1bdb732	MIT	0.028	0.038	0.063	0.091	3
+cadquery-models	exercises/010.py	helmecke/cadquery-models@1bdb732	MIT	0.044	0.045	0.101	0.161	3
+cadquery-models	keyboard/keyboard.py	helmecke/cadquery-models@1bdb732	MIT	3.509	3.511	2.398	7.569	1
+jigs	electronics/pcb-stand/r1/pcb-stand.cq.py	shapoco/jigs@50cb46e	not copied (none)	0.087	0.087	1.100	2.276	4
+jigs	electronics/smd-led-orientation-scope/r1/smd-led-orientation-scope.cq.py	shapoco/jigs@50cb46e	not copied (none)	0.729	0.943	0.426	1.793	7
+jigs	special/compressed-teslacoil/r1/comp_tesla.py	shapoco/jigs@50cb46e	not copied (none)	1.496	4.448	5.395	29.993	6
+jigs	special/picopad/r1/pivot.cq.py	shapoco/jigs@50cb46e	not copied (none)	0.014	0.014	0.124	0.286	7
+jigs	tool/sandpaper-attachment/r1/sandpaper-attachment.cq.py	shapoco/jigs@50cb46e	not copied (none)	0.027	0.044	0.085	0.132	14
+nuc5-drive-base	build_nuc_box.py	jo-che/nuc5-drive-base@217de4c	not copied (CC-BY-SA-4.0)	0.255	0.339	2.366	6.922	6
+cad-models	mouse_pad/mouse_pad.py	jpurzner/cad-models@30231f6	not copied (none)	0.067	0.135	0.191	0.805	17
+cad-models	raptor-jaw-teeth/raptor_jaw.py	jpurzner/cad-models@30231f6	not copied (none)	0.982	1.273	3.201	8.179	2
+cad-models	raptor-jaw-teeth/raptor_teeth.py	jpurzner/cad-models@30231f6	not copied (none)	0.731	1.067	2.554	5.896	10
+cad-models	smoke_test/smoke_test.py	jpurzner/cad-models@30231f6	not copied (none)	0.009	0.009	0.029	0.051	2
+cad-models	toothbrush_dock/toothbrush_dock.py	jpurzner/cad-models@30231f6	not copied (none)	0.035	0.076	0.281	0.571	7
+cad-models	trackpad_holder/trackpad_holder.py	jpurzner/cad-models@30231f6	not copied (none)	0.041	0.047	0.141	0.220	9
+keyboard-plate-proto	calibration.py	k1-c/keyboard-plate-proto@2867feb	not copied (none)	0.014	0.011	0.080	0.132	3
+keyboard-plate-proto	keyboard_plate.py	k1-c/keyboard-plate-proto@2867feb	not copied (none)	0.041	0.060	0.381	0.653	3
+CadQuery-Cookbook	examples/bevel gear.py	khaledelhady44/CadQuery-Cookbook@885288e	MIT	0.442	0.577	1.598	16.733	2
+CadQuery-Cookbook	examples/cylinderical hole in block.py	khaledelhady44/CadQuery-Cookbook@885288e	MIT	0.004	0.004	0.014	0.021	2
+CadQuery-Cookbook	examples/prism_cut_corner.py	khaledelhady44/CadQuery-Cookbook@885288e	MIT	0.003	0.003	0.018	0.021	2
+CadQuery-Cookbook	examples/rectangular plate with numerous holes.py	khaledelhady44/CadQuery-Cookbook@885288e	MIT	3.296	3.577	13.756	17.289	2
+CadQuery-Cookbook	examples/rectangular prisms stacked.py	khaledelhady44/CadQuery-Cookbook@885288e	MIT	0.008	0.007	0.038	0.094	8
+CadQuery-Cookbook	examples/spur gears meshed together.py	khaledelhady44/CadQuery-Cookbook@885288e	MIT	0.828	1.085	1.653	7.538	2
+cq_models	bat_adapter.py	mar0x/cq_models@9ec4045	not copied (none)	0.426	2.155	0.342	2.629	4
+cq_models	cam_pan_tilt/cam_pan_tilt.py	mar0x/cq_models@9ec4045	not copied (none)	0.066	0.076	0.293	0.548	6
+cq_models	foot_ball.py	mar0x/cq_models@9ec4045	not copied (none)	0.002	0.002	0.011	0.013	1
+cq_models	gr_mark.py	mar0x/cq_models@9ec4045	not copied (none)	0.003	0.003	0.009	0.009	1
+cq_models	gr_ring.py	mar0x/cq_models@9ec4045	not copied (none)	0.004	0.004	0.022	0.027	2
+cq_models	gr_template.py	mar0x/cq_models@9ec4045	not copied (none)	0.141	0.141	0.322	2.013	5
+cq_models	guitar_bridge/bridge-20220105-1.py	mar0x/cq_models@9ec4045	not copied (none)	0.017	0.017	0.068	0.118	1
+cq_models	guitar_bridge/bridge-20220105-3.py	mar0x/cq_models@9ec4045	not copied (none)	0.012	0.012	0.043	0.051	1
+cq_models	guitar_bridge/bridge-top.py	mar0x/cq_models@9ec4045	not copied (none)	0.068	0.068	0.128	0.305	2
+cq_models	guitar_bridge/bridge.py	mar0x/cq_models@9ec4045	not copied (none)	0.012	0.012	0.045	0.051	1
+cq_models	guitar_sensor_cover.py	mar0x/cq_models@9ec4045	not copied (none)	0.778	1.643	0.843	2.761	4
+cq_models	lock_angle.py	mar0x/cq_models@9ec4045	not copied (none)	0.025	0.025	0.057	0.140	1
+cq_models	magic_box/magic_box.py	mar0x/cq_models@9ec4045	not copied (none)	0.003	0.003	0.014	0.014	2
+cq_models	mon_mount.py	mar0x/cq_models@9ec4045	not copied (none)	0.710	0.897	0.549	0.768	1
+cq_models	mon_stand.py	mar0x/cq_models@9ec4045	not copied (none)	0.009	0.009	0.079	0.319	4
+cq_models	sd_card_lock.py	mar0x/cq_models@9ec4045	not copied (none)	0.012	0.012	0.061	0.121	1
+cq_models	spindle_handle.py	mar0x/cq_models@9ec4045	not copied (none)	0.284	0.318	0.468	1.900	9
+cq_models	spool.py	mar0x/cq_models@9ec4045	not copied (none)	0.007	0.007	0.042	0.056	1
+cq_models	tube_ring.py	mar0x/cq_models@9ec4045	not copied (none)	0.001	0.001	0.006	0.006	1
+cq_models	v_rail.py	mar0x/cq_models@9ec4045	not copied (none)	0.010	0.010	0.074	0.102	1
+enclozure	enclosure.py	morganelectronics/enclozure@8d936f2	not copied (GPL-3.0)	0.083	0.082	0.981	3.942	1
+cadquery_plaground	enclosure.py	mryndzionek/cadquery_plaground@8169dde	MIT	0.791	1.264	1.464	3.643	9
+3dprints	frame/frame.py	mshafir/3dprints@3b0eb70	MIT	2.464	2.883	2.045	5.668	13
+3dprints	pill-case/pill_case.py	mshafir/3dprints@3b0eb70	MIT	6.974	12.105	26.561	107.605	17
+3dprints	sink-organizer/sink_organizer.py	mshafir/3dprints@3b0eb70	MIT	6.791	11.626	31.562	136.023	38
+duplo-compatible-brick	duplo_brick.py	noricha-vr/duplo-compatible-brick@2f054e4	MIT	0.966	1.606	1.930	4.347	6
+octahedroflake	octahedroflake.py	nat-a-cyborg/octahedroflake@4554763	not copied (NOASSERTION)	0.527	0.666	13.697	17.123	1
+ols	generate_choc_lg.py	DeltaWhy/ols@55e2fd2	not copied (none)	8.489	8.964	7.539	39.966	42
+ols	generate_choc_sm.py	DeltaWhy/ols@55e2fd2	not copied (none)	6.960	7.458	7.246	37.558	42
+ols	generate_mx.py	DeltaWhy/ols@55e2fd2	not copied (none)	9.664	10.343	7.121	30.511	42
+ols	other/ks33_socket.py	DeltaWhy/ols@55e2fd2	not copied (none)	0.128	0.138	0.613	0.727	7
+ols	test.py	DeltaWhy/ols@55e2fd2	not copied (none)	0.005	0.005	0.022	0.022	3
+partcad	examples/produce_software/controller.py	partcad/partcad@a20137b	Apache-2.0	0.001	0.001	0.004	0.004	2
+smallopticalsorter	mechanics/bolt_mount.py	tanius/smallopticalsorter@b510739	Unlicense	0.252	0.415	0.301	0.326	1
+smallopticalsorter	mechanics/conveyor_unit.py	tanius/smallopticalsorter@b510739	Unlicense	0.104	0.104	0.756	1.754	6
+smallopticalsorter	mechanics/diverter.py	tanius/smallopticalsorter@b510739	Unlicense	0.276	0.359	0.479	0.867	2
+smallopticalsorter	mechanics/plate.py	tanius/smallopticalsorter@b510739	Unlicense	0.009	0.009	0.031	0.031	2
+smallopticalsorter	mechanics/plate_guide.py	tanius/smallopticalsorter@b510739	Unlicense	0.199	0.199	0.098	0.125	1
+smallopticalsorter	mechanics/plate_spacer.py	tanius/smallopticalsorter@b510739	Unlicense	0.037	0.037	0.066	0.092	1
+spindle-assy-example	bracket.py	marcus7070/spindle-assy-example@0be10a3	MIT	0.014	0.014	0.048	0.139	1
+spindle-assy-example	chimney.py	marcus7070/spindle-assy-example@0be10a3	MIT	0.954	1.304	0.451	1.177	4
+spindle-assy-example	clamp.py	marcus7070/spindle-assy-example@0be10a3	MIT	0.015	0.015	0.102	0.133	2
+cq_models	magnet-test.py	talf301/cq_models@941401b	not copied (none)	0.008	0.008	0.026	0.040	4
+vibe-cading	examples/screw_cutter.py	fa-mc/vibe-cading@a78645b	not copied (AGPL-3.0)	0.028	0.025	0.038	0.044	5
+vibe-cading	examples/snap_fit_hook.py	fa-mc/vibe-cading@a78645b	not copied (AGPL-3.0)	0.026	0.022	0.038	0.052	6
+Kresling_CadQuery	Kresling_array.py	yanis-hub/Kresling_CadQuery@c4289b9	MIT	0.291	0.295	2.360	20.559	5
+Kresling_CadQuery	Kresling_unit.py	yanis-hub/Kresling_CadQuery@c4289b9	MIT	0.331	0.331	2.433	20.691	15
+CadQueryCreations	CadQueryProjects/day1.py	ashdriod/CadQueryCreations@6fea1c5	not copied (MPL-2.0)	0.001	0.001	0.006	0.006	2
+3dprint-pipeline	rectangular_tube.py	tommasobbianchi/3dprint-pipeline@91d9a19	not copied (none)	0.013	0.013	0.041	0.056	3
+solid-hyperobjects	arca-l-bracket/main.py	madfam-org/solid-hyperobjects@9d818bd	not copied (CERN-OHL-W-2.0)	0.004	0.004	0.036	0.050	1
+sphinxcontrib-cadquery	examples/simple-rectangular-plate.py	sethfischer/sphinxcontrib-cadquery@861d91f	Apache-2.0	0.001	0.001	0.004	0.004	1
+Hephaestus-CCX	benchmark/kits/multi/242_a2_irec_copv_nitrogen_tank/build.py	guijinSON/Hephaestus-CCX@bbe8b0f	MIT	0.003	0.003	0.025	0.034	1
+cadquery-skills	core/references/examples/01_parametric_flange.py	Mr-Though/cadquery-skills@fe9be2f	not copied (none)	0.005	0.005	0.027	0.056	2
+objects	ltt_backpack_skeleton.py	Gigahawk/objects@5cbc0cd	not copied (none)	0.044	0.072	0.038	0.038	1
+pyconshizu2024-cadquery	ex1_modelsample.py	hrsano645/pyconshizu2024-cadquery@d854124	MIT	0.002	0.002	0.020	0.020	6
+solid-hyperobjects	ab-front-idler/main.py	madfam-org/solid-hyperobjects@9d818bd	not copied (CERN-OHL-W-2.0)	0.008	0.008	0.103	0.180	1
+CADabra	backend/sample_data/deepcad_selected/deepcadimg_089073.py	snowcodeer/CADabra@a5417a2	not copied (none)	0.003	0.003	0.025	0.030	9
+cad-coworker	examples/simple_box.py	karaage0703/cad-coworker@3c48185	MIT	0.001	0.001	0.004	0.004	2
+cqfantasy	example/fence/basic_bar_decoration.py	medicationforall/cqfantasy@704d0e9	Apache-2.0	0.021	0.027	0.083	0.150	3
+cad-skill	examples/gridfinity_d110_bin.py	flowful-ai/cad-skill@fe42159	not copied (PolyForm-Noncommercial-1.0.0)	0.081	0.126	0.350	1.396	2
+TPU-Cable-Strap-Reusable-Cable-Organizer	modelo/organizador_cables.py	FaureGalliard/TPU-Cable-Strap-Reusable-Cable-Organizer@c0efda7	not copied (CC-BY-NC-SA-4.0)	0.040	0.058	0.209	0.507	3
+solid-hyperobjects	bag-clip/main.py	madfam-org/solid-hyperobjects@9d818bd	not copied (CERN-OHL-W-2.0)	0.010	0.010	0.084	0.139	1
+gear-shaper-simulator	herringbone_gear.py	jschoch/gear-shaper-simulator@142e196	MIT	0.172	0.176	1.423	2.347	3
+air	create_Structure.py	fpv-jp/air@d6c946f	not copied (none)	0.039	0.039	0.396	0.642	4
+cadqueryeval	tools/build_task6_alt_reference.py	danwahl/cadqueryeval@6985f35	MIT	0.003	0.003	0.021	0.039	2
+CADabra	backend/sample_data/deepcad_selected/deepcadimg_004397.py	snowcodeer/CADabra@a5417a2	not copied (none)	0.003	0.003	0.015	0.015	6
+CADabra	backend/sample_data/deepcad_selected/deepcadimg_030107.py	snowcodeer/CADabra@a5417a2	not copied (none)	0.003	0.003	0.034	0.042	9
+Nales-cadquery	examples/Lego Brick.py	Jojain/Nales-cadquery@dc10739	MIT	0.012	0.014	0.062	0.192	1
+zhangwen	services/structure-cad/templates/photo-stand.py	yusen/zhangwen@2e75546	not copied (none)	0.125	0.128	1.440	2.770	3
+mars	mobility/walking-cargo-rover/assets/model.py	yotown/mars@2121edc	CC-BY-4.0	0.321	0.472	3.213	6.097	1
+cqfantasy	example/house/body.py	medicationforall/cqfantasy@704d0e9	Apache-2.0	0.048	0.046	0.071	0.079	2
+3dprint-pipeline	mounting_plate.py	tommasobbianchi/3dprint-pipeline@91d9a19	not copied (none)	0.017	0.038	0.056	0.115	3
+CADTestBench	baselines/CADTests/Claude-4.6-Sonnet/Abstract/generated_models/00006892/gpt_generated.py	dimitrismallis/CADTestBench@e29283c	MIT	0.004	0.004	0.027	0.041	2
+cqfantasy	example/door/v_door.py	medicationforall/cqfantasy@704d0e9	Apache-2.0	0.018	0.018	0.149	0.258	2
+CADabra	backend/sample_data/deepcad_selected/deepcadimg_014849.py	snowcodeer/CADabra@a5417a2	not copied (none)	0.001	0.001	0.006	0.006	4
+tech_europe	out/val_circle/part.py	D4V1ND/tech_europe@9d7026d	MIT	0.002	0.002	0.015	0.017	1
+coordproof-openbim-mep	cadquery/wall_sleeve.py	Taz33m/coordproof-openbim-mep@918ebda	Apache-2.0	0.015	0.022	0.047	0.079	2
+Nales-cadquery	examples/Parametric Bearing Pillow Block.py	Jojain/Nales-cadquery@dc10739	MIT	0.005	0.005	0.031	0.063	1
+solid-hyperobjects	bayonet-clasp-shell/main.py	madfam-org/solid-hyperobjects@9d818bd	not copied (CERN-OHL-W-2.0)	0.008	0.008	0.111	0.198	4
+cadquery-llm-skill	examples/fillet_and_chamfer_challenges.py	jmwright/cadquery-llm-skill@270c94b	Apache-2.0	0.005	0.004	0.017	0.017	1
+Hephaestus-CCX	benchmark/kits/multi/325_i_me5_teknofest_auv_pressure_hull/build.py	guijinSON/Hephaestus-CCX@bbe8b0f	MIT	0.003	0.003	0.025	0.034	1
+coordproof-openbim-mep	cadquery/equipment_base.py	Taz33m/coordproof-openbim-mep@918ebda	Apache-2.0	0.010	0.007	0.036	0.047	2
+CADabra	backend/sample_data/deepcad_selected/deepcadimg_097805.py	snowcodeer/CADabra@a5417a2	not copied (none)	0.002	0.002	0.020	0.030	7
+python-ai-course	drone-3d-printing-design/src/phase3_cad/cadquery_basics.py	smaruf/python-ai-course@d1b9418	not copied (GPL-3.0)	0.017	0.026	0.067	0.170	7
+cqfantasy	example/arch/basic_arch.py	medicationforall/cqfantasy@704d0e9	Apache-2.0	0.014	0.014	0.103	0.220	2
+solid-hyperobjects	anklet-bell-shell/main.py	madfam-org/solid-hyperobjects@9d818bd	not copied (CERN-OHL-W-2.0)	0.003	0.003	0.024	0.030	2
+BenchCAD-main	contributions/example_plate/part.py	BenchCAD/BenchCAD-main@77fd16a	MIT	0.001	0.001	0.004	0.004	1
+gear-shaper-simulator	virtualshaper_beta1.py	jschoch/gear-shaper-simulator@142e196	MIT	0.316	0.316	2.767	5.547	2
+Hephaestus-CCX	benchmark/kits/multi/095_ng10_cawst_ferrocement_tank/build.py	guijinSON/Hephaestus-CCX@bbe8b0f	MIT	0.004	0.004	0.041	0.046	1
+AeroTower	src/plant_cup_lid.py	urban-smart-grow/AeroTower@e9ae128	not copied (none)	0.107	0.155	0.369	2.170	2
+OpenCADHarness	design_chair.py	Ericcsr/OpenCADHarness@4547884	not copied (none)	0.018	0.018	0.203	0.311	1
+Hephaestus-CCX	benchmark/kits/multi/222_df6_aiaa_uas/build.py	guijinSON/Hephaestus-CCX@bbe8b0f	MIT	0.005	0.005	0.024	0.034	1
+Hephaestus-CCX	benchmark/kits/multi/049_s18_easa_csvla_glider_spar/build.py	guijinSON/Hephaestus-CCX@bbe8b0f	MIT	0.003	0.003	0.024	0.033	1
+CADTestBench	baselines/CADTests/Claude-4.6-Sonnet/Abstract/generated_models/00003219/gpt_generated.py	dimitrismallis/CADTestBench@e29283c	MIT	0.002	0.002	0.013	0.017	2
+CadQuery_Scripts	keyboard_cap_kailh_light_passthrough.py	lewisaronmilne/CadQuery_Scripts@4dfd6e4	not copied (none)	1.685	2.873	6.777	41.386	1
+Hephaestus-CCX	benchmark/kits/multi/224_df8_vfs_dbvf/build.py	guijinSON/Hephaestus-CCX@bbe8b0f	MIT	0.004	0.004	0.028	0.038	1
+solid-hyperobjects	arca-plate/main.py	madfam-org/solid-hyperobjects@9d818bd	not copied (CERN-OHL-W-2.0)	0.004	0.004	0.021	0.029	1
+CADTestBench	baselines/CADTests/Claude-4.6-Sonnet/Abstract/generated_models/00001411/gpt_generated.py	dimitrismallis/CADTestBench@e29283c	MIT	0.002	0.002	0.014	0.017	2
+cqfantasy	example/fireplace/hearth_tiled_two.py	medicationforall/cqfantasy@704d0e9	Apache-2.0	0.037	0.037	0.443	0.973	2
+synthetic_cadquery	docs_examples/example27.py	anniedoris/synthetic_cadquery@f874cca	not copied (none)	0.004	0.004	0.040	0.045	1
+cad-agent-sandbox	cases/cupboard/scripts/generate_cadquery.py	Sunwood-ai-labs/cad-agent-sandbox@7da0c12	MIT	0.057	0.097	0.097	0.113	2
+CADabra	backend/sample_data/boss_ground_truth.py	snowcodeer/CADabra@a5417a2	not copied (none)	0.003	0.003	0.021	0.036	1
+cqfantasy	example/corner/ashlar_corner.py	medicationforall/cqfantasy@704d0e9	Apache-2.0	0.079	0.088	0.538	1.056	5
+OF1Heavy-CadQuery	OF1_Heavy (reduced pcb supports).py	nicotapiero/OF1Heavy-CadQuery@918cbe3	not copied (none)	0.131	0.131	1.318	2.654	21
+CadQueryCreations	CadQueryProjects/circleusingpoint.py	ashdriod/CadQueryCreations@6fea1c5	not copied (MPL-2.0)	0.001	0.001	0.008	0.008	3
+cad-image-to-3d	examples/cases/z2c_94/final.py	skykim/cad-image-to-3d@09a9b9f	Apache-2.0	0.126	0.245	0.391	0.882	3
+ai-cad	frontend/src/lib/parsers/__fixtures__/impeller_assembly_test_fixture/assembly/impeller/part.py	ai-cad-labs/ai-cad@578aed9	Apache-2.0	0.133	0.232	0.706	1.924	4
+CADTestBench	baselines/CADTests/Claude-4.6-Sonnet/Abstract/generated_models/00003763/gpt_generated.py	dimitrismallis/CADTestBench@e29283c	MIT	0.009	0.015	0.044	0.078	2
+open-miyota-9075-gmt-case	xometry_variant.py	Kelsus/open-miyota-9075-gmt-case@062b048	MIT	0.022	0.027	0.156	0.226	1
+cqfantasy	example/fireplace/fireplace_tiled.py	medicationforall/cqfantasy@704d0e9	Apache-2.0	0.243	0.262	3.558	7.613	2
+3d-modeling	acrylic_marker_palette2/acrylic_marker_palette2.py	mono0926/3d-modeling@7724258	not copied (none)	0.330	0.308	20.255	41.141	3
+CADabra	backend/sample_data/deepcad_selected/deepcadimg_000028.py	snowcodeer/CADabra@a5417a2	not copied (none)	0.004	0.004	0.023	0.028	9
+3D-prints	nRF9151DK.py	MaikBrand/3D-prints@0e1cee8	Apache-2.0	0.166	0.291	0.788	1.832	14
+cadquery-variant-generator	plate.py	ogzyaman/cadquery-variant-generator@4cc3148	not copied (none)	0.019	0.033	0.049	0.060	4
+Hephaestus-CCX	benchmark/kits/multi/147_hv23_ghc_iitm_hyperloop_pod_frame/build.py	guijinSON/Hephaestus-CCX@bbe8b0f	MIT	0.005	0.005	0.034	0.043	1
+zhangwen	services/structure-cad/templates/mpython-shell.py	yusen/zhangwen@2e75546	not copied (none)	0.024	0.024	0.348	0.637	25
+CADCLAW	examples/relative_placement/make_parts.py	sunnyday-technologies/CADCLAW@d6d371b	MIT	0.002	0.002	0.012	0.012	3
+synthetic_cadquery	docs_examples/example33.py	anniedoris/synthetic_cadquery@f874cca	not copied (none)	0.024	0.023	0.055	0.057	2
+cqfantasy	example/door/arch_door.py	medicationforall/cqfantasy@704d0e9	Apache-2.0	0.029	0.029	0.338	0.661	2
+synthetic_cadquery	docs_examples/example16.py	anniedoris/synthetic_cadquery@f874cca	not copied (none)	0.006	0.006	0.038	0.170	1
+cq-annotate	examples/add_assembly_lines_example.py	jmwright/cq-annotate@b46fbe2	Apache-2.0	0.009	0.008	0.038	0.038	3
+coordproof-openbim-mep	cadquery/pipe_clamp.py	Taz33m/coordproof-openbim-mep@918ebda	Apache-2.0	0.014	0.012	0.081	0.119	2
+cqfantasy	example/fence/basic_pillar.py	medicationforall/cqfantasy@704d0e9	Apache-2.0	0.013	0.013	0.049	0.053	2
+mars	habitats/habitat-delivery-pod/assets/model.py	yotown/mars@2121edc	CC-BY-4.0	0.040	0.038	0.295	0.458	7
+cqfantasy	example/house/body_types.py	medicationforall/cqfantasy@704d0e9	Apache-2.0	1.007	1.038	12.296	24.257	5
+objects	sb210_button_cover.py	Gigahawk/objects@5cbc0cd	not copied (none)	0.017	0.017	0.050	0.060	1
+zhangwen	resources/hardware-skills/dfr0026-ambient-light-sensor/models/cadquery.py	yusen/zhangwen@2e75546	Apache-2.0	0.008	0.008	0.051	0.065	4
+cadquery-server	examples/box.py	lypwig/cadquery-server@302cd6f	MIT	0.002	0.002	0.006	0.006	6
+cadqueryhelper	example/shape/teardrop.py	medicationforall/cadqueryhelper@5e70aa7	Apache-2.0	0.023	0.024	0.143	0.222	2
+synthetic_cadquery	docs_examples/example31.py	anniedoris/synthetic_cadquery@f874cca	not copied (none)	0.022	0.019	0.188	0.110	1
+solid-hyperobjects	aerator-adapter/main.py	madfam-org/solid-hyperobjects@9d818bd	not copied (CERN-OHL-W-2.0)	0.419	4.967	1.763	31.463	1
+3d-modeling	tic_tac_toe_pieces/tic_tac_toe_pieces.py	mono0926/3d-modeling@7724258	not copied (none)	0.014	0.014	0.309	0.247	2
+synthetic_cadquery	generated_code/00197555_5787e617e4b038b786de6bb4_step_051.py	anniedoris/synthetic_cadquery@f874cca	not copied (none)	0.141	0.415	0.684	2.730	1
+solid-hyperobjects	shaft-collar/main.py	madfam-org/solid-hyperobjects@9d818bd	not copied (CERN-OHL-W-2.0)	0.024	0.046	0.086	0.584	1
+solid-hyperobjects	gimbal-holder/main.py	madfam-org/solid-hyperobjects@9d818bd	not copied (CERN-OHL-W-2.0)	0.163	0.123	0.944	1.703	1
+cqfantasy	example/house_wall/wall_split_class.py	medicationforall/cqfantasy@704d0e9	Apache-2.0	0.232	0.228	1.971	2.735	3
+CADTestBench	baselines/CADTests/Claude-4.6-Sonnet/Abstract/generated_models/00037135/gpt_generated.py	dimitrismallis/CADTestBench@e29283c	MIT	0.007	0.007	0.112	0.136	2
+OF1Heavy-CadQuery	OF1_Heavy-Backplate.py	nicotapiero/OF1Heavy-CadQuery@918cbe3	not copied (none)	0.033	0.033	0.373	0.389	4
+solid-hyperobjects	cord-lock/main.py	madfam-org/solid-hyperobjects@9d818bd	not copied (CERN-OHL-W-2.0)	0.028	0.028	0.264	0.334	1
+Hephaestus-CCX	benchmark/kits/multi/067_jp12_jaxa_innovative_satellite/build.py	guijinSON/Hephaestus-CCX@bbe8b0f	MIT	0.005	0.005	0.087	0.098	1
+Hephaestus-CCX	benchmark/kits/multi/219_df3_aiaa_space_lunar_base/build.py	guijinSON/Hephaestus-CCX@bbe8b0f	MIT	0.005	0.005	0.058	0.067	1
+3D-prints	Coax_tops.py	MaikBrand/3D-prints@0e1cee8	Apache-2.0	1.201	1.375	6.039	14.411	29
+cadquery_tests	completed/hallowing_m0_cover.py	Roger-random/cadquery_tests@56a7be5	MIT	0.050	0.050	0.452	0.487	3
+cqterrain	example/door/door_two.py	medicationforall/cqterrain@6604257	Apache-2.0	0.037	0.037	0.468	0.492	2
+cadqueryhelper	example/shape/pinwheel.py	medicationforall/cadqueryhelper@5e70aa7	Apache-2.0	0.017	0.017	0.393	0.402	2
+cqterrain	example/tile/glyph.py	medicationforall/cqterrain@6604257	Apache-2.0	0.052	0.052	0.349	0.277	2
+cqindustry	example/power/cradle.py	medicationforall/cqindustry@c583078	Apache-2.0	0.241	0.339	1.842	2.542	3
+Hephaestus-CCX	benchmark/kits/single/090_ng5_iso10328_p5_prosthetic_pylon/build.py	guijinSON/Hephaestus-CCX@bbe8b0f	MIT	0.004	0.004	0.061	0.070	1
+cadqueryhelper	example/wave/square_twist_extrude2.py	medicationforall/cadqueryhelper@5e70aa7	Apache-2.0	0.456	0.766	3.879	5.372	8
+cadquery_tests	solar_tripod/washer_wingnut.py	Roger-random/cadquery_tests@56a7be5	MIT	0.049	0.086	0.088	0.316	1
+ai-cad	frontend/src/lib/parsers/__fixtures__/treasure_chest_test_fixture/assembly/lid/part.py	ai-cad-labs/ai-cad@578aed9	Apache-2.0	0.015	0.015	0.324	0.244	2
+solid-hyperobjects	water-meter-lid/main.py	madfam-org/solid-hyperobjects@9d818bd	not copied (CERN-OHL-W-2.0)	0.032	0.035	0.265	0.390	1
+cqindustry	example/dome/door_hexagon.py	medicationforall/cqindustry@c583078	Apache-2.0	0.129	0.104	0.793	0.749	2
+ParaSMR	components_premade/components_premade_strongback.py	PSI-advanced-nuclear-systems/ParaSMR@c2ab6ea	MIT	0.029	0.029	0.255	0.232	2
+synthetic_cadquery	generated_code/00511017_197c8ed4e164403450806542_step_000.py	anniedoris/synthetic_cadquery@f874cca	not copied (none)	0.007	0.007	0.210	0.097	1
+synthetic_cadquery	generated_code/00059595_e95b454f4e7f4f84a6f994cf_step_000.py	anniedoris/synthetic_cadquery@f874cca	not copied (none)	0.017	0.017	0.704	0.573	8
+3dprint-pipeline	cdrom_enclosure.py	tommasobbianchi/3dprint-pipeline@91d9a19	not copied (none)	0.014	0.011	0.224	0.131	3
+cqfantasy	example/house_wall/wall_tudor_class.py	medicationforall/cqfantasy@704d0e9	Apache-2.0	0.046	0.046	0.634	0.780	2
+Hephaestus-CCX	benchmark/kits/multi/333_i_eu1_esa_rexus_experiment_module/build.py	guijinSON/Hephaestus-CCX@bbe8b0f	MIT	0.005	0.005	0.070	0.072	1
+CADTestBench	baselines/CADTests/Claude-4.6-Sonnet/Abstract/generated_models/00009529/gpt_generated.py	dimitrismallis/CADTestBench@e29283c	MIT	0.005	0.005	0.064	0.067	2
+CADTestBench	baselines/CADTests/GPT-5.2/Detailed/generated_models/00034239/gpt_generated.py	dimitrismallis/CADTestBench@e29283c	MIT	0.011	0.011	0.142	0.319	2
+synthetic_cadquery	generated_code/00544233_40e2a67c0057ce265fd1c300_step_000.py	anniedoris/synthetic_cadquery@f874cca	not copied (none)	0.045	0.109	0.091	0.310	4
+cadqueryhelper	example/grid/randomized_rotation_grid.py	medicationforall/cadqueryhelper@5e70aa7	Apache-2.0	0.019	0.019	0.178	0.246	3
+cqfantasy	example/house/house_plate.py	medicationforall/cqfantasy@704d0e9	Apache-2.0	0.769	7.018	2.586	15.481	2
+cqindustry	example/power/controlPlatform.py	medicationforall/cqindustry@c583078	Apache-2.0	0.776	5.328	3.540	16.140	2
+3d-modeling	pegboard_spacer/pegboard_spacer.py	mono0926/3d-modeling@7724258	not copied (none)	0.026	0.028	0.204	0.104	3
+3dprint-pipeline	bracket_simple.py	tommasobbianchi/3dprint-pipeline@91d9a19	not copied (none)	0.040	0.022	0.086	0.090	3
+cadqueryhelper	example/shape/cone.py	medicationforall/cadqueryhelper@5e70aa7	Apache-2.0	0.013	0.013	0.089	0.097	2
+cqindustry	example/power/spoolCladding.py	medicationforall/cqindustry@c583078	Apache-2.0	0.077	0.075	0.669	0.671	4
+cadqueryhelper	example/grid/grid_points_random_coords.py	medicationforall/cadqueryhelper@5e70aa7	Apache-2.0	0.403	1.001	2.594	7.274	2
+cadqueryhelper	example/shape/nonagon.py	medicationforall/cadqueryhelper@5e70aa7	Apache-2.0	0.012	0.012	0.083	0.088	2
+CADabra	frontend-preview/ortho_outputs/ortho_deepcadimg_128105_generated.py	snowcodeer/CADabra@a5417a2	not copied (none)	0.008	0.008	0.088	0.092	1
+cadqueryhelper	example/wave/sine.py	medicationforall/cadqueryhelper@5e70aa7	Apache-2.0	0.035	0.050	0.429	0.589	2
+Hephaestus-CCX	benchmark/kits/single/026_pt26_fra_49cfr238_rail/build.py	guijinSON/Hephaestus-CCX@bbe8b0f	MIT	0.003	0.003	0.051	0.059	4
+CADabra	backend/sample_data/deepcad_selected/deepcadimg_037782.py	snowcodeer/CADabra@a5417a2	not copied (none)	0.006	0.018	0.064	0.269	10
+cadqueryhelper	example/shape/arch_round.py	medicationforall/cadqueryhelper@5e70aa7	Apache-2.0	0.019	0.019	0.094	0.100	2
+Hephaestus-CCX	benchmark/kits/multi/055_s24_cmh17_cfrp_rotor_blade/build.py	guijinSON/Hephaestus-CCX@bbe8b0f	MIT	0.005	0.005	0.067	0.072	1
+synthetic_cadquery	generated_code/00424073_586e4b4f75e31d107f6eee00_step_088.py	anniedoris/synthetic_cadquery@f874cca	not copied (none)	0.041	0.033	0.716	0.335	1
+cqindustry	example/portal/ramp_frame.py	medicationforall/cqindustry@c583078	Apache-2.0	0.048	0.048	0.392	0.411	4
+cqfantasy	example/tower/tower_mid.py	medicationforall/cqfantasy@704d0e9	Apache-2.0	8.271	14.509	70.614	106.820	2
+mars	maintenance/multi-arm-repair-machine/assets/model.py	yotown/mars@2121edc	CC-BY-4.0	0.062	0.061	1.006	1.228	2
+cad-image-to-3d	examples/cases/z2c_94/exec0.py	skykim/cad-image-to-3d@09a9b9f	Apache-2.0	0.059	0.209	0.216	0.797	3
+cadqueryhelper	example/wave/sawtooth.py	medicationforall/cadqueryhelper@5e70aa7	Apache-2.0	0.014	0.014	0.132	0.155	2
+cadquery_tests	mill/ring_led_quill_mount.py	Roger-random/cadquery_tests@56a7be5	MIT	0.028	0.087	0.097	0.466	1
+CADTestBench	baselines/CADTests/GPT-5.2/Abstract/generated_models/00980651/gpt_generated.py	dimitrismallis/CADTestBench@e29283c	MIT	0.005	0.005	0.056	0.091	2
+3dprint-pipeline	skills/_legacy/cadquery-codegen/templates/threaded_insert.py	tommasobbianchi/3dprint-pipeline@91d9a19	not copied (none)	0.018	0.089	0.088	0.396	3
+Hephaestus-CCX	benchmark/kits/single/115_e5_chem_e_car_pressurized_reservoir/build.py	guijinSON/Hephaestus-CCX@bbe8b0f	MIT	0.008	0.008	0.098	0.119	1
+CADTestBench	baselines/CADTests/GPT-5.2/Abstract/generated_models/00033093/gpt_generated.py	dimitrismallis/CADTestBench@e29283c	MIT	0.005	0.005	0.126	0.149	2
+cqindustry	example/support/strut.py	medicationforall/cqindustry@c583078	Apache-2.0	0.016	0.057	0.084	0.275	2
+3D-prints	54H20--LM20a-DK_and_coax_clip.py	MaikBrand/3D-prints@0e1cee8	Apache-2.0	0.879	1.284	5.881	9.383	24
+CADTestBench	baselines/CADTests/Claude-4.6-Sonnet/Abstract/generated_models/00997852/gpt_generated.py	dimitrismallis/CADTestBench@e29283c	MIT	0.005	0.005	0.061	0.069	2
+Hephaestus-CCX	benchmark/kits/single/039_s8_fia_art253_rollcage/build.py	guijinSON/Hephaestus-CCX@bbe8b0f	MIT	0.223	0.228	1.125	2.238	4
+cqterrain	example/shieldwall/straight_demo.py	medicationforall/cqterrain@6604257	Apache-2.0	0.373	0.469	2.946	6.666	4
+cqfantasy	example/house/house_greebled.py	medicationforall/cqfantasy@704d0e9	Apache-2.0	5.581	9.243	40.498	56.066	4
+cad-image-to-3d	examples/cases/unity_plate/loop1.py	skykim/cad-image-to-3d@09a9b9f	Apache-2.0	0.054	0.065	0.243	1.056	3
+3d-modeling	acrylic_marker_palette/acrylic_marker_palette.py	mono0926/3d-modeling@7724258	not copied (none)	0.514	0.477	24.293	26.388	7
+cadqueryhelper	example/shape/cube.py	medicationforall/cadqueryhelper@5e70aa7	Apache-2.0	0.015	0.015	0.080	0.083	2
+cadqueryhelper	example/shape/triangle_right.py	medicationforall/cadqueryhelper@5e70aa7	Apache-2.0	0.024	0.024	0.085	0.087	2
+cadquery_tests	solar_tripod/corner_brace_l.py	Roger-random/cadquery_tests@56a7be5	MIT	0.015	0.015	0.105	0.116	1
+cadquery_tests	completed/knob_lathe.py	Roger-random/cadquery_tests@56a7be5	MIT	0.045	0.046	0.352	0.636	11
+CADTestBench	baselines/CADTests/Claude-4.6-Sonnet/Abstract/generated_models/00997373/gpt_generated.py	dimitrismallis/CADTestBench@e29283c	MIT	0.019	0.024	0.085	0.108	2
+Hephaestus-CCX	benchmark/kits/single/093_ng8_build_change_seismic_retrofit/build.py	guijinSON/Hephaestus-CCX@bbe8b0f	MIT	0.009	0.009	0.089	0.086	1
+CADabra	backend/sample_data/deepcad_selected/deepcadimg_069872.py	snowcodeer/CADabra@a5417a2	not copied (none)	0.009	0.009	0.131	0.149	16
+Hephaestus-CCX	benchmark/kits/multi/232_df16_onr_neec/build.py	guijinSON/Hephaestus-CCX@bbe8b0f	MIT	0.005	0.005	0.051	0.054	1
+CADTestBench	baselines/CADTests/GPT-5.2/Abstract/generated_models/00520130/gpt_generated.py	dimitrismallis/CADTestBench@e29283c	MIT	0.004	0.004	0.051	0.061	2
+cadqueryhelper	example/shape/hexagon.py	medicationforall/cadqueryhelper@5e70aa7	Apache-2.0	0.012	0.012	0.185	0.187	2
+coordproof-openbim-mep	cadquery/pump_skid_frame.py	Taz33m/coordproof-openbim-mep@918ebda	Apache-2.0	0.034	0.032	0.535	0.356	2
+objects	fake_loonie.py	Gigahawk/objects@5cbc0cd	not copied (none)	0.016	0.016	0.194	0.350	1
+Hephaestus-CCX	benchmark/kits/multi/214_af2_sasol_solar_challenge/build.py	guijinSON/Hephaestus-CCX@bbe8b0f	MIT	0.012	0.009	0.053	0.064	1
+AeroTower	src/head_electronics_case.py	urban-smart-grow/AeroTower@e9ae128	not copied (none)	0.018	0.046	0.056	0.185	2
+CADabra	backend/sample_data/deepcad_selected/deepcadimg_108596.py	snowcodeer/CADabra@a5417a2	not copied (none)	0.005	0.005	0.113	0.096	7
+cadquery_tests	usb_led_00_minimalist/usb_led_00_minimalist.py	Roger-random/cadquery_tests@56a7be5	MIT	0.042	0.043	0.267	0.509	2
+cqterrain	example/tile/slot_diagonal.py	medicationforall/cqterrain@6604257	Apache-2.0	0.021	0.091	0.098	0.376	2
+cqterrain	example/shieldwall/base_cut.py	medicationforall/cqterrain@6604257	Apache-2.0	0.039	0.039	0.210	0.194	2
+cadqueryhelper	example/shape/cylinder_sector.py	medicationforall/cadqueryhelper@5e70aa7	Apache-2.0	0.015	0.015	0.104	0.101	2
+cqfantasy	example/watchtower/tower_base.py	medicationforall/cqfantasy@704d0e9	Apache-2.0	0.019	0.053	0.053	0.116	2
+cadqueryhelper	example/hinge/simple_hinge.py	medicationforall/cadqueryhelper@5e70aa7	Apache-2.0	0.040	0.051	0.452	0.353	2
+cqindustry	example/dome/make_angled_steps.py	medicationforall/cqindustry@c583078	Apache-2.0	0.027	0.027	0.246	0.296	2
+3dprint-pipeline	skills/_legacy/3d-print-orchestrator/credit_card_holder.py	tommasobbianchi/3dprint-pipeline@91d9a19	not copied (none)	0.043	0.043	0.664	0.479	9
+Hephaestus-CCX	benchmark/kits/multi/350_i_eu13_igvc_2026_frame/build.py	guijinSON/Hephaestus-CCX@bbe8b0f	MIT	0.008	0.005	0.055	0.061	1
+cadqueryhelper	example/hinge/hinge.py	medicationforall/cadqueryhelper@5e70aa7	Apache-2.0	0.092	0.416	0.308	2.254	2
+Hephaestus-CCX	benchmark/kits/multi/094_ng9_ose_ceb_liberator_press/build.py	guijinSON/Hephaestus-CCX@bbe8b0f	MIT	0.005	0.005	0.053	0.061	1
+3D-prints	52840_33_5340-DK_and_coax_clip.py	MaikBrand/3D-prints@0e1cee8	Apache-2.0	0.606	2.180	2.889	12.586	24
+3dprint-pipeline	u_channel_80mm.py	tommasobbianchi/3dprint-pipeline@91d9a19	not copied (none)	0.014	0.012	0.068	0.066	3
+CADTestBench	baselines/CADTests/GPT-5.2/Detailed/generated_models/00997065/gpt_generated.py	dimitrismallis/CADTestBench@e29283c	MIT	0.014	0.014	0.067	0.072	2
+cqindustry	example/dome/make_pentagon.py	medicationforall/cqindustry@c583078	Apache-2.0	0.018	0.018	0.138	0.141	2
+coordproof-openbim-mep	cadquery/mounting_plate.py	Taz33m/coordproof-openbim-mep@918ebda	Apache-2.0	0.014	0.011	0.093	0.150	2
+Hephaestus-CCX	benchmark/kits/multi/201_oc1_arch_rover/build.py	guijinSON/Hephaestus-CCX@bbe8b0f	MIT	0.005	0.005	0.062	0.072	1
+cqindustry	example/portal/rampGreebled.py	medicationforall/cqindustry@c583078	Apache-2.0	1.035	1.031	6.254	5.234	2
+cadqueryhelper	example/grid/points_randomize.py	medicationforall/cadqueryhelper@5e70aa7	Apache-2.0	0.016	0.062	0.074	0.340	2
+3dprint-pipeline	standoff_m3.py	tommasobbianchi/3dprint-pipeline@91d9a19	not copied (none)	0.047	0.057	0.612	0.312	3
+cadqueryhelper	example/grid/grid_cell_basic_random.py	medicationforall/cadqueryhelper@5e70aa7	Apache-2.0	0.030	0.036	0.337	0.444	2
+Hephaestus-CCX	benchmark/kits/single/252_a12_asme_hpvc_rps/build.py	guijinSON/Hephaestus-CCX@bbe8b0f	MIT	0.011	0.011	0.199	0.248	5
+cqterrain	example/walkway/walkway.py	medicationforall/cqterrain@6604257	Apache-2.0	0.304	0.914	1.107	5.105	5
+cqfantasy	example/watchtower/tower_body_greebled.py	medicationforall/cqfantasy@704d0e9	Apache-2.0	4.394	15.484	18.723	77.154	2
+3dprint-pipeline	stepped_cylinder.py	tommasobbianchi/3dprint-pipeline@91d9a19	not copied (none)	0.021	0.071	0.071	0.300	3
+cqterrain	example/tile/rivetRound.py	medicationforall/cqterrain@6604257	Apache-2.0	0.036	0.061	0.281	0.290	2
+cqfantasy	example/house/snowy_roof.py	medicationforall/cqfantasy@704d0e9	Apache-2.0	2.385	3.634	15.364	38.877	2
+cad-image-to-3d	examples/ground_truth/unity_plate.py	skykim/cad-image-to-3d@09a9b9f	Apache-2.0	0.048	0.076	0.236	1.063	3
+CADabra	backend/sample_data/deepcad_selected/deepcadimg_000039.py	snowcodeer/CADabra@a5417a2	not copied (none)	0.005	0.005	0.107	0.107	13
+CADabra	backend/sample_data/deepcad_selected/deepcadimg_057780.py	snowcodeer/CADabra@a5417a2	not copied (none)	0.004	0.004	0.074	0.074	9
+cqfantasy	example/house_wall/log_wall.py	medicationforall/cqfantasy@704d0e9	Apache-2.0	0.046	0.054	0.382	0.512	2
+cqfantasy	example/tower/frame_window.py	medicationforall/cqfantasy@704d0e9	Apache-2.0	0.041	0.119	0.150	0.697	2
+cq_warehouse	docs/drafting_diagrams.py	gumyr/cq_warehouse@a57bb7a	Apache-2.0	0.241	0.188	1.480	1.463	14
+cad-skill	examples/mx_master3_bin_3x3.py	flowful-ai/cad-skill@fe42159	not copied (PolyForm-Noncommercial-1.0.0)	0.213	0.347	1.363	3.278	2
+coordproof-openbim-mep	cadquery/pipe_support.py	Taz33m/coordproof-openbim-mep@918ebda	Apache-2.0	0.019	0.017	0.389	0.289	2
+ParaSMR	components_premade/components_premade_top_plate.py	PSI-advanced-nuclear-systems/ParaSMR@c2ab6ea	MIT	0.037	0.108	0.119	0.383	4
+cqfantasy	example/house_wall/tudor_wall.py	medicationforall/cqfantasy@704d0e9	Apache-2.0	0.037	0.037	0.439	0.484	2
+CADabra	backend/sample_data/deepcad_selected/deepcadimg_061490.py	snowcodeer/CADabra@a5417a2	not copied (none)	0.014	0.014	0.201	0.181	15
+cadquery_tests	fit_test_blocks/hole_fit_test.py	Roger-random/cadquery_tests@56a7be5	MIT	2.752	3.355	25.032	35.051	4
+CADabra	backend/sample_data/deepcad_selected/deepcadimg_108680.py	snowcodeer/CADabra@a5417a2	not copied (none)	0.007	0.007	0.137	0.073	9
+Hephaestus-CCX	benchmark/kits/single/050_s19_abs_hsc_hull_bottom_panel/build.py	guijinSON/Hephaestus-CCX@bbe8b0f	MIT	0.017	0.017	0.273	0.375	1
+cqfantasy	example/fence/basic_fence.py	medicationforall/cqfantasy@704d0e9	Apache-2.0	0.042	0.163	0.183	0.913	2
+cqterrain	example/stairs/round/outline.py	medicationforall/cqterrain@6604257	Apache-2.0	0.020	0.020	0.222	0.222	2
+cadquery_tests	fit_test_blocks/ball_socket_test.py	Roger-random/cadquery_tests@56a7be5	MIT	6.598	7.108	43.935	62.985	7
+cqterrain	example/window/grill.py	medicationforall/cqterrain@6604257	Apache-2.0	0.030	0.030	0.166	0.245	2
+CADabra	backend/sample_data/deepcad_selected/deepcadimg_000035.py	snowcodeer/CADabra@a5417a2	not copied (none)	0.026	0.037	0.262	0.189	13
+3D-prints	54L15-DK_and_coax_clip.py	MaikBrand/3D-prints@0e1cee8	Apache-2.0	0.648	0.825	4.521	6.235	25
+zhangwen	services/structure-cad/templates/servo-vertical.py	yusen/zhangwen@2e75546	not copied (none)	0.028	0.028	0.767	0.499	7
+CADabra	backend/sample_data/deepcad_selected/deepcadimg_037407.py	snowcodeer/CADabra@a5417a2	not copied (none)	0.013	0.013	0.187	0.188	13
+CADabra	backend/sample_data/deepcad_selected/deepcadimg_000043.py	snowcodeer/CADabra@a5417a2	not copied (none)	0.022	0.026	0.047	0.067	12
+cadquery_tests	lathe/chuck_key_vise_block.py	Roger-random/cadquery_tests@56a7be5	MIT	0.033	0.033	0.230	0.179	8
+cqfantasy	example/house/body_greebled_corner.py	medicationforall/cqfantasy@704d0e9	Apache-2.0	0.641	0.602	6.525	8.039	2
+3D-prints	54LV10-DK_and_coax_clip.py	MaikBrand/3D-prints@0e1cee8	Apache-2.0	0.363	1.044	1.575	6.230	25
+3D-prints	Coax_secure_clip.py	MaikBrand/3D-prints@0e1cee8	Apache-2.0	0.313	0.803	0.076	0.251	4
+cqterrain	example/window/casement.py	medicationforall/cqterrain@6604257	Apache-2.0	0.023	0.023	0.224	0.337	2
+cqfantasy	example/house/stucco_brick_body.py	medicationforall/cqfantasy@704d0e9	Apache-2.0	1.161	1.197	12.515	15.985	2
+cqterrain	example/damage/uneven_spline_plane_safe.py	medicationforall/cqterrain@6604257	Apache-2.0	0.292	0.315	4.360	4.687	2
+mars	energy/self-deploying-solar-station/assets/model.py	yotown/mars@2121edc	CC-BY-4.0	0.167	0.167	2.418	2.004	1
+CadQuery_Scripts	conduit_junction.py	lewisaronmilne/CadQuery_Scripts@4dfd6e4	not copied (none)	0.039	0.052	0.263	0.337	1
+CadQueryCreations	CadQueryProjects/day2glasswithhole.py	ashdriod/CadQueryCreations@6fea1c5	not copied (MPL-2.0)	0.010	0.028	0.066	0.269	9
+zhangwen	services/structure-cad/templates/servo-side.py	yusen/zhangwen@2e75546	not copied (none)	0.015	0.015	0.748	0.268	8
+CadQuery_Scripts	long_box_wall_mount.py	lewisaronmilne/CadQuery_Scripts@4dfd6e4	not copied (none)	0.036	0.040	0.347	0.414	6
+3dprint-pipeline	washer_m8.py	tommasobbianchi/3dprint-pipeline@91d9a19	not copied (none)	0.010	0.013	0.069	0.061	3
+Hephaestus-CCX	benchmark/kits/multi/230_df14_auvsi_robosub/build.py	guijinSON/Hephaestus-CCX@bbe8b0f	MIT	0.005	0.005	0.049	0.055	1
+cqindustry	example/portal/ramp_greebled_two.py	medicationforall/cqindustry@c583078	Apache-2.0	0.433	1.154	1.856	5.647	2
+3dprint-pipeline	hexagonal_prism.py	tommasobbianchi/3dprint-pipeline@91d9a19	not copied (none)	0.012	0.012	0.075	0.063	3
+Hephaestus-CCX	benchmark/kits/multi/208_oc8_ekka_farm_innovation/build.py	guijinSON/Hephaestus-CCX@bbe8b0f	MIT	0.005	0.005	0.053	0.057	1
+coordproof-openbim-mep	cadquery/rectangular_duct.py	Taz33m/coordproof-openbim-mep@918ebda	Apache-2.0	0.013	0.010	0.178	0.226	2
+cqindustry	example/portal/frame_window.py	medicationforall/cqindustry@c583078	Apache-2.0	0.130	0.115	1.262	1.127	3
+coordproof-openbim-mep	cadquery/cable_tray.py	Taz33m/coordproof-openbim-mep@918ebda	Apache-2.0	0.045	0.070	0.336	0.391	2
+CADabra	backend/sample_data/deepcad_selected/deepcadimg_000060.py	snowcodeer/CADabra@a5417a2	not copied (none)	0.012	0.006	0.024	0.024	9
+Hephaestus-CCX	benchmark/kits/multi/085_kr16_drone_soccer/build.py	guijinSON/Hephaestus-CCX@bbe8b0f	MIT	0.005	0.005	0.067	0.079	1
+cqterrain	example/crystal/crystal_random.py	medicationforall/cqterrain@6604257	Apache-2.0	0.034	0.034	0.303	0.338	2
+3d-modeling	air_duster_nozzle/ptfe_test.py	mono0926/3d-modeling@7724258	not copied (none)	0.162	0.155	1.139	1.226	5
+cad-image-to-3d	examples/cases/unity_plate/final.py	skykim/cad-image-to-3d@09a9b9f	Apache-2.0	0.113	0.071	0.717	1.004	3
+tech_europe	out/orchestrator_happy_probe/part.py	D4V1ND/tech_europe@9d7026d	MIT	0.003	0.003	0.022	0.027	1
+cqindustry	example/wall/corridor_wall_greebled.py	medicationforall/cqindustry@c583078	Apache-2.0	0.141	0.096	1.101	1.176	2
+Hephaestus-CCX	benchmark/kits/single/186_sa3_kibocube/build.py	guijinSON/Hephaestus-CCX@bbe8b0f	MIT	0.010	0.010	0.189	0.208	1
+CadQuery_Scripts	murphy_bed.py	lewisaronmilne/CadQuery_Scripts@4dfd6e4	not copied (none)	0.146	0.157	1.731	2.649	25
+open-miyota-9075-gmt-case	gasket_models.py	Kelsus/open-miyota-9075-gmt-case@062b048	MIT	0.004	0.004	0.025	0.025	3
+CADabra	frontend-preview/ortho_outputs/ortho_deepcadimg_117514_generated.py	snowcodeer/CADabra@a5417a2	not copied (none)	0.011	0.011	0.125	0.158	1
+3dprint-pipeline	mounting_disk.py	tommasobbianchi/3dprint-pipeline@91d9a19	not copied (none)	0.027	0.114	0.067	0.400	3
+cadquery_tests	completed/p51_body_paint_stand.py	Roger-random/cadquery_tests@56a7be5	MIT	0.010	0.025	0.042	0.122	2
+3d-modeling	under_shelf_tissue_holder/under_shelf_tissue_holder.py	mono0926/3d-modeling@7724258	not copied (none)	0.076	0.075	0.670	0.661	4
+AeroTower	example.py	urban-smart-grow/AeroTower@e9ae128	not copied (none)	0.002	0.002	0.012	0.010	2
+CADabra	backend/sample_data/deepcad_selected/deepcadimg_064437.py	snowcodeer/CADabra@a5417a2	not copied (none)	0.020	0.008	0.101	0.069	10
+CADabra	backend/sample_data/block_ground_truth.py	snowcodeer/CADabra@a5417a2	not copied (none)	0.003	0.003	0.013	0.013	1
+CadQuery_Scripts	eclipse_tile_holder.py	lewisaronmilne/CadQuery_Scripts@4dfd6e4	not copied (none)	0.304	0.356	3.768	5.796	14
+CADabra	backend/sample_data/deepcad_selected/deepcadimg_000042.py	snowcodeer/CADabra@a5417a2	not copied (none)	0.007	0.007	0.137	0.194	10
+cad-coworker	examples/enclosure.py	karaage0703/cad-coworker@3c48185	MIT	0.008	0.028	0.039	0.160	4
+CADabra	backend/sample_data/deepcad_selected/deepcadimg_117514.py	snowcodeer/CADabra@a5417a2	not copied (none)	0.013	0.010	0.123	0.137	10
+cqterrain	example/segment/base_segment.py	medicationforall/cqterrain@6604257	Apache-2.0	0.048	0.037	0.321	0.192	2
+CadQueryCreations	CadQueryProjects/day1specs.py	ashdriod/CadQueryCreations@6fea1c5	not copied (MPL-2.0)	0.004	0.004	0.020	0.020	4
+ParaSMR	components_premade/components_premade_diagrid.py	PSI-advanced-nuclear-systems/ParaSMR@c2ab6ea	MIT	0.004	0.004	0.020	0.022	2
+CADabra	backend/sample_data/deepcad_selected/deepcadimg_065120.py	snowcodeer/CADabra@a5417a2	not copied (none)	0.005	0.005	0.075	0.071	10
+cq-annotate	examples/add_assembly_arrows_example.py	jmwright/cq-annotate@b46fbe2	Apache-2.0	0.015	0.015	0.166	0.110	3
+cqterrain	example/tile/octagon_with_dots.py	medicationforall/cqterrain@6604257	Apache-2.0	0.016	0.048	0.099	0.263	2
+3d-modeling	air_duster_nozzle/air_duster_nozzle.py	mono0926/3d-modeling@7724258	not copied (none)	0.052	0.177	0.035	0.118	6
+ParaSMR	components_premade/components_premade_redan.py	PSI-advanced-nuclear-systems/ParaSMR@c2ab6ea	MIT	0.009	0.009	0.022	0.022	2
+cadquery-server	examples/cq_tutorial.py	lypwig/cadquery-server@302cd6f	MIT	0.019	0.019	0.098	0.130	2
+CADabra	backend/sample_data/deepcad_selected/deepcadimg_058137.py	snowcodeer/CADabra@a5417a2	not copied (none)	0.004	0.004	0.033	0.034	8
+3d-modeling	acrylic_marker_case/acrylic_marker_case.py	mono0926/3d-modeling@7724258	not copied (none)	1.633	1.579	26.157	19.625	6
+cqterrain	example/ruin/ruin_three_wall_corner.py	medicationforall/cqterrain@6604257	Apache-2.0	0.039	0.039	0.477	0.578	2
+objects	desktop_battery_tray.py	Gigahawk/objects@5cbc0cd	not copied (none)	0.029	0.029	0.081	0.090	1
+CadQueryCreations	CadQueryProjects/3points .py	ashdriod/CadQueryCreations@6fea1c5	not copied (MPL-2.0)	0.002	0.002	0.014	0.014	2
+zhangwen	services/structure-cad/templates/servo-horizontal.py	yusen/zhangwen@2e75546	not copied (none)	0.028	0.028	0.601	0.329	7
+cqindustry	example/dome/cut_key_pentagon.py	medicationforall/cqindustry@c583078	Apache-2.0	0.081	0.188	0.346	1.548	2
+cadquery_tests	fit_test_blocks/ball_and_socket.py	Roger-random/cadquery_tests@56a7be5	MIT	0.032	0.074	0.050	0.145	6
+coordproof-openbim-mep	cadquery/duct_hanger.py	Taz33m/coordproof-openbim-mep@918ebda	Apache-2.0	0.017	0.015	0.290	0.308	2
+python_basics	Learning/cadquery/samples/001.py	Kai3645/python_basics@6097980	not copied (none)	0.021	0.017	0.044	0.041	6
+aaditya889-cadquery	scripts/part_scripts/drone/extra_parts.py	aaditya889/cadquery@8993786	not copied (none)	0.083	0.123	0.173	0.568	2
+lab	sandbox/cadquery_practice/namecard_case.py	ar90n/lab@bf38783	not copied (none)	0.043	0.043	0.119	0.198	11
+3D-print	3D_printer_stuff/filament_label.py	konikvranik/3D-print@8bbf5ac	not copied (none)	0.209	0.226	1.936	8.520	15
+3D-print	3D_printer_stuff/tube_holder.py	konikvranik/3D-print@8bbf5ac	not copied (none)	0.360	0.360	1.543	2.016	2
+3D-print	smarthome/amplifier_case.py	konikvranik/3D-print@8bbf5ac	not copied (none)	0.216	0.166	0.821	1.215	6
+roamyboard	case/roamy-v3.py	nevyn/roamyboard@719a9b2	not copied (none)	0.127	0.127	1.178	3.312	41
+small-projects	CadQuery/light-cover2/light-cover2.py	scottclo/small-projects@660748c	not copied (none)	0.003	0.003	0.011	0.011	3
+cadquery-cad-vscode	examples/bicycle/assembly.py	shdaifat/cadquery-cad-vscode@65391ae	MIT	0.755	0.856	1.881	13.231	1
+tocisz-cad	spindle.py	tocisz/cad@29be8c0	not copied (none)	0.089	0.185	0.288	0.934	12
+voneiden-cad	projects/a320/jayel/jayel_assembly.py	voneiden/cad@7778191	not copied (none)	0.020	0.020	0.166	0.519	2
+voneiden-cad	projects/a320/pushpull/pushpull.py	voneiden/cad@7778191	not copied (none)	0.010	0.010	0.086	0.185	2
+voneiden-cad	projects/cnctable/cnctable.py	voneiden/cad@7778191	not copied (none)	0.009	0.009	0.059	0.059	2

@@ -1,0 +1,28 @@
+[package]
+name = "pykentron"
+version = "0.24.1"
+edition.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+# (A Python extension module: built by build.py, not published as a crate.)
+publish = false
+# (The CadQuery code copied in, under python/pykentron/cadquery_shim/cadquery and
+# python/pykentron/occ_impl/exporters, is Apache-2.0 alone; kentron, linked in, carries MIT
+# and BSD-3-Clause parts too; X11's colour names, in _colors.py, are under MIT-open-group:
+# THIRD-PARTY.md.)
+license = "AGPL-3.0-or-later AND Apache-2.0 AND MIT AND BSD-3-Clause AND MIT-open-group"
+description = "Python bindings of kentron, with a CadQuery-compatible API (the `pykentron` package)."
+
+[lib]
+name = "_kentron"
+crate-type = ["cdylib"]
+
+[features]
+default = ["mimalloc"]
+# The allocator of the `fast` profile (src/profile.rs).
+mimalloc = ["dep:mimalloc"]
+
+[dependencies]
+kentron = { path = "../kentron", features = ["text"] }
+pyo3 = { version = "0.27", features = ["extension-module", "abi3-py310"] }
+mimalloc = { version = "0.1", default-features = false, optional = true }

@@ -1,0 +1,938 @@
+//! Primitive solids: box, wedge, cylinder, cone, sphere, torus, and a block with a
+//! free-form top (slab).
+//!
+//! Each primitive is described by a small builder value and created in a model with
+//! `build`:
+//!
+//! ```no_run
+//! # use kentron::{primitives, topo::Model};
+//! let mut model = Model::new();
+//! let half_cylinder = primitives::Cylinder::new(5.0, 10.0)
+//!     .with_angle(std::f64::consts::PI)
+//!     .build(&mut model)?;
+//! # Ok::<(), kentron::Error>(())
+//! ```
+//!
+//! Primitives are positioned by a [`Frame`] (default: [`Frame::WORLD`]). Rotational
+//! primitives revolve about the frame's Z axis, starting from its X axis; `with_angle`
+//! limits the revolution, which adds two planar side faces.
+
+use std::f64::consts::{FRAC_PI_2, TAU};
+
+
+use crate::error::{Error, Result};
+use crate::geometry::curve::{BSplineCurve, Circle, Curve, Line};
+use crate::geometry::curve2::{Curve2, Line2};
+use crate::geometry::project;
+use crate::geometry::surface::{
+    BSplineSurface, Cone as ConeSurface, Cylinder as CylinderSurface, KnotVector, Plane, Sphere as SphereSurface, Surface, Torus as TorusSurface,
+};
+
+use crate::math::{Direction, Direction2, Frame, Point, Point2, Vector};
+use crate::tolerance;
+use crate::topo::{Child, EdgeId, FaceId, Kind, LoopRole, Model, Ref, TypedId, VertexId};
+
+pub(crate) mod faces;
+mod hexa;
+mod revolve;
+#[cfg(test)]
+mod clean_tests;
+
+/// A rectangular box: `[0, dx] x [0, dy] x [0, dz]` in its frame.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Cuboid {
+    frame: Frame,
+    dx: f64,
+    dy: f64,
+    dz: f64,
+}
+
+impl Cuboid {
+    pub fn new(dx: f64, dy: f64, dz: f64) -> Self {
+        Self { frame: Frame::WORLD, dx, dy, dz }
+    }
+
+    /// The axis-aligned box with opposite corners `p1` and `p2`.
+    pub fn from_corners(p1: Point, p2: Point) -> Self {
+        let origin = Point::new(p1.x.min(p2.x), p1.y.min(p2.y), p1.z.min(p2.z));
+        let frame = Frame::new(origin, Direction::Z, Direction::X);
+        Self { frame, dx: (p2.x - p1.x).abs(), dy: (p2.y - p1.y).abs(), dz: (p2.z - p1.z).abs() }
+    }
+
+    pub fn with_frame(self, frame: Frame) -> Self {
+        Self { frame, ..self }
+    }
+
+    /// Fails unless all dimensions are positive.
+    /// Builds the shape in `model`.
+    pub fn build(&self, model: &mut Model) -> Result<Ref> {
+        self.build_fresh(model)
+    }
+
+    fn build_fresh(&self, model: &mut Model) -> Result<Ref> {
+        if !(self.dx > 0.0 && self.dy > 0.0 && self.dz > 0.0) {
+            return Err(Error::InvalidInput(format!(
+                "box dimensions must be positive, got {} x {} x {}",
+                self.dx, self.dy, self.dz
+            )));
+        }
+        let f = &self.frame;
+        let (x, y, z) = (Vector::from(f.x()), Vector::from(f.y()), Vector::from(f.z()));
+        // Corner `n` has offsets (n & 1, n >> 1 & 1, n >> 2 & 1) along (x, y, z).
+        let corners: [Point; 8] = std::array::from_fn(|n| {
+            let (i, j, k) = ((n & 1) as f64, ((n >> 1) & 1) as f64, ((n >> 2) & 1) as f64);
+            f.origin() + x * (self.dx * i) + y * (self.dy * j) + z * (self.dz * k)
+        });
+        hexahedron(model, f, corners)
+    }
+}
+
+/// The solid with the eight corners of a box (corner `n` at the low or high end of each
+/// axis by the bits of `n`: x, y, z), each face planar; corners may coincide (a wedge's top
+/// collapsing to an edge), dropping the edges between them and faces left without area.
+fn hexahedron(model: &mut Model, frame: &Frame, corners: [Point; 8]) -> Result<Ref> {
+    hexa::build(model, frame, corners)
+}
+
+/// A box whose top face (at `y = dy`) is the rectangle `[x_min, x_max] x [z_min, z_max]`;
+/// the bottom face is `[0, dx] x [0, dz]` at `y = 0`. A degenerate top (zero width)
+/// collapses to an edge, leaving five faces.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Wedge {
+    frame: Frame,
+    dx: f64,
+    dy: f64,
+    dz: f64,
+    x_min: f64,
+    z_min: f64,
+    x_max: f64,
+    z_max: f64,
+}
+
+impl Wedge {
+    /// The top face spans `[0, top_dx] x [0, dz]`.
+    pub fn new(dx: f64, dy: f64, dz: f64, top_dx: f64) -> Self {
+        Self::with_top(dx, dy, dz, 0.0, 0.0, top_dx, dz)
+    }
+
+    pub fn with_top(
+        dx: f64,
+        dy: f64,
+        dz: f64,
+        x_min: f64,
+        z_min: f64,
+        x_max: f64,
+        z_max: f64,
+    ) -> Self {
+        Self { frame: Frame::WORLD, dx, dy, dz, x_min, z_min, x_max, z_max }
+    }
+
+    pub fn with_frame(self, frame: Frame) -> Self {
+        Self { frame, ..self }
+    }
+
+    /// Fails unless `dx`, `dy` and `dz` are positive and the top is a rectangle, a segment
+    /// or a point (`x_min <= x_max`, `z_min <= z_max`).
+    /// Builds the shape in `model`.
+    pub fn build(&self, model: &mut Model) -> Result<Ref> {
+        self.build_fresh(model)
+    }
+
+    fn build_fresh(&self, model: &mut Model) -> Result<Ref> {
+        if !(self.dx > 0.0 && self.dy > 0.0 && self.dz > 0.0 && self.x_min <= self.x_max && self.z_min <= self.z_max) {
+            return Err(Error::InvalidInput(format!("invalid wedge {self:?}")));
+        }
+        let f = &self.frame;
+        let (x, y, z) = (Vector::from(f.x()), Vector::from(f.y()), Vector::from(f.z()));
+        // As for a box: corner `n` at the low or high end of x, y, z by its bits; the top
+        // (high y) corners span the top rectangle.
+        let corners: [Point; 8] = std::array::from_fn(|n| {
+            let (i, j, k) = (n & 1, (n >> 1) & 1, (n >> 2) & 1);
+            if j == 0 {
+                f.origin() + x * (self.dx * i as f64) + z * (self.dz * k as f64)
+            } else {
+                let xs = if i == 0 { self.x_min } else { self.x_max };
+                let zs = if k == 0 { self.z_min } else { self.z_max };
+                f.origin() + x * xs + y * self.dy + z * zs
+            }
+        });
+        hexahedron(model, f, corners)
+    }
+}
+
+/// A cylinder of the given radius along the frame's Z axis, from `z = 0` to `z = height`.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Cylinder {
+    frame: Frame,
+    radius: f64,
+    height: f64,
+    angle: f64,
+}
+
+impl Cylinder {
+    pub fn new(radius: f64, height: f64) -> Self {
+        Self { frame: Frame::WORLD, radius, height, angle: TAU }
+    }
+
+    pub fn with_frame(self, frame: Frame) -> Self {
+        Self { frame, ..self }
+    }
+
+    /// Revolves only through `angle` (radians, in (0, 2*PI]).
+    pub fn with_angle(self, angle: f64) -> Self {
+        Self { angle, ..self }
+    }
+
+    /// Fails unless the radius and height are positive and the angle is in (0, 2π].
+    /// Builds the shape in `model`.
+    pub fn build(&self, model: &mut Model) -> Result<Ref> {
+        self.build_fresh(model)
+    }
+
+    fn build_fresh(&self, model: &mut Model) -> Result<Ref> {
+        if !(self.radius > 0.0 && self.height > 0.0) {
+            return Err(Error::InvalidInput(format!(
+                "cylinder radius and height must be positive, got {} and {}",
+                self.radius, self.height
+            )));
+        }
+        let (r, h) = (self.radius, self.height);
+        Revolved {
+            frame: self.frame,
+            surface: Surface::Cylinder(CylinderSurface::new(self.frame, r)),
+            v_range: (0.0, h),
+            ends: [(r, 0.0), (r, h)],
+            angle: self.angle,
+        }
+        .build(model)
+    }
+}
+
+/// A (possibly truncated) cone along the frame's Z axis: radius `bottom_radius` at `z = 0`,
+/// `top_radius` at `z = height`. A zero radius makes an apex.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Cone {
+    frame: Frame,
+    bottom_radius: f64,
+    top_radius: f64,
+    height: f64,
+    angle: f64,
+}
+
+impl Cone {
+    pub fn new(bottom_radius: f64, top_radius: f64, height: f64) -> Self {
+        Self { frame: Frame::WORLD, bottom_radius, top_radius, height, angle: TAU }
+    }
+
+    pub fn with_frame(self, frame: Frame) -> Self {
+        Self { frame, ..self }
+    }
+
+    /// Revolves only through `angle` (radians, in (0, 2*PI]).
+    pub fn with_angle(self, angle: f64) -> Self {
+        Self { angle, ..self }
+    }
+
+    /// Fails unless the height is positive, the radii are non-negative, different, and
+    /// not both zero, and the angle is in (0, 2π]. A zero radius makes an apex.
+    /// Builds the shape in `model`.
+    pub fn build(&self, model: &mut Model) -> Result<Ref> {
+        self.build_fresh(model)
+    }
+
+    fn build_fresh(&self, model: &mut Model) -> Result<Ref> {
+        let (r1, r2, h) = (self.bottom_radius, self.top_radius, self.height);
+        if !(h > 0.0 && r1 >= 0.0 && r2 >= 0.0) || (r1 - r2).abs() <= tolerance::LINEAR {
+            return Err(Error::InvalidInput(format!(
+                "a cone needs a positive height and two different non-negative radii, got {r1}, {r2} and {h}"
+            )));
+        }
+        // The side's generating lines, from the bottom circle to the top one.
+        let semi_angle = ((r2 - r1) / h).atan();
+        let slant = h / semi_angle.cos();
+        Revolved {
+            frame: self.frame,
+            surface: Surface::Cone(ConeSurface::new(self.frame, semi_angle, r1)),
+            v_range: (0.0, slant),
+            ends: [(r1, 0.0), (r2, h)],
+            angle: self.angle,
+        }
+        .build(model)
+    }
+}
+
+/// A sphere centered at the frame's origin, optionally limited in latitude (from the XY
+/// plane, in [-PI/2, PI/2]) and longitude (`with_angle`, from the X axis).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Sphere {
+    frame: Frame,
+    radius: f64,
+    min_latitude: f64,
+    max_latitude: f64,
+    angle: f64,
+}
+
+impl Sphere {
+    pub fn new(radius: f64) -> Self {
+        Self {
+            frame: Frame::WORLD,
+            radius,
+            min_latitude: -FRAC_PI_2,
+            max_latitude: FRAC_PI_2,
+            angle: TAU,
+        }
+    }
+
+    pub fn with_frame(self, frame: Frame) -> Self {
+        Self { frame, ..self }
+    }
+
+    /// Keeps only the zone between the two latitudes.
+    pub fn with_latitudes(self, min_latitude: f64, max_latitude: f64) -> Self {
+        Self { min_latitude, max_latitude, ..self }
+    }
+
+    /// Revolves only through `angle` (radians, in (0, 2*PI]).
+    pub fn with_angle(self, angle: f64) -> Self {
+        Self { angle, ..self }
+    }
+
+    /// Fails unless the radius is positive, the latitudes are increasing within
+    /// [-π/2, π/2], and the angle is in (0, 2π].
+    /// Builds the shape in `model`.
+    pub fn build(&self, model: &mut Model) -> Result<Ref> {
+        self.build_fresh(model)
+    }
+
+    fn build_fresh(&self, model: &mut Model) -> Result<Ref> {
+        let (r, v1, v2) = (self.radius, self.min_latitude, self.max_latitude);
+        if !(r > 0.0) {
+            return Err(Error::InvalidInput(format!("sphere radius must be positive, got {r}")));
+        }
+        let slack = tolerance::PARAMETRIC;
+        if !(v1 < v2 && v1 >= -FRAC_PI_2 - slack && v2 <= FRAC_PI_2 + slack) {
+            return Err(Error::InvalidInput(format!("invalid sphere latitudes [{v1}, {v2}]")));
+        }
+        let (v1, v2) = (v1.max(-FRAC_PI_2), v2.min(FRAC_PI_2));
+        // At a pole the parallel collapses onto the axis.
+        let parallel = |v: f64| {
+            let radius = if v.abs() >= FRAC_PI_2 { 0.0 } else { r * v.cos() };
+            (radius, r * v.sin())
+        };
+        Revolved {
+            frame: self.frame,
+            surface: Surface::Sphere(SphereSurface::new(self.frame, r)),
+            v_range: (v1, v2),
+            ends: [parallel(v1), parallel(v2)],
+            angle: self.angle,
+        }
+        .build(model)
+    }
+}
+
+/// A torus about the frame's Z axis (see [`crate::geometry::surface::Torus`] for its
+/// parametrization). `with_angle` limits the revolution. `with_tube_angles` replaces the
+/// tube cross-section by the region bounded by the tube arc between the two angles, the
+/// horizontal segments from the arc's ends toward the axis, and the axis. When both ends
+/// are at the same height the segments overlap and the region is the one between the arc
+/// and its chord.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Torus {
+    frame: Frame,
+    major_radius: f64,
+    minor_radius: f64,
+    tube_min: f64,
+    tube_max: f64,
+    angle: f64,
+}
+
+impl Torus {
+    pub fn new(major_radius: f64, minor_radius: f64) -> Self {
+        Self { frame: Frame::WORLD, major_radius, minor_radius, tube_min: 0.0, tube_max: TAU, angle: TAU }
+    }
+
+    pub fn with_frame(self, frame: Frame) -> Self {
+        Self { frame, ..self }
+    }
+
+    /// Keeps the part of the tube cross-section between the angles `min` and `max`
+    /// (radians, measured from the frame's XY plane outward; PI/2 is the top of the tube).
+    pub fn with_tube_angles(self, min: f64, max: f64) -> Self {
+        Self { tube_min: min, tube_max: max, ..self }
+    }
+
+    /// Revolves only through `angle` (radians, in (0, 2*PI]).
+    pub fn with_angle(self, angle: f64) -> Self {
+        Self { angle, ..self }
+    }
+
+    /// Fails unless `0 < minor_radius < major_radius` and the angle is in (0, 2π].
+    /// Builds the shape in `model`.
+    pub fn build(&self, model: &mut Model) -> Result<Ref> {
+        self.build_fresh(model)
+    }
+
+    fn build_fresh(&self, model: &mut Model) -> Result<Ref> {
+        let (big, small) = (self.major_radius, self.minor_radius);
+        let full_tube = self.tube_max - self.tube_min >= TAU - tolerance::PARAMETRIC;
+        if !(small > 0.0 && (small < big || (small <= big && !full_tube))) {
+            return Err(Error::InvalidInput(format!("invalid torus radii {big}, {small}")));
+        }
+        if !full_tube {
+            // Like a sphere's zone: the tube's arc, closed by segments to the axis.
+            let (v1, v2) = (self.tube_min, self.tube_max);
+            if !(v1 < v2) {
+                return Err(Error::InvalidInput(format!("invalid torus tube angles [{v1}, {v2}]")));
+            }
+            let end = |v: f64| ((big + small * v.cos()).max(0.0), small * v.sin());
+            // (Ends at one height, off the axis, in a partial revolution: the region between
+            // the arc and its chord revolved, the chord sweeping a flat sector of a ring.)
+            let (e1, e2) = (end(v1), end(v2));
+            let partial = self.angle < TAU - tolerance::PARAMETRIC;
+            if partial && e1.0 > tolerance::LINEAR && e2.0 > tolerance::LINEAR && (e1.1 - e2.1).abs() <= tolerance::LINEAR {
+                check_angle(self.angle)?;
+                let f = self.frame;
+                let center = f.origin() + Vector::from(f.x()) * big;
+                // (Round from the frame's X towards its Z: the tube's angle.)
+                let circle = Circle::new(Frame::new(center, -f.y(), f.x()), small);
+                let arc = crate::make::edge_from_curve_range(model, Curve::Circle(circle), v1, v2)?;
+                let (start, stop) = model.ends(&arc)?;
+                let chord = crate::make::edge(model, Ref::to(stop), Ref::to(start))?;
+                let wire = crate::make::wire(model, &[arc, chord])?;
+                let section = crate::make::planar_face(model, wire)?;
+                return Ok(crate::sweep::revolve(model, section, f.z_axis(), self.angle)?.shape);
+            }
+            return Revolved {
+                frame: self.frame,
+                surface: Surface::Torus(TorusSurface::new(self.frame, big, small)),
+                v_range: (v1, v2),
+                ends: [end(v1), end(v2)],
+                angle: self.angle,
+            }
+            .build(model);
+        }
+        // The disk of the tube's cross-section in the XZ half-plane, revolved.
+        let f = self.frame;
+        let center = f.origin() + Vector::from(f.x()) * big;
+        let circle = Circle::new(Frame::new(center, f.y(), f.x()), small);
+        let edge = crate::make::edge_from_curve(model, Curve::Circle(circle))?;
+        let wire = crate::make::wire(model, &[edge])?;
+        let disk = crate::make::planar_face(model, wire)?;
+        Ok(crate::sweep::revolve(model, disk, f.z_axis(), self.angle)?.shape)
+    }
+}
+
+/// A block with a free-form top: the points over the rectangle `[0, size_u] x [0, size_v]`
+/// of its frame's XY plane from `z = 0` up to the height field `z = f(x / size_u, y / size_v)`,
+/// `f` the bicubic B-spline over `[0, 1]²` with clamped knots `knots_u`, `knots_v` (each
+/// running four times 0 first and four times 1 last, as flat knot vectors) and coefficients
+/// `heights[i][j]` (`i` along u), all positive, which keeps `f` positive.
+///
+/// The top is that B-spline as a surface, its poles at the knots' Greville abscissae times
+/// the size (so its x and y run linearly with its parameters) and at the heights above them;
+/// its four boundary curves bound the planar sides from above.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Slab {
+    frame: Frame,
+    size_u: f64,
+    size_v: f64,
+    knots_u: Vec<f64>,
+    knots_v: Vec<f64>,
+    heights: Vec<Vec<f64>>,
+}
+
+impl Slab {
+    const DEGREE: usize = 3;
+
+    pub fn new(size_u: f64, size_v: f64, knots_u: Vec<f64>, knots_v: Vec<f64>, heights: Vec<Vec<f64>>) -> Self {
+        Self { frame: Frame::WORLD, size_u, size_v, knots_u, knots_v, heights }
+    }
+
+    pub fn with_frame(self, frame: Frame) -> Self {
+        Self { frame, ..self }
+    }
+
+    /// Fails unless both sizes and all heights are positive, each knot vector is clamped
+    /// on `[0, 1]` for degree 3 (at most three equal knots inside) and the heights' grid has
+    /// one row per u pole and one column per v pole.
+    /// Builds the shape in `model`.
+    pub fn build(&self, model: &mut Model) -> Result<Ref> {
+        self.build_fresh(model)
+    }
+
+    /// The flat knot vector `knots` as distinct knots and multiplicities, and the Greville
+    /// abscissae of its `poles` poles; fails unless it is clamped on `[0, 1]` for degree 3.
+    fn knot_vector(knots: &[f64], poles: usize, name: &str) -> Result<(KnotVector, Vec<f64>)> {
+        let p = Self::DEGREE;
+        if poles < p + 1 || knots.len() != poles + p + 1 {
+            return Err(Error::InvalidInput(format!(
+                "slab {name}: {} knots for {poles} heights, a clamped cubic needs {}",
+                knots.len(),
+                poles + p + 1
+            )));
+        }
+        let clamped = knots[..=p].iter().all(|&k| k == 0.0) && knots[poles..].iter().all(|&k| k == 1.0);
+        let inside = &knots[p + 1..poles];
+        if !clamped || inside.iter().any(|&k| !(k > 0.0 && k < 1.0)) || knots.windows(2).any(|w| !(w[0] <= w[1])) {
+            return Err(Error::InvalidInput(format!(
+                "slab {name} {knots:?} must be non-decreasing, four times 0 first and four times 1 last"
+            )));
+        }
+        let (mut distinct, mut multiplicities): (Vec<f64>, Vec<usize>) = (Vec::new(), Vec::new());
+        for &k in knots {
+            match distinct.last() {
+                Some(&last) if last == k => *multiplicities.last_mut().expect("a multiplicity") += 1,
+                _ => {
+                    distinct.push(k);
+                    multiplicities.push(1);
+                }
+            }
+        }
+        if multiplicities[1..multiplicities.len() - 1].iter().any(|&m| m > p) {
+            return Err(Error::InvalidInput(format!("slab {name} {knots:?} repeats a knot inside more than three times")));
+        }
+        let greville = (0..poles).map(|i| knots[i + 1..=i + p].iter().sum::<f64>() / p as f64).collect();
+        Ok((KnotVector::new(distinct, multiplicities, p), greville))
+    }
+
+    fn build_fresh(&self, model: &mut Model) -> Result<Ref> {
+        let (su, sv) = (self.size_u, self.size_v);
+        if !(su > 0.0 && sv > 0.0 && su.is_finite() && sv.is_finite()) {
+            return Err(Error::InvalidInput(format!("slab size must be positive, got {su} x {sv}")));
+        }
+        let nu = self.heights.len();
+        let nv = self.heights.first().map_or(0, Vec::len);
+        if self.heights.iter().any(|row| row.len() != nv) {
+            return Err(Error::InvalidInput("slab heights must be a rectangular grid".into()));
+        }
+        if self.heights.iter().flatten().any(|&h| !(h > 0.0 && h.is_finite())) {
+            return Err(Error::InvalidInput("slab heights must be positive".into()));
+        }
+        let (u_knots, greville_u) = Self::knot_vector(&self.knots_u, nu, "knots_u")?;
+        let (v_knots, greville_v) = Self::knot_vector(&self.knots_v, nv, "knots_v")?;
+
+        let f = &self.frame;
+        let (x, y, z) = (Vector::from(f.x()), Vector::from(f.y()), Vector::from(f.z()));
+        let at = |a: f64, b: f64, h: f64| f.origin() + x * a + y * b + z * h;
+        let poles: Vec<Vec<Point>> = (0..nu)
+            .map(|i| (0..nv).map(|j| at(greville_u[i] * su, greville_v[j] * sv, self.heights[i][j])).collect())
+            .collect();
+        let top = BSplineSurface::try_new(poles.clone(), u_knots.clone(), v_knots.clone())?;
+        // The top's boundary curves: its poles' first and last rows and columns (a clamped
+        // B-spline's iso-curves at its ends), each in the plane of a side.
+        let boundary = |poles: Vec<Point>, kv: &KnotVector| {
+            BSplineCurve::try_new(poles, kv.knots.clone(), kv.multiplicities.clone(), kv.degree).map(Curve::BSpline)
+        };
+        let column = |i: usize| poles[i].clone();
+        let row = |j: usize| poles.iter().map(|r| r[j]).collect::<Vec<Point>>();
+
+        // Every loop below turns counterclockwise about the outward normal of a right-handed
+        // frame; a left-handed one turns them all, so its faces are used reversed.
+        let sign = if f.is_right_handed() { 1.0 } else { -1.0 };
+        let reversed = sign < 0.0;
+        let mut b = Builder::new(model);
+        // Corner (a, c) of the rectangle (at the low or high end along u and v): below, and
+        // on the top at its corner pole's height.
+        let (ends_u, ends_v) = ([0.0, su], [0.0, sv]);
+        let corner = |a: usize, c: usize| (ends_u[a], ends_v[c], self.heights[a * (nu - 1)][c * (nv - 1)]);
+        let mut vertices = [[[None; 2]; 2]; 2];
+        for (a, c, up) in (0..2).flat_map(|a| (0..2).flat_map(move |c| [(a, c, 0), (a, c, 1)])) {
+            let (pu, pv, h) = corner(a, c);
+            vertices[up][a][c] = Some(b.vertex(at(pu, pv, if up == 1 { h } else { 0.0 })));
+        }
+        let [low, high] = vertices.map(|layer| layer.map(|r| r.map(|v| v.expect("a vertex"))));
+        // The top's edges: along u at v = 0 and 1, along v at u = 0 and 1, each over [0, 1].
+        let top_v0 = b.edge(high[0][0], high[1][0], boundary(row(0), &u_knots)?, 0.0, 1.0)?;
+        let top_v1 = b.edge(high[0][1], high[1][1], boundary(row(nv - 1), &u_knots)?, 0.0, 1.0)?;
+        let top_u0 = b.edge(high[0][0], high[0][1], boundary(column(0), &v_knots)?, 0.0, 1.0)?;
+        let top_u1 = b.edge(high[1][0], high[1][1], boundary(column(nu - 1), &v_knots)?, 0.0, 1.0)?;
+        // The bottom's edges, the same way round, and the upright ones from low to high.
+        let bottom_v0 = b.segment(low[0][0], low[1][0])?;
+        let bottom_v1 = b.segment(low[0][1], low[1][1])?;
+        let bottom_u0 = b.segment(low[0][0], low[0][1])?;
+        let bottom_u1 = b.segment(low[1][0], low[1][1])?;
+        let upright = [[b.segment(low[0][0], high[0][0])?, b.segment(low[0][1], high[0][1])?], [b.segment(low[1][0], high[1][0])?, b.segment(low[1][1], high[1][1])?]];
+
+        // The top, round its parameter square from (0, 0) through (1, 0), each edge with
+        // its iso-line as pcurve.
+        let top_loop = vec![
+            fwd(top_v0).on_line((0.0, 0.0), (1.0, 0.0), 0.0, 1.0),
+            fwd(top_u1).on_line((1.0, 0.0), (0.0, 1.0), 0.0, 1.0),
+            rev(top_v1).on_line((0.0, 1.0), (1.0, 0.0), 0.0, 1.0),
+            rev(top_u0).on_line((0.0, 0.0), (0.0, 1.0), 0.0, 1.0),
+        ];
+        b.oriented_face(Surface::BSpline(top), vec![(top_loop, false)], reversed)?;
+        // The sides, each along its bottom edge, up, back along the top and down; the
+        // bottom from the origin along v first.
+        let sides = [
+            (-y, x, at(0.0, 0.0, 0.0), vec![fwd(bottom_v0), fwd(upright[1][0]), rev(top_v0), rev(upright[0][0])]),
+            (x, y, at(su, 0.0, 0.0), vec![fwd(bottom_u1), fwd(upright[1][1]), rev(top_u1), rev(upright[1][0])]),
+            (y, x, at(0.0, sv, 0.0), vec![rev(bottom_v1), fwd(upright[0][1]), fwd(top_v1), rev(upright[1][1])]),
+            (-x, y, at(0.0, 0.0, 0.0), vec![rev(bottom_u0), fwd(upright[0][0]), fwd(top_u0), rev(upright[0][1])]),
+            (-z, x, at(0.0, 0.0, 0.0), vec![fwd(bottom_u0), fwd(bottom_v1), rev(bottom_u1), rev(bottom_v0)]),
+        ];
+        for (outward, along, origin, uses) in sides {
+            b.oriented_face(plane(origin, outward * sign, along), vec![(uses, false)], reversed)?;
+        }
+        b.solid()
+    }
+}
+
+/// A solid of revolution about the Z axis of `frame`: the side face covers
+/// `[0, angle] x v_range` of `surface`, a surface of revolution about that axis whose
+/// u-isos are the profile (lines for cylinders and cones, meridians for spheres). Each end
+/// of the profile is a circle of the given radius at the given height (closed by a planar
+/// cap) or, for a zero radius, a point on the axis (a degenerate edge of the side). A
+/// partial revolution adds two planar sides through the axis.
+///
+/// The surface must be oriented so that its natural normal points out of the solid, and
+/// heights must increase with `v`.
+struct Revolved {
+    frame: Frame,
+    surface: Surface,
+    v_range: (f64, f64),
+    /// (radius, height) at the start and end of `v_range`.
+    ends: [(f64, f64); 2],
+    angle: f64,
+}
+
+impl Revolved {
+    fn build(&self, model: &mut Model) -> Result<Ref> {
+        revolve::build(self, model)
+    }
+}
+
+/// Builds the topology of a primitive: vertices, edges with their curves, faces with
+/// their pcurves (computed for planar faces), and the closed solid.
+struct Builder<'m> {
+    model: &'m mut Model,
+    tolerance: f64,
+    faces: Vec<Child<FaceId>>,
+}
+
+/// An edge as used by a face boundary: its direction of travel and, unless it can be
+/// derived (straight or circular edges on planes), its pcurve with range.
+struct Use {
+    edge: EdgeId,
+    reversed: bool,
+    pcurve: Option<(Curve2, f64, f64)>,
+}
+
+fn fwd(edge: EdgeId) -> Use {
+    Use { edge, reversed: false, pcurve: None }
+}
+
+fn rev(edge: EdgeId) -> Use {
+    Use { edge, reversed: true, pcurve: None }
+}
+
+impl Use {
+    /// The pcurve `origin + t·direction` over `[first, last]`.
+    fn on_line(mut self, origin: (f64, f64), direction: (f64, f64), first: f64, last: f64) -> Use {
+        let line = Line2::new(Point2::new(origin.0, origin.1), Direction2::new(direction.0, direction.1));
+        self.pcurve = Some((Curve2::Line(line), first, last));
+        self
+    }
+}
+
+impl<'m> Builder<'m> {
+    fn new(model: &'m mut Model) -> Self {
+        Self { model, tolerance: tolerance::LINEAR, faces: Vec::new() }
+    }
+
+    fn vertex(&mut self, p: Point) -> VertexId {
+        self.model.add_vertex(p, self.tolerance).expect("a finite point")
+    }
+
+    /// An edge from `start` to `end` along `curve` over `[first, last]`.
+    fn edge(&mut self, start: VertexId, end: VertexId, curve: Curve, first: f64, last: f64) -> Result<EdgeId> {
+        Ok(self.model.add_edge(start, end, Some(curve), (first, last), self.tolerance)?)
+    }
+
+    /// The straight edge between two vertices.
+    fn segment(&mut self, start: VertexId, end: VertexId) -> Result<EdgeId> {
+        let (a, b) = (self.point(start), self.point(end));
+        let line = Line::new(a, Direction::from_vector(b - a));
+        self.edge(start, end, Curve::Line(line), 0.0, a.distance(b))
+    }
+
+    /// An edge collapsed to `vertex` (no 3D curve), e.g. at a sphere's pole, over the
+    /// parameter range `[first, last]` of its pcurves.
+    fn degenerate_edge(&mut self, vertex: VertexId, first: f64, last: f64) -> Result<EdgeId> {
+        Ok(self.model.add_edge(vertex, vertex, None, (first, last), self.tolerance)?)
+    }
+
+    fn point(&self, vertex: VertexId) -> Point {
+        self.model.vertex(vertex).expect("vertex").point()
+    }
+
+    /// A face on `surface` bounded by `loops` (outer first), added to the shell.
+    fn face(&mut self, surface: Surface, loops: Vec<Vec<Use>>) -> Result<Ref> {
+        self.face_with_wires(surface, loops.into_iter().map(|uses| (uses, false)).collect())
+    }
+
+    /// A face bounded by wires, each run backwards if its flag is set.
+    fn face_with_wires(&mut self, surface: Surface, loops: Vec<(Vec<Use>, bool)>) -> Result<Ref> {
+        self.oriented_face(surface, loops, false)
+    }
+
+    /// A face bounded by wires (each run backwards if its flag is set), itself used
+    /// reversed in the shell if `reversed`.
+    fn oriented_face(&mut self, surface: Surface, loops: Vec<(Vec<Use>, bool)>, reversed: bool) -> Result<Ref> {
+        let mut made = Vec::with_capacity(loops.len());
+        for (k, (mut uses, backwards)) in loops.into_iter().enumerate() {
+            // (A loop run backwards: its uses in the opposite order, each the other way.)
+            if backwards {
+                uses.reverse();
+                for u in &mut uses {
+                    u.reversed = !u.reversed;
+                }
+            }
+            let mut ids = Vec::with_capacity(uses.len());
+            for u in uses {
+                let (curve, first, last) = match u.pcurve {
+                    Some(pcurve) => pcurve,
+                    None => {
+                        let record = self.model.edge(u.edge)?;
+                        let (first, last) = record.range();
+                        let curve = project::analytic_pcurve(record.curve().expect("edge curve"), &surface)
+                            .expect("edge lies on the face's plane");
+                        (curve, first, last)
+                    }
+                };
+                ids.push(self.model.add_edge_use_over(u.edge, u.reversed, curve, (first, last))?);
+            }
+            made.push(self.model.add_loop(&ids, if k == 0 { LoopRole::Outer } else { LoopRole::Inner })?);
+        }
+        let face = self.model.add_face(surface, self.tolerance, false, &made)?;
+        let child = if reversed { Child::backward(face) } else { Child::forward(face) };
+        self.faces.push(child);
+        Ok(Ref::from(child))
+    }
+
+    fn solid(self) -> Result<Ref> {
+        let shell = self.model.add_shell(&self.faces)?;
+        Ok(Ref::to(self.model.add_solid(&[Child::forward(shell)])?))
+    }
+}
+
+/// The solid bounded by `face` alone, on the side of it where `reference` lies (an
+/// unbounded solid, as a tool for booleans).
+pub fn half_space(model: &mut Model, face: Ref, reference: Point) -> Result<Ref> {
+    use crate::geometry::ParametricSurface;
+    if face.kind() != Kind::Face {
+        return Err(Error::InvalidInput("a half-space is bounded by a face".into()));
+    }
+    // A placed face: a copy moved where it is placed (a shell holds faces as they are).
+    if let Some(placement) = face.placement {
+        let unplaced = Ref { placement: None, ..face };
+        let moved = crate::modify::transform(model, unplaced, &placement, Default::default())?;
+        return half_space(model, moved, reference);
+    }
+    let id = FaceId::from_any(face.id).expect("a face");
+    let surface = model.placed_surface(&face)?;
+    // The face's normal, as used, where the face is nearest the reference point (a curved
+    // face can turn round: its middle can face the other way); at the middle of its
+    // parameter range if that is off the face.
+    let (u1, u2, v1, v2) = model.face_uv_bounds(id);
+    let (u, v, _) = crate::geometry::extrema::nearest_on_surface(reference, &surface, None);
+    let on_face = (u1..=u2).contains(&u) && (v1..=v2).contains(&v);
+    let (u, v) = if on_face { (u, v) } else { (0.5 * (u1 + u2), 0.5 * (v1 + v2)) };
+    let (p, su, sv) = surface.d1(u, v);
+    let normal = su.cross(sv) * if model.outward_against_normal(&face)? { -1.0 } else { 1.0 };
+    let side = (reference - p).dot(normal);
+    if side.abs() <= tolerance::LINEAR {
+        return Err(Error::InvalidInput("the reference point lies on the half-space's boundary".into()));
+    }
+    // The face's normal points out of the material, away from the reference point.
+    let used = if side > 0.0 { face.flipped() } else { face };
+    let shell = model.add_shell(&[Child { reversed: used.reversed, ..Child::forward(id) }])?;
+    Ok(Ref::to(model.add_solid(&[Child::forward(shell)])?))
+}
+
+/// The plane through `origin` with normal `normal` and X axis `x` (the parametrization of
+/// a primitive's planar face).
+fn plane(origin: Point, normal: Vector, x: Vector) -> Surface {
+    Surface::Plane(Plane::from_frame(Frame::new(origin, Direction::from_vector(normal), Direction::from_vector(x))))
+}
+
+fn check_angle(angle: f64) -> Result<()> {
+    if angle > 0.0 && angle <= TAU + tolerance::PARAMETRIC {
+        Ok(())
+    } else {
+        Err(Error::InvalidInput(format!("revolution angle must be in (0, 2π], got {angle}")))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::f64::consts::PI;
+
+    use super::*;
+    use crate::geometry::ParametricSurface;
+
+    #[test]
+    fn tori_with_partial_tubes() {
+        // Pappus: 2π ∫ρ dA over the profile. Tube [0, π/2] (R 20, r 5): the rectangle
+        // [0, 20] x [0, 5] and the quarter disk beyond it; tube [π/2, π] (R 20, r 10): the
+        // rectangle [0, 20] x [0, 10] less the quarter disk turned towards the axis.
+        let quarter = |r: f64, centroid: f64| PI * r * r / 4.0 * centroid;
+        let cases = [
+            ((20.0, 5.0, 0.0, PI / 2.0), 2.0 * PI * (200.0 * 5.0 + quarter(5.0, 20.0 + 20.0 / (3.0 * PI)))),
+            ((20.0, 10.0, PI / 2.0, PI), 2.0 * PI * (200.0 * 10.0 - quarter(10.0, 20.0 - 40.0 / (3.0 * PI)))),
+        ];
+        for ((big, small, v1, v2), volume) in cases {
+            for angle in [2.0 * PI, PI / 2.0] {
+                let mut model = Model::new();
+                let torus = Torus::new(big, small).with_tube_angles(v1, v2).with_angle(angle).build(&mut model).unwrap();
+                let report = crate::validity::check(&model, torus);
+                assert!(report.problems.is_empty(), "{report:?}");
+                let v = crate::properties::volume(&model, torus).mass;
+                let expected = volume * angle / (2.0 * PI);
+                assert!((v - expected).abs() < 1e-9 * expected, "tube [{v1}, {v2}], angle {angle}: {v} != {expected}");
+            }
+        }
+    }
+
+    /// Clamped cubic knots on `[0, 1]` with the given knots inside.
+    fn clamped(inside: &[f64]) -> Vec<f64> {
+        [&[0.0; 4][..], inside, &[1.0; 4][..]].concat()
+    }
+
+    /// `∫ N_i` over `[0, 1]` for each B-spline basis function of degree 3 on `knots`:
+    /// `(t_{i+4} - t_i) / 4`.
+    fn basis_integrals(knots: &[f64]) -> Vec<f64> {
+        (0..knots.len() - 4).map(|i| (knots[i + 4] - knots[i]) / 4.0).collect()
+    }
+
+    /// A frame turned off the axes and away from the origin, right- or left-handed.
+    fn tilted(right_handed: bool) -> Frame {
+        let mut f = Frame::new(Point::new(3.0, -2.0, 1.5), Direction::new(1.0, 2.0, 2.0), Direction::new(0.0, 1.0, -1.0));
+        if !right_handed {
+            f.flip_y();
+        }
+        f
+    }
+
+    #[test]
+    fn slab_of_constant_height_is_a_box() {
+        let (su, sv, h) = (6.0, 4.0, 2.5);
+        let (ku, kv) = (clamped(&[0.3, 0.3, 0.7]), clamped(&[0.5]));
+        let heights = vec![vec![h; kv.len() - 4]; ku.len() - 4];
+        for frame in [Frame::WORLD, tilted(true), tilted(false)] {
+            let mut model = Model::new();
+            let slab = Slab::new(su, sv, ku.clone(), kv.clone(), heights.clone()).with_frame(frame).build(&mut model).unwrap();
+            let report = crate::validity::check(&model, slab);
+            assert!(report.problems.is_empty(), "{report:?}");
+            let v = crate::properties::volume(&model, slab).mass;
+            let a = crate::properties::area(&model, slab).mass;
+            assert!((v - su * sv * h).abs() < 1e-9 * su * sv * h, "volume {v}");
+            let area = 2.0 * (su * sv + su * h + sv * h);
+            assert!((a - area).abs() < 1e-9 * area, "area {a} != {area}");
+        }
+    }
+
+    /// A height grid of `nu` x `nv` coefficients between 3 and 6.2.
+    fn bumpy(nu: usize, nv: usize) -> Vec<Vec<f64>> {
+        (0..nu).map(|i| (0..nv).map(|j| 3.0 + ((i * 7 + j * 3) % 5) as f64 * 0.8).collect()).collect()
+    }
+
+    #[test]
+    fn slab_volume_is_the_integral_of_its_height_field() {
+        // f = Σ h_ij N_i(u) N_j(v), so ∫∫ f = Σ h_ij ∫N_i ∫N_j over the unit square, and
+        // the volume is that times the size. The integrands are polynomials between the
+        // knots, uneven here: integrated span by span, exact to rounding.
+        let (su, sv) = (10.0, 7.0);
+        for (ku, kv) in [(clamped(&[0.25, 0.6]), clamped(&[0.1, 0.45, 0.45, 0.8])), (clamped(&[1.0 / 3.0, 2.0 / 3.0]), clamped(&[0.5]))] {
+            let (nu, nv) = (ku.len() - 4, kv.len() - 4);
+            let heights = bumpy(nu, nv);
+            let (wu, wv) = (basis_integrals(&ku), basis_integrals(&kv));
+            let mean: f64 = (0..nu).flat_map(|i| (0..nv).map(move |j| (i, j))).map(|(i, j)| heights[i][j] * wu[i] * wv[j]).sum();
+            let expected = su * sv * mean;
+            for frame in [Frame::WORLD, tilted(true), tilted(false)] {
+                let mut model = Model::new();
+                let slab = Slab::new(su, sv, ku.clone(), kv.clone(), heights.clone()).with_frame(frame).build(&mut model).unwrap();
+                let report = crate::validity::check(&model, slab);
+                assert!(report.problems.is_empty(), "{report:?}");
+                let v = crate::properties::volume(&model, slab).mass;
+                assert!((v - expected).abs() < 1e-12 * expected, "volume {v} != {expected}");
+            }
+        }
+    }
+
+    #[test]
+    fn slab_area_over_uneven_knots() {
+        // The sides' areas are the integrals of the boundary curves' heights (Σ h ∫N times
+        // the side's length), the bottom's the rectangle's; the top's
+        // ∫∫ |S_u × S_v| by a 10-point rule on pieces of the knot spans.
+        let (su, sv) = (8.0, 5.0);
+        let (ku, kv) = (clamped(&[0.25, 0.6]), clamped(&[0.1, 0.45, 0.8]));
+        let (nu, nv) = (ku.len() - 4, kv.len() - 4);
+        let heights = bumpy(nu, nv);
+        let (wu, wv) = (basis_integrals(&ku), basis_integrals(&kv));
+        let sides = su * (0..nu).map(|i| (heights[i][0] + heights[i][nv - 1]) * wu[i]).sum::<f64>()
+            + sv * (0..nv).map(|j| (heights[0][j] + heights[nu - 1][j]) * wv[j]).sum::<f64>();
+        let mut model = Model::new();
+        let slab = Slab::new(su, sv, ku.clone(), kv.clone(), heights).build(&mut model).unwrap();
+        let top = model.refs_below(&slab, Kind::Face).unwrap().into_iter().find(|f| matches!(model.placed_surface(f), Ok(Surface::BSpline(_)))).unwrap();
+        let Ok(Surface::BSpline(surface)) = model.placed_surface(&top) else { unreachable!() };
+        // (Gauss–Legendre on 10 points, from its roots' halves.)
+        const X: [f64; 5] = [0.148_874_338_981_631_2, 0.433_395_394_129_247_2, 0.679_409_568_299_024_4, 0.865_063_366_688_984_5, 0.973_906_528_517_171_7];
+        const W: [f64; 5] = [0.295_524_224_714_752_9, 0.269_266_719_309_996_4, 0.219_086_362_515_982_1, 0.149_451_349_150_580_6, 0.066_671_344_308_688_1];
+        let rule: Vec<(f64, f64)> = X.iter().zip(W).flat_map(|(&x, w)| [(-x, w), (x, w)]).collect();
+        // (Each knot span in 16 pieces: steep, the top's integrand is far from a polynomial
+        // across a span, and 10 points on each span leave it 5e-5 short.)
+        let nodes = |knots: &[f64]| -> Vec<(f64, f64)> {
+            let ends: Vec<f64> = knots.windows(2).filter(|w| w[1] > w[0]).flat_map(|w| (0..16).map(move |k| w[0] + (w[1] - w[0]) * k as f64 / 16.0)).chain([1.0]).collect();
+            ends.windows(2).flat_map(|w| rule.iter().map(move |&(x, wt)| (0.5 * (w[0] + w[1]) + 0.5 * (w[1] - w[0]) * x, 0.5 * (w[1] - w[0]) * wt))).collect()
+        };
+        let mut top_area = 0.0;
+        for &(u, a) in &nodes(&ku) {
+            for &(v, b) in &nodes(&kv) {
+                let (_, du, dv) = surface.d1(u, v);
+                top_area += a * b * du.cross(dv).length();
+            }
+        }
+        let expected = su * sv + sides + top_area;
+        // (The kernel's fixed rule on each span comes within some 2e-8 on so steep a top.)
+        let area = crate::properties::area(&model, slab).mass;
+        assert!((area - expected).abs() < 1e-7 * expected, "area {area} != {expected}");
+    }
+
+    #[test]
+    fn slab_with_a_bump_in_the_middle() {
+        // A bicubic copy of the API's example: heights 5 with a 7 in the middle.
+        let knots = clamped(&[0.5]);
+        let mut heights = vec![vec![5.0; 5]; 5];
+        heights[2][2] = 7.0;
+        let mut model = Model::new();
+        let slab = Slab::new(10.0, 10.0, knots.clone(), knots.clone(), heights.clone()).build(&mut model).unwrap();
+        let report = crate::validity::check(&model, slab);
+        assert!(report.problems.is_empty(), "{report:?}");
+        // ∫N_2 = (t_6 - t_2) / 4 = 1/4 in each direction: the bump adds 2 · 1/16 of the area.
+        let expected = 100.0 * (5.0 + 2.0 / 16.0);
+        let v = crate::properties::volume(&model, slab).mass;
+        assert!((v - expected).abs() < 1e-9 * expected, "volume {v} != {expected}");
+    }
+
+    #[test]
+    fn slab_refuses_invalid_input() {
+        let knots = clamped(&[]);
+        let grid = |h: f64| vec![vec![h; 4]; 4];
+        let cases = [
+            Slab::new(0.0, 5.0, knots.clone(), knots.clone(), grid(1.0)),
+            Slab::new(5.0, -1.0, knots.clone(), knots.clone(), grid(1.0)),
+            Slab::new(5.0, 5.0, knots.clone(), knots.clone(), grid(0.0)),
+            Slab::new(5.0, 5.0, knots.clone(), knots.clone(), vec![vec![1.0; 4], vec![1.0; 4], vec![1.0; 4], vec![1.0; 3]]),
+            Slab::new(5.0, 5.0, clamped(&[0.5]), knots.clone(), grid(1.0)),
+            Slab::new(5.0, 5.0, vec![0.0, 0.0, 0.0, 1.0, 1.0, 1.0], knots.clone(), vec![vec![1.0; 4]; 3]),
+            Slab::new(5.0, 5.0, vec![0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 2.0], knots.clone(), grid(1.0)),
+            Slab::new(5.0, 5.0, clamped(&[0.6, 0.4]), knots.clone(), vec![vec![1.0; 4]; 6]),
+            Slab::new(5.0, 5.0, clamped(&[0.5; 4]), knots.clone(), vec![vec![1.0; 4]; 8]),
+        ];
+        for slab in cases {
+            let mut model = Model::new();
+            assert!(matches!(slab.build(&mut model), Err(Error::InvalidInput(_))), "{slab:?}");
+        }
+    }
+}

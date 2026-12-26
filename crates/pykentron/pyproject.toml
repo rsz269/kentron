@@ -1,0 +1,65 @@
+[build-system]
+requires = ["maturin>=1.7,<2.0"]
+build-backend = "maturin"
+
+[project]
+name = "pykentron"
+description = "kentron, a B-rep CAD kernel in Rust, from Python, with a CadQuery-compatible API: CadQuery scripts run on it unchanged."
+readme = "README.md"
+requires-python = ">=3.10"
+# (pykentron's own code is AGPL-3.0-or-later; the CadQuery code it includes is Apache-2.0;
+# kentron, linked into its extension module, has parts under MIT and BSD-3-Clause too;
+# X11's colour names, in _colors.py, are under MIT-open-group.)
+license = "AGPL-3.0-or-later AND Apache-2.0 AND MIT AND BSD-3-Clause AND MIT-open-group"
+license-files = [
+    "LICENSE",
+    "THIRD-PARTY.md",
+    "LICENSES-CRATES.txt",
+    "python/pykentron/cadquery_shim/cadquery/LICENSE.CadQuery",
+    "python/pykentron/occ_impl/exporters/LICENSE.CadQuery",
+]
+keywords = ["cad", "brep", "cadquery", "solid-modeling", "geometry"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Manufacturing",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Rust",
+    "Topic :: Multimedia :: Graphics :: 3D Modeling",
+    "Topic :: Scientific/Engineering",
+]
+dependencies = ["numpy"]
+dynamic = ["version"]
+
+[project.optional-dependencies]
+# What CadQuery's own layers need (pykentron.shim), with CadQuery 2.8's constraints. (Its
+# constraint solvers are kentron's: casadi and nlopt only for CadQuery's own, below.)
+cadquery = [
+    "pyparsing>=3.0.0",
+    "multimethod>=1.11,<2.0",
+    "runtype",
+    "typing_extensions",
+    "ezdxf>=1.3.0",
+]
+# CadQuery's own constraint solvers, used instead of kentron's with PYKENTRON_SOLVER=cadquery.
+cadquery-solvers = ["nlopt>=2.9.0,<3.0", "casadi"]
+dxf = ["ezdxf>=1.3.0"]
+
+[project.scripts]
+pykentron-run = "pykentron.shim:main"
+
+[project.urls]
+Homepage = "https://github.com/rsz269/kentron"
+Repository = "https://github.com/rsz269/kentron"
+Issues = "https://github.com/rsz269/kentron/issues"
+
+[tool.maturin]
+python-source = "python"
+module-name = "pykentron._kentron"
+# (The workspace's `dist` profile: link-time optimization across crates, one codegen unit;
+# about 5% faster than `release` on a complex CadQuery model. Wheels and builds from the
+# source distribution alike.)
+profile = "dist"
+# (The tests, with the public projects' scripts they run, stay out of the source distribution.)
+exclude = ["tests/**/*"]

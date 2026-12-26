@@ -1,0 +1,22 @@
+Copied unchanged from CadQuery v2.8.0 (https://github.com/CadQuery/cadquery.git), Apache License 2.0 (LICENSE.CadQuery), by crates/pykentron/scripts/vendor_cadquery.py:
+  assembly.py
+  cq.py
+  cqgi.py
+  func.py
+  sketch.py
+  types.py
+  units.py
+  utils.py
+  plugins/__init__.py
+  occ_impl/shape_protocols.py
+  occ_impl/jupyter_tools.py
+
+Copied from there and changed, as the notice at the top of each says:
+  hull.py: numpy imported on first use
+  selectors.py: pyparsing and the selector grammars built on first use, string selectors read by pykentron
+  occ_impl/sketch_solver.py: numpy and nlopt imported on first use, the problem solved by kentron
+  occ_impl/solver.py: casadi imported on first use, the problem solved by kentron
+  occ_impl/nurbs.py: B-splines made and read by kentron, not OCCT
+  _vis_vtk.py (CadQuery's vis.py): B-splines read through `nurbs`, not OCCT
+
+The other files here (__init__.py, vis.py, occ_impl/__init__.py) are pykentron's own.

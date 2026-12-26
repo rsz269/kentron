@@ -1,0 +1,112 @@
+//! Linear algebra and positioning: points, vectors, directions, axes, frames, matrices and
+//! transformations, in 3D and (with a `2` suffix) in 2D.
+
+mod axis;
+mod bounding_box;
+mod bvh;
+mod direction;
+mod frame;
+mod matrix;
+mod point;
+mod quaternion;
+mod transform;
+mod vector;
+
+pub use axis::{Axis, Axis2};
+pub use bounding_box::{BoundingBox, BoundingBox2};
+pub use bvh::{Bvh, BvhNode, BvhOptions};
+pub use direction::{Direction, Direction2};
+pub use frame::{default_x_axis, Frame, Frame2};
+pub use matrix::Matrix3;
+pub use point::{Point, Point2};
+pub use quaternion::Quaternion;
+pub use transform::{
+    AffineTransform, AffineTransformable, Transform, Transform2, Transformable, Transformable2,
+};
+pub use vector::{Vector, Vector2};
+
+/// The point of the triangle `abc` closest to `p` (on its plane inside it, else on an edge or
+/// at a corner).
+pub fn closest_point_on_triangle(p: Point, a: Point, b: Point, c: Point) -> Point {
+    // The foot of the perpendicular on the plane, if inside, by the signs of the edges'
+    // cross products with it (no barycentric weights, which lose the point's offset from an
+    // edge of a thin triangle); else the nearest point of the edges.
+    let n = (b - a).cross(c - a);
+    let nn = n.dot(n);
+    if nn > 0.0 && nn.is_finite() {
+        let foot = p - n * (n.dot(p - a) / nn);
+        let side = |u: Point, v: Point| n.dot((v - u).cross(foot - u));
+        if side(a, b) >= 0.0 && side(b, c) >= 0.0 && side(c, a) >= 0.0 {
+            return foot;
+        }
+    }
+    [closest_point_on_segment(p, a, b), closest_point_on_segment(p, b, c), closest_point_on_segment(p, c, a)]
+        .into_iter()
+        .min_by(|x, y| x.distance(p).total_cmp(&y.distance(p)))
+        .unwrap_or(a)
+}
+
+/// The area of the triangle `abc` (half the length of the cross product of two sides).
+pub fn triangle_area(a: Point, b: Point, c: Point) -> f64 {
+    0.5 * (b - a).cross(c - a).length()
+}
+
+/// The point of the segment `ab` closest to `p` (`a` for a segment of no length).
+pub fn closest_point_on_segment(p: Point, a: Point, b: Point) -> Point {
+    let ab = b - a;
+    let length_squared = ab.dot(ab);
+    if length_squared <= 0.0 {
+        return a;
+    }
+    a + ab * ((p - a).dot(ab) / length_squared).clamp(0.0, 1.0)
+}
+
+/// The parameters `(s, t)` in `[0, 1]` of the points `p0 + s·(p1 - p0)` and
+/// `q0 + t·(q1 - q0)` of two segments closest to each other (for parallel segments, one
+/// such pair).
+pub fn closest_points_on_segments(p0: Point, p1: Point, q0: Point, q1: Point) -> (f64, f64) {
+    crate::pieces::set14::closest_on_segments([p0.x, p0.y, p0.z], [p1.x, p1.y, p1.z], [q0.x, q0.y, q0.z], [q1.x, q1.y, q1.z])
+}
+
+/// The distance between two (filled) triangles: zero where they cross or touch.
+pub fn triangle_distance(t: [Point; 3], u: [Point; 3]) -> f64 {
+    // Where they meet, an edge of one passes through the other; else the nearest points
+    // are a corner and the other triangle, or a point of an edge of each.
+    let pierces = |edge: (Point, Point), tri: [Point; 3]| {
+        let n = (tri[1] - tri[0]).cross(tri[2] - tri[0]);
+        let (da, db) = (n.dot(edge.0 - tri[0]), n.dot(edge.1 - tri[0]));
+        if n.length() <= f64::MIN_POSITIVE || da * db > 0.0 || da == db {
+            return false;
+        }
+        let p = edge.0 + (edge.1 - edge.0) * (da / (da - db));
+        closest_point_on_triangle(p, tri[0], tri[1], tri[2]).distance(p) <= 1e-12 * (1.0 + (p - Point::ORIGIN).length())
+    };
+    let edges = |tri: [Point; 3]| [(tri[0], tri[1]), (tri[1], tri[2]), (tri[2], tri[0])];
+    if edges(t).iter().any(|&e| pierces(e, u)) || edges(u).iter().any(|&e| pierces(e, t)) {
+        return 0.0;
+    }
+    let mut d = f64::INFINITY;
+    for (corners, tri) in [(t, u), (u, t)] {
+        for p in corners {
+            d = d.min(closest_point_on_triangle(p, tri[0], tri[1], tri[2]).distance(p));
+        }
+    }
+    for (p0, p1) in edges(t) {
+        for (q0, q1) in edges(u) {
+            let (s, w) = closest_points_on_segments(p0, p1, q0, q1);
+            d = d.min((p0 + (p1 - p0) * s).distance(q0 + (q1 - q0) * w));
+        }
+    }
+    d
+}
+
+/// Whether two (filled) triangles cross or come within `tolerance` of each other.
+pub fn triangles_intersect(t: [Point; 3], u: [Point; 3], tolerance: f64) -> bool {
+    triangle_distance(t, u) <= tolerance
+}
+
+/// Whether the closed polygon through `polygon`'s points holds `p` (even-odd).
+pub(crate) fn polygon_contains(polygon: &[Point2], p: Point2) -> bool {
+    let ring: Vec<[f64; 2]> = polygon.iter().map(|q| [q.x, q.y]).collect();
+    crate::pieces::set3::winding(&ring, [p.x, p.y]) % 2 != 0
+}

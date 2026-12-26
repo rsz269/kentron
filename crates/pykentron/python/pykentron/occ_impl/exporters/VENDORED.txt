@@ -1,0 +1,6 @@
+Copied from CadQuery v2.8.0 (https://github.com/CadQuery/cadquery.git), Apache License 2.0 (LICENSE.CadQuery), by crates/pykentron/scripts/vendor_cadquery.py, unchanged but for the notice put at the top of each:
+  amf.py
+  json.py
+  threemf.py
+
+The other files here are pykentron's; those adapted from CadQuery say so at their top.

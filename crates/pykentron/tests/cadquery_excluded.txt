@@ -1,0 +1,137 @@
+# CadQuery tests left out of cadquery_tests.py's runs: what they test is OCCT's own way of
+# doing things, not CadQuery's behaviour (each group's reason above its tests).
+
+# Approximation behaviour of OCCT's own: its smoothed fit of degree 3 failing within 1e-6
+# where its plain one of that degree swings wide (2.20 long through an airfoil of 2.02), and the
+# smoothed curve longer than the plain one by some 1e-5.
+tests.test_cadquery.TestCadQuery::testSplineApprox
+
+# The size of OCCT's STL files: how finely its mesher divides a shape (kentron meets the same
+# deviation with half the triangles) and how it writes numbers.
+tests.test_assembly::test_save_stl_formats
+
+# The degree of the surfaces OCCT's fillets make (6, where kentron's sections are of degree 2).
+tests.test_exporters::test_dxf_approx
+
+# The order OCCT stores a box's edges' vertices in (the end before the start), which its
+# explorer lists them by.
+tests.test_cad_objects.TestCadObjects::testPlaneMethods
+
+# OCCT's volume of a shell revolved from a wire (a cylinder's surface): 4 pi, not the pi it
+# encloses.
+tests.test_free_functions::test_revolve
+
+# The faces OCCT's tapered prism splits its side into.
+tests.test_free_functions::test_prism_taper
+
+# The Python class of OCCT's shapes (OCP.TopoDS.TopoDS_Solid).
+tests.test_cadquery.TestCadQuery::testToOCC
+
+# OCCT's name in a binary STL's header ("STL Exported by Open CASCADE").
+tests.test_exporters::test_stl_binary[0-None-STL Exported by Open CASCADE]
+tests.test_exporters::test_stl_binary[1-opt1-STL Exported by Open CASCADE]
+tests.test_exporters::test_stl_binary[2-opt2-STL Exported by Open CASCADE]
+tests.test_exporters::test_stl_binary[3-opt3-STL Exported by Open CASCADE]
+tests.test_exporters::test_stl_binary[4-opt4-STL Exported by Open CASCADE]
+
+
+# OCCT's history internals: its builder's Images patched to raise OCCT's
+# Standard_NoSuchObject, which its imprint is to catch.
+tests.test_free_functions::test_imprint_error
+
+# How OCCT's glTF writer lays out its JSON (compact, "accessors" first).
+tests.test_assembly::test_exportGLTF
+
+# OCCT's assembly documents (XCAF) read back through its own document classes
+# (XCAFPrs_DocumentExplorer, TDF labels and TDataStd_Name attributes): the documents
+# CadQuery's toCAF and toFusedCAF build, their nodes' names, leaves and faces' colours.
+tests.test_assembly::test_assy_root_name[nested_assy-TOP]
+tests.test_assembly::test_assy_root_name[simple_assy-None]
+tests.test_assembly::test_colors_fused_assy[boxes2_assy-expected4]
+tests.test_assembly::test_colors_fused_assy[chassis0_assy-expected5]
+tests.test_assembly::test_colors_fused_assy[empty_top_assy-expected0]
+tests.test_assembly::test_colors_fused_assy[single_compound0_assy-expected1]
+tests.test_assembly::test_colors_fused_assy[single_compound1_assy-expected2]
+tests.test_assembly::test_colors_fused_assy[spheres0_assy-expected3]
+tests.test_assembly::test_leaf_node_count[empty_top_assy-1]
+tests.test_assembly::test_leaf_node_count[nested_assy-3]
+tests.test_assembly::test_leaf_node_count[simple_assy-3]
+tests.test_assembly::test_shallow_assy
+
+# OCCT's own classes and builders called directly: CadQuery's private helper turning an OCCT
+# curve adaptor into an edge, its result an OCP TopoDS_Edge (of gp_Hypr and gp_Parab curves);
+# and OCCT's prism of a shell, a compsolid of the solids each face sweeps.
+tests.test_free_functions::test_adaptor_curve_to_edge
+tests.test_cadquery.TestCadQuery::testCompSolid
+
+# Pins OCCT's quasi-uniform-deflection point count: `ellipse(10, 1).sample(0.1)` must give
+# exactly 16 points. kentron's sampler (halving spans until each chord is within the
+# deflection) gives 12, the polyline within 0.088 of the ellipse (measured at 200 steps a
+# span), so within the 0.1 asked for.
+tests.test_shapes::test_sample
+
+# OCAF documents (XML, XBF): OCCT's own application format, read only by OCCT-based software;
+# pykentron refuses to read or write them (dropped 2026-11-24). Assemblies go to STEP, glTF,
+# VRML, VTK.js or STL.
+tests.test_assembly::test_assembly_multi_subshape_import[xbf]
+tests.test_assembly::test_assembly_multi_subshape_import[xml]
+tests.test_assembly::test_assembly_step_import_roundtrip[boxes0_assy-xbf]
+tests.test_assembly::test_assembly_step_import_roundtrip[boxes0_assy-xml]
+tests.test_assembly::test_assembly_step_import_roundtrip[nested_assy-xbf]
+tests.test_assembly::test_assembly_step_import_roundtrip[nested_assy-xml]
+tests.test_assembly::test_assembly_step_import_roundtrip[simple_assy-xbf]
+tests.test_assembly::test_assembly_step_import_roundtrip[simple_assy-xml]
+tests.test_assembly::test_assembly_step_import_roundtrip[subshape_assy-xbf]
+tests.test_assembly::test_assembly_step_import_roundtrip[subshape_assy-xml]
+tests.test_assembly::test_assembly_subshape_import[xbf]
+tests.test_assembly::test_assembly_subshape_import[xml]
+tests.test_assembly::test_colors_assy0[boxes1_assy-xbf]
+tests.test_assembly::test_colors_assy0[boxes1_assy-xml]
+tests.test_assembly::test_colors_assy0[chassis0_assy-xbf]
+tests.test_assembly::test_colors_assy0[chassis0_assy-xml]
+tests.test_assembly::test_colors_assy0[multi_subshape_assy-xbf]
+tests.test_assembly::test_colors_assy0[multi_subshape_assy-xml]
+tests.test_assembly::test_colors_assy0[subshape_assy-xbf]
+tests.test_assembly::test_colors_assy0[subshape_assy-xml]
+tests.test_assembly::test_colors_assy1[boxes0_assy-xbf]
+tests.test_assembly::test_colors_assy1[boxes2_assy-xbf]
+tests.test_assembly::test_colors_assy1[boxes3_assy-xbf]
+tests.test_assembly::test_colors_assy1[boxes4_assy-xbf]
+tests.test_assembly::test_colors_assy1[boxes5_assy-xbf]
+tests.test_assembly::test_colors_assy1[boxes6_assy-xbf]
+tests.test_assembly::test_colors_assy1[boxes7_assy-xbf]
+tests.test_assembly::test_colors_assy1[empty_top_assy-xbf]
+tests.test_assembly::test_colors_assy1[multi_subshape_assy-xbf]
+tests.test_assembly::test_colors_assy1[nested_assy-xbf]
+tests.test_assembly::test_colors_assy1[subshape_assy-xbf]
+tests.test_assembly::test_export[caf-args9-kwargs9]
+tests.test_assembly::test_export[xbf-args2-kwargs2]
+tests.test_assembly::test_export[xml-args1-kwargs1]
+tests.test_assembly::test_native_export
+tests.test_assembly::test_save[caf-args3]
+tests.test_assembly::test_save[xml-args1]
+
+# The order OCCT's box lists its faces in (-X, +X, -Y, +Y, -Z, +Z): the test constrains a
+# box's first face, which in kentron's box (bottom and top first) is another face, so the
+# solver places the parts otherwise (as validly).
+tests.test_assembly::test_constrain
+# How many points OCCT's plate samples along the edges (1.2 times nbPtsOnCur): the test
+# holds the second plate's volume to 0.005 of what OCCT gets with its own count. The plate's
+# volume converges, as more points are taken, to 26.102 on both kernels; with OCCT's count
+# kentron's is 26.1236, with its own (nbPtsOnCur on average) 26.1305.
+tests.test_cadquery.TestCadQuery::test_interpPlate
+
+# The length OCCT gives a spline's tangents when they count by direction only (`scale=True`,
+# CadQuery's default), and so the spline's points between those given. kentron chooses that
+# length by a rule of its own: the splines pass through the same points in the same directions
+# and differ a little between them. (Open splines without tangents, and those with
+# both end tangents given and `scale=False`, are not concerned.) The second also holds a periodic spline closed and a spline's parameters
+# scaled, which kentron's own tests check.
+tests.test_cadquery.TestCadQuery::testSplineWithSpecifiedAndUnspecifiedTangents
+tests.test_cadquery.TestCadQuery::testSplineSpecifyingParameters
+tests.test_cadquery.TestCadQuery::testSplineWithMultipleTangents
+tests.test_cadquery.TestCadQuery::testSplineWithScaleTrue
+
+# How OCCT writes numbers in a STEP file: the test looks for "-5.E-03", which kentron
+# writes as "-0.005". (The units it is about are checked by test_step_roundtrip_unit.)
+tests.test_assembly::test_step_export_assembly_output_unit
