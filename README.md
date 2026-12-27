@@ -37,12 +37,6 @@ kentron models solids as faces bounded by edges and vertices, over exact curves 
 - Not done yet: evolved shapes. Rare pathological inputs can run very slowly or fail to
   converge. Known gaps: [`docs/known-gaps.md`](docs/known-gaps.md).
 
-## How it was made
-
-kentron is 99% vibe coded: written almost entirely by an AI coding agent (Claude, in Claude
-Code), with a human setting the direction and judging the results. Every change is checked
-against the tests below before it is committed.
-
 ## Tests
 
 - **CadQuery 2.8.0's test suite,** unchanged: 690 of the 691 that run here pass.
@@ -54,27 +48,9 @@ against the tests below before it is committed.
   CadQuery's volumes within 0.1%, every part valid.
 - **Own tests:** 1,711 unit tests (`cargo test`), and 61 cases compared with CadQuery.
 
-## Third-party benchmarks
-
-kentron takes part in two independent benchmarks of B-rep kernels, each run by its maintainers
-with an adapter for kentron:
-
-- **[brep-bench](https://brepbench.org)** ([repository](https://github.com/bmander/brep-bench)):
-  modelling cases built with each kernel's own operations and graded on the STEP files they
-  write. kentron 0.24.0 passes 577 of 612 cases.
-- **[brep-conformance](https://github.com/springcraft-ai/brep-conformance):** a conformance
-  suite run through each kernel's adapter
-  ([kentron's](https://github.com/rsz269/brep-conformance-kentron)). kentron 0.24.0 passes
-  4,919 of its 5,169 cases.
-
-Both figures are from runs on our machine; the benchmarks' own published results follow
-their next runs.
-
 ## Performance
 
-It is typically several times as fast as CadQuery with the same scripts.
-
-- `PYKENTRON_PROFILE` picks the allocator: `fast` (mimalloc, the default) or `low-memory`
+`PYKENTRON_PROFILE` picks the allocator: `fast` (mimalloc, the default) or `low-memory`
   (the system's).
 
 ## Installing
@@ -125,10 +101,3 @@ Third-party parts keep their own licences:
 | [`pykentron/tests/found`](crates/pykentron/tests/found) | CadQuery scripts from public projects | each project's own: MIT, Apache-2.0, BSD-3-Clause, Unlicense, CC0-1.0 or CC-BY-4.0 ([`cases.tsv`](crates/pykentron/tests/found/cases.tsv)) |
 
 pykentron's colour names and their values are those of X11's public colour list (`rgb.txt`, X.Org, MIT-open-group; [notice](crates/pykentron/THIRD-PARTY.md)).
-
-## Thanks
-
-To the people behind [Open CASCADE Technology](https://dev.opencascade.org): their many years
-of work on open solid modelling are an inspiration, and we are grateful for it. And to
-[CadQuery](https://github.com/CadQuery/cadquery)'s developers, for the way of modelling that
-kentron is made to serve.
