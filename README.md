@@ -7,11 +7,6 @@
 A boundary-representation CAD kernel in Rust, with Python bindings that
 aim to run CadQuery scripts unchanged.
 
-## Why
-
-Because I got tired of my complex-ish CadQuery scripts taking several minutes to finish and
-eating up 1 GB+ of memory, so I figured why not spin up my own kernel.
-
 ## What it is
 
 kentron models solids as faces bounded by edges and vertices, over exact curves and surfaces
