@@ -55,11 +55,12 @@ kentron models solids as faces bounded by edges and vertices, over exact curves 
 
 ## Installing
 
-- Rust: `cargo add kentron`.
-- Python 3.10 or later: `pip install pykentron`, or `pip install "pykentron[cadquery]"` to
-  run CadQuery scripts.
-- Wheels are built for Linux (x86-64-v2, ARM64), macOS (ARM64, x86-64) and Windows (x86-64).
-  Elsewhere pip builds from source, which needs Rust.
+kentron is not on crates.io or PyPI at present, so both are built from this repository, with
+Rust 1.88 or later:
+
+- Rust: `cargo add --git https://github.com/rsz269/kentron kentron`.
+- Python 3.10 or later, in a checkout of the repository: `pip install ./crates/pykentron`, or
+  `pip install "./crates/pykentron[cadquery]"` to run CadQuery scripts.
 
 ```python
 import pykentron as cq
