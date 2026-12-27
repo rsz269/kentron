@@ -130,11 +130,10 @@ impl Twist {
 
 /// The rigid motions carrying the frame at `anchor` (piece, fraction) to the frames of
 /// `framing` at `samples` points per piece, and to the points halfway between them (to
-/// check fits). Across each junction between spine pieces, the previous piece's end normal
-/// is parallel-transported to the next piece's start tangent via the minimal rotation
-/// mapping the outgoing tangent onto the incoming tangent, and the next piece's frames are
-/// rolled about their own tangent to match — keeping every frame's tangent aligned with the
-/// spine's tangent.
+/// check fits). Across each junction between spine pieces, the next piece's frames are
+/// rotated in their local basis so the junction frame matches the previous piece's end
+/// frame continuously (a pure roll about the tangent at a G1 join; unturned across a G0
+/// corner, as [`Corner::Unturned`] specifies).
 pub(super) fn motions(pieces: &[SpinePiece], samples: usize, anchor: (usize, f64), framing: &Framing) -> Result<(Vec<PieceMotion>, Vec<Vec<Transform>>)> {
     twisted_motions(pieces, samples, anchor, framing, None)
 }
@@ -142,28 +141,37 @@ pub(super) fn motions(pieces: &[SpinePiece], samples: usize, anchor: (usize, f64
 /// [`motions`], each frame (once set into continuity) turned about its tangent by `twist`.
 fn twisted_motions(pieces: &[SpinePiece], samples: usize, anchor: (usize, f64), framing: &Framing, twist: Option<&Twist>) -> Result<(Vec<PieceMotion>, Vec<Vec<Transform>>)> {
     let frame = |p: Point, (t, r): (Vector, Vector)| -> Frame { Frame::new(p, Direction::from_vector(t), Direction::from_vector(r)) };
-    let mut roll = 0.0_f64;
-    let mut end: Option<(Point, (Vector, Vector))> = None;
+    let mut end: Option<(Point, Frame)> = None;
     let mut anchor_frame = None;
     let mut sampled: Vec<(Vec<f64>, Vec<Frame>, Vec<Frame>)> = Vec::with_capacity(pieces.len());
     for (k, piece) in pieces.iter().enumerate() {
-        let start = framing.frame(pieces, k, 0.0)?;
+        let start = frame(piece.point(0.0), framing.frame(pieces, k, 0.0)?);
         let p = piece.point(0.0);
-        if let Some((x, last)) = end {
+        // Body-frame rotation carrying `start` onto `prev_end` at s = 0, so that
+        // `carry_local` transformed by `Frame::WORLD -> raw(s)` is continuous across
+        // junctions (and unturned across G0 corners).
+        let carry_local = if let Some((x, prev_end)) = end {
             if p.distance(x) > (1e3 * tolerance::LINEAR).max(2.0 * piece.gap) {
                 return Err(Error::InvalidInput("a pipe's spine whose edges do not meet".into()));
             }
-            roll = corner_roll(last, start);
-        }
+            let local = prev_end.transformed(&Transform::frame_to_frame(&start, &Frame::WORLD));
+            Frame::new(Point::ORIGIN, local.z(), local.x())
+        } else {
+            Frame::WORLD
+        };
+        let carried = |s: f64| -> Result<Frame> {
+            let raw = frame(piece.point(s), framing.frame(pieces, k, s)?);
+            Ok(carry_local.transformed(&Transform::frame_to_frame(&Frame::WORLD, &raw)))
+        };
         let at = |s: f64| -> Result<Frame> {
-            let x = piece.point(s);
-            let (t, r) = framing.frame(pieces, k, s)?;
-            let angle = match twist {
-                Some(twist) => roll + twist.at(pieces, k, s),
-                None => roll,
-            };
-            let r = roll_normal(t, r, angle);
-            Ok(frame(x, (t, r)))
+            let f = carried(s)?;
+            match twist {
+                Some(twist) => {
+                    let r = roll_normal(Vector::from(f.z()), Vector::from(f.x()), twist.at(pieces, k, s));
+                    Ok(Frame::new(f.origin(), f.z(), Direction::from_vector(r)))
+                }
+                None => Ok(f),
+            }
         };
         if anchor.0 == k {
             anchor_frame = Some(at(anchor.1.clamp(0.0, 1.0))?);
@@ -180,8 +188,7 @@ fn twisted_motions(pieces: &[SpinePiece], samples: usize, anchor: (usize, f64), 
             }
         }
         let x = piece.point(1.0);
-        let (t, r) = framing.frame(pieces, k, 1.0)?;
-        end = Some((x, (t, roll_normal(t, r, roll))));
+        end = Some((x, carried(1.0)?));
         sampled.push((params, frames, half));
     }
     let anchor_frame = anchor_frame.ok_or_else(|| Error::Failed("a pipe's profile placed off its spine".into()))?;
@@ -201,25 +208,6 @@ fn roll_normal(t: Vector, r: Vector, angle: f64) -> Vector {
         return r;
     }
     r * angle.cos() + t.cross(r) * angle.sin()
-}
-
-/// Scalar roll angle about `t_cur` that aligns `(t_cur, r_cur)` with the minimal-rotation
-/// parallel transport of `(t_prev, r_prev)` across a spine junction.
-fn corner_roll((t_prev, r_prev): (Vector, Vector), (t_cur, r_cur): (Vector, Vector)) -> f64 {
-    let t_prev = t_prev.normalized();
-    let t_cur = t_cur.normalized();
-    let c = t_prev.dot(t_cur);
-    let axis = t_prev.cross(t_cur);
-    let sin_a = axis.length();
-    let r_target = if sin_a > 1e-12 {
-        let u = axis * (1.0 / sin_a);
-        // Rodrigues' rotation formula taking `t_prev` onto `t_cur`.
-        r_prev * c + u.cross(r_prev) * sin_a + u * (u.dot(r_prev) * (1.0 - c))
-    } else {
-        // Nearly parallel (identity) or anti-parallel (180 deg turn about `r_prev` keeps `r_prev`).
-        r_prev
-    };
-    t_cur.cross(r_cur).dot(r_target).atan2(r_cur.dot(r_target))
 }
 
 /// The cubic through the moved copies of `p` at the samples, parametrized by the fraction

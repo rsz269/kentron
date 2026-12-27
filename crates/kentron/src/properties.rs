@@ -155,15 +155,16 @@ pub fn volume_with(model: &Model, shape: Ref, options: Options) -> MassPropertie
     }
     // Sum of the cones from a fixed apex to each surface element: a cone over the element
     // `N du dv` at `q` (from the apex) has volume `q·N/3`, its centroid at `3/4 q` and its
-    // second moment `3/5 q qᵀ` times its volume. The apex is the first face's reference
-    // point (near the shape, for rounding), each face's share from its moments about its own
-    // (kept in the model: see [`VolumeTensors`]).
+    // second moment `3/5 q qᵀ` times its volume. The apex is the mean of the faces' reference
+    // points (centred in the shape and independent of face order, for rounding), each face's
+    // share from its moments about its own (kept in the model: see [`VolumeTensors`]).
+    let tensors: Vec<VolumeTensors> = faces(model, shape, options).map(|face| face_volume_tensors(model, face)).collect();
     let mut moments = Moments::default();
-    for face in faces(model, shape, options) {
-        let tensors = face_volume_tensors(model, face);
-        let Some(r) = tensors.reference else { continue };
-        let apex = *moments.origin.get_or_insert(r);
-        tensors.add_cones(apex, &mut moments);
+    if let Some(apex) = VolumeTensors::centroid(&tensors) {
+        moments.origin = Some(apex);
+        for t in &tensors {
+            t.add_cones(apex, &mut moments);
+        }
     }
     moments.properties()
 }
@@ -231,8 +232,9 @@ impl VolumeTensors {
         self
     }
 
-    /// The tensors of the face moved by the rigid motion `t` (no scaling, no reflection):
-    /// each index turned with it, the reference moved.
+    /// The tensors of the face moved by the isometry `t` (no scaling; rotations, translations
+    /// and reflections): each index turned with it, the reference moved, and the normal's sign
+    /// flipped on a reflection (where `(R Su) × (R Sv) = −R (Su × Sv)`).
     fn moved(&self, t: &crate::math::Transform) -> VolumeTensors {
         let col: [Vector; 3] = std::array::from_fn(|c| Vector::new(f64::from(c == 0), f64::from(c == 1), f64::from(c == 2)).transformed(t));
         let rot = |row: usize, c: usize| col[c][row];
@@ -247,7 +249,35 @@ impl VolumeTensors {
                 }
             }
         }
-        out
+        if t.is_negative() { out.signed(-1.0) } else { out }
+    }
+
+    /// Mean of the reference points of `tensors` (centred in the shape and independent of
+    /// face order).
+    fn centroid(tensors: &[VolumeTensors]) -> Option<Point> {
+        let (mut sum, mut count) = (Vector::new(0.0, 0.0, 0.0), 0usize);
+        for t in tensors {
+            if let Some(r) = t.reference {
+                sum = sum + (r - Point::ORIGIN);
+                count += 1;
+            }
+        }
+        (count > 0).then(|| Point::ORIGIN + sum * (1.0 / count as f64))
+    }
+
+    /// Volume and first moment about `apex` contributed by the cones from `apex` to this face.
+    fn volume_and_first(&self, apex: Point) -> (f64, Vector) {
+        let Some(r) = self.reference else { return (0.0, Vector::new(0.0, 0.0, 0.0)) };
+        let d = [r.x - apex.x, r.y - apex.y, r.z - apex.z];
+        let q_n = self.qn[0][0] + self.qn[1][1] + self.qn[2][2];
+        let d_n = d[0] * self.n[0] + d[1] * self.n[1] + d[2] * self.n[2];
+        let v = q_n + d_n;
+        let w: [f64; 3] = std::array::from_fn(|i| {
+            let q_qn: f64 = (0..3).map(|k| self.qqn[i][k][k]).sum();
+            let q_dn: f64 = (0..3).map(|k| self.qn[i][k] * d[k]).sum();
+            q_qn + q_dn + d[i] * v
+        });
+        (v / 3.0, Vector::new(w[0], w[1], w[2]) * (0.75 / 3.0))
     }
 
     /// Adds the face's cones from `apex` to `moments` (whose origin is the apex), as
@@ -278,11 +308,11 @@ impl VolumeTensors {
     }
 }
 
-/// A face occurrence's [`VolumeTensors`]: of a face placed without reflecting or scaling it,
+/// A face occurrence's [`VolumeTensors`]: of a face placed by an isometry (no scaling),
 /// its unplaced face's (kept in the model), moved; else found for it as placed.
 fn face_volume_tensors(model: &Model, face: Ref) -> VolumeTensors {
     let Some(t) = face.placement else { return face_tensors(model, face) };
-    if (t.scale_factor() - 1.0).abs() > 1e-12 || t.is_negative() {
+    if (t.scale_factor() - 1.0).abs() > 1e-12 {
         return face_tensors(model, face);
     }
     face_tensors(model, refs::unplaced(face)).moved(&t)
@@ -400,11 +430,14 @@ fn face_area_moments(model: &Model, face: Ref) -> Moments {
     Moments { origin: local.origin.map(|o| o.transformed(&t)), measure: local.measure, first: local.first.transformed(&t), second }
 }
 
-/// The volume a closed shell bounds, from its faces' terms (kept in the model).
+/// The volume a closed shell bounds, from its faces' tensors about a local apex (kept in
+/// the model).
 pub(crate) fn closed_shell_volume(model: &Model, shell: Ref) -> f64 {
-    // (The faces' terms found on the pool, added in order.)
+    // (The faces' tensors found on the pool, summed about their centroid.)
     let faces: Vec<Ref> = refs::every_use(model, &shell, Kind::Face);
-    crate::parallel::map(&faces, |&f| face_volume_term(model, f)).into_iter().sum()
+    let tensors: Vec<VolumeTensors> = crate::parallel::map(&faces, |&f| face_volume_tensors(model, f));
+    let Some(apex) = VolumeTensors::centroid(&tensors) else { return 0.0 };
+    tensors.iter().map(|t| t.volume_and_first(apex).0).sum()
 }
 
 /// A face's term of the volume a closed shell bounds (see [`face_volume_terms`]).
@@ -413,30 +446,42 @@ pub(crate) fn face_volume_term(model: &Model, face: Ref) -> f64 {
 }
 
 /// The volume and centre of mass of a shape made of solids (every face of it on one), from
-/// its faces' terms, which the model keeps: much quicker than [`volume`] for faces met
-/// before. `None` for other shapes.
+/// its faces' volume tensors about a centred local apex on each solid (kept in the model):
+/// much quicker than [`volume`] for faces met before, and invariant to where a solid sits,
+/// how it is mirrored, or the order of its faces. `None` for other shapes.
 pub fn solid_volume(model: &Model, shape: Ref) -> Option<(f64, Point)> {
     let faces: Vec<Ref> = refs::every_use(model, &shape, Kind::Face);
     let on_solids: usize = refs::every_use(model, &shape, Kind::Solid).iter().map(|s| refs::every_use(model, s, Kind::Face).len()).sum();
     if faces.is_empty() || on_solids != faces.len() {
         return None;
     }
-    // A solid placed without reflecting or scaling it bounds the volume it bounds unplaced,
-    // its centre moved: found from its unplaced faces' kept terms (a lattice's cells, each a
-    // placed copy of one, at the cost of one). Others from their placed faces' terms.
-    let terms = |faces: &mut dyn Iterator<Item = Ref>| {
-        faces.fold((0.0, Vector::new(0.0, 0.0, 0.0)), |(v, m), f| {
-            let (fv, fm) = face_volume_terms(model, f);
-            (v + fv, m + fm)
-        })
+    // Each solid's volume and first moment about the centroid of its faces' reference points,
+    // so any small residual in ∫N is neither amplified by distance from the world origin nor
+    // dependent on face order.
+    let local = |solid: Ref| -> (Option<Point>, f64, Vector) {
+        let tensors: Vec<VolumeTensors> = refs::every_use(model, &solid, Kind::Face).into_iter().map(|f| face_volume_tensors(model, f)).collect();
+        let Some(apex) = VolumeTensors::centroid(&tensors) else { return (None, 0.0, Vector::new(0.0, 0.0, 0.0)) };
+        let (mut v, mut first) = (0.0, Vector::new(0.0, 0.0, 0.0));
+        for t in &tensors {
+            let (fv, fm) = t.volume_and_first(apex);
+            v += fv;
+            first = first + fm;
+        }
+        (Some(apex), v, first)
     };
-    let rigid = |t: &crate::math::Transform| (t.scale_factor() - 1.0).abs() <= 1e-12 && !t.is_negative();
+    let isometry = |t: &crate::math::Transform| (t.scale_factor() - 1.0).abs() <= 1e-12;
     let (volume, moment) = refs::every_use(model, &shape, Kind::Solid).into_iter().fold((0.0, Vector::new(0.0, 0.0, 0.0)), |(v, m), s| {
-        let (sv, sm) = if let Some(t) = s.placement.filter(rigid) {
-            let (sv, sm) = terms(&mut refs::every_use(model, &refs::unplaced(s), Kind::Face).into_iter());
-            (sv, sm.transformed(&t) + t.translation_part() * sv)
+        let (sv, sm) = if let Some(t) = s.placement.filter(isometry) {
+            let (apex, sv, first) = local(refs::unplaced(s));
+            let Some(apex) = apex else { return (v, m) };
+            let sign = if t.is_negative() { -1.0 } else { 1.0 };
+            let sv = sign * sv;
+            let sm = (apex.transformed(&t) - Point::ORIGIN) * sv + first.transformed(&t) * sign;
+            (sv, sm)
         } else {
-            terms(&mut refs::every_use(model, &s, Kind::Face).into_iter())
+            let (apex, sv, first) = local(s);
+            let Some(apex) = apex else { return (v, m) };
+            (sv, (apex - Point::ORIGIN) * sv + first)
         };
         (v + sv, m + sm)
     });
@@ -2435,6 +2480,30 @@ mod tests {
     fn non_positive_box_is_rejected() {
         let mut model = Model::new();
         assert!(Cuboid::new(1.0, 0.0, 1.0).build(&mut model).is_err());
+    }
+
+    #[test]
+    fn mirrored_solid_volume_matches_unplaced() {
+        let mut model = Model::new();
+        let frame = crate::math::Frame::new(Point::new(1.0, -2.0, 3.0), Direction::new(1.0, 2.0, 3.0), Direction::new(0.0, 1.0, 0.0));
+        let box_solid = Cuboid::new(3.0, 4.0, 5.0).with_frame(frame).build(&mut model).unwrap();
+        let cyl = crate::primitives::Cylinder::new(0.8, 6.0).with_frame(frame).build(&mut model).unwrap();
+        let shape = crate::boolean::difference(&mut model, box_solid, cyl).unwrap();
+        let base = volume(&model, shape);
+        let (base_v, base_c) = solid_volume(&model, shape).expect("solids");
+        assert!((base_v - base.mass).abs() <= 1e-12 * base.mass);
+        assert!(base_c.distance(base.center_of_mass) <= 1e-12);
+
+        // Mirrored across a distant plane, with orientation flipped so it remains outward.
+        let mirror = crate::math::Transform::mirror_plane(Point::new(1000.0, 0.0, 0.0), Direction::X);
+        let mirrored = shape.placed(&mirror).flipped();
+        let m_props = volume(&model, mirrored);
+        let (mv, mc) = solid_volume(&model, mirrored).expect("solids");
+        assert!((mv - base_v).abs() <= 1e-12 * base_v, "{mv} != {base_v}");
+        assert!((m_props.mass - base.mass).abs() <= 1e-12 * base.mass, "{} != {}", m_props.mass, base.mass);
+        let expected_c = base_c.transformed(&mirror);
+        assert!(mc.distance(expected_c) <= 1e-9, "{mc:?} != {expected_c:?}");
+        assert!(m_props.center_of_mass.distance(expected_c) <= 1e-9, "{:?} != {expected_c:?}", m_props.center_of_mass);
     }
 }
 

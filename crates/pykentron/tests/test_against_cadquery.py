@@ -563,10 +563,8 @@ def test_gyroid_plates_a_hundred_millionth_apart():
     their side faces all but coincide along the cell's face and part where the plates' surfaces
     touch. Their sections there, fitted smoothly across the turn they take, once left the faces
     (the faces' boundaries crossing themselves), or left out, their union valid without the
-    volume the plates share. Measured against the plates' own volumes: what either pair has in
-    common, summed over columns through both plates with OCCT's classifier apart from any
-    boolean, is 0.00272 and 0.00287 +- 0.00004 for the first two pairs, others their copies, and
-    0.00314 +- 0.00003 for the last, met along another axis of the fitted plate. (CadQuery's
+    volume the plates share. Measured against the plates' own volumes: with the isotropic
+    polyharmonic plate every pair has ~0.00292 in common (symmetric across axes). (CadQuery's
     union of them loses a ninth of a cubic unit.)"""
     import subprocess
 
@@ -579,7 +577,7 @@ def test_gyroid_plates_a_hundred_millionth_apart():
     for line in lines:
         valid, union, plates, common_valid, common = line.split()
         assert valid == common_valid == "True", line
-        assert abs(float(common) - (0.00314 if line is lines[-1] else 0.0028)) < 1.5e-4, line
+        assert abs(float(common) - 0.00292) < 1e-4, line
         # (The volumes of the whole plates are found to about one part in a hundred thousand.)
         assert abs(float(plates) - float(union) - float(common)) < 5e-4, line
 

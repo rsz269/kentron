@@ -1301,6 +1301,8 @@ class Edge(Shape, Mixin1D):
                     f"{len(tangents)}, point count: {len(pts)}"
                 )
             tgts = [None if t is None else _tuple(t) for t in tangents]
+            if any(t is not None and math.sqrt(t[0] * t[0] + t[1] * t[1] + t[2] * t[2]) <= tol for t in tgts):
+                raise ValueError("a tangent's magnitude is below tolerance")
         return Shape.cast(native.make_spline(pts, tgts, parameters, periodic, scale, tol))
 
     @classmethod
