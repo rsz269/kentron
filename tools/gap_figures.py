@@ -65,13 +65,6 @@ def scene_rounded(cq, kernel):
     return {"rounded": [(box.edges().fillet(1).val(), lambda face: BODY if face.geomType() == "PLANE" else FIRST)], "box": [(box.val(), BODY)]}
 
 
-def scene_overround(cq, kernel):
-    """A box 8 by 8 by 3.4, its upright edges rounded by 0.41, then its top loop by 0.69."""
-    prism = cq.Workplane().rect(8, 8).extrude(3.4).edges("|Z").fillet(0.41)
-    rounded = prism.faces(">Z").edges().fillet(0.69)
-    return {"rounded": [(rounded.val(), lambda face: BODY if face.geomType() == "PLANE" else FIRST)]}
-
-
 def scene_twisted(cq, kernel):
     """After knurl() of mryndzionek's cadquery_plaground (util.py): height 10, radius 26.75,
     cut angle 120, depth 0.5, twist 40, 12 prisms a set.
@@ -94,41 +87,6 @@ def scene_twisted(cq, kernel):
             out[name] = [(operation(b), BODY)]
         except Exception as error:
             out[name] = str(error)
-    return out
-
-
-def scene_gyroid(cq, kernel):
-    """Four of the eight plates of a gyroid cell.
-
-    A plate of gyroid in the first octant of a cell, thickened both ways, and its copies.
-
-    (Adapted from LatticeQuery's gyroid lattice, lq/topologies/gyroid.py, Copyright 2022
-    Nikita Letov, Apache-2.0; the licence's text:
-    crates/pykentron/tests/found/LatticeQuery/LICENSE.)"""
-    T, U, h, d = 0.1, 10.0, 5.0, 1e-8
-
-    def plate(thickness):
-        ends = [((0.5, 0.5), (0.25, 0.0), (0.5, -0.5)), ((-0.5, -0.5), (0.0, -0.25), (0.5, -0.5)), ((-0.5, -0.5), (0.0, -0.25), (0.5, -0.5)),
-                ((-0.5, -0.5), (-0.25, 0.0), (-0.5, 0.5)), ((0.5, 0.5), (0.0, 0.25), (-0.5, 0.5)), ((0.5, 0.5), (0.0, 0.25), (-0.5, 0.5))]
-        wire = None
-        for points, plane, offset in zip(ends, ["XZ", "XY", "YZ", "XZ", "YZ", "XY"], [-1, 1, 1, 1, -1, -1]):
-            edge = cq.Workplane(plane).workplane(offset=-offset * h).spline([(x * U, y * U) for x, y in points])
-            wire = edge if wire is None else wire.add(edge)
-        face = cq.Workplane("XY").interpPlate(wire, [(0, 0, 0)], 0).val()
-        both = cq.Workplane("XY").add(face.thicken(0.5 * thickness)).union(cq.Workplane("XY").add(face.thicken(-0.5 * thickness)))
-        return cq.Workplane("XY").add(both.val().translate(cq.Vector(h, h, h)))
-
-    g000 = plate(T)
-    g100 = g000.mirror(mirrorPlane="ZY", basePointVector=(U, 0, 0)).mirror(mirrorPlane="XZ", basePointVector=(0, h, 0))
-    g110 = plate(-T).mirror(mirrorPlane="XZ", basePointVector=(0, U, 0)).translate((U, 0, 0))
-    g001 = g110.translate((-U, -U, U))
-    g011 = g100.translate((-(1 + d) * U, (1 + d) * U, (1 + d) * U))
-    plates = [g000, g110, g001, g011]
-    out = {"plates": [(g.val(), material) for g, material in zip(plates, (FIRST, SECOND, THIRD, FOURTH))]}
-    union = g000
-    for g in plates[1:]:
-        union = union.union(g)
-    out["union"] = [(union.val(), BODY)]
     return out
 
 
@@ -156,18 +114,18 @@ def scene_mirrored(cq, kernel):
 def scene_meridian(cq, kernel):
     """A torus (radii 12.8 and 3.315, its axis vertical through (0, 0, 3.7227)) and a
     cylinder of its tube's radius, 16.885 long, whose axis is the line along -Y touching the
-    torus's centre circle, its end 0.01 short of the meridian plane y = 0 there. (Both from
+    torus's centre circle, its end 0.006 short of the meridian plane y = 0 there; and their union with it 0.01 short. (Both from
     the circle of the tube's section in a plane square to Y, its X along X: the seams as
     found.)"""
-    R, r, z, length, short = 12.8, 3.315, 3.7227, 16.885, 0.01
+    R, r, z, length, short = 12.8, 3.315, 3.7227, 16.885, 0.006
 
     def section(y):
         plane = cq.Plane(origin=(R, y, z), xDir=(1, 0, 0), normal=(0, -1, 0))
         return cq.Face.makeFromWires(cq.Workplane(plane).circle(r).val())
 
     torus = cq.Solid.revolve(section(0), 360, cq.Vector(0, 0, z), cq.Vector(0, 0, z + 1))
-    cylinder = cq.Solid.extrudeLinear(section(-short), cq.Vector(0, -length, 0))
-    return {"torus": [(torus, FIRST)], "cylinder": [(cylinder, SECOND)], "union": [(torus.fuse(cylinder), BODY)]}
+    cylinder, shorter = (cq.Solid.extrudeLinear(section(-gap), cq.Vector(0, -length, 0)) for gap in (short, 0.01))
+    return {"torus": [(torus, FIRST)], "cylinder": [(cylinder, SECOND)], "union": [(torus.fuse(cylinder), BODY)], "shorter": [(torus.fuse(shorter), BODY)]}
 
 
 SCENES = {name[6:]: f for name, f in list(globals().items()) if name.startswith("scene_")}
@@ -555,36 +513,6 @@ def marked(view, mesh, uses=lambda count: count != 2):
     return "".join(traced(view, edge["p"], "mark") for edge in mesh["edges"] if uses(len(edge["faces"])))
 
 
-def sliced(faces, axis, value):
-    """Where the plane of one coordinate (`axis`) at a value cuts faces' meshes: segments,
-    an array of (count, 2, 3)."""
-    import numpy as np
-
-    out = [np.zeros((0, 2, 3))]
-    for face in faces:
-        t = face["v"][face["t"]]
-        d = t[:, :, axis] - value
-        for i in range(3):
-            a, b, c = d[:, i], d[:, (i + 1) % 3], d[:, (i + 2) % 3]
-            alone = (a * b < 0) & (a * c < 0)
-            pa, pb, pc = t[alone, i], t[alone, (i + 1) % 3], t[alone, (i + 2) % 3]
-            tb, tc = (a[alone] / (a[alone] - b[alone]))[:, None], (a[alone] / (a[alone] - c[alone]))[:, None]
-            out.append(np.stack([pa + tb * (pb - pa), pa + tc * (pc - pa)], axis=1))
-    return np.concatenate(out)
-
-
-def unmatched(mesh, reference, distance=1e-3, relative=1e-3):
-    """The indices of a mesh's faces with no face of the same area and centre in a reference."""
-    out = []
-    for index, face in enumerate(mesh["faces"]):
-        for other in reference["faces"]:
-            if abs(face["area"] - other["area"]) <= relative * max(other["area"], 1e-9) and math.dist(face["centre"], other["centre"]) <= distance:
-                break
-        else:
-            out.append(index)
-    return out
-
-
 # ---------------------------------------------------------------------------------------
 # Figures: a card with panels, labels and callouts.
 # ---------------------------------------------------------------------------------------
@@ -737,32 +665,6 @@ class Figure:
                 % (self.width, self.height, self.width, self.height, escape(self.summary).replace('"', "&quot;"), STYLE.replace("\n", ""), self.width - 1, self.height - 1, "".join(self.parts)))
 
 
-class Chart:
-    """A flat drawing for a panel: (x, y) to the panel's pixels, y upwards, x drawn
-    `stretch` times larger than y."""
-
-    def __init__(self, width, height, centre, scale, stretch=1.0):
-        self.width, self.height, self.centre, self.scale, self.stretch = width, height, centre, scale, stretch
-
-    def at(self, x, y, origin=(0, 0)):
-        return (origin[0] + self.width / 2 + (x - self.centre[0]) * self.scale * self.stretch, origin[1] + self.height / 2 - (y - self.centre[1]) * self.scale)
-
-    def path(self, points, cls, closed=False):
-        """A path through points. Of an open one, only the stretches by the drawing are kept,
-        thinned to what shows."""
-        import numpy as np
-
-        pixels = np.array([self.at(x, y) for x, y in points])
-        if closed:
-            return '<path class="%s" d="%s"/>\n' % (cls, path_data(pixels, True))
-        near = np.concatenate([[False], (np.abs(pixels[:, 0] - self.width / 2) < self.width / 2 + 30) & (np.abs(pixels[:, 1] - self.height / 2) < self.height / 2 + 30), [False]])
-        keep = near[1:-1] | near[:-2] | near[2:]
-        starts = [i for i in range(len(keep)) if keep[i] and (i == 0 or not keep[i - 1])]
-        ends = [i + 1 for i in range(len(keep)) if keep[i] and (i + 1 == len(keep) or not keep[i + 1])]
-        data = "".join(path_data(simplify(pixels[a:b], 0.12)) for a, b in zip(starts, ends) if b - a > 1)
-        return '<path class="%s" d="%s"/>\n' % (cls, data) if data else ""
-
-
 def signed(text):
     """With true minus signs."""
     return text.replace("-", "\u2212")
@@ -821,30 +723,15 @@ def figure_upto(rebuild):
 def figure_rounded(rebuild):
     kentron, cadquery = (scene("rounded", k, rebuild) for k in ("kentron", "cadquery"))
     height = 250
-    figure = Figure(WIDTH, TOP + height + 40, "Removing every fillet of a box rounded on all its edges: kentron leaves no faces, where the box is expected.")
+    figure = Figure(WIDTH, TOP + height + 40, "Removing every fillet of a box of NURBS faces rounded on all its edges: kentron refuses, where the box is expected.")
     view = View((0.8, -1, 0.62), (0, 0, 0), 21, SIDE, height)
     larger = view.zoomed((0, 0, 0), 23, MAIN, height)
     box = kentron["box"]
-    figure.panel(COLUMNS[0], TOP, SIDE, height, render([kentron["rounded"]], view, hide_smooth=True), "Rounded box", "its 12 fillets and 8 corners are removed")
+    figure.panel(COLUMNS[0], TOP, SIDE, height, render([kentron["rounded"]], view, hide_smooth=True), "Rounded box", "as NURBS; its 20 rounds are removed")
     silhouette = "".join(traced(larger, e["p"], "ghost") for e in box["edges"])
-    figure.panel(COLUMNS[1], TOP, MAIN, height, silhouette, "kentron", "defeature::remove_faces", ("bad", "no faces are left"))
-    figure.text(COLUMNS[1] + MAIN / 2, TOP + height - 16, "nothing: the box's place, dashed", "note small halo", "middle")
+    figure.panel(COLUMNS[1], TOP, MAIN, height, silhouette, "kentron", "defeature::remove_faces", ("bad", "refused: \u201cthe faces around them\ndo not close over them\u201d"))
+    figure.text(COLUMNS[1] + MAIN / 2, TOP + height - 16, "no result: the box's place, dashed", "note small halo", "middle")
     figure.panel(COLUMNS[2], TOP, MAIN, height, render([box], larger), "Expected", "as SMLib, OCCT and sampling give", ("good", "the box: 6 faces, volume %.0f" % box["info"][0]["volume"]))
-    return figure
-
-
-def figure_overround(rebuild):
-    kentron, cadquery = (scene("overround", k, rebuild)["rounded"] for k in ("kentron", "cadquery"))
-    height = 280
-    figure = Figure(WIDTH, TOP + height + 40, "A top loop filleted by more than the upright rounds it runs over: at each corner kentron's two straight fillets meet in a crease above a short torus; CadQuery's (OCCT's) corner is one smooth face.")
-    whole = View((0.7, -1, 0.8), (0, 0, 1.7), 11, SIDE, height)
-    corner = View((0.7, -1, 0.8), (3.6, -3.6, 3.0), 1.6, MAIN, height)
-    figure.panel(COLUMNS[0], TOP, SIDE, height, render([kentron], whole), "Rounded box", "uprights 0.41, then the top loop 0.69")
-    for x, mesh, title, verdict in (
-            (COLUMNS[1], kentron, "kentron", ("bad", "the straight fillets cross in a crease")),
-            (COLUMNS[2], cadquery, "CadQuery", ("good", "one corner face, tangent all round"))):
-        info = mesh["info"][0]
-        figure.panel(x, TOP, MAIN, height, render([mesh], corner), title, "%d faces, volume %.3f" % (info["faces"], info["volume"]), verdict)
     return figure
 
 
@@ -862,68 +749,6 @@ def figure_twisted(rebuild):
     ghost = "".join(traced(close, e["p"], "ghost") for part in ("a", "b") for e in kentron[part]["edges"])
     figure.panel(COLUMNS[2], TOP, MAIN, height, ghost + render([common], close) + marked(close, common), "kentron: their intersection", signed("%d faces, volume %.2f" % (common["info"][0]["faces"], common["info"][0]["volume"])),
                  ("bad", "an open shell: the edges in red bound one face;\ntheir union: %d faces, not valid, volume %.2f" % (union["info"][0]["faces"], union["info"][0]["volume"])))
-    return figure
-
-
-def figure_mirrored(rebuild):
-    import numpy as np
-
-    kentron = scene("mirrored", "kentron", rebuild)
-    union, plane = kentron["union"], 1.99
-    height = 300
-    figure = Figure(WIDTH, TOP + height + 56, "A free-form plate united with its mirror image: the plate's side face crosses the mirror plane at a small angle, and kentron's union keeps the parts of the two side faces that lie inside the other half.")
-    whole = View((1, -0.7, 0.6), (plane, 1, 1), 5.2, SIDE, height)
-    close = View((1, -0.62, 0.42), (plane, 0.12, 1.2), 1.05, MAIN, height)
-    drawing = render([kentron["half"], kentron["image"]], whole)
-    figure.panel(COLUMNS[0], TOP, SIDE, height, drawing, "A plate and its mirror image", "mirrored in the plane x = 1.99")
-    figure.callout(at(whole, COLUMNS[0], TOP, (plane, 0, 1.2)), "where they meet:\nthe next panels", (COLUMNS[0] + 10, TOP + height - 30))
-    # The fragments: small faces of the union lying by the mirror plane, inside the solid.
-    fragments = [f for f in union["faces"] if 0.03 < f["area"] < 0.04 and np.abs(f["v"][:, 0] - plane).max() < 0.004]
-    inside = {"faces": [dict(f, material=WRONG) for f in fragments], "edges": []}
-    info = union["info"][0]
-    figure.panel(COLUMNS[1], TOP, MAIN, height, render([union], close) + render([inside], close, outline=False), "kentron: their union", "%d faces, area %.3f" % (info["faces"], info["area"]),
-                 ("bad", "%d fragments of the side faces are kept\ninside the solid: 0.14 of area too much" % len(fragments)))
-    figure.callout(at(close, COLUMNS[1], TOP, (plane, 0.04, 1.3)), "a fragment, drawn through\nthe solid it lies inside", (COLUMNS[1] + 205, TOP + 254), "middle")
-
-    # A section across the mirror plane, the distances from it drawn larger.
-    level, reach, stretch = 1.25, 0.2, 30
-    chart = Chart(MAIN, height, (0, reach / 2 - 0.022), (height - 80) / reach, stretch)
-    # The plate's side face by the mirror plane: within 0.03 of it all over.
-    side = sliced([f for f in kentron["half"]["faces"] if np.abs(f["v"][:, 0] - plane).max() < 0.03 and np.ptp(f["v"][:, 1]) > 0.3], 2, level).reshape(-1, 3)
-    side = side[side[:, 1] < reach]
-    side = side[np.argsort(side[:, 1])]
-    curve = [(side[0, 0] - plane, 0.0)] + [(x - plane, y) for x, y, _ in side] + [(side[-1, 0] - plane, reach)]
-    crossing = next(y for (a, _), (b, y) in zip(curve, curve[1:]) if a > 0 >= b)
-    edge = 0.0042
-    mirror = [(-x, y) for x, y in curve]
-    kept = [p for p in curve if p[1] < crossing] + [(0.0, crossing)]
-    drawing = (chart.path([(-edge, 0)] + curve + [(-edge, reach)], "wash first", True) + chart.path([(edge, 0)] + mirror + [(edge, reach)], "wash second", True)
-               + chart.path([(0, -0.012), (0, reach)], "dash") + chart.path([(-edge, 0)] + curve, "one") + chart.path([(edge, 0)] + mirror, "two")
-               + chart.path(kept, "mark") + chart.path([(-x, y) for x, y in kept], "mark"))
-    x0, y0 = COLUMNS[2], TOP
-    figure.panel(x0, y0, MAIN, height, drawing, "Why: a section across the plane", "distances from the plane drawn %d× larger" % stretch)
-    figure.text(*chart.at(-edge * 0.56, reach * 0.8, (x0, y0)), "the plate", "small", "middle")
-    figure.text(*chart.at(edge * 0.56, reach * 0.8, (x0, y0)), "its mirror image", "small", "middle")
-    figure.text(*chart.at(0, -0.027, (x0, y0)), "mirror plane", "note small", "middle")
-    figure.callout(chart.at(0, crossing, (x0, y0)), "the side\nfaces cross\nat %.2f rad" % (2 * math.atan2(curve[0][0], crossing)), (x0 + 236, y0 + 180), "middle")
-    figure.text(x0 + 2, y0 + height + 20, "in red: the parts of the side faces that kentron\nkeeps, each inside the other half", "note small")
-    return figure
-
-
-def figure_gyroid(rebuild):
-    kentron = scene("gyroid", "kentron", rebuild)
-    height = 300
-    figure = Figure(WIDTH, TOP + height + 56, "Four thin plates of a gyroid cell meet at a corner of the cell, their side strips a hundred-millionth apart: kentron's union of them is not valid, a piece of one side strip, 0.22 by 0.05, left out near the corner.")
-    whole = View((1, -0.7, 0.6), (8.5, 9.5, 9.6), 31, SIDE, height)
-    close = whole.zoomed((9.75, 10, 10.1), 4.2, MAIN, height)
-    figure.panel(COLUMNS[0], TOP, SIDE, height, render([kentron["plates"]], whole), "Four plates of a gyroid cell", "each 0.1 thick")
-    figure.frame(*(a + b for a, b in zip(whole.window(close), (COLUMNS[0], TOP, 0, 0))))
-    figure.panel(COLUMNS[1], TOP, MAIN, height, render([kentron["plates"]], close), "Where they meet", "a corner of the cell, (10, 10, 10)")
-    figure.callout(at(close, COLUMNS[1], TOP, (9.2, 10, 10.06)), "side strips of two plates,\n1e-8 apart", (COLUMNS[1] + 12, TOP + height - 30))
-    info = kentron["union"]["info"][0]
-    figure.panel(COLUMNS[2], TOP, MAIN, height, render([kentron["union"]], close), "kentron: their union", "%d faces" % info["faces"],
-                 ("bad", "not valid: a piece of a side strip,\n0.22 by 0.05, is left out"))
-    figure.callout(at(close, COLUMNS[2], TOP, (9.87, 9.843, 10.014)), "the piece left out,\nleaving the solid open", (COLUMNS[2] + 12, TOP + height - 30))
     return figure
 
 
@@ -1008,26 +833,14 @@ def figure_strip(rebuild):
 
 
 def figure_hair_apart(rebuild):
-    """A sketch, not a model: boxes a hair apart, their vertices and edges just over the
-    classifying distance from each other."""
+    """A sketch, not a model: boxes a hair apart, their edges just over the classifying
+    distance from each other."""
     width, height = (WIDTH - 2 * MARGIN - GAP) / 2, 220
-    figure = Figure(WIDTH, TOP + height + 40, "A sketch of two boxes' corners a hair apart. Left: two vertices just over the classifying distance apart, each within it of the other's edge, so neither merges and a near-zero edge joins them. Right: in section across two top edges on one face, 5e-8 apart in the face but 1e-6 off it, so their distance is just over the classifying distance and they are not merged; the sliver between them is lost.")
+    figure = Figure(WIDTH, TOP + height + 40, "A sketch of two boxes a hair apart, in section across two top edges on one face, 5e-8 apart in the face but 1e-6 off it: their distance is just over the classifying distance and they are not merged; the sliver between them is lost.")
     # (In a panel's pixels: the classifying distance, 1e-6, drawn 70 wide.)
     tol = 70.0
-    x, y = MARGIN, TOP
-    cy = height / 2 + 10
-    va, vb = (width / 2 - tol * 0.52, cy), (width / 2 + tol * 0.52, cy + 6)
-    drawing = '<path class="one" d="%s"/>\n' % path_data([(20, cy), va])
-    drawing += '<path class="two" d="%s"/>\n' % path_data([vb, (width - 20, cy + 6)])
-    for v in (va, vb):
-        drawing += '<circle class="dash" cx="%s" cy="%s" r="%s"/>\n' % (number(v[0]), number(v[1]), number(tol))
-        drawing += '<circle class="dot" cx="%s" cy="%s" r="3.5"/>\n' % (number(v[0]), number(v[1]))
-    drawing += '<path class="ink" d="%s"/>\n' % path_data([va, vb])
-    figure.panel(x, y, width, height, drawing, "Two vertices just over the distance apart", "84c5e4c9: 1.000001e-6 apart, each within 1e-6 of the other's edge", ("bad", "a near-zero edge joins them: the mesh does not close"))
-    figure.callout((x + width / 2, y + cy + 3), "edge of\nlength ~1e-6", (x + width / 2 + 10, y + 34), "start")
-    figure.callout((x + va[0] - tol * 0.7, y + cy - tol * 0.7), "1e-6 about\neach vertex", (x + 24, y + 34), "start")
-
-    x = MARGIN + width + GAP
+    y = TOP
+    x = (WIDTH - width) / 2
     face = 70.0
     ea = (face, 70.0)
     eb = (face + tol * 1.0, 70.0 + 18)
@@ -1037,7 +850,7 @@ def figure_hair_apart(rebuild):
     for e in (ea, eb):
         drawing += '<circle class="dot" cx="%s" cy="%s" r="3.5"/>\n' % (number(e[0]), number(e[1]))
     drawing += '<path class="dash" d="%s"/>\n' % path_data([(face, eb[1]), eb])
-    figure.panel(x, y, width, height, drawing, "Two top edges on one face, in section", "b2a6bede: a's face at x = 0, b's 1e-6 off it", ("bad", "the 5e-8 sliver has no region: a face is missing"))
+    figure.panel(x, y, width, height, drawing, "Two top edges on one face, in section", "b2a6bede: a's face at x = 0, b's 1e-6 off it", ("bad", "the 5e-8 sliver is lost: their intersection is not closed"))
     figure.callout((x + eb[0], y + eb[1]), "b's top edge: 5e-8 along the face,\n1e-6 off it: √(1e-12 + 2.5e-15) > 1e-6", (x + eb[0] + 26, y + 40), "start")
     figure.callout((x + ea[0], y + ea[1]), "a's top edge", (x + 20, y + 30), "start")
     figure.callout((x + face, y + height - 40), "a's face", (x + face + 18, y + height - 30), "start")
@@ -1097,15 +910,15 @@ def figure_whole_plane(rebuild):
 
 
 def figure_meridian(rebuild):
-    kentron, cadquery = (scene("meridian", k, rebuild) for k in ("kentron", "cadquery"))
+    kentron = scene("meridian", "kentron", rebuild)
     height = 300
-    figure = Figure(WIDTH, TOP + height + 56, "A torus and a cylinder of its tube's radius ending 0.01 short of the plane where they touch: kentron's union leaves the cylinder out, CadQuery's has both.")
+    figure = Figure(WIDTH, TOP + height + 56, "A torus and a cylinder of its tube's radius ending 0.006 short of the plane where they touch: kentron's union leaves the cylinder out; ending 0.01 short, it has both.")
     view = View((0.55, -0.6, 0.6), (8, -6, 3.7), 46, SIDE, height)
     close = View((0.55, -0.6, 0.6), (10, -6, 2), 36, MAIN, height)
-    figure.panel(COLUMNS[0], TOP, SIDE, height, render([cadquery["torus"], cadquery["cylinder"]], view), "Torus and cylinder", "its end 0.01 short of the meridian")
+    figure.panel(COLUMNS[0], TOP, SIDE, height, render([kentron["torus"], kentron["cylinder"]], view), "Torus and cylinder", "its end 0.006 short of the meridian")
     for x, mesh, title, verdict in (
             (COLUMNS[1], kentron["union"], "kentron: their union", ("bad", "the torus alone: the cylinder outside it is lost,\nthough the result is valid")),
-            (COLUMNS[2], cadquery["union"], "CadQuery: their union", ("good", "torus and cylinder, one valid solid"))):
+            (COLUMNS[2], kentron["shorter"], "kentron: ending 0.01 short", ("good", "torus and cylinder, one valid solid"))):
         info = mesh["info"][0]
         figure.panel(x, TOP, MAIN, height, render([mesh], close), title, "%d faces, volume %.1f" % (info["faces"], info["volume"]), verdict)
     return figure

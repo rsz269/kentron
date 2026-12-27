@@ -5,7 +5,7 @@ time-consuming to fix when they were found, and remain to be fixed. Each entry s
 fails, how to reproduce it, the evidence, what was tried, and why it was left. Remove an
 entry when it is fixed (the commit fixing it says so).
 
-Each entry's figure is drawn from its repro by `tools/gap_figures.py` (two are sketches, and
+Each entry's figure is drawn from its repro by `tools/gap_figures.py` (some are sketches, and
 say so): what kentron builds wrongly is marked in red, and what it fails to build is dashed.
 
 Smaller differences on the public corpus are tracked by the corpus runs themselves; this
@@ -116,50 +116,18 @@ search succeeds, the edges are rounded together, and a torus appears.
 OCCT's throat chamfers (`chamf_throat`, and `chamf_throat_with_penetration`, whose section
 is a right-angled triangle with its apex `offset` inside a face) keep the throat constant
 along the edge, so where the faces' angle changes along it, the distances along the faces
-change too. kentron has no such chamfer: the DRAW commands turn the throat into two
-constant distances, from the section at the edge's middle. That is exact where the angle is
-the same all along (planes; a cylinder or a cone on a plane square to its axis: OCCT's
-`bug28828_1`, `_8`–`_14`, `_17`–`_20` pass) and wrong elsewhere.
+change too. kentron has no such chamfer: `blend::ChamferSize` takes distances, or a distance
+and an angle. Two constant distances, from the section at the edge's middle, are exact where
+the angle is the same all along (planes; a cylinder or a cone on a plane square to its axis)
+and wrong elsewhere.
 
 - **Repro:** OCCT's `tests/bugs/modalg_7/bug28828_2`, `_7` (a cylinder fused to a box
   tilted by 20°: the section is an ellipse), `_4` (two crossing cylinders), `_15`, `_16`
   (a box cutting through a cylinder: the edges end on the box's side).
-- **Evidence:** volumes 73867.1 (OCCT 73885.9), 73772.4 (73900.4), 46677.8 (46724.8),
-  50761.7 (50822.7); `_16` needs `explode` of a compound in OCCT's order of the
-  generated edges.
+- **Evidence:** volumes with two constant distances: 73867.1 (OCCT 73885.9), 73772.4 (73900.4),
+  46677.8 (46724.8), 50761.7 (50822.7).
 - **Needed:** a chamfer whose distances along the faces are solved at every section from
   the throat, not given; kentron's chamfers are built from distances. About a day's work.
-- **Also:** on NURBS faces, kentron's chamfer of constant distances is not exact: `_6` (a
-  NURBS-converted cylinder on a plane) gives 73604.55, where Pappus gives 73604.344 for the
-  triangle revolved, and kentron gets 73604.344 on the same faces unconverted. (OCCT's
-  test expects 73604.1, and OCCT 8.1's DRAW gives 73670.6.) `_21` (a NURBS cone) is off
-  by 4.4 in 446 298.
-
-### A top loop filleted by more than the rounds it runs over
-
-*Found 2026-11-22.*
-
-![A box's top loop rounded by more than its upright rounds: kentron's corner beside CadQuery's](known-gaps/overround.svg)
-
-A prism whose outline has rounded corners of radius ρ, its top loop (one tangent chain of
-lines and arcs) filleted by r > ρ: no ball of radius r rolls round an arc of radius ρ
-square to it. kentron rounds the straight runs as cylinders and each corner arc as a short
-surface of revolution, and the two cylinders at a corner run on past it and cross: a crease
-along the corner's diagonal (0.06 to 0.56 rad), with no tangent plane along it, which
-`fillet` must not leave. OCCT's corner is smooth (its worst turn between neighbouring
-normals, 0.047 rad, stays put as the spacing goes from 0.017 to 0.002: an approximation's
-kink, not a crease).
-
-- **Repro:** the figure's script, or the conformance suite's
-  `fillets/top-loop-bigger-than-corner-rounds` (2 of its 20 cases pass; the others fail
-  its no-crease check, by 5–8 creases or by 8–16 of about 400 scan points landing on the
-  crease edges, with no normal).
-- **Evidence:** on its case `227a…` (a pentagon, ρ 0.842, r 1.720) OCCT 8.1 gives volume
-  564.896, area 404.868, one B-spline face at each corner from the top down to h − r; kentron
-  565.150, 405.320.
-- **Needed:** at each corner, sections taken not square to an edge but along a smooth curve
-  leading round the corner from one straight run to the next, the ball touching the top and
-  the faces round the corner; the straight cylinders stop short of it. A few days' work.
 
 ### Two rounds across a rib, a strip narrower than the classifying distance apart
 
@@ -181,15 +149,11 @@ where the exact one has the top's.
   long top edges (y = 9.3779…, along z) filleted by w/2 − d/2: 7 faces (the exact solid
   has 8). The conformance suite's `fillets/rib-radius-just-under-half-width` (7 of its 10
   cases fail clause B31, `properties::normals` giving none at the strip's edges).
-- **Evidence:** by d, at that width: 1e-7, 3e-7, 1e-6, 1.3e-6 swallowed (7 faces);
-  2e-6 and up kept, the normals at the strip's edges the top's. `properties::normals` also
-  counts a face whose surface's foot of the point lies within the classifying distance of
-  its boundary, outside it, as holding the point, so it finds a crease up to 1e-6 from the
-  rounds' meeting edge too.
-- **Fixed on the way:** an edge across a face that a fillet's cylinder touches was given
-  its vertices at the edge's sample nearest the touch, not at the touch, when the sample
-  fell within the tolerance of the cylinder (up to √(2r·1e-7) off, 1.5e-7 here): the edge
-  between the first round and the top was 1.5e-7 off its own line, its tolerance 2.2e-7.
+- **Evidence:** by d, at that width: 1e-7, 3e-7, 1e-6, 1.3e-6 swallowed (7 faces); 2e-6
+  swallowed or kept as the box is placed; 3e-6 and up kept, the normals at the strip's edges
+  the top's. `properties::normals` also counts a face whose surface's foot of the point lies
+  within the classifying distance of its boundary, outside it, as holding the point, so it
+  finds a crease up to 1e-6 from the rounds' meeting edge too.
 - **Needed:** a boolean that resolves a face narrower than its classifying distance between
   faces tangent to it, or fillets of such pairs built without the boolean (the rounds and
   the strip in one cut). Making the query count such a crease as smooth would only hide it.
@@ -278,8 +242,6 @@ solid is 9585.3. The thick solid then fails ("an offset leaving nothing").
   too (E8, shape_type_i A5).
 - **Needed:** the boolean of the offset revolution (an offset surface of a surface of
   revolution) and a plane through its axis made reliable.
-- **Also:** `faces_type_i/B5` (a 270° cone, both side planes removed, outwards) is 3.4e-5
-  off the exact 282.0365: the moved cone face's area is 5e-5 too large.
 
 ### Wire offsets around a ragged end of tiny sharp turns
 
@@ -289,19 +251,17 @@ An open wire (one B-spline) ending in a cluster of tiny, sharply turning stretch
 at curvature extrema into pieces 0.02 long, curved tighter than the offset distance): their
 offsets fan out into swallowtails crossing nearly tangentially, and the contour is not cut
 where they cross. The parts closing the contour there pass a hair (3e-4 of the distance)
-inside the round of a neighbouring point, so they were dropped and the offset was empty;
-they are now taken where nothing else closes the contour, and the result is close but not
-exact.
+inside the round of a neighbouring point; taken where nothing else closes the contour, they
+leave the result close but not exact.
 
 - **Repro:** OCCT's `tests/offset/wire_unclosed_outside_0_005/B6`, `_0_025/B6`,
   `_0_075/B6` (`offset_wire_058.brep` offset by 0.5%, 2.5%, 7.5% of its length); also
   `tests/bugs/modalg_1/buc60782_3` (`buc60782c.brep`'s outline offset by 10), where an edge
-  leaves the vertex (-240.859, -516.552) backwards in a tiny hook and kentron's contour
-  comes 1.1e-4 nearer the outline than 10 there.
+  leaves the vertex (-240.859, -516.552) backwards in a tiny hook: `offset::planar_wire` of
+  its edges joined into a wire comes out empty (2026-12-27), for a length of 3475.56 in OCCT.
 - **Evidence:** the points within the distance (`tools/brute.py wire`, the wire sampled
   200 000 times) bound one loop of length 3316.33, 2582.695, 3127.914 (OCCT 3316.27,
-  2582.56, 3127.75); kentron's 3316.78, 2586.91, 3142.06, its contour straying from that
-  boundary at the ragged end (up to 0.69 at 2.5%) and lying on it elsewhere.
+  2582.56, 3127.75); kentron's 3316.58, 2591.31, 3135.08.
 - **Needed:** the crossings of the swallowtails resolved there (where the raw contour's
   pieces cross nearly tangentially), or the envelope found as the boundary of the union of
   discs.
@@ -316,12 +276,12 @@ A lid revolved from a spline is hollowed 0.3 inwards. Near (4.17, 25.2) the spli
 towards the inside with a radius down to 0.112, less than the wall: its parallel curve folds
 into a swallowtail there, which the cavity (the points 0.3 or more from the dome and the
 wall) does not have. kentron leaves the fold in: the solid's inner face runs through itself,
-and the validity check does not see it. The volume comes out 197.0377 for 196.7767.
+and the validity check does not see it. The volume comes out 197.0430 for 196.7767.
 
 - **Repro:** the test in `crates/kentron/src/offset/shape.rs`.
 - **Evidence:** the meridian's erosion by 0.3, sliced (two resolutions agreeing to 2e-4),
   gives 196.7767. The raw parallel curve, its fold's signed volume counted, gives 197.0377,
-  kentron's number. A meridian without tight bends
+  near kentron's number. A meridian without tight bends
   (`a_smooth_dome_meeting_its_axis_at_an_angle_hollowed`) has its value by quadrature.
 - **Tried:** nothing yet.
 - **Needed:** the offset of a surface of revolution cut where its meridian's parallel curve
@@ -392,57 +352,47 @@ the face (the face itself, as trimmed), up to it, and leaves the others alone.
   silhouette), to keep only the rays meeting it; a face that rays cross twice (as here, a
   sphere) rules out sweeping the face back instead.
 
-### Removing all the fillets of a rounded box
+### Removing all the fillets of a rounded box of NURBS faces
 
-*Found 2026-11-07 (usd-brep's `TestSmRemoveFilletNurbsPlanes`, the `expect: not_done` case
-`usd_brep::cpp_fillets::remove_fillets_of_a_nurbs_box`).*
+*Found 2026-11-07 (usd-brep's `TestSmRemoveFilletNurbsPlanes`).*
 
-![The fillets of a rounded box removed: kentron leaves no faces where the box is expected](known-gaps/rounded.svg)
+![The fillets of a rounded box of NURBS faces removed: kentron refuses, where the box is expected](known-gaps/rounded.svg)
 
-`defeature::remove_faces` of every fillet of a box rounded on all its edges leaves no faces,
-where SMLib, OCCT and sampling all give the box back.
+`defeature::remove_faces` of every fillet of a box rounded on all its edges gives the box back
+where its faces are planes, cylinders and spheres (volume 1000, 6 faces), and is refused where
+they have been converted to NURBS: "the faces around them do not close over them". SMLib, OCCT
+and sampling all give the box back.
 
-- **Cause:** all the fillets are one feature, connected at the corners, and `defeature.rs`
-  carries the faces round a feature over it as cells: with the feature everywhere, there is
-  nothing round it to carry.
-- **Needed:** removing a feature that surrounds the faces it should extend.
+- **Repro:** a 10 × 10 × 10 box, every edge filleted by 1, `convert::to_nurbs`, then
+  `defeature::remove_faces` of all but the six flat faces.
+- **Needed:** the faces round a feature carried on over it where they are flat B-spline
+  surfaces, as planes are.
 
 ## Booleans
 
-### Boxes a hair apart, their corners just over the classifying distance from each other
+### Boxes a hair apart, their edges just over the classifying distance from each other
 
 *Found 2026-11-30.*
 
-![A sketch of two boxes' corners a hair apart: two vertices just over the classifying distance apart joined by a near-zero edge; two top edges 5e-8 apart in a face but 1e-6 off it, not merged, the sliver between them lost](known-gaps/hair-apart.svg)
+![A sketch of two boxes a hair apart, in section: two top edges 5e-8 apart in a face but 1e-6 off it, not merged, the sliver between them lost](known-gaps/hair-apart.svg)
 
 Two boxes whose faces are 1e-8 to 1e-5 apart. Two of the conformance suite's
-`booleans/tolerance/box-faces-a-hair-apart` cases still fail; the other 38 pass:
+`booleans/tolerance/box-faces-a-hair-apart` cases fail; the other 38 pass:
 
-- **84c5e4c9: the mesh of a ∩ b is open (clause B23).** The B-rep is valid, but it has
-  near-zero edges: one with a range of 0, others about 1e-6 long. They come from vertices
-  1.000001e-6 apart. Each vertex lies within the classifying distance (1e-6) of the other's
-  edge, but the two are just over that distance from each other, so they are never merged.
-- **b2a6bede: a ∪ b, a ∩ b and b ∩ a are not closed (a ∩ b is 41.80, against an exact
-  62.70).** One pair of x-faces is 1e-6 apart, exactly the classifying distance, and the
-  other pair is 1e-5 apart, exactly the looser retry's distance. On a's face at x = 0, b's
-  top edge and a's top edge are 5e-8 apart within the face. Their 3D distance includes the
-  1e-6 offset from the face, √(1e-12 + 2.5e-15) > 1e-6, so neither the edges nor their end
-  vertices (about 1.0000017e-6 apart) are merged. The face is then split into a 5e-8 sliver,
-  `split_face_exact` finds no regions in it, and the face goes missing.
+- **aeecbbfa: a ∪ b is refused** ("no pcurve for a section edge"), and a point is placed
+  wrongly in a ∖ b.
+- **b2a6bede: a ∩ b and b ∩ a are not closed**, though their volumes are right (62.70). One
+  pair of x-faces is 1e-6 apart, exactly the classifying distance, and the other pair is 1e-5
+  apart, exactly the looser retry's distance. On a's face at x = 0, b's top edge and a's top
+  edge are 5e-8 apart within the face. Their 3D distance includes the 1e-6 offset from the
+  face, √(1e-12 + 2.5e-15) > 1e-6, so neither the edges nor their end vertices (about
+  1.0000017e-6 apart) are merged. The face is then split into a 5e-8 sliver, `split_face_exact`
+  finds no regions in it, and the face goes missing.
 
-- **Repro:** the case's boxes, both axis-aligned. 84c5e4c9: a 5.261331864251177 ×
-  3.4843622612766625 × 4.580383266685546 at the origin; b 5.261332865251177 ×
-  3.4843613112766625 × 4.580383166685546 at (−1e-9, 1e-6, 0). b2a6bede: a
-  4.266370500267566 × 4.757442155656715 × 3.0892308946410303; b 4.2663595002675665 ×
-  4.757442005656715 × 3.08923094464103 at (1e-6, 5e-8, −1e-7).
-- **Tried:**
-  - Merging the two ends of any piece shorter than the tolerance. It fixes 84c5e4c9 but
-    breaks the swapped union of aeecbbfa (also in this family).
-  - A vertex-merge radius of twice the classifying distance. It made things worse.
-- **Fixed on the way:** booleans used to loosen their operands' tolerances in place. A
-  repeated a ∩ b then gave a different volume, and an a ∩ b run after a failed a ∪ b came out
-  open. The operands are now left as they were. Also, the swapped retry now runs after a
-  first attempt that failed but built loosely.
+- **Repro:** b2a6bede's boxes, both axis-aligned: a 4.266370500267566 × 4.757442155656715 ×
+  3.0892308946410303 at the origin; b 4.2663595002675665 × 4.757442005656715 ×
+  3.08923094464103 at (1e-6, 5e-8, −1e-7).
+- **Tried:** a vertex-merge radius of twice the classifying distance. It made things worse.
 - **Needed:** decide whether two edges or vertices that both lie on a face coincide by their
   distance within that face, not by their full 3D distance, which includes their offsets of
   up to the classifying distance from the face. That touches vertex merging,
@@ -452,60 +402,29 @@ Two boxes whose faces are 1e-8 to 1e-5 apart. Two of the conformance suite's
 
 *Found 2026-11-08.*
 
-![Four plates of a gyroid cell meeting at a corner: in kentron's union a piece of a side strip is left out](known-gaps/gyroid.svg)
+No figure: which faces go wrong in the whole cell is not traced.
 
 LatticeQuery's gyroid unit cell is a union of eight thickened plates, some a hundred-
-millionth apart. The union of any two of them that touch is right, in either order, as is
-what they have in common; so are the first six in turn. The whole cell is not: where four
-plates meet at a corner of the cell, their side strips meet 1e-8 apart, and the union leaves
-out a piece of one strip, 0.22 by 0.05, so that the solid is open there.
+millionth apart. The union of any two of them that touch is right, as is what they have in
+common; so are the first six in turn for plates 0.1 thick, and the first four for plates 1
+thick. The whole cell is not valid.
 
-- **Repro:** the plates `g000`, `g110`, `g001` and `g011` of `lq/topologies/gyroid.py`
-  (see `test_gyroid_plates_a_hundred_millionth_apart` in
-  `crates/pykentron/tests/test_against_cadquery.py` for building them), unioned in turn.
-  The corner is (10, 10, 10), the piece left out about (9.87, 9.84, 10.01). LatticeQuery's
-  `gyroid.py`, `tpms_test.py` and `hetero-shwarz.py` (a Schwarz-P cell) build, and are not
-  valid.
-- **Evidence:** the edges round that piece are used by one face or three. Which faces go
-  wrong moves with differences in the plates of 1e-8 and less.
+- **Repro:** `unit_cell(cq.Location(), 0.1, 10)` of LatticeQuery's `lq/topologies/gyroid.py`:
+  invalid from the seventh plate on (`g_011`, the first moved by the hundred-millionth); with
+  thickness 1.0, from the fifth (`g_001`). LatticeQuery's `gyroid.py` builds, and is not valid.
 - **Also:** CadQuery's own unions of these plates are wrong: a brute-force count puts the
   first two plates' common part at 0.0027, not 0.18.
 - **Needed:** coincidence handling for several faces within tolerance of one another at a
   point.
 
-### Plates filled through loops with no widest direction
-
-*Found 2026-12-22 (LatticeQuery's `schwartz-d.py` and `hetero-shwarz.py` in the public
-corpus; CadQuery's `Ex101_InterpPlate.py` differs too).*
-
-No figure: the surfaces differ by less than one part in a hundred of their area.
-
-`interpPlate` fits its surface over a plane through the loop's points, with an axis in that
-plane along the loop's widest direction. A loop as wide every way (the hexagonal skew loops
-of the Schwarz D surface) has no widest direction, and which of the tied ones is taken
-changes the fitted surface: the Schwarz D plate's area is 193.110 in kentron, 192.809 in
-CadQuery. Booleans of many such plates, already within tolerance of one another along
-their rims, then come out differently: in the gyroid test
-(`test_gyroid_plates_a_hundred_millionth_apart`) two plates have 0.0028 in common where they
-meet along two of the axes, 0.0032 along the third. Which lattices fail moves with how the
-plate samples its edges: with 1.2 times the points asked for (until 2026-12-23; the areas
-above are from then) the Schwarz D lattice failed; with the points asked for it builds.
-
-- **Repro:** `d_unit_cell(cq.Location(), 1.6, 20)` of LatticeQuery's
-  `lq/topologies/schwartz.py`: its first plate's area against CadQuery's.
-- **Needed:** a plate fit that does not depend on the axis it is fitted in (or a rule for
-  ties from the loop's own shape). Matching an earlier result decided by rounding is not.
-
 ### Sweeps along separately fitted copies of one curve
 
-*Found 2026-10-24; still failing 2026-11-08 (`jhnphm_spiral_lamp/lamp.py`).*
+*Found 2026-10-24 (`jhnphm_spiral_lamp/lamp.py`).*
 
 Two sweeps along B-splines fitted separately to the same parametric spiral, over
 different ranges, have faces that should coincide but differ by 1e-9 to 1e-4 (the frames'
-error times the 30 mm profile). Their union is not valid (52 faces against 37, with edges
-bounding 1, 3, 4 or 6 faces where the arm lies in the hub's channel; 61 faces and 2 solids
-when found), and the spiral lamp's later fillet fails on the invalid solid ("a fillet edge
-must bound two faces, it bounds 4").
+error times the 30 mm profile). Their union is refused ("the result has a void outside any
+solid"), where CadQuery's is valid.
 
 - **Tried:** a geometric test of partial coincidence (grid points with their feet inside
   the other face all within 1e-6). It catches only some pairs, and accepting 1e-4 would be
@@ -525,10 +444,9 @@ pass the validity check.
 - **Repro:** `BevelGear(module=1.0, teeth_number=t, cone_angle=a, face_width=t / 5,
   helix_angle=h, bore_d=4.0)` for t in 12, 15, 19, 23, 25, 31, 37, a in 35, 45 and h in 0,
   15, 20, 30, -25.
-- **Evidence:** of the 70 gears 15 failed or were invalid before, and 17 after, the splines'
-  solver was rewritten, whose curves differ from the old ones by rounding only; 31 differ
-  between the two. Volumes that should not depend on the hand of the helix do: t = 25, a = 45
-  gives 1556.48 or 1467.0.
+- **Evidence:** 11 of the 70 gears are invalid (2026-12-27), 8 of them with straight teeth
+  (h = 0); which ones changed when the splines' solver was rewritten, whose curves differ
+  from the old ones by rounding only.
 - **Needed:** find which decision of the cut hangs on rounding (the cones pass close by the
   ends of the approximated faces). Not looked into yet.
 
@@ -546,9 +464,9 @@ three faces and is open (volume 179171.32 for 179370.12), without an error.
 - **Repro:** `example/house/house_plate.py` of medicationforall's cqfantasy (in the corpus),
   the last union of `House.build_body`. It depends on the last digits of the spline edges:
   they moved by less than 2e-9 when the splines' solver was rewritten.
-- **Evidence:** the kernel before that rewrite fails alike on the same input. Moving the windows by up to 4e-11
-  in 21 steps, only the unmoved one fails; 25 such steps on the input as it was before all
-  succeed.
+- **Evidence:** the kernel before that rewrite fails alike on the same input. Moving the
+  windows by up to 4e-11 in 21 steps, only the unmoved one fails; 25 such steps on the input as
+  it was before all succeed.
 - **Needed:** find which decision between the coinciding spline edges hangs on rounding.
 
 ### Nearly coincident prisms with a seam inside a shallow crossing's band
@@ -564,10 +482,11 @@ from the crossings) every boolean is right (8adabf5, test
 `prisms_on_a_circle_and_the_same_moved_a_hair` and its neighbours in `boolean/mod.rs`).
 With both seams 30° from a crossing, the short face piece between a seam and the crossing
 is sampled as lying on the other face, and the intersection comes out off by one crescent
-(4.5e-5).
+(4.5e-5). With both seams at a crossing it is far off: the intersection is 155 too large, and
+passes the validity check.
 
 - **Repro:** the circle-prism test above with both prisms' seams turned to 30° from a
-  crossing.
+  crossing, or to it.
 - **Needed:** classification of a face piece that lies within tolerance of the other
   face only over part of its length (decided from where it leaves the band, not from its
   samples). Not in brep-conformance.
@@ -582,9 +501,9 @@ A knurl tool is the union of two sets of 12 triangular prisms extruded with a tw
 and −40° (`placeSketch(...).twistExtrude`). A prism of one set and one of the other, whose
 twists bring them to the same angle at some height, have identical sections there and pass
 through each other in a small lens around it. kentron's booleans of such a pair are wrong:
-their intersection comes out −6.78 (0.0022 from the same BREPs in Rust), and the union of
-the two sets is invalid with 224.4 of volume, against 103.9 for the two sets apart. So the
-knurled cap is cut to 252 of volume, invalid, against CadQuery's 4804.
+their intersection is an open shell of 0.068 and their union is invalid; the union of the two
+sets is invalid with 217.5 of volume, against 103.9 for the two sets apart. So the knurled cap
+comes out invalid, in 52 pieces.
 
 - **Repro:** `knurl()` in the script's `util.py` with height 10, radius 26.75, cut angle
   120, depth 0.5, twist 40 and 12 prisms. The smallest case is two prisms: the one starting
@@ -595,78 +514,44 @@ knurled cap is cut to 252 of volume, invalid, against CadQuery's 4804.
   inside both prisms give the lens 0.1305 ± 0.0003 of volume, where a prism's is 4.33.
 - **Needed:** handling of faces that coincide only along a section (a curve of tangency
   sweeping through), on B-spline ruled surfaces.
-- **Also** (2026-12-22, `mryndzionek_cadquery_plaground/stash_adapter.py`): the same knurl
-  with 36 prisms a set. One prism of each set, crossing, unite to 56.86 of volume, invalid,
-  more than the two's 39.07 (CadQuery: 38.53, valid). The script's result depends on how
-  the invalid union of the 36 comes out, which differences of 1e-14 in fitted curves change.
+- **Also** (`mryndzionek_cadquery_plaground/stash_adapter.py`): the same knurl with 36 prisms
+  a set. The union of the sets is invalid, with 3329 of volume against 1406 for the two apart
+  (CadQuery: 1255.9, valid).
 
 ### Mirrored free-form faces meeting the mirror plane almost square
 
 *Found 2026-11-08.*
 
-![A plate united with its mirror image: kentron keeps fragments of the side faces inside the solid](known-gaps/mirrored.svg)
+No figure: the side faces stray from the mirror plane by 0.02 at most.
 
-*Since 2026-12-22 `interpPlate` fits the plate in another axis (see "Plates filled through
-loops with no widest direction"), and the union comes out short instead: area 31.028, 35
-faces, against 31.589 from the brute force. The figure was drawn before.*
-
-A union of a solid with its mirror image, where a free-form face meets the mirror plane at
-nearly a right angle, keeps fragments of faces inside the other solid. Their intersection
-curve lies in the mirror plane, and there the face and its mirror image cross at only 1e-2 to
-1e-3 rad.
+A union of a solid with its mirror image, where free-form side faces lie along the mirror
+plane, straying past it by 3e-3 to 2e-2 and back, so that each face and its mirror image cross
+at a very small angle.
 
 - **Repro:** LatticeQuery's `lattice_scripts/hetero-shwarz.py` (one Schwarz-P cell, size
-  3.98, thickness 0.9). Its first step is enough: `s000 = schwartz_p_000(0.9, 1.99)` (an
-  `interpPlate` face thickened by ±0.45 and unioned) placed at (0.995, 0.995, 0.995), then
-  `s000.union(s000.mirror("ZY", (1.99, 0, 0)))`.
-- **Evidence:** the union's area is 31.732 on kentron (41 faces), against 31.589 from a
-  brute force on kentron's own two halves (a fine mesh of one half, each triangle near the
-  plane classified by OCCT against the other half). Classifying every face of the result
-  against both halves finds four fragments, 0.036 and 0.034 of area each side, lying up to
-  3.6e-3 inside the other half; that accounts for the whole 0.14 surplus. CadQuery's result
-  is wrong there too (31.583, with 0.14 of face inside and some missing). The whole cell,
-  after four more such unions, comes to 119.288 on kentron against CadQuery's 116.379. The
-  volumes are within 0.1%.
-- **Cause, as far as found:** the halves' offset faces (A0 and its mirror image B0) cross
-  in the plane x = 1.99, along y from 0 to 0.094 near (1.99, y, 1.444). That stretch is
-  nearly tangent; it ends at a point where the faces are tangent and a second, slanting
-  branch of A0 ∩ B0 crosses it. `march::trace` does trace that branch in the plane: a
-  318-point chain at x = 1.99, kept as a section, its tangent stretches at its ends.
-  But `boolean::section` of the two faces yields only a 1.85e-5 piece of it at the
-  corner. So the curve is lost after marching, where the traced sections are cut to the
-  faces. Face A0 is then not split, and `clean_components` joins A0's regions inside
-  and outside B0 into one group of 21. Its majority vote (Outside) then overrides the four
-  regions classified Inside on their own.
-- **Where it is lost (found 2026-11-08, later):** in `Graph::intersect_faces` the chain
-  gets no vertices to cut it at. That needs one where it leaves the faces at (1.99, 0.094,
-  1.442) and one at their corner, (1.99, 0.0002, 1.4449). At the first, the faces touch:
-  the two crossings there (edge 1 of A0 meeting B0, and its mirror image meeting A0) were
-  found 4e-5 apart, off the plane, so the chain passes each only near. Such a point was kept
-  only when two arcs pass it, and here the slanting branch's arcs end 0.006 short, its
-  touching stretch dropped. At the corner the two crossings lie about 1e-5 off the surfaces,
-  and were rejected before any test. (The part choosing the points was replaced on
-  2026-12-24, `boolean/intersect/stretches.rs` and `pieces/set46`; these details not traced
-  again.) Tried: keeping a point passed only near once wherever the chain leaves either face
-  there (its points just before and after it on opposite sides of a face's boundary). Both
-  near-duplicate vertices were then kept at the same parameter, and the
-  union came out invalid (volume 5.47 of 7.95). Kept neither.
-- **Needed:** each such pair found as one vertex. The point where an edge and its mirror
-  image cross the plane is an edge–edge crossing, better conditioned than either
-  edge–face crossing: find it so, and have `share_vertices` merge the edge–face crossings
-  near it. Likewise at the corner. Then the chain's near passes there can be kept (once
-  each, where it leaves a face), and the corner's points need to be allowed off the
-  surfaces by as far as the touching faces put them.
+  3.98, thickness 0.9). Its first step is enough: `scene_mirrored` in `tools/gap_figures.py`,
+  `s000 = schwartz_p_000(0.9, 1.99)` (an `interpPlate` face thickened by ±0.45 and unioned)
+  placed at (0.995, 0.995, 0.995), then `s000.union(s000.mirror("ZY", (1.99, 0, 0)))`.
+- **Evidence** (2026-12-27): the union is not valid (40 faces, area 31.737), and the common
+  part is refused ("the result has a void outside any solid"). The whole cell, after four more
+  such unions, is not valid either, most of it missing (area 33.96 against CadQuery's 116.38).
+- **Needed:** find where the crossing curves are lost. (On the plate as it was fitted in
+  November, a crossing curve was traced and then lost where it was cut to the faces: the
+  points where it leaves them, found from each face's edge apart, lay up to 4e-5 from one
+  another and off the plane.)
 
 ### Section edges under-report their tolerance
 
-*Found 2026-10-23; not re-checked since (bug32945 still passes as it stands).*
+*Found 2026-10-23.*
 
 ![A sketch of a fitted section curve straying from the surfaces' intersection by more than its edge's tolerance](known-gaps/tolerance.svg)
 
 Fitted B-spline section curves stray from their surfaces between fit points by more than
-the tolerance recorded for them (the teapot spout: 5.75e-7 against 1e-7), so a later
-boolean may not find them on the surface.
+the tolerance recorded for them, so a later boolean may not find them on the surface.
 
+- **Evidence:** 3.2e-7 off, against a tolerance of 1e-7, on the common part of
+  `bug32945.brep`'s two solids; 3.7e-7 on a vase revolved from a spline cut by a bar extruded
+  from one (2026-12-27).
 - **Tried:** recording the true deviation by dense sampling. It is correct, but it fails
   OCCT's tolerance checks in bug32945 and buc60555_1, whose real gaps are larger.
 - **Needed:** tighter section fitting, so that the true deviation is small.
@@ -675,25 +560,20 @@ boolean may not find them on the surface.
 
 *Found 2026-11-25.*
 
-![A torus and a cylinder of its tube's radius ending 0.01 short of the meridian plane where they touch: kentron's union leaves the cylinder out, CadQuery's has both](known-gaps/meridian.svg)
+![A torus and a cylinder of its tube's radius ending 0.006 short of the meridian plane where they touch: kentron's union leaves the cylinder out; ending 0.01 short, it has both](known-gaps/meridian.svg)
 
 A cylinder of a torus's tube radius, its axis touching the torus's centre circle, touches
-the torus along that meridian circle. With the cylinder's end exactly in the meridian
-plane, or more than about 0.2 from it, booleans are right (eb48531). With the end between
-about 0.01 and 0.2 short of or past that plane, its circle is not on the torus within
-tolerance but crosses it at a very shallow angle, about s^2/(2Rr) for a shift s
-(1e-6 to 1e-3 rad). The crossing vertex snaps to the cylinder's seam vertex, about 2e-4
-from the true crossing, and the thin crescent of the end disc between its circle and the
-section (at most 5e-4 wide) is lost when the face is split.
+the torus along that meridian circle. Where the cylinder ends short of the meridian plane by
+between about 0.005 and 0.007, its end circle crosses the torus at a very shallow angle, and
+booleans go wrong without the validity check seeing it. Ending past the plane, or short of it
+by up to 0.004 or by 0.008 to 0.2, they are right.
 
 - **Repro:** torus R 12.8, r 3.315 about Z at height 3.7227; a cylinder of radius 3.315
-  along -Y through (12.8, *, 3.7227), length 16.885, its end at Y = -0.01 (`scene_meridian`
+  along -Y through (12.8, *, 3.7227), length 16.885, its end at Y = -0.006 (`scene_meridian`
   in `tools/gap_figures.py`).
-- **Evidence:** union 2776.558, valid, where the volumes give 3073.43 (CadQuery 3073.428):
-  the torus alone. The common part and the difference have the right volumes (286.076,
-  2490.483) but are invalid; at shifts of ±0.1 all three are invalid with the right
-  volumes. In the tube-and-shell cases of the same fix, B, C and D fail in this band, A
-  and E pass; B's common part at -0.01 comes out empty against 35.1.
+- **Evidence** (2026-12-27): union 2776.558, the torus alone, where the volumes give 3073.28;
+  the common part and both differences are right there. At 0.005 the common part is the whole
+  cylinder (582.932 for 286.25) and the cylinder less the torus is empty.
 - **Needed:** vertices at shallow crossings placed at the true crossing rather than snapped
   to a nearby vertex, and face splitting that keeps slivers thinner than the snapping
   distance. Not a contained change.
@@ -702,26 +582,19 @@ section (at most 5e-4 wide) is lost when the face is split.
 
 *Found 2026-11-25.*
 
-A compressor housing's outlet (a tube shelled from a cylinder of the volute's tube radius,
-cut by the inner torus) and its volute (the top of a torus shell, cut by the cylinder)
-touch along pieces of the inner torus and of the cylinder; touching exactly, they are right
-(f56f435). Moved a little apart or into each other, booleans go wrong where the surfaces
-are within tolerance of each other without coinciding: where the volute's flat bottom
-(z = ro/2) meets the cylinder, the torus's section circle is tangent to the cylinder's
-straight line and stays within 1e-6 of it for |y| < 4.5e-3, so an outlet end vertex at
-y = -1e-3 lands on both and the split circle edge is taken the long way round (a disc face
-of area 327); with the outlet's end 1e-3 into the volute, the tube's end lies where the
-cylinder and the torus are within tolerance (y^2/2R < 1e-6).
+A compressor housing's outlet (a tube shelled from a cylinder of the volute's tube radius, cut
+by the inner torus) and its volute (the top of a torus shell, cut by the cylinder) touch along
+pieces of the inner torus and of the cylinder. Touching exactly or moved a little apart, they
+are right. Moved into each other, booleans go wrong where the tube's end lies where the
+cylinder and the torus are within tolerance of each other without coinciding (y^2/2R < 1e-6).
 
-- **Repro:** `~/prj/kentron-local/compressor/shifted.py` (`scene_outlet` in
-  `tools/gap_figures.py`): R 12.8, tube radius 3.315, wall 0.3377, outlet moved by ±1e-3
-  along its axis.
-- **Evidence:** outlet 1e-3 away: union 265.30 and invalid where the parts' volumes give
-  446.07 (CadQuery 446.0717), volute − outlet 174.85 and invalid (355.6). Outlet 1e-3 in:
-  outlet − volute invalid (90.48; CadQuery 90.454). Moved 0.1 into the volute along the
-  tube, or 1e-3 across it, 1e-3 up, 0.1 down: also invalid or wrong, on main before
-  f56f435 too. The Rust-built operands pass the 1e-3-away case; CadQuery's revolved tori
-  (not free-form, but met along traced sections) fail it.
+- **Repro:** `~/prj/kentron-local/compressor/shifted.py`: R 12.8, tube radius 3.315, wall
+  0.3377, the outlet moved into the volute along its axis.
+- **Evidence** (2026-12-27): outlet 1e-3 in: outlet − volute invalid (90.459; its volume is
+  0.006 out), the other results right. 0.1 in: the union, the common part and both differences
+  are all invalid (volute − outlet 354.93, 0.26 too small). 1e-3 across into the volute: valid,
+  but the overlap missed (the common part empty, for 0.02). 0.1 down: volute − outlet valid,
+  0.03 too small.
 - **Needed:** handling of surfaces that are within tolerance of each other near a boundary
   without coinciding (vertices and edge splits decided consistently on both), not a
   contained change.
@@ -754,16 +627,16 @@ left open.
 ![A diagram: OCCT keeps both parts of a whole plane crossing a box, the square inside it and the plane round it; kentron builds only the square](known-gaps/whole-plane.svg)
 
 A face without edges on an unbounded surface (a whole plane, as `make::whole_face` makes),
-split by a section loop, has a bounded part inside the loop and an unbounded part outside it: the plane with a
-hole, bounded by no outer edge. OCCT's result has both parts. kentron
-(`split::split_face_exact`) builds regions only from an outer loop, so the hole loops are dropped and only the part inside is built.
-Splitting a solid by such a plane, and the common part and difference of a solid and the
-half-space of one, are right (they use only the part inside); what keeps the outside part
-is not.
+split by a section loop, has a bounded part inside the loop and an unbounded part outside it:
+the plane with a hole, bounded by no outer edge. OCCT's result has both parts. kentron
+(`split::split_face_exact`) builds regions only from an outer loop, so the hole loops are
+dropped and only the part inside is built. Splitting a solid by such a plane, and the common
+part and difference of a solid and the half-space of one, are right (they use only the part
+inside); what keeps the outside part is not.
 
 - **Repro:** `cells(&[block, half_space(whole plane)])` for a 2 x 2 x 2 box and the plane
   z = 1 (see `a_box_with_a_half_space_of_a_whole_plane` in `boolean/cells.rs`): the cell
-  of the half-space outside the box comes out with no face on the plane, its volume -3.85.
+  of the half-space outside the box comes out with no face on the plane, its volume -3.14.
   `cells(&[block, whole plane])` has no cell for the plane outside the box. A union of the
   box and the half-space is broken the same way, and a whole plane met by nothing (no
   loops at all, which `PerformAreas` keeps whole) is dropped.
@@ -796,15 +669,15 @@ been dropped.
   sin(πy/40), the mill's tip slid from (−5, 0, f) to (0, 0, f) and from (0, 2, f) to
   (−5, 2, f), each built by `exact::ball_end_slid_extruded` (the top's rim slid as a
   `Surface::Extrusion`), then `boolean::union` and `validity::check`.
-- **Evidence:** the union is not closed ("used 1 times forward and 0 times reversed" at the
-  rim arc above), with 14 faces and volume 1800.46; with the rim slid as the exact B-spline
-  surface (its rational arc times the slide) the union is valid, with 17 faces and volume
-  2347.948. In brep-bench's cnc/ball-end-surface-raster, built with the extrusion, every
-  pass united alone but 32 pairs of passes one or two apart did not; between passes 0 and
-  1 the failing pairs of moves are the five that meet near x = 0, 50 and 100, where the
-  surface's value is −5 at every y, so that both moves' tops reach the plane z = 25. A box with its top at z = 25
-  united with the second sweep alone is valid, as is a box united with a disc extruded aslant
-  through its top's plane: the failure needs the first sweep's stadium top and side planes.
+- **Evidence:** the union is not closed ("used 1 times forward and 0 times reversed" at the rim
+  arc above), with 14 faces and volume 1800.46; with the rim slid as the exact B-spline surface
+  (its rational arc times the slide) the union is valid, with 17 faces and volume 2347.948. In
+  brep-bench's cnc/ball-end-surface-raster, built with the extrusion, every pass united alone
+  but 32 pairs of passes one or two apart did not; between passes 0 and 1 the failing pairs of
+  moves are the five that meet near x = 0, 50 and 100, where the surface's value is −5 at every
+  y, so that both moves' tops reach the plane z = 25. A box with its top at z = 25 united with
+  the second sweep alone is valid, as is a box united with a disc extruded aslant through its
+  top's plane: the failure needs the first sweep's stadium top and side planes.
 - **Tried:** the B-spline surface for the slid rim (now what `sweep::solid` builds, so the
   bench case passes); nothing in the boolean.
 - **Needed:** find where the extrusion face's piece outside the other solid is classified
@@ -812,18 +685,6 @@ been dropped.
   plane), and why the B-spline surface of the same shape is classified right.
 
 ## Pipes
-
-### Off-centre profiles on spline spines
-
-The original discrete frame caused area and volume errors for four off-centre circles in
-the conformance suite's `sweeps-spline` family. The affected cases were
-`sweeps-spline-f2d6165ee5ac4de8`, `-ccbaf688c6919a89`, `-f9c64ebd735e4a5a` and
-`-3a5dbf72e3e87953`. Small errors in the frame angle move the profile's centre around
-the spine. Centred profiles are less sensitive to this effect.
-
-`Guide::Discrete` now uses the adaptive parallel transport of the default guide, seeded
-from the starting tangent and without a closing twist. The previous benchmark results
-predate this change.
 
 ### Coils of many turns on one spine edge, sampled too coarsely
 
@@ -856,7 +717,7 @@ leave it at, angles within 1e-7 re-sorted by where each face is a small step in.
 the overlapping sheets' step-in angles differ by only 1e-14 to 1.6e-13, so rounding in each
 face's parametrization (its loop's start corner and direction) decides their order, and
 which half-faces pair into shells. With the cube's faces as made since 2026-12 the cells
-hold 22.51 of the swept 37.02 and the sweep is refused ("a sweep running into itself");
+hold 26.51 of the swept 37.02 and the sweep is refused ("a sweep running into itself");
 with each face's loop starting one corner later the volumes add up.
 
 - **Repro:** the test in `crates/kentron/src/sweep/solid/tests.rs`.
@@ -882,13 +743,11 @@ edges at each corner on the axis sweeping one cone), are not: the split
 to the product's. They are refused, not returned running into itself.
 
 - **Repro:** `a_cube_turned_whole_about_its_diagonal` in
-  `crates/kentron/src/sweep/solid/tests.rs` (accepting a refusal); brep-bench's
+  `crates/kentron/src/sweep/solid/tests.rs` (ignored); brep-bench's
   `swept/cone-spun-about-a-line-through-it` ("a sweep running into itself, not split into
   pieces") and `swept/cube-spun-on-its-diagonal-inside-a-block`.
-- **Evidence:** the cube's product is valid; its split finds pieces adding up to 33.517 of
-  the product's 37.021 (brep-bench's swept void is 14.510). Before the planar side faces and
-  finer overlap steps of e6005d4, the rod failed the same way (two pieces of 0.114 each,
-  wound round twice, against a product of 42.237).
+- **Evidence:** the cube's product is valid; its split finds pieces adding up to 26.510 of
+  the product's 37.021 (brep-bench's swept void is 14.510).
 - **More (2026-12-02):** the cone fails whatever the turn: turned 10°, its pieces counted as
   often as they are wound round hold 0.049 of the product's 94.58 (150°: 71.67 of 325.19);
   so too with its axis square to the turn's, and as a frustum (no apex). A cylinder of the
@@ -907,7 +766,7 @@ to the product's. They are refused, not returned running into itself.
 
 ### Screws of a tool without straight edges whose product is not resolved, returned as it is
 
-*Found 2026-11-26; narrowed 2026-11-27.*
+*Found 2026-11-26.*
 
 No figure: `sweep::solid` has no pykentron binding, and the repro is a Rust probe.
 
@@ -921,18 +780,15 @@ into itself, whose volume counts what is covered twice twice. Screws of two whol
 more are swept by turns (`by_turns` in `sweep/solid/product.rs`, stretches of at most a
 turn, each resolved strictly).
 
-The windings came out wrong on the B-spline strips straight edges sweep (where a point's
-foot on a long strip, found from its samples, could settle off it). Since the strips are kept with the segment and
-screw they are swept from (`geometry::screw_strip`: feet, ray hits and sections on the exact
-helicoid), the bar of the old repro below resolves, 1¼ turns as a whole: 929.128119, the
-union of two one-turn sweeps overlapping by a quarter turn to the last digit printed (before:
-pieces holding 929.13 against the product's 1147.76). What is left is a tool whose
-edges are not straight, its strips the general B-splines.
+The strips straight edges sweep are kept with the segment and screw they are swept from
+(`geometry::screw_strip`: feet, ray hits and sections on the exact helicoid), and resolve. What
+fails is a tool whose edges are not straight, its strips the general B-splines, where a point's
+foot on a long strip, found from its samples, can settle off it.
 
 - **Repro:** brep-bench's `swept/spheroid-wheel-screwed-through-rod` (a spheroid wheel
   turned about x by −(90° + atan(2π·4.75/30)), centred at (10.5, 0, 0), screwed about z,
-  lead 30, from −90° to 330°). Old repro, now resolved: the box 4.5 ≤ x ≤ 12, |y| ≤ 8,
-  |z| ≤ 0.45 screwed about z, lead 1, from −π to −π + 1.25·2π.
+  lead 30, from −90° to 330°), its wheel
+  swept by `sweep::solid`.
 - **Evidence:** the spheroid's product (14 faces, 4403.98) split all at once gives one
   piece, counted as 5423.38; handed back as it is, the cut from the rod still matches the
   reference (the boolean takes the product right).
@@ -956,9 +812,9 @@ product is open along it, and splitting it (`resolved`) drops every face that ca
 across it: no pieces. The screws of a spline bar are refused ("a sweep folding over itself
 (3 folds …): a sweep running into itself, not split into pieces").
 
-- **Repro:** brep-bench's `swept/spline-bar-screwed-through-rod` and its ten-times-larger
-  case (every other kernel there passes them); one turn of it, the screw from −90° to 270°,
-  fails alike in about 2.6 s.
+- **Repro:** `sweep::solid` of the bar of brep-bench's `swept/spline-bar-screwed-through-rod`,
+  over one turn, from −90° to 270°: refused, after 15 s. (The bench case itself passes:
+  `sweep::cut` cuts the rod by the sweep's faces without resolving the product.)
 - **Evidence:** one turn's product, those sheets left out: 44 faces, 10 edges used once,
   along the fold points' helices (radii 11.090 and 11.231), not valid. With them kept: 52
   faces, every edge used twice, valid, but split one face after another (the split all at
@@ -984,7 +840,7 @@ valid, its volume and area within 4e-9 and 2e-9 of the reference
 (`a_thin_torus_tumbled`), but the case is graded wrong. Where a curve the sweep runs through
 itself along ends at a point where its two points meet (a swallowtail's point), two faces
 meet at a vertex in a cusp, along two edges; `meshing::triangulate` puts that vertex at many
-points a few 1e-15 apart in the triangles fanned to it, so 52 of the mesh's edges are left
+points a few 1e-15 apart in the triangles fanned to it, so 16 of the mesh's edges are left
 unmatched (the bench's check joins vertices only where they are equal). The bench measures
 the STEP file first, but its measurer, inverting each edge's points onto its face's surface
 by Newton's method (it reads no pcurves), loses one face of a band patch there ("a loop
@@ -1021,13 +877,13 @@ whose path on its surface breaks"), so it falls back to the mesh.
 A face on a B-spline surface closed in v (its first and last rows of poles the same) but
 not periodic, bounded by two circles that start away from the closing and so cross it. The
 file gives no pcurves, and projecting a circle onto the surface does not carry v on across
-the closing: the pcurve runs from the vertex down to v = 0 and back up. The face reads
-inside out and its neighbours' edges do not pair.
+the closing: the pcurve runs from the vertex down to v = 0 and back up. The file
+is refused.
 
-- **Repro:** NIST's `nist_ctc_02_asme1_ap203.stp` (brep-conformance's `step/read-nist`);
-  faces 63 and 369 as read.
-- **Evidence:** `InvertedFace` on face 63, `NotClosed` on two edges; volume 42,051,797
-  as read.
+- **Repro:** NIST's `nist_ctc_02_asme1_ap203.stp` (brep-conformance's `step/read-nist`).
+- **Evidence:** "#1474 ADVANCED_FACE: no 2D curve for edge #5817: an edge that does not
+  project onto its face". The surface's first and last rows of poles are the same, and the
+  edge, one closed curve, starts away from them.
 - **Needed:** closed surfaces parameterized across their closing while reading (the
   surface made periodic where its ends join smoothly, or the face split there).
 - **Why left:** it changes how pcurves are fitted and evaluated on every closed B-spline

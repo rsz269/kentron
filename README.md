@@ -90,7 +90,7 @@ Third-party parts keep their own licences:
 | kentron's hash for its own maps ([`hashing.rs`](crates/kentron/src/hashing.rs)) | adapted from rustc-hash 1.1.0 | Apache-2.0 or MIT ([notices](crates/kentron/THIRD-PARTY.md)) |
 | the slot cut up to a sphere in [`tools/gap_figures.py`](tools/gap_figures.py) | after example 24 of CadQuery's documentation | Apache-2.0 |
 | the screw head's profile in [`test_against_cadquery.py`](crates/pykentron/tests/test_against_cadquery.py) | after cq_warehouse (Copyright 2021 and 2022 Gumyr) | Apache-2.0 |
-| the gyroid and Schwarz-P models in [`tools/gap_figures.py`](tools/gap_figures.py) and pykentron's tests | after LatticeQuery | Apache-2.0 |
+| the Schwarz-P model in [`tools/gap_figures.py`](tools/gap_figures.py) and the gyroid and Schwarz-P models in pykentron's tests | after LatticeQuery | Apache-2.0 |
 | the Rust crates linked into pykentron's wheels (mimalloc, PyO3, rayon and others) | their own projects | MIT, some MIT or Apache-2.0 ([texts](crates/pykentron/LICENSES-CRATES.txt)) |
 | some tests' shapes and figures | public projects and benchmarks | permissive, each named in [`TEST-SOURCES.md`](crates/kentron/TEST-SOURCES.md) |
 | the knurl in [`tools/gap_figures.py`](tools/gap_figures.py) | after mryndzionek's cadquery_plaground | MIT ([licence](crates/pykentron/tests/found/cadquery_plaground/LICENSE)) |
