@@ -1,5 +1,5 @@
 
-use std::collections::HashSet;
+use crate::hashing::FastSet as HashSet;
 
 use crate::geometry::curve::{Circle, Curve, Line};
 use crate::geometry::curve2::Curve2;
@@ -71,7 +71,7 @@ pub(super) fn exact_faces(model: &mut Model, shape: Ref, before: &HashSet<AnyId>
         }
     }
     let mut edges = Vec::new();
-    let mut seen = HashSet::new();
+    let mut seen = HashSet::default();
     for face in new_faces {
         for edge in model.occurrences(&face, Kind::Edge).unwrap_or_default() {
             // (Only the fillet's own edges: the shape's, which other shapes may share, stay.)
@@ -218,7 +218,7 @@ fn make_exact(model: &mut Model, shape: Ref, face: Ref) -> Option<Undo> {
     // Its pcurves on the exact surface: each edge's curve, near where the face is (the seam
     // away from it), the edge used once.
     let coedges: Vec<(EdgeUseId, EdgeId)> = tq::sides_of(model, &face).ok()?.into_iter().map(|s| (s.use_id, s.edge_id())).collect();
-    let mut edges_seen = HashSet::new();
+    let mut edges_seen = HashSet::default();
     let mut new_pcurves = Vec::with_capacity(coedges.len());
     let mut old_pcurves = Vec::with_capacity(coedges.len());
     let mut raise = Vec::new();

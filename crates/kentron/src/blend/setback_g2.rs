@@ -83,7 +83,7 @@ pub fn fillet_setback_g2(model: &mut Model, shape: Ref, edges: &[Ref], radius: f
     let rounded = fillet_g2_weight(model, cut, &kept, radius, section.w)?;
     // The fillets' faces and the cubes' walls are new; the faces each corner grows are cut by
     // the cubes, new too: none is shared with `shape`, which is left as it was.
-    let given: std::collections::HashSet<AnyId> = model.ids_below(shape.id, Kind::Face)?.into_iter().collect();
+    let given: crate::hashing::FastSet<AnyId> = model.ids_below(shape.id, Kind::Face)?.into_iter().collect();
     let solids: Vec<Ref> = model.occurrences(&rounded, Kind::Solid)?;
     for &(vertex, along) in &corners {
         // (The solid holding the corner's room: the end of its first fillet's section.)
@@ -144,7 +144,7 @@ impl Frame {
 /// in from the other, through the cube's corner to b, the other way about. On each face those
 /// two give way to the flat's boundary from a to b; the rest of the hole, with those, bounds
 /// the patch.
-fn close_corner(model: &mut Model, solid: Ref, vertex: Point, along: [Vector; 3], support: &CornerSupport, named: &[Ref], given: &std::collections::HashSet<AnyId>) -> Result<()> {
+fn close_corner(model: &mut Model, solid: Ref, vertex: Point, along: [Vector; 3], support: &CornerSupport, named: &[Ref], given: &crate::hashing::FastSet<AnyId>) -> Result<()> {
     let (r, s) = (support.radius, support.setback);
     let frame = Frame { vertex, along };
     let tol = 1e-6 * s;

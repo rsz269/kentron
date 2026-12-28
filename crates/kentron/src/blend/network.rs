@@ -544,7 +544,7 @@ fn mitre(model: &Model, shape: Ref, vertex: VertexId, stripes: &[Stripe], a: (us
     let [third] = shared[..] else {
         return Err(Error::InvalidInput("two fillets meeting at a vertex whose other faces do not meet along an edge there".into()));
     };
-    let mut faces_at = std::collections::HashSet::new();
+    let mut faces_at = crate::hashing::FastSet::default();
     for f in model.occurrences(&shape, Kind::Face)? {
         if model.distinct::<VertexId>(&f)?.contains(&vertex) {
             faces_at.insert(f.id);

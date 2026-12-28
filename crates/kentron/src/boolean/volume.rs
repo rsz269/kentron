@@ -262,7 +262,7 @@ fn without_slits(model: &mut Model, face: Ref) -> Result<Ref> {
     let id = refs::id_of::<crate::topo::FaceId>(&face);
     let wires: Vec<crate::topo::LoopId> = refs::face_loops(model, id);
     let slit = |model: &Model, wire: crate::topo::LoopId| {
-        let mut uses: std::collections::HashMap<EdgeId, i32> = std::collections::HashMap::new();
+        let mut uses: crate::hashing::FastMap<EdgeId, i32> = crate::hashing::FastMap::default();
         for d in model.loop_edges(wire).unwrap_or_default() {
             *uses.entry(d.id).or_default() += if d.reversed { -1 } else { 1 };
         }

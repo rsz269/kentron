@@ -312,7 +312,7 @@ fn self_meeting_at_angle(model: &Model, shape: Ref, edge: Ref) -> bool {
 /// leaves none.
 fn bounded_twice(model: &Model, shape: Ref, edges: &[(Ref, f64)]) -> Result<Vec<(Ref, f64)>> {
     // (Faces using each, in one pass over the faces.)
-    let mut uses: std::collections::HashMap<AnyId, usize> = edges.iter().map(|e| (e.0.id, 0)).collect();
+    let mut uses: crate::hashing::FastMap<AnyId, usize> = edges.iter().map(|e| (e.0.id, 0)).collect();
     for f in model.occurrences(&shape, Kind::Face)? {
         let mut seen: Vec<AnyId> = tq::sides_of(model, &f)?.iter().map(|s| s.edge.id).filter(|n| uses.contains_key(n)).collect();
         seen.sort_unstable();
@@ -423,8 +423,8 @@ fn fillet_solid_edges(model: &mut Model, shape: Ref, edges: &[(Ref, f64)]) -> Re
 fn with_earlier_fillets(model: &mut Model, shape: Ref, edges: &[(Ref, f64)], along_too: bool) -> Result<Option<(Ref, Vec<(Ref, f64)>, usize, Vec<f64>)>> {
     use crate::geometry::ParametricCurve;
     let faces: Vec<Ref> = model.occurrences(&shape, Kind::Face)?;
-    let mut by_edge: std::collections::HashMap<AnyId, Vec<usize>> = std::collections::HashMap::new();
-    let mut by_vertex: std::collections::HashMap<AnyId, Vec<usize>> = std::collections::HashMap::new();
+    let mut by_edge: crate::hashing::FastMap<AnyId, Vec<usize>> = crate::hashing::FastMap::default();
+    let mut by_vertex: crate::hashing::FastMap<AnyId, Vec<usize>> = crate::hashing::FastMap::default();
     for (i, f) in faces.iter().enumerate() {
         for (kind, by) in [(Kind::Edge, &mut by_edge), (Kind::Vertex, &mut by_vertex)] {
             for s in model.occurrences(f, kind)? {
@@ -642,8 +642,8 @@ fn line_of(curve: &Curve) -> Option<crate::geometry::curve::Line> {
 
 /// [`fillet_solid_edges`] of the edges as they are.
 fn fillet_solid_edges_once(model: &mut Model, shape: Ref, edges: &[(Ref, f64)]) -> Result<Ref> {
-    let before: std::collections::HashSet<AnyId> = model.occurrences(&shape, Kind::Face)?.into_iter().map(|f| f.id).collect();
-    let before_edges: std::collections::HashSet<AnyId> = model.occurrences(&shape, Kind::Edge)?.into_iter().map(|e| e.id).collect();
+    let before: crate::hashing::FastSet<AnyId> = model.occurrences(&shape, Kind::Face)?.into_iter().map(|f| f.id).collect();
+    let before_edges: crate::hashing::FastSet<AnyId> = model.occurrences(&shape, Kind::Edge)?.into_iter().map(|e| e.id).collect();
     let rounded = fillet_solid_edges_inner(model, shape, edges)?;
     made_exact(model, rounded, &before, &before_edges);
     Ok(rounded)
@@ -651,7 +651,7 @@ fn fillet_solid_edges_once(model: &mut Model, shape: Ref, edges: &[(Ref, f64)]) 
 
 /// The rolled fillets of `rounded` (its faces not among `before`) that are cylinders, tori
 /// or spheres made so, where that leaves the solid as sound as they found it.
-fn made_exact(model: &mut Model, rounded: Ref, before: &std::collections::HashSet<AnyId>, before_edges: &std::collections::HashSet<AnyId>) {
+fn made_exact(model: &mut Model, rounded: Ref, before: &crate::hashing::FastSet<AnyId>, before_edges: &crate::hashing::FastSet<AnyId>) {
     // (Nor changing what they enclose more than their surfaces moved, within the faces'
     // tolerance: a face turned the wrong way round would.)
     // (Measured only where some are: made, measured, undone, measured as rolled, and made
@@ -876,7 +876,7 @@ fn mixed_corner_stages(model: &Model, shape: Ref, edges: &[(Ref, f64)]) -> Optio
 /// The indices of the edges that meet, three convex ones, at vertices where their radii are
 /// not all the same.
 fn unequal_corner_edges(model: &Model, edges: &[(Ref, f64, Option<Corner>)]) -> Vec<usize> {
-    let mut at: std::collections::HashMap<AnyId, Vec<usize>> = std::collections::HashMap::new();
+    let mut at: crate::hashing::FastMap<AnyId, Vec<usize>> = crate::hashing::FastMap::default();
     for (i, (edge, _, _)) in edges.iter().enumerate() {
         let Ok((a, b)) = model.ends(edge) else { continue };
         if a != b {
@@ -4326,9 +4326,9 @@ fn over_features(
             along.push(f);
         }
     }
-    let crossing: std::collections::HashSet<AnyId> =
+    let crossing: crate::hashing::FastSet<AnyId> =
         crate::validity::boundary_crossings(model, crossed).into_iter().flat_map(|(_, pair)| pair.map(|e| e.id)).collect();
-    let mut loops = std::collections::HashSet::new();
+    let mut loops = crate::hashing::FastSet::default();
     for &face in &along {
         let face_id = topo_query::id_of::<crate::topo::FaceId>(&face)?;
         for &l in model.face(face_id)?.loops().iter().skip(1) {
@@ -4440,13 +4440,13 @@ fn over_features(
 }
 
 /// The kinds of fault `shape` has.
-fn fault_kinds(model: &Model, shape: Ref) -> std::collections::HashSet<crate::validity::ProblemKind> {
+fn fault_kinds(model: &Model, shape: Ref) -> crate::hashing::FastSet<crate::validity::ProblemKind> {
     crate::validity::check(model, shape).errors().map(|p| p.kind).collect()
 }
 
 /// `result` if it has no kind of fault the shape it was made from had not (`before`, that
 /// shape's): an operation leaves a shape as sound as it found it, else fails.
-fn sound(model: &Model, before: &std::collections::HashSet<crate::validity::ProblemKind>, result: Ref) -> Result<Ref> {
+fn sound(model: &Model, before: &crate::hashing::FastSet<crate::validity::ProblemKind>, result: Ref) -> Result<Ref> {
     let new: Vec<_> = fault_kinds(model, result).into_iter().filter(|k| !before.contains(k)).collect();
     match new[..] {
         [] => Ok(result),

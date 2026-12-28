@@ -2201,16 +2201,15 @@ fn arc_samples(pcurve: &Curve2, first: f64, last: f64) -> Option<(Polyline, (Uv,
         h.write_u64(v.to_bits());
     }
     let key = h.finish();
-    let lock = || ARC_SAMPLES.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+    let table = arc_samples_cache();
     let same = |e: &ArcSamples| e.1 == [first.to_bits(), last.to_bits()] && e.0 == *pcurve;
-    if let Some(found) = lock().as_ref().and_then(|cache| cache.get(&key)).filter(|e| same(e)) {
+    if let Some(found) = table.read().unwrap_or_else(|p| p.into_inner()).get(&key).filter(|e| same(e)) {
         return Some((found.2.clone(), found.3));
     }
     let points = sampled_pcurve(pcurve, first, last);
     let bounds = polyline_box(&points);
     let points = Polyline::from(points);
-    let mut cache = lock();
-    let cache = cache.get_or_insert_with(Default::default);
+    let mut cache = table.write().unwrap_or_else(|p| p.into_inner());
     if cache.len() >= 1 << 14 {
         cache.clear();
     }
@@ -2223,7 +2222,10 @@ type ArcSamples = (Curve2, [u64; 2], Polyline, (Uv, Uv));
 
 /// Arcs' samples kept lately ([`arc_samples`]): by a hash of the arc and its range, with
 /// both kept to compare whole.
-static ARC_SAMPLES: std::sync::Mutex<Option<crate::hashing::FastMap<u64, ArcSamples>>> = std::sync::Mutex::new(None);
+fn arc_samples_cache() -> &'static std::sync::RwLock<crate::hashing::FastMap<u64, ArcSamples>> {
+    static ARC_SAMPLES: std::sync::OnceLock<std::sync::RwLock<crate::hashing::FastMap<u64, ArcSamples>>> = std::sync::OnceLock::new();
+    ARC_SAMPLES.get_or_init(Default::default)
+}
 
 fn sampled_pcurve(pcurve: &Curve2, first: f64, last: f64) -> Vec<Uv> {
     let n = match pcurve {
@@ -2256,44 +2258,46 @@ pub(super) fn sample_pcurve_closely_boxed(pcurve: &Curve2, first: f64, last: f64
         return boxed(sample_pcurve(pcurve, first, last));
     }
     let Some(key) = closely_key(pcurve, first, last) else { return boxed(sample_closely(pcurve, first, last)) };
-    let lock = || CLOSE_SAMPLES.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
-    let same = |e: &CloseSamples| e.key == key && e.range == [first.to_bits(), last.to_bits()] && e.pcurve == *pcurve;
-    if let Some(found) = lock().entries.iter().find(|e| same(e)) {
+    let range = [first.to_bits(), last.to_bits()];
+    let table = close_samples_cache();
+    let same = |e: &CloseSamples| e.range == range && e.pcurve == *pcurve;
+    if let Some(found) = table.read().unwrap_or_else(|p| p.into_inner()).entries.get(&key).filter(|e| same(e)) {
         return (found.points.clone(), found.bounds);
     }
     // (Sampled outside the lock; another thread may sample it too.)
     let (points, bounds) = boxed(sample_closely(pcurve, first, last));
-    let mut cache = lock();
-    if !cache.entries.iter().any(|e| same(e)) {
-        cache.points += points.len();
-        cache.entries.push_back(CloseSamples { key, range: [first.to_bits(), last.to_bits()], pcurve: pcurve.clone(), points: points.clone(), bounds });
-        while cache.points > CLOSE_SAMPLES_POINTS || cache.entries.len() > CLOSE_SAMPLES_ENTRIES {
-            let Some(old) = cache.entries.pop_front() else { break };
-            cache.points -= old.points.len();
-        }
+    let mut cache = table.write().unwrap_or_else(|p| p.into_inner());
+    if cache.points + points.len() > CLOSE_SAMPLES_POINTS || cache.entries.len() >= CLOSE_SAMPLES_ENTRIES {
+        cache.entries.clear();
+        cache.points = 0;
     }
+    if let Some(old) = cache.entries.insert(key, CloseSamples { range, pcurve: pcurve.clone(), points: points.clone(), bounds }) {
+        cache.points = cache.points.saturating_sub(old.points.len());
+    }
+    cache.points += points.len();
     (points, bounds)
 }
 
 /// Free-form pcurves' samples kept lately ([`sample_pcurve_closely`]), shared by the threads
-/// of operations: oldest first.
+/// of operations.
+#[derive(Default)]
 struct CloseSampleCache {
-    entries: std::collections::VecDeque<CloseSamples>,
+    entries: crate::hashing::FastMap<u64, CloseSamples>,
     /// The points they hold, in all.
     points: usize,
 }
 
 struct CloseSamples {
-    /// A hash of the pcurve (its definition, by bits) and range, to tell entries apart
-    /// quickly; then compared whole.
-    key: u64,
     range: [u64; 2],
     pcurve: Curve2,
     points: Polyline,
     bounds: (Uv, Uv),
 }
 
-static CLOSE_SAMPLES: std::sync::Mutex<CloseSampleCache> = std::sync::Mutex::new(CloseSampleCache { entries: std::collections::VecDeque::new(), points: 0 });
+fn close_samples_cache() -> &'static std::sync::RwLock<CloseSampleCache> {
+    static CLOSE_SAMPLES: std::sync::OnceLock<std::sync::RwLock<CloseSampleCache>> = std::sync::OnceLock::new();
+    CLOSE_SAMPLES.get_or_init(Default::default)
+}
 
 /// Points kept at most in all (16 bytes each), and pcurves (each looked through on a lookup).
 const CLOSE_SAMPLES_POINTS: usize = 1 << 21;

@@ -761,7 +761,20 @@ fn assemble(
     let largest = built.iter().map(|(_, v, _)| v.abs()).fold(0.0, f64::max);
     built.retain(|(_, v, members)| members.len() > 1 || v.abs() > 1e-9 * largest);
     let (outer, voids): (Vec<_>, Vec<_>) = built.into_iter().partition(|(_, v, _)| *v > 0.0);
-    let mut solids: Vec<(Vec<Ref>, f64, Vec<usize>)> = outer.into_iter().map(|(s, v, m)| (vec![s], v, m)).collect();
+    let solid_bbox = |members: &[usize]| -> (Point, Point) {
+        let mut lo = Point::new(f64::INFINITY, f64::INFINITY, f64::INFINITY);
+        let mut hi = Point::new(f64::NEG_INFINITY, f64::NEG_INFINITY, f64::NEG_INFINITY);
+        for &i in members {
+            let (flo, fhi) = if kept[i].far { graph.far[kept[i].face].data.sample.bbox } else { graph.faces[kept[i].face].bbox };
+            lo = Point::new(lo.x.min(flo.x), lo.y.min(flo.y), lo.z.min(flo.z));
+            hi = Point::new(hi.x.max(fhi.x), hi.y.max(fhi.y), hi.z.max(fhi.z));
+        }
+        (lo, hi)
+    };
+    let mut solids: Vec<(Vec<Ref>, f64, Vec<usize>, (Point, Point))> = outer.into_iter().map(|(s, v, m)| {
+        let bb = solid_bbox(&m);
+        (vec![s], v, m, bb)
+    }).collect();
     for (shell, _, members) in voids {
         let k = &kept[members[0]];
         let face = region_face(graph, k);
@@ -774,7 +787,11 @@ fn assemble(
         let around = solids
             .iter()
             .enumerate()
-            .filter(|(_, (_, _, m))| encloses(graph, kept, m, probe))
+            .filter(|(_, (_, _, _, (lo, hi)))| {
+                let pad = 1e-6 * ((hi.x - lo.x).abs() + (hi.y - lo.y).abs() + (hi.z - lo.z).abs() + 1.0);
+                probe.x >= lo.x - pad && probe.x <= hi.x + pad && probe.y >= lo.y - pad && probe.y <= hi.y + pad && probe.z >= lo.z - pad && probe.z <= hi.z + pad
+            })
+            .filter(|(_, (_, _, m, _))| encloses(graph, kept, m, probe))
             .min_by(|a, b| a.1 .1.total_cmp(&b.1 .1))
             .map(|(i, _)| i);
         match around {
@@ -784,7 +801,7 @@ fn assemble(
         }
     }
     let mut members = Vec::with_capacity(solids.len());
-    for (shells, _, _) in solids {
+    for (shells, _, _, _) in solids {
         let shells: Vec<crate::topo::Child<crate::topo::ShellId>> = shells.iter().map(|s| crate::topo::child(refs::id_of(s), s.reversed, s.placement)).collect();
         members.push(Ref::to(model.add_solid(&shells)?));
     }

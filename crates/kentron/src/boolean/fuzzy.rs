@@ -1,6 +1,6 @@
 //! Fuzzy booleans: operands meant to meet that miss by a little.
 
-use std::collections::HashMap;
+use crate::hashing::FastMap as HashMap;
 
 use crate::error::{Error, Result};
 use crate::geometry::curve::Curve;
@@ -68,7 +68,7 @@ fn snap(model: &mut Model, tool: Ref, reference: Ref, tolerance: f64) -> Result<
         }
     }
     // Each face's plane: the reference's it lies within `tolerance` of, if any, else its own.
-    let mut planes: HashMap<AnyId, Equation> = HashMap::new();
+    let mut planes: HashMap<AnyId, Equation> = HashMap::default();
     let mut moved = false;
     for f in &faces {
         if planes.contains_key(&f.id) {
@@ -97,13 +97,13 @@ fn snap(model: &mut Model, tool: Ref, reference: Ref, tolerance: f64) -> Result<
         return Ok(None);
     }
     // Each vertex where its faces' planes meet, as near where it was as they allow.
-    let mut points: HashMap<AnyId, Point> = HashMap::new();
+    let mut points: HashMap<AnyId, Point> = HashMap::default();
     for f in &faces {
         for v in refs::below(model, f, Kind::Vertex) {
             points.entry(v.id).or_insert_with(|| refs::point(model, &v));
         }
     }
-    let mut around: HashMap<AnyId, Vec<Equation>> = HashMap::new();
+    let mut around: HashMap<AnyId, Vec<Equation>> = HashMap::default();
     for f in &faces {
         let equation = planes[&f.id];
         let mut seen = Vec::new();
@@ -124,11 +124,11 @@ fn snap(model: &mut Model, tool: Ref, reference: Ref, tolerance: f64) -> Result<
     }
     // The polyhedron again from the moved vertices: shared vertices and edges, plane faces.
     let attempt = (|| -> Result<Ref> {
-        let mut vertices: HashMap<AnyId, Ref> = HashMap::new();
+        let mut vertices: HashMap<AnyId, Ref> = HashMap::default();
         for (&v, &p) in &points {
             vertices.insert(v, crate::make::vertex(model, p));
         }
-        let mut edges: HashMap<AnyId, Ref> = HashMap::new();
+        let mut edges: HashMap<AnyId, Ref> = HashMap::default();
         let mut rebuilt = Vec::new();
         for solid in &solids {
             let mut new_shells = Vec::new();

@@ -2267,7 +2267,7 @@ fn reach_snapped(model: &mut Model, shape: Ref, result: Ref, snapped: &[VertexId
     if snapped.is_empty() {
         return Ok(());
     }
-    let old: std::collections::HashSet<EdgeId> = model.distinct::<EdgeId>(&shape)?.into_iter().collect();
+    let old: crate::hashing::FastSet<EdgeId> = model.distinct::<EdgeId>(&shape)?.into_iter().collect();
     for e in model.distinct::<EdgeId>(&result)? {
         if old.contains(&e) {
             continue;

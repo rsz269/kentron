@@ -814,61 +814,95 @@ pub fn nearest_on_surface(p: Point, surface: &Surface, start: Option<(f64, f64)>
     // not the same foot again (a period away across a seam, or a rounding nearer), which
     // would move the parameters from where the nearest samples led.
     if best.2 > 1e-6 * (1.0 + (p - Point::ORIGIN).length()) {
-        let d2 = squared_distances_vec(&grid.xs, &grid.ys, &grid.zs, p);
-        let mut dipped = best;
-        for i in 0..=nu {
-            for j in 0..=nv {
+        std::thread_local! {
+            static DIP_D2: std::cell::RefCell<Vec<f64>> = const { std::cell::RefCell::new(Vec::new()) };
+        }
+        DIP_D2.with(|cell| {
+            let mut d2 = cell.borrow_mut();
+            squared_distances_into_vec(&grid.xs, &grid.ys, &grid.zs, p, &mut d2);
+            let mut dipped = best;
+            // Interior cells: fast 4-cardinal reject before checking diagonals (zero bounds clamping).
+            for i in 1..nu {
+                let row = i * cols;
+                for j in 1..nv {
+                    let idx = row + j;
+                    let d = d2[idx];
+                    if d <= d2[idx - 1]
+                        && d <= d2[idx + 1]
+                        && d <= d2[idx - cols]
+                        && d <= d2[idx + cols]
+                        && d <= d2[idx - cols - 1]
+                        && d <= d2[idx - cols + 1]
+                        && d <= d2[idx + cols - 1]
+                        && d <= d2[idx + cols + 1]
+                    {
+                        from(uv_of_idx(idx), pts[idx], &mut starts, &mut dipped);
+                    }
+                }
+            }
+            // Border cells (top/bottom rows and left/right columns).
+            let check_border = |i: usize, j: usize, starts: &mut Vec<Point>, dipped: &mut (f64, f64, f64)| {
                 let idx = i * cols + j;
                 let d = d2[idx];
                 let is_dip = (i.saturating_sub(1)..=(i + 1).min(nu))
                     .all(|a| (j.saturating_sub(1)..=(j + 1).min(nv)).all(|b| d <= d2[a * cols + b]));
                 if is_dip {
-                    from(uv_of_idx(idx), pts[idx], &mut starts, &mut dipped);
+                    from(uv_of_idx(idx), pts[idx], starts, dipped);
+                }
+            };
+            for j in 0..=nv {
+                check_border(0, j, &mut starts, &mut dipped);
+                if nu > 0 {
+                    check_border(nu, j, &mut starts, &mut dipped);
                 }
             }
-        }
-        if dipped.2 < best.2 - same && surface.point(dipped.0, dipped.1).distance(surface.point(best.0, best.1)) > same {
-            best = dipped;
-        }
+            for i in 1..nu {
+                check_border(i, 0, &mut starts, &mut dipped);
+                if nv > 0 {
+                    check_border(i, nv, &mut starts, &mut dipped);
+                }
+            }
+            if dipped.2 < best.2 - same && surface.point(dipped.0, dipped.1).distance(surface.point(best.0, best.1)) > same {
+                best = dipped;
+            }
+        });
     }
     best
 }
 
 /// Computes `(xs[i] - p.x)^2 + (ys[i] - p.y)^2 + (zs[i] - p.z)^2` for all `i` (non-FMA,
-/// bit-identical to scalar `(q - p).length_squared()`) without pre-zeroing the output buffer.
-fn squared_distances_vec(xs: &[f64], ys: &[f64], zs: &[f64], p: Point) -> Vec<f64> {
+/// bit-identical to scalar `(q - p).length_squared()`) into a reusable `Vec` without pre-zeroing.
+fn squared_distances_into_vec(xs: &[f64], ys: &[f64], zs: &[f64], p: Point, out: &mut Vec<f64>) {
     let n = xs.len();
     debug_assert_eq!(n, ys.len());
     debug_assert_eq!(n, zs.len());
+    out.clear();
+    out.reserve(n);
     #[cfg(target_arch = "x86_64")]
     {
         if std::arch::is_x86_feature_detected!("avx2") {
-            let mut out = Vec::with_capacity(n);
             // SAFETY: runtime-checked for AVX2 above; writes all `n` elements before `set_len(n)`.
             unsafe {
                 squared_distances_fill_avx2(xs, ys, zs, p, out.as_mut_ptr());
                 out.set_len(n);
             }
-            return out;
+            return;
         }
     }
     #[cfg(target_arch = "aarch64")]
     {
-        let mut out = Vec::with_capacity(n);
         // SAFETY: NEON is mandatory on all aarch64 targets; writes all `n` elements before `set_len(n)`.
         unsafe {
             squared_distances_fill_neon(xs, ys, zs, p, out.as_mut_ptr());
             out.set_len(n);
         }
-        return out;
+        return;
     }
     #[cfg(not(target_arch = "aarch64"))]
-    (0..n)
-        .map(|i| {
-            let (dx, dy, dz) = (xs[i] - p.x, ys[i] - p.y, zs[i] - p.z);
-            dx * dx + dy * dy + dz * dz
-        })
-        .collect()
+    out.extend((0..n).map(|i| {
+        let (dx, dy, dz) = (xs[i] - p.x, ys[i] - p.y, zs[i] - p.z);
+        dx * dx + dy * dy + dz * dz
+    }));
 }
 
 #[cfg(target_arch = "x86_64")]
@@ -1078,19 +1112,22 @@ fn grid_points(surface: &Surface, (u0, u1, v0, v1): (f64, f64, f64, f64), nu: us
         return grid.clone();
     }
     // (Made outside the lock; another thread may make it too.)
-    let total = (nu + 1) * (nv + 1);
-    let mut points = Vec::with_capacity(total);
-    let mut xs = Vec::with_capacity(total);
-    let mut ys = Vec::with_capacity(total);
-    let mut zs = Vec::with_capacity(total);
-    for i in 0..=nu {
-        let u = u0 + (u1 - u0) * i as f64 / nu as f64;
-        for j in 0..=nv {
-            let pt = surface.point(u, v0 + (v1 - v0) * j as f64 / nv as f64);
-            points.push(pt);
-            xs.push(pt.x);
-            ys.push(pt.y);
-            zs.push(pt.z);
+    let cols = nv + 1;
+    let total = (nu + 1) * cols;
+    let mut points = vec![Point::ORIGIN; total];
+    let mut xs = vec![0.0; total];
+    let mut ys = vec![0.0; total];
+    let mut zs = vec![0.0; total];
+    let us: Vec<f64> = (0..=nu).map(|i| u0 + (u1 - u0) * i as f64 / nu as f64).collect();
+    for j in 0..=nv {
+        let v = v0 + (v1 - v0) * j as f64 / nv as f64;
+        let col = surface.points_along_u(&us, v);
+        for (i, pt) in col.into_iter().enumerate() {
+            let idx = i * cols + j;
+            points[idx] = pt;
+            xs[idx] = pt.x;
+            ys[idx] = pt.y;
+            zs[idx] = pt.z;
         }
     }
     let grid = std::sync::Arc::new(SurfaceGrid { points, xs, ys, zs });

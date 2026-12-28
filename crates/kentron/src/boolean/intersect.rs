@@ -164,13 +164,12 @@ fn boxes_meet(a: &crate::math::BoundingBox, b: &crate::math::BoundingBox) -> boo
 /// curve's parameter's bits), with the surface, the curve and its range: a boolean operation
 /// run again at the looser tolerances asks for the same ones (shared by the threads of
 /// operations).
-static CONTACT_DISTANCES: std::sync::Mutex<Vec<(ContactKey, std::sync::Arc<HashMap<u64, f64>>)>> = std::sync::Mutex::new(Vec::new());
+type ContactBucket = Vec<(Curve, std::sync::Arc<HashMap<u64, f64>>)>;
+type ContactMap = HashMap<(crate::geometry::extrema::SurfaceKey, u64, u64), ContactBucket>;
 
-/// What [`CONTACT_DISTANCES`] keeps distances for: a surface by its identity, the curve whole.
-struct ContactKey {
-    surface: crate::geometry::extrema::SurfaceKey,
-    curve: Curve,
-    range: (u64, u64),
+fn contact_distances_cache() -> &'static std::sync::RwLock<ContactMap> {
+    static CONTACT_DISTANCES: std::sync::OnceLock<std::sync::RwLock<ContactMap>> = std::sync::OnceLock::new();
+    CONTACT_DISTANCES.get_or_init(Default::default)
 }
 
 fn surface_contact(curve: &Curve, first: f64, last: f64, surface: &Surface, tolerance: f64) -> Contact {
@@ -193,10 +192,14 @@ fn sampled_contact(curve: &Curve, first: f64, last: f64, surface: &Surface, tole
     let ts: Vec<f64> = (0..=n).map(|i| first + (last - first) * i as f64 / n as f64).collect();
     // (On a free-form surface, known by its identity, the distances found before for the same
     // curve kept: they depend on nothing else, the tolerances only on what is made of them.)
-    let lock = || CONTACT_DISTANCES.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
-    let key = surface.shared_id().map(|_| ContactKey { surface: crate::geometry::extrema::SurfaceKey::of(surface), curve: curve.clone(), range: (first.to_bits(), last.to_bits()) });
-    let same = |k: &ContactKey, key: &ContactKey| k.surface == key.surface && k.range == key.range && k.curve == key.curve;
-    let known = key.as_ref().and_then(|key| lock().iter().find(|(k, _)| same(k, key)).map(|(_, d)| d.clone()));
+    let key = surface.shared_id().map(|_| (crate::geometry::extrema::SurfaceKey::of(surface), first.to_bits(), last.to_bits()));
+    let known = key.as_ref().and_then(|key| {
+        contact_distances_cache()
+            .read()
+            .unwrap_or_else(|p| p.into_inner())
+            .get(key)
+            .and_then(|bucket| bucket.iter().find(|(c, _)| c == curve).map(|(_, d)| d.clone()))
+    });
     let found: std::cell::RefCell<HashMap<u64, f64>> = Default::default();
     let g = |t: f64| {
         if let Some(&d) = known.as_ref().and_then(|k| k.get(&t.to_bits())) {
@@ -214,12 +217,13 @@ fn sampled_contact(curve: &Curve, first: f64, last: f64, surface: &Surface, tole
         if !found.is_empty() {
             let mut all = known.map(|k| (*k).clone()).unwrap_or_default();
             all.extend(found);
-            let mut cache = lock();
-            cache.retain(|(k, _)| !same(k, &key));
+            let mut cache = contact_distances_cache().write().unwrap_or_else(|p| p.into_inner());
             if cache.len() >= 1024 {
-                cache.remove(0);
+                cache.clear();
             }
-            cache.push((key, std::sync::Arc::new(all)));
+            let bucket = cache.entry(key).or_default();
+            bucket.retain(|(c, _)| c != curve);
+            bucket.push((curve.clone(), std::sync::Arc::new(all)));
         }
     }
     contact
