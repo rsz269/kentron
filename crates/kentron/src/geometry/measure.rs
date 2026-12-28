@@ -61,8 +61,9 @@ fn pieces(breaks: &[f64], period: Option<f64>, t1: f64, t2: f64) -> Vec<f64> {
 fn arc_length(speed: &dyn Fn(f64) -> f64, breaks: &[f64], period: Option<f64>, t1: f64, t2: f64) -> f64 {
     let (lo, hi, sign) = if t1 <= t2 { (t1, t2, 1.0) } else { (t2, t1, -1.0) };
     let cuts = pieces(breaks, period, lo, hi);
-    // Several pieces per span keep the quadrature's error small on long ranges.
-    let n = 8;
+    // Several pieces per span keep the quadrature's error small on long ranges (fewer when
+    // the curve already has many knot spans; `adaptive` still subdivides any span that needs it).
+    let n = if cuts.len() <= 2 { 8 } else if cuts.len() <= 4 { 4 } else { 1 };
     let parts: Vec<(f64, f64, f64)> = cuts
         .windows(2)
         .flat_map(|w| (0..n).map(move |i| (w[0] + (w[1] - w[0]) * i as f64 / n as f64, w[0] + (w[1] - w[0]) * (i + 1) as f64 / n as f64)))

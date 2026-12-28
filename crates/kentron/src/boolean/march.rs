@@ -1015,28 +1015,45 @@ impl Tracer<'_> {
         (x - q).dot(normal) / normal.length().max(1e-300)
     }
 
-    /// The sine of the angle between the surfaces' normals at a point.
-    fn sine(&self, b: &Both) -> f64 {
-        let (_, pu, pv) = self.base.d1(b.u, b.v);
-        let (_, qs, qt) = self.other_d1(b.s, b.t);
+    /// The sine of the angle between the surfaces' normals from precomputed partials.
+    fn sine_from((pu, pv, qs, qt): (Vector, Vector, Vector, Vector)) -> f64 {
         let (n1, n2) = (pu.cross(pv), qs.cross(qt));
         let scale = n1.length() * n2.length();
         if scale > 0.0 { n1.cross(n2).length() / scale } else { 0.0 }
     }
 
-    /// The direction both surfaces share at a point, unit; `None` where they are tangent.
-    fn direction(&self, b: &Both) -> Option<Vector> {
-        let (_, pu, pv) = self.base.d1(b.u, b.v);
-        let (_, qs, qt) = self.other_d1(b.s, b.t);
+    /// The direction both surfaces share from precomputed partials; `None` where tangent.
+    fn direction_from((pu, pv, qs, qt): (Vector, Vector, Vector, Vector)) -> Option<Vector> {
         let (n1, n2) = (pu.cross(pv), qs.cross(qt));
         let d = n1.cross(n2);
         let len = d.length();
         (len > 1e-6 * n1.length() * n2.length() && len > 0.0).then(|| d * (1.0 / len))
     }
 
+    fn partials(&self, b: &Both) -> (Vector, Vector, Vector, Vector) {
+        let (_, pu, pv) = self.base.d1(b.u, b.v);
+        let (_, qs, qt) = self.other_d1(b.s, b.t);
+        (pu, pv, qs, qt)
+    }
+
+    /// The sine of the angle between the surfaces' normals at a point.
+    fn sine(&self, b: &Both) -> f64 {
+        Self::sine_from(self.partials(b))
+    }
+
+    /// The direction both surfaces share at a point, unit; `None` where they are tangent.
+    fn direction(&self, b: &Both) -> Option<Vector> {
+        Self::direction_from(self.partials(b))
+    }
+
     /// The point on both surfaces `h` along `dir` from `from` (on the plane square to `dir`
     /// there), from a guess.
     fn stepped(&self, from: &Both, dir: Vector, h: f64, guess: Both) -> Option<Both> {
+        self.stepped_with_d1(from, dir, h, guess).map(|(b, _)| b)
+    }
+
+    /// Like [`Self::stepped`], also returning `(pu, pv, qs, qt)` at the converged point.
+    fn stepped_with_d1(&self, from: &Both, dir: Vector, h: f64, guess: Both) -> Option<(Both, (Vector, Vector, Vector, Vector))> {
         let (mut u, mut v, mut s, mut t) = (guess.u, guess.v, guess.s, guess.t);
         let mut last = f64::INFINITY;
         for _ in 0..20 {
@@ -1046,13 +1063,13 @@ impl Tracer<'_> {
             let g = (p - from.p).dot(dir) - h;
             let scale = 1e-12 * (1.0 + (p - Point::ORIGIN).length());
             if f.length() <= scale && g.abs() <= scale {
-                return Some(Both { u, v, s, t, p });
+                return Some((Both { u, v, s, t, p }, (pu, pv, qs, qt)));
             }
             // (Within the looser bound below and no longer closing in, as where the surfaces
             // are found only that precisely: taken now, not after all the steps.)
             let residual = f.length().max(g.abs());
             if residual <= 100.0 * scale && residual > 0.5 * last {
-                return Some(Both { u, v, s, t, p });
+                return Some((Both { u, v, s, t, p }, (pu, pv, qs, qt)));
             }
             last = residual;
             // Rows: the three of base - other, and the plane's; columns u, v, s, t.
@@ -1072,26 +1089,27 @@ impl Tracer<'_> {
         // precisely, as an offset's near its basis's collapsed edge: as close as they are
         // found there. Else every step there fails, and the branch creeps on in ever
         // shorter ones.)
-        let (p, _, _) = self.base.d1(u, v);
-        let (q, _, _) = self.other_d1(s, t);
+        let (p, pu, pv) = self.base.d1(u, v);
+        let (q, qs, qt) = self.other_d1(s, t);
         let scale = 1e-10 * (1.0 + (p - Point::ORIGIN).length());
-        ((p - q).length() <= scale && ((p - from.p).dot(dir) - h).abs() <= scale).then_some(Both { u, v, s, t, p })
+        ((p - q).length() <= scale && ((p - from.p).dot(dir) - h).abs() <= scale).then_some((Both { u, v, s, t, p }, (pu, pv, qs, qt)))
     }
 
     /// The branch from `start` one way (`sense` +1 or -1 along the shared direction): its
     /// points after `start`, and whether it came back to `start` (closed).
     fn march(&self, start: Both, sense: f64) -> (Vec<Both>, bool) {
         let mut out: Vec<Both> = Vec::new();
+        let mut at_d1 = self.partials(&start);
         // (From a point where the surfaces touch, no branch: they meet there only.)
-        let Some(mut dir) = self.direction(&start).map(|d| d * sense) else {
+        let Some(mut dir) = Self::direction_from(at_d1).map(|d| d * sense) else {
             return (out, false);
         };
         // Where the steps fail: the branch ends there where the surfaces turn tangent
         // (meeting there, or touching along a curve, as a fillet the face it rolls on), or
         // past the other's own bounds (on it carried on across its edge, kinked there, where
         // no face lies), else it is not followed.
-        let failed = |at: &Both| {
-            if self.sine(at) > TANGENT && !self.past_own(at.s, at.t) {
+        let failed = |at: &Both, d1: (Vector, Vector, Vector, Vector)| {
+            if Self::sine_from(d1) > TANGENT && !self.past_own(at.s, at.t) {
                 self.stopped.set(true);
             }
         };
@@ -1102,29 +1120,29 @@ impl Tracer<'_> {
         // (A bound on the steps: a curve winding without end, as along a tangency.)
         for _ in 0..20_000 {
             let guess_point = at.p + dir * h;
-            let guess = self.guess_near(&at, guess_point);
+            let guess = Self::guess_near_with(&at, at_d1, guess_point);
             // (Not where the steps led to another crossing of the plane, far along the
             // curve or on another branch: a step reaches about as far as it is long.)
-            let next = self.stepped(&at, dir, h, guess).filter(|n| n.p.distance(at.p) <= 1.5 * h);
-            let Some(next) = next else {
+            let next = self.stepped_with_d1(&at, dir, h, guess).filter(|(n, _)| n.p.distance(at.p) <= 1.5 * h);
+            let Some((next, next_d1)) = next else {
                 if h <= smallest {
-                    failed(&at);
+                    failed(&at, at_d1);
                     break;
                 }
                 h *= 0.5;
                 continue;
             };
-            let next_dir = self.direction(&next).map(|d| if d.dot(dir) < 0.0 { d * -1.0 } else { d });
+            let next_dir = Self::direction_from(next_d1).map(|d| if d.dot(dir) < 0.0 { d * -1.0 } else { d });
             // (Where the surfaces meet nearly tangent already at the point stepped from, their
             // shared direction found there, as along a seam where two faces meet smoothly, the
             // direction lost to rounding at the next point is no end: the branch goes on the way
             // it went. Shorter steps would find it lost at one point and found at the next, and
             // crawl along.)
-            let next_dir = next_dir.or_else(|| (self.sine(&at) < TANGENT && self.direction(&at).is_some()).then_some(dir));
+            let next_dir = next_dir.or_else(|| (Self::sine_from(at_d1) < TANGENT && Self::direction_from(at_d1).is_some()).then_some(dir));
             let Some(next_dir) = next_dir else {
                 // Tangent there: the branch stops (at the last point found).
                 if h <= smallest {
-                    failed(&at);
+                    failed(&at, at_d1);
                     break;
                 }
                 h *= 0.5;
@@ -1139,7 +1157,7 @@ impl Tracer<'_> {
             // And where its points between are not found near the chord (as the curve is
             // evaluated between its samples, square to the chord): where the surfaces turn
             // tangent between them, or it bends back.
-            if h > smallest && !self.follows_chord(&at, &next) {
+            if h > smallest && !self.follows_chord(&at, &next, turn) {
                 h *= 0.5;
                 continue;
             }
@@ -1180,6 +1198,7 @@ impl Tracer<'_> {
             }
             out.push(next);
             at = next;
+            at_d1 = next_d1;
             dir = next_dir;
             if turn < 0.05 {
                 h = (h * 1.5).min(self.step);
@@ -1189,27 +1208,38 @@ impl Tracer<'_> {
     }
 
     /// Whether the curve between `a` and `b` (points on it) follows the chord between them:
-    /// its points in planes square to the chord a quarter, half and three quarters along it
-    /// near the chord.
-    fn follows_chord(&self, a: &Both, b: &Both) -> bool {
+    /// its points in planes square to the chord near the chord (midpoint alone when the turn
+    /// angle is very small; quarter/half/three-quarters otherwise).
+    fn follows_chord(&self, a: &Both, b: &Both, turn: f64) -> bool {
         let chord = b.p - a.p;
         if !(chord.length() > 0.0) {
             return true;
         }
         let across = chord.normalized();
-        [0.25, 0.5, 0.75].iter().all(|&f| {
+        let check = |f: f64| {
             let on_chord = a.p + chord * f;
             let guess = Both { u: a.u + (b.u - a.u) * f, v: a.v + (b.v - a.v) * f, s: a.s + (b.s - a.s) * f, t: a.t + (b.t - a.t) * f, p: on_chord };
             self.stepped(&Both { p: on_chord, ..*a }, across, 0.0, guess).is_some_and(|m| m.p.distance(on_chord) <= 0.1 * chord.length())
-        })
+        };
+        if !check(0.5) {
+            return false;
+        }
+        if turn < 0.02 {
+            return true;
+        }
+        check(0.25) && check(0.75)
     }
 
     /// A guess at the parameters of the point on both surfaces near `p`, from those at
     /// `at` moved by the derivatives.
     fn guess_near(&self, at: &Both, p: Point) -> Both {
+        Self::guess_near_with(at, self.partials(at), p)
+    }
+
+    /// A guess at the parameters of the point on both surfaces near `p`, from those at
+    /// `at` moved by precomputed derivatives `(pu, pv, qs, qt)`.
+    fn guess_near_with(at: &Both, (pu, pv, qs, qt): (Vector, Vector, Vector, Vector), p: Point) -> Both {
         let d = p - at.p;
-        let (_, pu, pv) = self.base.d1(at.u, at.v);
-        let (_, qs, qt) = self.other_d1(at.s, at.t);
         let solve2 = |a: Vector, b: Vector| {
             let (aa, ab, bb) = (a.dot(a), a.dot(b), b.dot(b));
             let det = aa * bb - ab * ab;
@@ -1275,7 +1305,7 @@ impl Tracer<'_> {
         };
         for (which, bound) in candidates {
             let Some(bound) = bound else { continue };
-            if let Some(end) = self.on_bound(at, which, bound).filter(|e| e.p.distance(at.p) <= 2.0 * h + 1e-9 && self.follows_chord(at, e)) {
+            if let Some(end) = self.on_bound(at, which, bound).filter(|e| e.p.distance(at.p) <= 2.0 * h + 1e-9 && self.follows_chord(at, e, f64::INFINITY)) {
                 return Some(cornered(end));
             }
         }

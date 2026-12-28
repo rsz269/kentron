@@ -881,19 +881,26 @@ impl Cdt {
     }
 }
 
-/// A triangulation kept as triangles and a map from directed edges to triangles.
+/// A triangulation kept as triangles and flat per-edge neighbor indices (`NONE` on outer boundary).
+const NONE: u32 = u32::MAX;
+
 struct Triangulation {
     pts: Vec<Point2>,
     tris: Vec<Option<[usize; 3]>>,
+    /// `neighbors[i][e]` is the live triangle sharing edge `(t[e], t[(e + 1) % 3])` in reverse,
+    /// or `NONE` if none.
+    neighbors: Vec<[u32; 3]>,
     free: Vec<usize>,
-    edges: HashMap<(usize, usize), usize>,
     last: usize,
     /// Edges made to contain the segments (either way round, as `(min, max)`), which later
     /// insertions do not cross.
     constrained: FastSet<(usize, usize)>,
     /// Reusable scratch buffers for `insert` (zero per-point heap allocations).
     bad_buf: Vec<usize>,
-    boundary_buf: Vec<(usize, usize)>,
+    /// Cavity boundary directed edges `(a, b)` together with the outside neighbor across `(b, a)`.
+    boundary_buf: Vec<(usize, usize, u32)>,
+    /// Newly created fan triangles `(a, b, tri_idx)` for linking internal spoke edges.
+    new_tris_buf: Vec<(usize, usize, u32)>,
     seen_stamp: Vec<u32>,
     stamp: u32,
 }
@@ -903,51 +910,92 @@ impl Triangulation {
         let mut t = Triangulation {
             pts,
             tris: Vec::new(),
+            neighbors: Vec::new(),
             free: Vec::new(),
-            edges: HashMap::default(),
             last: 0,
             constrained: FastSet::default(),
             bad_buf: Vec::new(),
             boundary_buf: Vec::new(),
+            new_tris_buf: Vec::new(),
             seen_stamp: Vec::new(),
             stamp: 0,
         };
-        t.add(first);
+        t.alloc_tri(first, [NONE; 3]);
         t
     }
 
-    /// Room for `points` more points' triangles and edges (about two and six per point), so
-    /// that the edge map does not grow step by step as they are inserted.
+    /// Room for `points` more points' triangles (about two per point).
     fn reserve(&mut self, points: usize) {
         self.tris.reserve(2 * points);
-        self.edges.reserve(6 * points);
+        self.neighbors.reserve(2 * points);
     }
 
-    fn add(&mut self, t: [usize; 3]) -> usize {
+    #[inline]
+    fn alloc_tri(&mut self, t: [usize; 3], nbrs: [u32; 3]) -> usize {
         let i = if let Some(slot) = self.free.pop() {
             self.tris[slot] = Some(t);
+            self.neighbors[slot] = nbrs;
             slot
         } else {
             let slot = self.tris.len();
             self.tris.push(Some(t));
+            self.neighbors.push(nbrs);
             slot
         };
-        for k in 0..3 {
-            self.edges.insert((t[k], t[(k + 1) % 3]), i);
-        }
         self.last = i;
         i
     }
 
-    fn remove(&mut self, i: usize) -> [usize; 3] {
-        let t = self.tris[i].take().expect("a live triangle");
-        for k in 0..3 {
-            if self.edges.get(&(t[k], t[(k + 1) % 3])) == Some(&i) {
-                self.edges.remove(&(t[k], t[(k + 1) % 3]));
+    #[inline]
+    fn free_tri(&mut self, i: usize) {
+        self.tris[i] = None;
+        self.neighbors[i] = [NONE; 3];
+        self.free.push(i);
+    }
+
+    /// Updates `tri`'s neighbor pointer that points to `old` (or shares edge `(b, a)`) to `new`.
+    #[inline]
+    fn set_neighbor_edge(&mut self, tri: u32, b: usize, a: usize, new: u32) {
+        if tri == NONE {
+            return;
+        }
+        let ti = tri as usize;
+        if let Some(t) = self.tris[ti] {
+            for e in 0..3 {
+                if t[e] == b && t[(e + 1) % 3] == a {
+                    self.neighbors[ti][e] = new;
+                    return;
+                }
             }
         }
-        self.free.push(i);
-        t
+    }
+
+    /// Finds the live triangle and edge slot `e` with `(t[e], t[(e + 1) % 3]) == (u, v)`.
+    fn find_directed_edge(&self, u: usize, v: usize) -> Option<(usize, usize)> {
+        for (i, slot) in self.tris.iter().enumerate() {
+            if let Some(t) = *slot {
+                for e in 0..3 {
+                    if t[e] == u && t[(e + 1) % 3] == v {
+                        return Some((i, e));
+                    }
+                }
+            }
+        }
+        None
+    }
+
+    fn has_edge(&self, a: usize, b: usize) -> bool {
+        for slot in &self.tris {
+            if let Some(t) = *slot {
+                for e in 0..3 {
+                    let (u, v) = (t[e], t[(e + 1) % 3]);
+                    if (u == a && v == b) || (u == b && v == a) {
+                        return true;
+                    }
+                }
+            }
+        }
+        false
     }
 
     fn live(&self) -> impl Iterator<Item = [usize; 3]> + '_ {
@@ -963,8 +1011,9 @@ impl Triangulation {
             for k in 0..3 {
                 let (a, b) = (t[k], t[(k + 1) % 3]);
                 if orient(self.pts[a], self.pts[b], p) < 0.0 {
-                    if let Some(&j) = self.edges.get(&(b, a)) {
-                        i = j;
+                    let j = self.neighbors[i][k];
+                    if j != NONE {
+                        i = j as usize;
                         moved = true;
                         break;
                     }
@@ -1010,23 +1059,30 @@ impl Triangulation {
         self.bad_buf.clear();
         self.bad_buf.push(start);
         self.seen_stamp[start] = bad_mark;
+        let has_constrained = !self.constrained.is_empty();
         let mut k = 0;
         while k < self.bad_buf.len() {
-            let t = self.tris[self.bad_buf[k]].expect("live");
+            let tri_idx = self.bad_buf[k];
+            let t = self.tris[tri_idx].expect("live");
+            let nbrs = self.neighbors[tri_idx];
             for e in 0..3 {
-                let (a, b) = (t[e], t[(e + 1) % 3]);
-                // (Not across the segments the triangulation contains.)
-                if self.constrained.contains(&(a.min(b), a.max(b))) {
+                let j = nbrs[e];
+                if j == NONE {
                     continue;
                 }
-                if let Some(&j) = self.edges.get(&(b, a)) {
-                    if self.seen_stamp[j] < visited_mark {
-                        self.seen_stamp[j] = visited_mark;
-                        let u = self.tris[j].expect("live");
-                        if in_circle(self.pts[u[0]], self.pts[u[1]], self.pts[u[2]], self.pts[p]) {
-                            self.seen_stamp[j] = bad_mark;
-                            self.bad_buf.push(j);
-                        }
+                if has_constrained {
+                    let (a, b) = (t[e], t[(e + 1) % 3]);
+                    if self.constrained.contains(&(a.min(b), a.max(b))) {
+                        continue;
+                    }
+                }
+                let ju = j as usize;
+                if self.seen_stamp[ju] < visited_mark {
+                    self.seen_stamp[ju] = visited_mark;
+                    let u = self.tris[ju].expect("live");
+                    if in_circle(self.pts[u[0]], self.pts[u[1]], self.pts[u[2]], self.pts[p]) {
+                        self.seen_stamp[ju] = bad_mark;
+                        self.bad_buf.push(ju);
                     }
                 }
             }
@@ -1034,22 +1090,40 @@ impl Triangulation {
         }
         self.boundary_buf.clear();
         for idx in 0..self.bad_buf.len() {
-            let t = self.tris[self.bad_buf[idx]].expect("live");
+            let tri_idx = self.bad_buf[idx];
+            let t = self.tris[tri_idx].expect("live");
+            let nbrs = self.neighbors[tri_idx];
             for e in 0..3 {
-                let (a, b) = (t[e], t[(e + 1) % 3]);
-                let interior = self.edges.get(&(b, a)).is_some_and(|&j| self.seen_stamp[j] == bad_mark);
+                let j = nbrs[e];
+                let interior = j != NONE && self.seen_stamp[j as usize] == bad_mark;
                 if !interior {
-                    self.boundary_buf.push((a, b));
+                    self.boundary_buf.push((t[e], t[(e + 1) % 3], j));
                 }
             }
         }
         for idx in 0..self.bad_buf.len() {
             let i = self.bad_buf[idx];
-            self.remove(i);
+            self.free_tri(i);
         }
+        self.new_tris_buf.clear();
         for idx in 0..self.boundary_buf.len() {
-            let (a, b) = self.boundary_buf[idx];
-            self.add([a, b, p]);
+            let (a, b, outer) = self.boundary_buf[idx];
+            let ni = self.alloc_tri([a, b, p], [outer, NONE, NONE]) as u32;
+            self.set_neighbor_edge(outer, b, a, ni);
+            self.new_tris_buf.push((a, b, ni));
+        }
+        // Link spoke edges `(b, p)` of triangle `i` with `(p, a)` of triangle `j` where `b_i == a_j`.
+        let m = self.new_tris_buf.len();
+        for i in 0..m {
+            let (_, bi, ni) = self.new_tris_buf[i];
+            for j in 0..m {
+                let (aj, _, nj) = self.new_tris_buf[j];
+                if bi == aj {
+                    self.neighbors[ni as usize][1] = nj;
+                    self.neighbors[nj as usize][2] = ni;
+                    break;
+                }
+            }
         }
     }
 
@@ -1063,7 +1137,7 @@ impl Triangulation {
             if guard > 10_000 {
                 return;
             }
-            if self.edges.contains_key(&(a, b)) || self.edges.contains_key(&(b, a)) {
+            if self.has_edge(a, b) {
                 self.constrained.insert((a.min(b), a.max(b)));
                 continue;
             }
@@ -1103,11 +1177,11 @@ impl Triangulation {
                             queue.push_back((w, x));
                         }
                     }
-                    None if self.edges.contains_key(&(u, v)) => queue.push_back((u, v)),
+                    None if self.has_edge(u, v) => queue.push_back((u, v)),
                     None => {}
                 }
             }
-            if self.edges.contains_key(&(a, b)) || self.edges.contains_key(&(b, a)) {
+            if self.has_edge(a, b) {
                 self.constrained.insert((a.min(b), a.max(b)));
             }
         }
@@ -1121,19 +1195,35 @@ impl Triangulation {
     /// Flips edge `u`-`v` (either way round) if the two triangles beside it make a convex
     /// quadrilateral; the new edge.
     fn flip(&mut self, u: usize, v: usize) -> Option<(usize, usize)> {
-        let (i, j) = (*self.edges.get(&(u, v))?, *self.edges.get(&(v, u))?);
-        let (t1, t2) = (self.tris[i]?, self.tris[j]?);
-        let other = |t: [usize; 3]| t.into_iter().find(|&x| x != u && x != v).expect("a third vertex");
-        let (w, x) = (other(t1), other(t2));
+        let (i, e1) = self.find_directed_edge(u, v)?;
+        let j_u32 = self.neighbors[i][e1];
+        if j_u32 == NONE {
+            return None;
+        }
+        let j = j_u32 as usize;
+        let t1 = self.tris[i]?;
+        let t2 = self.tris[j]?;
+        let e2 = (0..3).find(|&e| t2[e] == v && t2[(e + 1) % 3] == u)?;
+        let w = t1[(e1 + 2) % 3];
+        let x = t2[(e2 + 2) % 3];
         // t1 = (u, v, w) counter-clockwise, t2 = (v, u, x).
         let (pu, pv, pw, px) = (self.pts[u], self.pts[v], self.pts[w], self.pts[x]);
         if orient(pw, px, pv) <= 0.0 || orient(px, pw, pu) <= 0.0 {
             return None;
         }
-        self.remove(i);
-        self.remove(j);
-        self.add([w, x, v]);
-        self.add([x, w, u]);
+        let n_vw = self.neighbors[i][(e1 + 1) % 3];
+        let n_wu = self.neighbors[i][(e1 + 2) % 3];
+        let n_ux = self.neighbors[j][(e2 + 1) % 3];
+        let n_xv = self.neighbors[j][(e2 + 2) % 3];
+        // Replace i in-place with [w, x, v] (edges w->x: j, x->v: n_xv, v->w: n_vw)
+        // and j in-place with [x, w, u] (edges x->w: i, w->u: n_wu, u->x: n_ux).
+        self.tris[i] = Some([w, x, v]);
+        self.neighbors[i] = [j as u32, n_xv, n_vw];
+        self.tris[j] = Some([x, w, u]);
+        self.neighbors[j] = [i as u32, n_wu, n_ux];
+        self.set_neighbor_edge(n_xv, v, x, i as u32);
+        self.set_neighbor_edge(n_wu, u, w, j as u32);
+        self.last = i;
         Some((w.min(x), w.max(x)))
     }
 }
