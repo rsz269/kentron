@@ -1302,7 +1302,8 @@ fn contact(side: &Side, center: Point, o: Point) -> Result<(Point, Point2)> {
     let toward = o - center;
     // (Only a surface with a closed-form inverse has an axis; feet a hair to either side
     // of the centre, that way, are then far apart.)
-    if side.surface.parameters(center).is_some() && toward.length() > 0.0 {
+    let has_axis = matches!(side.surface, Surface::Cylinder(_) | Surface::Cone(_) | Surface::Sphere(_) | Surface::Torus(_) | Surface::Revolution(_));
+    if has_axis && side.surface.parameters(center).is_some() && toward.length() > 0.0 {
         let step = toward * (1e-9 * (1.0 + (center - Point::ORIGIN).length()) / toward.length());
         let ahead = side.distance(center + step)?.1;
         if ahead.distance(side.distance(center - step)?.1) > 0.5 * foot.distance(center) {

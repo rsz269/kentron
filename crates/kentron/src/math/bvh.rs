@@ -43,8 +43,10 @@ impl Bvh {
         let mut tree = Bvh { nodes: Vec::new(), order: Vec::new(), boxes: boxes.to_vec(), options };
         let mut items: Vec<usize> = (0..boxes.len()).filter(|&i| !boxes[i].is_empty()).collect();
         if !items.is_empty() {
+            let centres: Vec<Point> = boxes.iter().map(Self::centre).collect();
+            tree.nodes.reserve(items.len().saturating_mul(2) / options.leaf_size + 2);
             tree.nodes.push(Node { bbox: BoundingBox::EMPTY, first: 0, count: 0 });
-            tree.build(0, &mut items, 0, 0);
+            tree.build(0, &mut items, 0, 0, &centres);
             tree.order = items;
         }
         tree
@@ -61,12 +63,12 @@ impl Bvh {
 
     /// Fills node `at` with `items`, the part of the final order starting at `offset`
     /// (sorted in place, in sub-slices for the children).
-    fn build(&mut self, at: usize, items: &mut [usize], offset: usize, depth: usize) {
+    fn build(&mut self, at: usize, items: &mut [usize], offset: usize, depth: usize, centres_all: &[Point]) {
         let mut bbox = BoundingBox::EMPTY;
         let mut centres = BoundingBox::EMPTY;
         for &i in items.iter() {
             bbox.add_box(&self.boxes[i]);
-            centres.add_point(Self::centre(&self.boxes[i]));
+            centres.add_point(centres_all[i]);
         }
         self.nodes[at].bbox = bbox;
         let extent = centres.max - centres.min;
@@ -84,19 +86,12 @@ impl Bvh {
         };
         let half = items.len() / 2;
         // Boxes all centred alike are split in halves as they come.
-        if extent.length() > 0.0 {
-            // (The keys worked out once, moved with their items.)
-            let mut keyed: Vec<(f64, usize)> = items
-                .iter()
-                .map(|&i| {
-                    let c = Self::centre(&self.boxes[i]);
-                    ([c.x, c.y, c.z][axis], i)
-                })
-                .collect();
-            keyed.select_nth_unstable_by(half, |a, b| a.0.total_cmp(&b.0));
-            for (item, (_, i)) in items.iter_mut().zip(keyed) {
-                *item = i;
-            }
+        if extent.length_squared() > 0.0 {
+            match axis {
+                0 => items.select_nth_unstable_by(half, |&a, &b| centres_all[a].x.total_cmp(&centres_all[b].x)),
+                1 => items.select_nth_unstable_by(half, |&a, &b| centres_all[a].y.total_cmp(&centres_all[b].y)),
+                _ => items.select_nth_unstable_by(half, |&a, &b| centres_all[a].z.total_cmp(&centres_all[b].z)),
+            };
         }
         let children = self.nodes.len();
         self.nodes.push(Node { bbox: BoundingBox::EMPTY, first: 0, count: 0 });
@@ -104,8 +99,8 @@ impl Bvh {
         self.nodes[at].first = children;
         self.nodes[at].count = 0;
         let (left, right) = items.split_at_mut(half);
-        self.build(children, left, offset, depth + 1);
-        self.build(children + 1, right, offset + half, depth + 1);
+        self.build(children, left, offset, depth + 1, centres_all);
+        self.build(children + 1, right, offset + half, depth + 1, centres_all);
     }
 
     /// The number of boxes in the tree (empty boxes are left out).
@@ -169,18 +164,37 @@ impl Bvh {
     /// The box closest to `p` by `distance` (of a box index to `p`, never less than the
     /// distance to its box), and that distance; `None` for an empty tree.
     pub fn nearest(&self, p: Point, mut distance: impl FnMut(usize) -> f64) -> Option<(usize, f64)> {
-        use crate::pieces::set36::{self, Node as Holds};
-        struct Boxes<'a>(&'a Bvh);
-        impl set36::Tree for Boxes<'_> {
-            fn root(&self) -> Option<usize> {
-                (!self.0.nodes.is_empty()).then_some(0)
-            }
-            fn node(&self, i: usize) -> Holds {
-                let n = &self.0.nodes[i];
-                if n.count > 0 { Holds::Items(self.0.order[n.first..n.first + n.count].to_vec()) } else { Holds::Two(n.first, n.first + 1) }
-            }
+        if self.nodes.is_empty() {
+            return None;
         }
-        set36::nearest(&Boxes(self), &mut |i| self.nodes[i].bbox.distance_to_point(p), &mut distance)
+        let mut best: Option<(usize, f64)> = None;
+        self.visit_nearest(0, p, &mut distance, &mut best);
+        best
+    }
+
+    fn visit_nearest(&self, at: usize, p: Point, distance: &mut impl FnMut(usize) -> f64, best: &mut Option<(usize, f64)>) {
+        let n = &self.nodes[at];
+        if n.count > 0 {
+            for &i in &self.order[n.first..n.first + n.count] {
+                if best.is_some_and(|(_, found)| self.boxes[i].distance_to_point(p) >= found) {
+                    continue;
+                }
+                let d = distance(i);
+                if best.is_none_or(|(_, found)| d < found) {
+                    *best = Some((i, d));
+                }
+            }
+            return;
+        }
+        let (l, r) = (n.first, n.first + 1);
+        let (dl, dr) = (self.nodes[l].bbox.distance_to_point(p), self.nodes[r].bbox.distance_to_point(p));
+        let ((first, df), (second, ds)) = if dl <= dr { ((l, dl), (r, dr)) } else { ((r, dr), (l, dl)) };
+        if best.is_none_or(|(_, found)| df < found) {
+            self.visit_nearest(first, p, distance, best);
+        }
+        if best.is_none_or(|(_, found)| ds < found) {
+            self.visit_nearest(second, p, distance, best);
+        }
     }
 
     /// The closest pair of a box of `self` and a box of `other` by `distance` (between the
@@ -216,7 +230,7 @@ impl Bvh {
                     }
                 }
                 _ => {
-                    let split_a = nb.count > 0 || (na.count == 0 && (na.bbox.max - na.bbox.min).length() >= (nb.bbox.max - nb.bbox.min).length());
+                    let split_a = nb.count > 0 || (na.count == 0 && (na.bbox.max - na.bbox.min).length_squared() >= (nb.bbox.max - nb.bbox.min).length_squared());
                     let pairs = if split_a { [(na.first, b), (na.first + 1, b)] } else { [(a, nb.first), (a, nb.first + 1)] };
                     for (x, y) in pairs {
                         queue.push(Pending(gap(x, y), x, y));
@@ -287,7 +301,10 @@ impl Bvh {
     /// The boxes crossed by the ray from `origin` along `direction` (forward only).
     pub fn along_ray(&self, origin: Point, direction: Vector) -> Vec<usize> {
         let mut out = Vec::new();
-        self.walk(|b| ray_meets(b, origin, direction), |i| out.push(i));
+        let inv = [1.0 / direction.x, 1.0 / direction.y, 1.0 / direction.z];
+        let dir = [direction.x, direction.y, direction.z];
+        let orig = [origin.x, origin.y, origin.z];
+        self.walk(|b| ray_meets_inv(b, orig, dir, inv), |i| out.push(i));
         out
     }
 
@@ -471,6 +488,31 @@ fn ray_meets(b: &BoundingBox, origin: Point, direction: Vector) -> bool {
             continue;
         }
         let (a, c) = ((lo - o) / d, (hi - o) / d);
+        let (near, far) = if a <= c { (a, c) } else { (c, a) };
+        t0 = t0.max(near);
+        t1 = t1.min(far);
+        if t0 > t1 {
+            return false;
+        }
+    }
+    true
+}
+
+#[inline]
+fn ray_meets_inv(b: &BoundingBox, origin: [f64; 3], direction: [f64; 3], inv: [f64; 3]) -> bool {
+    let mut t0 = 0.0f64;
+    let mut t1 = f64::INFINITY;
+    let mins = [b.min.x, b.min.y, b.min.z];
+    let maxs = [b.max.x, b.max.y, b.max.z];
+    for k in 0..3 {
+        let (o, d, lo, hi) = (origin[k], direction[k], mins[k], maxs[k]);
+        if d == 0.0 {
+            if o < lo || o > hi {
+                return false;
+            }
+            continue;
+        }
+        let (a, c) = ((lo - o) * inv[k], (hi - o) * inv[k]);
         let (near, far) = if a <= c { (a, c) } else { (c, a) };
         t0 = t0.max(near);
         t1 = t1.min(far);

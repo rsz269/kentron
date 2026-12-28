@@ -760,43 +760,24 @@ pub fn nearest_on_surface(p: Point, surface: &Surface, start: Option<(f64, f64)>
         }
         _ => (16, 16),
     };
-    let points = grid_points(surface, (u0, u1, v0, v1), nu, nv);
-    let mut grid: Vec<(f64, f64, f64)> = Vec::with_capacity((nu + 1) * (nv + 1));
-    for i in 0..=nu {
-        for j in 0..=nv {
-            let (u, v) = (u0 + (u1 - u0) * i as f64 / nu as f64, v0 + (v1 - v0) * j as f64 / nv as f64);
-            grid.push((u, v, points[i * (nv + 1) + j].distance(p)));
-        }
-    }
-    // (The grid's points no farther than any of their neighbours: on a surface passing the
-    // point again and again, as one winding round with its turns nearer one another than its
-    // samples along them, the nearest few may all lie on turns other than the point's, while
-    // its own turn's nearest sample is one of these. Started from too, after the nearest.)
-    let dips: Vec<(f64, f64)> = (0..=nu)
-        .flat_map(|i| (0..=nv).map(move |j| (i, j)))
-        .filter(|&(i, j)| {
-            let d = grid[i * (nv + 1) + j].2;
-            (i.saturating_sub(1)..=(i + 1).min(nu)).all(|a| (j.saturating_sub(1)..=(j + 1).min(nv)).all(|b| d <= grid[a * (nv + 1) + b].2))
-        })
-        .map(|(i, j)| (grid[i * (nv + 1) + j].0, grid[i * (nv + 1) + j].1))
-        .collect();
-    // By distance, ties in grid order (as a stable sort): only the nearest few are sorted,
-    // the rest only if they run out before the starts are found.
-    let order = |a: &(f64, f64, f64), b: &(f64, f64, f64)| a.2.total_cmp(&b.2).then(a.0.total_cmp(&b.0)).then(a.1.total_cmp(&b.1));
-    let nearest = 32.min(grid.len());
-    if nearest < grid.len() {
-        grid.select_nth_unstable_by(nearest, order);
-    }
-    grid[..nearest].sort_unstable_by(order);
-    let mut best = grid[0];
+    let grid = grid_points(surface, (u0, u1, v0, v1), nu, nv);
+    let top = top_k_nearest::<32>(&grid.xs, &grid.ys, &grid.zs, p);
+    let cols = nv + 1;
+    let uv_of_idx = |idx: usize| {
+        let (i, j) = (idx / cols, idx % cols);
+        (u0 + (u1 - u0) * i as f64 / nu as f64, v0 + (v1 - v0) * j as f64 / nv as f64)
+    };
+    let best_idx = top[0].1;
+    let (bu, bv) = uv_of_idx(best_idx);
+    let mut best = (bu, bv, top[0].0.sqrt());
     // Starts at distinct points (a collapsed edge, as a pole, is one point for many
     // parameters), each moved a little into the surface where it collapses (the steps stall
     // on it).
-    let size = surface.point(u0, v0).distance(surface.point(u1, v1)) + surface.point(u0, v1).distance(surface.point(u1, v0));
+    let pts = &grid.points;
+    let size = pts[0].distance(pts[nu * cols + nv]) + pts[nv].distance(pts[nu * cols]);
     let same = 1e-9 * (1.0 + size);
-    let mut starts: Vec<Point> = Vec::new();
-    let from = |(u, v): (f64, f64), starts: &mut Vec<Point>, best: &mut (f64, f64, f64)| {
-        let q = surface.point(u, v);
+    let mut starts: Vec<Point> = Vec::with_capacity(6);
+    let from = |(u, v): (f64, f64), q: Point, starts: &mut Vec<Point>, best: &mut (f64, f64, f64)| {
         if starts.iter().any(|s| s.distance(q) <= same) {
             return;
         }
@@ -811,23 +792,40 @@ pub fn nearest_on_surface(p: Point, surface: &Surface, start: Option<(f64, f64)>
             *best = found;
         }
     };
-    for k in 0..grid.len() {
-        if starts.len() >= 6 {
+    for &(_, idx) in &top {
+        if idx == usize::MAX || starts.len() >= 6 {
             break;
         }
-        if k == nearest {
-            grid[nearest..].sort_unstable_by(order);
+        from(uv_of_idx(idx), pts[idx], &mut starts, &mut best);
+    }
+    if starts.len() < 6 && pts.len() > top.len() {
+        // Rare: the nearest 32 samples collapsed to fewer than 6 distinct points (e.g. a pole).
+        let mut all: Vec<(f64, usize)> = pts.iter().enumerate().map(|(idx, &q)| ((q - p).length_squared(), idx)).collect();
+        all.sort_unstable_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
+        for &(_, idx) in all.iter().skip(top.len()) {
+            if starts.len() >= 6 {
+                break;
+            }
+            from(uv_of_idx(idx), pts[idx], &mut starts, &mut best);
         }
-        from((grid[k].0, grid[k].1), &mut starts, &mut best);
     }
     // (Not past a foot found on the surface, as for a start given: none is nearer.) The foot
     // from the dips is taken only where it is another point, nearer by more than rounding:
     // not the same foot again (a period away across a seam, or a rounding nearer), which
     // would move the parameters from where the nearest samples led.
     if best.2 > 1e-6 * (1.0 + (p - Point::ORIGIN).length()) {
+        let d2: Vec<f64> = pts.iter().map(|&q| (q - p).length_squared()).collect();
         let mut dipped = best;
-        for dip in dips {
-            from(dip, &mut starts, &mut dipped);
+        for i in 0..=nu {
+            for j in 0..=nv {
+                let idx = i * cols + j;
+                let d = d2[idx];
+                let is_dip = (i.saturating_sub(1)..=(i + 1).min(nu))
+                    .all(|a| (j.saturating_sub(1)..=(j + 1).min(nv)).all(|b| d <= d2[a * cols + b]));
+                if is_dip {
+                    from(uv_of_idx(idx), pts[idx], &mut starts, &mut dipped);
+                }
+            }
         }
         if dipped.2 < best.2 - same && surface.point(dipped.0, dipped.1).distance(surface.point(best.0, best.1)) > same {
             best = dipped;
@@ -836,21 +834,103 @@ pub fn nearest_on_surface(p: Point, surface: &Surface, start: Option<(f64, f64)>
     best
 }
 
+/// The `K` nearest samples by squared distance (ties broken by index), sorted.
+fn top_k_nearest<const K: usize>(xs: &[f64], ys: &[f64], zs: &[f64], p: Point) -> [(f64, usize); K] {
+    #[cfg(target_arch = "x86_64")]
+    {
+        if std::arch::is_x86_feature_detected!("avx2") && std::arch::is_x86_feature_detected!("bmi1") {
+            // SAFETY: runtime-checked for AVX2 and BMI1 above.
+            return unsafe { top_k_nearest_avx2::<K>(xs, ys, zs, p) };
+        }
+    }
+    top_k_nearest_scalar::<K>(xs, ys, zs, p)
+}
+
+#[inline]
+fn insert_top_k<const K: usize>(best: &mut [(f64, usize); K], s: f64, idx: usize) {
+    let mut at = K - 1;
+    while at > 0 && (best[at - 1].0 > s || (best[at - 1].0 == s && best[at - 1].1 > idx)) {
+        best[at] = best[at - 1];
+        at -= 1;
+    }
+    best[at] = (s, idx);
+}
+
+fn top_k_nearest_scalar<const K: usize>(xs: &[f64], ys: &[f64], zs: &[f64], p: Point) -> [(f64, usize); K] {
+    let mut best = [(f64::INFINITY, usize::MAX); K];
+    for i in 0..xs.len() {
+        let (dx, dy, dz) = (xs[i] - p.x, ys[i] - p.y, zs[i] - p.z);
+        let s = dx * dx + dy * dy + dz * dz;
+        if s < best[K - 1].0 {
+            insert_top_k(&mut best, s, i);
+        }
+    }
+    best
+}
+
+#[cfg(target_arch = "x86_64")]
+#[target_feature(enable = "avx2,bmi1")]
+unsafe fn top_k_nearest_avx2<const K: usize>(xs: &[f64], ys: &[f64], zs: &[f64], p: Point) -> [(f64, usize); K] {
+    use std::arch::x86_64::*;
+    let mut best = [(f64::INFINITY, usize::MAX); K];
+    let (px, py, pz) = (_mm256_set1_pd(p.x), _mm256_set1_pd(p.y), _mm256_set1_pd(p.z));
+    let mut lanes = [0.0f64; 4];
+    let mut i = 0;
+    let mut worst = _mm256_set1_pd(f64::INFINITY);
+    while i + 4 <= xs.len() {
+        let dx = _mm256_sub_pd(_mm256_loadu_pd(xs.as_ptr().add(i)), px);
+        let dy = _mm256_sub_pd(_mm256_loadu_pd(ys.as_ptr().add(i)), py);
+        let dz = _mm256_sub_pd(_mm256_loadu_pd(zs.as_ptr().add(i)), pz);
+        let s = _mm256_add_pd(_mm256_add_pd(_mm256_mul_pd(dx, dx), _mm256_mul_pd(dy, dy)), _mm256_mul_pd(dz, dz));
+        let mut mask = _mm256_movemask_pd(_mm256_cmp_pd(s, worst, _CMP_LT_OQ)) as u32;
+        if mask != 0 {
+            _mm256_storeu_pd(lanes.as_mut_ptr(), s);
+            while mask != 0 {
+                let l = mask.trailing_zeros() as usize;
+                if lanes[l] < best[K - 1].0 {
+                    insert_top_k(&mut best, lanes[l], i + l);
+                }
+                mask &= mask - 1;
+            }
+            worst = _mm256_set1_pd(best[K - 1].0);
+        }
+        i += 4;
+    }
+    for j in i..xs.len() {
+        let (dx, dy, dz) = (xs[j] - p.x, ys[j] - p.y, zs[j] - p.z);
+        let s = dx * dx + dy * dy + dz * dz;
+        if s < best[K - 1].0 {
+            insert_top_k(&mut best, s, j);
+        }
+    }
+    best
+}
+
 /// What stands for a surface in the cache of grids: a B-spline or Bézier surface's
 /// identity, else three of its points (by their bits); with the grid's steps.
-#[derive(PartialEq)]
+#[derive(PartialEq, Eq, Hash)]
 enum GridKey {
     Shared(super::SurfaceId, usize, usize),
     Points([u64; 9], usize, usize),
 }
 
+struct SurfaceGrid {
+    points: Vec<Point>,
+    xs: Vec<f64>,
+    ys: Vec<f64>,
+    zs: Vec<f64>,
+}
+
 /// Grids of points of the surfaces searched lately (shared by the threads of an
 /// operation): a search from scratch evaluates many.
-static GRIDS: std::sync::Mutex<Vec<(GridKey, std::sync::Arc<Vec<Point>>)>> = std::sync::Mutex::new(Vec::new());
+fn grids() -> &'static std::sync::RwLock<crate::hashing::FastMap<GridKey, std::sync::Arc<SurfaceGrid>>> {
+    static GRIDS: std::sync::OnceLock<std::sync::RwLock<crate::hashing::FastMap<GridKey, std::sync::Arc<SurfaceGrid>>>> = std::sync::OnceLock::new();
+    GRIDS.get_or_init(Default::default)
+}
 
 /// The points of `surface` at the `(nu + 1) × (nv + 1)` grid over the bounds given, row by
 /// row along u (cached).
-fn grid_points(surface: &Surface, (u0, u1, v0, v1): (f64, f64, f64, f64), nu: usize, nv: usize) -> std::sync::Arc<Vec<Point>> {
+fn grid_points(surface: &Surface, (u0, u1, v0, v1): (f64, f64, f64, f64), nu: usize, nv: usize) -> std::sync::Arc<SurfaceGrid> {
     use super::parametric::ParametricSurface;
     let key = match surface.shared_id() {
         Some(id) => GridKey::Shared(id, nu, nv),
@@ -863,25 +943,31 @@ fn grid_points(surface: &Surface, (u0, u1, v0, v1): (f64, f64, f64, f64), nu: us
             GridKey::Points(bits, nu, nv)
         }
     };
-    let lock = || GRIDS.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
-    if let Some((_, grid)) = lock().iter().find(|(k, _)| *k == key) {
+    if let Some(grid) = grids().read().unwrap_or_else(|p| p.into_inner()).get(&key) {
         return grid.clone();
     }
     // (Made outside the lock; another thread may make it too.)
-    let mut points = Vec::with_capacity((nu + 1) * (nv + 1));
+    let total = (nu + 1) * (nv + 1);
+    let mut points = Vec::with_capacity(total);
+    let mut xs = Vec::with_capacity(total);
+    let mut ys = Vec::with_capacity(total);
+    let mut zs = Vec::with_capacity(total);
     for i in 0..=nu {
+        let u = u0 + (u1 - u0) * i as f64 / nu as f64;
         for j in 0..=nv {
-            points.push(surface.point(u0 + (u1 - u0) * i as f64 / nu as f64, v0 + (v1 - v0) * j as f64 / nv as f64));
+            let pt = surface.point(u, v0 + (v1 - v0) * j as f64 / nv as f64);
+            points.push(pt);
+            xs.push(pt.x);
+            ys.push(pt.y);
+            zs.push(pt.z);
         }
     }
-    let grid = std::sync::Arc::new(points);
-    let mut cache = lock();
-    if !cache.iter().any(|(k, _)| *k == key) {
-        if cache.len() >= 64 {
-            cache.remove(0);
-        }
-        cache.push((key, grid.clone()));
+    let grid = std::sync::Arc::new(SurfaceGrid { points, xs, ys, zs });
+    let mut cache = grids().write().unwrap_or_else(|p| p.into_inner());
+    if cache.len() >= 128 {
+        cache.clear();
     }
+    cache.entry(key).or_insert_with(|| grid.clone());
     grid
 }
 
@@ -935,13 +1021,23 @@ impl<'a> NearestOnCurve<'a> {
             Some(p) => lo + (t - lo).rem_euclid(p),
             None => t.clamp(lo, hi),
         };
-        let distances: Vec<f64> = self.samples.iter().map(|&(_, q)| q.distance(p)).collect();
+        let mut stack_d2 = [0.0f64; 65];
+        let mut heap_d2: Vec<f64> = Vec::new();
+        let d2: &mut [f64] = if self.samples.len() <= stack_d2.len() {
+            &mut stack_d2[..self.samples.len()]
+        } else {
+            heap_d2.resize(self.samples.len(), 0.0);
+            &mut heap_d2
+        };
         let mut best = (lo, f64::INFINITY);
-        for (&(t, _), &d) in self.samples.iter().zip(&distances) {
-            if d < best.1 {
-                best = (t, d);
+        for (i, &(t, q)) in self.samples.iter().enumerate() {
+            let s = (q - p).length_squared();
+            d2[i] = s;
+            if s < best.1 {
+                best = (t, s);
             }
         }
+        best.1 = best.1.sqrt();
         let newton = |mut t: f64| {
             for _ in 0..30 {
                 let (c, d1, d2) = curve.d2(t);
@@ -974,11 +1070,11 @@ impl<'a> NearestOnCurve<'a> {
         // where it is another point, nearer by more than rounding: not the same foot again, a
         // rounding nearer or a period away, which would move the parameter from where the
         // nearest sample led.)
-        let n = if found.1 <= 1e-12 * (1.0 + (p - Point::ORIGIN).length()) { 0 } else { distances.len() };
+        let n = if found.1 <= 1e-12 * (1.0 + (p - Point::ORIGIN).length()) { 0 } else { d2.len() };
         let mut dipped = found;
         for i in 0..n {
-            let d = distances[i];
-            let dip = (i == 0 || d <= distances[i - 1]) && (i + 1 == n || d < distances[i + 1]);
+            let d = d2[i];
+            let dip = (i == 0 || d <= d2[i - 1]) && (i + 1 == n || d < d2[i + 1]);
             if !dip || self.samples[i].0 == best.0 {
                 continue;
             }

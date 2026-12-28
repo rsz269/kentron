@@ -269,35 +269,65 @@ impl<P: ControlPoint> BSplineCurve<P> {
         let (lo, hi) = (flat[p], flat[n]);
         let t = if self.periodic && !(lo..=hi).contains(&t) { lo + (t - lo).rem_euclid(hi - lo) } else { t };
         let span = (flat[..n].partition_point(|&k| k <= t)).saturating_sub(1).clamp(p, n - 1);
-        // Values and first derivatives always the same way, so that point, d1 and d2 agree.
-        let (b, d) = basis_and_first::<N>(flat, 0, span, t, p, order >= 1);
-        let second = if order >= 2 { basis_to_second::<N>(flat, 0, span, t, p)[2] } else { [0.0; N] };
-        let basis = [b, d, second];
+        let basis = if order >= 2 {
+            basis_to_second::<N>(flat, 0, span, t, p)
+        } else {
+            let (b, d) = basis_and_first::<N>(flat, 0, span, t, p, order >= 1);
+            [b, d, [0.0; N]]
+        };
+        if self.weights.is_none() {
+            let mut out = [[0.0f64; 3]; 3];
+            if self.periodic {
+                for j in 0..=p {
+                    let i = (span - p + j) % poles;
+                    let c = self.poles[i].coords();
+                    for k in 0..=order {
+                        let f = basis[k][j];
+                        out[k][0] += f * c[0];
+                        out[k][1] += f * c[1];
+                        out[k][2] += f * c[2];
+                    }
+                }
+            } else {
+                let start = span - p;
+                for j in 0..=p {
+                    let c = self.poles[start + j].coords();
+                    for k in 0..=order {
+                        let f = basis[k][j];
+                        out[k][0] += f * c[0];
+                        out[k][1] += f * c[1];
+                        out[k][2] += f * c[2];
+                    }
+                }
+            }
+            return out;
+        }
         let mut homogeneous = [[0.0f64; 4]; 3];
         for j in 0..=p {
-            let i = (span - p + j) % poles;
+            let i = if self.periodic { (span - p + j) % poles } else { span - p + j };
             let w = self.weight(i);
             let c = self.poles[i].coords();
             let h = [w * c[0], w * c[1], w * c[2], w];
             for k in 0..=order {
+                let f = basis[k][j];
                 for d in 0..4 {
-                    homogeneous[k][d] += basis[k][j] * h[d];
+                    homogeneous[k][d] += f * h[d];
                 }
             }
         }
-        let w = homogeneous[0][3];
+        let inv_w = 1.0 / homogeneous[0][3];
         let mut out = [[0.0f64; 3]; 3];
         for d in 0..3 {
-            out[0][d] = homogeneous[0][d] / w;
+            out[0][d] = homogeneous[0][d] * inv_w;
         }
         if order >= 1 {
             for d in 0..3 {
-                out[1][d] = (homogeneous[1][d] - homogeneous[1][3] * out[0][d]) / w;
+                out[1][d] = (homogeneous[1][d] - homogeneous[1][3] * out[0][d]) * inv_w;
             }
         }
         if order >= 2 {
             for d in 0..3 {
-                out[2][d] = (homogeneous[2][d] - 2.0 * homogeneous[1][3] * out[1][d] - homogeneous[2][3] * out[0][d]) / w;
+                out[2][d] = (homogeneous[2][d] - 2.0 * homogeneous[1][3] * out[1][d] - homogeneous[2][3] * out[0][d]) * inv_w;
             }
         }
         out
@@ -1143,32 +1173,83 @@ impl BSplineSurface {
         let (bu, du, su) = fast_basis::<N, W>(&self.u, nu, u, derivatives, flat.map(|f| &f[0][..]))?;
         let (bv, dv, sv) = fast_basis::<N, W>(&self.v, nv, v, derivatives, flat.map(|f| &f[1][..]))?;
         let (pu, pv) = (self.u.degree, self.v.degree);
-        // Homogeneous sums: (w P, w) with the basis, and its u and v derivatives.
-        let (mut a, mut au, mut av) = ([0.0f64; 4], [0.0f64; 4], [0.0f64; 4]);
-        for i in 0..=pu {
-            let row = &self.poles[su - pu + i];
-            let weights = self.weights.as_ref().map(|w| &w[su - pu + i]);
-            for j in 0..=pv {
-                let jj = sv - pv + j;
-                let w = weights.map_or(1.0, |w| w[jj]);
-                let pt = row[jj];
-                let h = [w * pt.x, w * pt.y, w * pt.z, w];
-                let (f, fu, fv) = (bu[i] * bv[j], du[i] * bv[j], bu[i] * dv[j]);
+        let j0 = sv - pv;
+        if let Some(ref weights_all) = self.weights {
+            let (mut a, mut au, mut av) = ([0.0f64; 4], [0.0f64; 4], [0.0f64; 4]);
+            for i in 0..=pu {
+                let row = &self.poles[su - pu + i];
+                let weights = &weights_all[su - pu + i];
+                let (mut r0, mut r1) = ([0.0f64; 4], [0.0f64; 4]);
+                for j in 0..=pv {
+                    let jj = j0 + j;
+                    let w = weights[jj];
+                    let pt = row[jj];
+                    let h = [w * pt.x, w * pt.y, w * pt.z, w];
+                    let b = bv[j];
+                    for k in 0..4 {
+                        r0[k] += b * h[k];
+                    }
+                    if derivatives {
+                        let d = dv[j];
+                        for k in 0..4 {
+                            r1[k] += d * h[k];
+                        }
+                    }
+                }
+                let bi = bu[i];
                 for k in 0..4 {
-                    a[k] += f * h[k];
-                    au[k] += fu * h[k];
-                    av[k] += fv * h[k];
+                    a[k] += bi * r0[k];
+                }
+                if derivatives {
+                    let di = du[i];
+                    for k in 0..4 {
+                        au[k] += di * r0[k];
+                        av[k] += bi * r1[k];
+                    }
                 }
             }
+            let inv_w = 1.0 / a[3];
+            let p = [a[0] * inv_w, a[1] * inv_w, a[2] * inv_w];
+            let point = Point::new(p[0], p[1], p[2]);
+            if !derivatives {
+                return Some((point, crate::math::Vector::new(0.0, 0.0, 0.0), crate::math::Vector::new(0.0, 0.0, 0.0)));
+            }
+            let along = |d: [f64; 4]| crate::math::Vector::new((d[0] - d[3] * p[0]) * inv_w, (d[1] - d[3] * p[1]) * inv_w, (d[2] - d[3] * p[2]) * inv_w);
+            Some((point, along(au), along(av)))
+        } else {
+            let (mut a, mut au, mut av) = ([0.0f64; 3], [0.0f64; 3], [0.0f64; 3]);
+            for i in 0..=pu {
+                let row = &self.poles[su - pu + i];
+                let (mut r0, mut r1) = ([0.0f64; 3], [0.0f64; 3]);
+                for j in 0..=pv {
+                    let pt = row[j0 + j];
+                    let b = bv[j];
+                    r0[0] += b * pt.x;
+                    r0[1] += b * pt.y;
+                    r0[2] += b * pt.z;
+                    if derivatives {
+                        let d = dv[j];
+                        r1[0] += d * pt.x;
+                        r1[1] += d * pt.y;
+                        r1[2] += d * pt.z;
+                    }
+                }
+                let bi = bu[i];
+                a[0] += bi * r0[0];
+                a[1] += bi * r0[1];
+                a[2] += bi * r0[2];
+                if derivatives {
+                    let di = du[i];
+                    au[0] += di * r0[0];
+                    au[1] += di * r0[1];
+                    au[2] += di * r0[2];
+                    av[0] += bi * r1[0];
+                    av[1] += bi * r1[1];
+                    av[2] += bi * r1[2];
+                }
+            }
+            Some((Point::new(a[0], a[1], a[2]), crate::math::Vector::new(au[0], au[1], au[2]), crate::math::Vector::new(av[0], av[1], av[2])))
         }
-        let w = a[3];
-        let p = [a[0] / w, a[1] / w, a[2] / w];
-        let point = Point::new(p[0], p[1], p[2]);
-        if !derivatives {
-            return Some((point, crate::math::Vector::new(0.0, 0.0, 0.0), crate::math::Vector::new(0.0, 0.0, 0.0)));
-        }
-        let along = |d: [f64; 4]| crate::math::Vector::new((d[0] - d[3] * p[0]) / w, (d[1] - d[3] * p[1]) / w, (d[2] - d[3] * p[2]) / w);
-        Some((point, along(au), along(av)))
     }
 
     /// [`Self::fast_d1`] with the second derivatives.
@@ -1178,40 +1259,78 @@ impl BSplineSurface {
         let (bu, su) = fast_basis_derivatives::<N, W>(&self.u, nu, u, flat.map(|f| &f[0][..]))?;
         let (bv, sv) = fast_basis_derivatives::<N, W>(&self.v, nv, v, flat.map(|f| &f[1][..]))?;
         let (pu, pv) = (self.u.degree, self.v.degree);
-        // Homogeneous sums a[k][l] = Σ N_i^(k) N_j^(l) (w P, w) for k + l <= 2.
-        let mut a = [[[0.0f64; 4]; 3]; 3];
-        for i in 0..=pu {
-            let row = &self.poles[su - pu + i];
-            let weights = self.weights.as_ref().map(|w| &w[su - pu + i]);
-            for j in 0..=pv {
-                let jj = sv - pv + j;
-                let w = weights.map_or(1.0, |w| w[jj]);
-                let pt = row[jj];
-                let h = [w * pt.x, w * pt.y, w * pt.z, w];
+        let j0 = sv - pv;
+        let vector = |c: [f64; 3]| crate::math::Vector::new(c[0], c[1], c[2]);
+        if let Some(ref weights_all) = self.weights {
+            let mut a = [[[0.0f64; 4]; 3]; 3];
+            for i in 0..=pu {
+                let row = &self.poles[su - pu + i];
+                let weights = &weights_all[su - pu + i];
+                let mut rv = [[0.0f64; 4]; 3];
+                for j in 0..=pv {
+                    let jj = j0 + j;
+                    let w = weights[jj];
+                    let pt = row[jj];
+                    let h = [w * pt.x, w * pt.y, w * pt.z, w];
+                    for l in 0..3 {
+                        let b = bv[l][j];
+                        for c in 0..4 {
+                            rv[l][c] += b * h[c];
+                        }
+                    }
+                }
                 for (k, l) in [(0, 0), (1, 0), (0, 1), (2, 0), (0, 2), (1, 1)] {
-                    let f = bu[k][i] * bv[l][j];
+                    let b = bu[k][i];
                     for c in 0..4 {
-                        a[k][l][c] += f * h[c];
+                        a[k][l][c] += b * rv[l][c];
                     }
                 }
             }
+            let inv_w = 1.0 / a[0][0][3];
+            let s = [a[0][0][0] * inv_w, a[0][0][1] * inv_w, a[0][0][2] * inv_w];
+            let first = |k: usize, l: usize| std::array::from_fn::<f64, 3, _>(|c| (a[k][l][c] - a[k][l][3] * s[c]) * inv_w);
+            let (s_u, s_v) = (first(1, 0), first(0, 1));
+            let s_uu: [f64; 3] = std::array::from_fn(|c| (a[2][0][c] - 2.0 * a[1][0][3] * s_u[c] - a[2][0][3] * s[c]) * inv_w);
+            let s_vv: [f64; 3] = std::array::from_fn(|c| (a[0][2][c] - 2.0 * a[0][1][3] * s_v[c] - a[0][2][3] * s[c]) * inv_w);
+            let s_uv: [f64; 3] = std::array::from_fn(|c| (a[1][1][c] - a[1][0][3] * s_v[c] - a[0][1][3] * s_u[c] - a[1][1][3] * s[c]) * inv_w);
+            Some(crate::geometry::SurfaceD2 {
+                point: Point::new(s[0], s[1], s[2]),
+                du: vector(s_u),
+                dv: vector(s_v),
+                duu: vector(s_uu),
+                dvv: vector(s_vv),
+                duv: vector(s_uv),
+            })
+        } else {
+            let mut a = [[[0.0f64; 3]; 3]; 3];
+            for i in 0..=pu {
+                let row = &self.poles[su - pu + i];
+                let mut rv = [[0.0f64; 3]; 3];
+                for j in 0..=pv {
+                    let pt = row[j0 + j];
+                    for l in 0..3 {
+                        let b = bv[l][j];
+                        rv[l][0] += b * pt.x;
+                        rv[l][1] += b * pt.y;
+                        rv[l][2] += b * pt.z;
+                    }
+                }
+                for (k, l) in [(0, 0), (1, 0), (0, 1), (2, 0), (0, 2), (1, 1)] {
+                    let b = bu[k][i];
+                    a[k][l][0] += b * rv[l][0];
+                    a[k][l][1] += b * rv[l][1];
+                    a[k][l][2] += b * rv[l][2];
+                }
+            }
+            Some(crate::geometry::SurfaceD2 {
+                point: Point::new(a[0][0][0], a[0][0][1], a[0][0][2]),
+                du: vector(a[1][0]),
+                dv: vector(a[0][1]),
+                duu: vector(a[2][0]),
+                dvv: vector(a[0][2]),
+                duv: vector(a[1][1]),
+            })
         }
-        let w = a[0][0][3];
-        let vector = |c: [f64; 3]| crate::math::Vector::new(c[0], c[1], c[2]);
-        let s = [a[0][0][0] / w, a[0][0][1] / w, a[0][0][2] / w];
-        let first = |k: usize, l: usize| std::array::from_fn::<f64, 3, _>(|c| (a[k][l][c] - a[k][l][3] * s[c]) / w);
-        let (s_u, s_v) = (first(1, 0), first(0, 1));
-        let s_uu: [f64; 3] = std::array::from_fn(|c| (a[2][0][c] - 2.0 * a[1][0][3] * s_u[c] - a[2][0][3] * s[c]) / w);
-        let s_vv: [f64; 3] = std::array::from_fn(|c| (a[0][2][c] - 2.0 * a[0][1][3] * s_v[c] - a[0][2][3] * s[c]) / w);
-        let s_uv: [f64; 3] = std::array::from_fn(|c| (a[1][1][c] - a[1][0][3] * s_v[c] - a[0][1][3] * s_u[c] - a[1][1][3] * s[c]) / w);
-        Some(crate::geometry::SurfaceD2 {
-            point: Point::new(s[0], s[1], s[2]),
-            du: vector(s_u),
-            dv: vector(s_v),
-            duu: vector(s_uu),
-            dvv: vector(s_vv),
-            duv: vector(s_uv),
-        })
     }
 
     /// Derivatives `S(k, l)` for `k <= ku`, `l <= kv` at `(u, v)` (outside the bounds,

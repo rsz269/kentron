@@ -753,19 +753,19 @@ impl Segments {
             return [[h[0][0], h[0][1], h[0][2]], [h[1][0], h[1][1], h[1][2]], [h[2][0], h[2][1], h[2][2]]];
         }
         // From homogeneous sums to the point and derivatives (the quotient rule).
-        let w = h[0][3];
+        let inv_w = 1.0 / h[0][3];
         let mut out = [[0.0f64; 3]; 3];
         for c in 0..3 {
-            out[0][c] = h[0][c] / w;
+            out[0][c] = h[0][c] * inv_w;
         }
         if ORDER >= 1 {
             for c in 0..3 {
-                out[1][c] = (h[1][c] - h[1][3] * out[0][c]) / w;
+                out[1][c] = (h[1][c] - h[1][3] * out[0][c]) * inv_w;
             }
         }
         if ORDER >= 2 {
             for c in 0..3 {
-                out[2][c] = (h[2][c] - 2.0 * h[1][3] * out[1][c] - h[2][3] * out[0][c]) / w;
+                out[2][c] = (h[2][c] - 2.0 * h[1][3] * out[1][c] - h[2][3] * out[0][c]) * inv_w;
             }
         }
         out
@@ -784,22 +784,22 @@ pub(super) struct Derivatives {
 
 /// From homogeneous sums to the point and derivatives (the quotient rule).
 fn project(a: &[[[f64; 4]; 3]; 3], order: usize) -> Derivatives {
-    let w = a[0][0][3];
-    let s = [a[0][0][0] / w, a[0][0][1] / w, a[0][0][2] / w];
+    let inv_w = 1.0 / a[0][0][3];
+    let s = [a[0][0][0] * inv_w, a[0][0][1] * inv_w, a[0][0][2] * inv_w];
     let vector = |c: [f64; 3]| Vector::new(c[0], c[1], c[2]);
     let zero = Vector::new(0.0, 0.0, 0.0);
     let point = Point::new(s[0], s[1], s[2]);
     if order == 0 {
         return Derivatives { point, du: zero, dv: zero, duu: zero, dvv: zero, duv: zero };
     }
-    let first = |k: usize, l: usize| std::array::from_fn::<f64, 3, _>(|c| (a[k][l][c] - a[k][l][3] * s[c]) / w);
+    let first = |k: usize, l: usize| std::array::from_fn::<f64, 3, _>(|c| (a[k][l][c] - a[k][l][3] * s[c]) * inv_w);
     let (s_u, s_v) = (first(1, 0), first(0, 1));
     if order == 1 {
         return Derivatives { point, du: vector(s_u), dv: vector(s_v), duu: zero, dvv: zero, duv: zero };
     }
-    let s_uu: [f64; 3] = std::array::from_fn(|c| (a[2][0][c] - 2.0 * a[1][0][3] * s_u[c] - a[2][0][3] * s[c]) / w);
-    let s_vv: [f64; 3] = std::array::from_fn(|c| (a[0][2][c] - 2.0 * a[0][1][3] * s_v[c] - a[0][2][3] * s[c]) / w);
-    let s_uv: [f64; 3] = std::array::from_fn(|c| (a[1][1][c] - a[1][0][3] * s_v[c] - a[0][1][3] * s_u[c] - a[1][1][3] * s[c]) / w);
+    let s_uu: [f64; 3] = std::array::from_fn(|c| (a[2][0][c] - 2.0 * a[1][0][3] * s_u[c] - a[2][0][3] * s[c]) * inv_w);
+    let s_vv: [f64; 3] = std::array::from_fn(|c| (a[0][2][c] - 2.0 * a[0][1][3] * s_v[c] - a[0][2][3] * s[c]) * inv_w);
+    let s_uv: [f64; 3] = std::array::from_fn(|c| (a[1][1][c] - a[1][0][3] * s_v[c] - a[0][1][3] * s_u[c] - a[1][1][3] * s[c]) * inv_w);
     Derivatives { point, du: vector(s_u), dv: vector(s_v), duu: vector(s_uu), dvv: vector(s_vv), duv: vector(s_uv) }
 }
 

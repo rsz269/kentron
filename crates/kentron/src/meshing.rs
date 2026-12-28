@@ -366,6 +366,11 @@ fn face_mesh(model: &Model, id: FaceId, options: MeshOptions) -> Result<Option<(
             singular.then(|| du.length() <= dv.length())
         })
         .collect();
+    let mut inside_3d: Vec<Point> = if curved {
+        inside.iter().map(|uv| surface.point(uv.x, uv.y)).collect()
+    } else {
+        Vec::new()
+    };
     loop {
         triangles = cdt.as_ref().map_or_else(Vec::new, Cdt::triangles);
         let inside_face = triangles_inside(&triangles, &all, &index, &boundary_edges);
@@ -377,12 +382,11 @@ fn face_mesh(model: &Model, id: FaceId, options: MeshOptions) -> Result<Option<(
         }
         // Inner edges whose chords sag from the surface by more than the deflection get a
         // point at their middle.
-        // (The inside points evaluated once each.)
-        let inside_3d: Vec<Point> = inside.iter().map(|uv| surface.point(uv.x, uv.y)).collect();
         let point3 = |i: usize| if i < boundary_3d.len() { boundary_3d[i] } else { inside_3d[i - boundary_3d.len()] };
         let free = &free;
         let mut added: FastSet<(usize, usize)> = FastSet::default();
         let mut new_points = Vec::new();
+        let mut new_points_3d = Vec::new();
         for t in &triangles {
             for k in 0..3 {
                 let (a, b) = (t[k].min(t[(k + 1) % 3]), t[k].max(t[(k + 1) % 3]));
@@ -407,6 +411,7 @@ fn face_mesh(model: &Model, id: FaceId, options: MeshOptions) -> Result<Option<(
                 let length = all[a].distance(all[b]);
                 if on_surface.distance(chord) > options.deflection && index.farther_than(scaled(mid), 0.01 * length) {
                     new_points.push(mid);
+                    new_points_3d.push(on_surface);
                 }
             }
         }
@@ -419,8 +424,9 @@ fn face_mesh(model: &Model, id: FaceId, options: MeshOptions) -> Result<Option<(
         }
         all.extend(added);
         inside.extend(new_points);
+        inside_3d.extend(new_points_3d);
     }
-    let deflection = if curved { achieved_deflection(&surface, &triangles, &boundary_3d, &inside, &polygons, unscale) } else { 0.0 };
+    let deflection = if curved { achieved_deflection(&surface, &triangles, &boundary_3d, &inside, &inside_3d, &polygons, unscale) } else { 0.0 };
     let mut keys: Vec<NodeKey> = loops.iter().flatten().map(|n| n.key).collect();
     // Each node's (u, v): where a node stands for several (both sides of a seam, a pole's
     // stretch), the first, which is the same point.
@@ -430,7 +436,8 @@ fn face_mesh(model: &Model, id: FaceId, options: MeshOptions) -> Result<Option<(
     }
     for (k, &uv) in inside.iter().enumerate() {
         let key = NodeKey::Inside(k);
-        points.insert(key, surface.point(uv.x, uv.y));
+        let pt = if curved { inside_3d[k] } else { surface.point(uv.x, uv.y) };
+        points.insert(key, pt);
         uv_of_key.insert(key, uv);
         keys.push(key);
     }
@@ -481,31 +488,33 @@ fn triangles_inside(triangles: &[[usize; 3]], points: &[Point2], polygons: &Poly
             })
         })
         .collect();
-    let mut by_side: HashMap<(usize, usize), Vec<usize>> = HashMap::default();
-    for (i, t) in triangles.iter().enumerate() {
-        for k in 0..3 {
-            let (a, b) = (t[k], t[(k + 1) % 3]);
-            if !boundary_edges.contains(&(a, b)) {
-                by_side.entry((a.min(b), a.max(b))).or_default().push(i);
+    if inside.iter().any(Option::is_none) {
+        let mut by_side: HashMap<(usize, usize), Vec<usize>> = HashMap::default();
+        for (i, t) in triangles.iter().enumerate() {
+            for k in 0..3 {
+                let (a, b) = (t[k], t[(k + 1) % 3]);
+                if !boundary_edges.contains(&(a, b)) {
+                    by_side.entry((a.min(b), a.max(b))).or_default().push(i);
+                }
             }
         }
-    }
-    // (Flat triangles in a row take it from one to the next.)
-    let mut changed = true;
-    while changed {
-        changed = false;
-        for i in 0..triangles.len() {
-            if inside[i].is_some() {
-                continue;
-            }
-            let t = triangles[i];
-            let found = (0..3).find_map(|k| {
-                let (a, b) = (t[k], t[(k + 1) % 3]);
-                by_side.get(&(a.min(b), a.max(b)))?.iter().find_map(|&j| if j != i { inside[j] } else { None })
-            });
-            if found.is_some() {
-                inside[i] = found;
-                changed = true;
+        // (Flat triangles in a row take it from one to the next.)
+        let mut changed = true;
+        while changed {
+            changed = false;
+            for i in 0..triangles.len() {
+                if inside[i].is_some() {
+                    continue;
+                }
+                let t = triangles[i];
+                let found = (0..3).find_map(|k| {
+                    let (a, b) = (t[k], t[(k + 1) % 3]);
+                    by_side.get(&(a.min(b), a.max(b)))?.iter().find_map(|&j| if j != i { inside[j] } else { None })
+                });
+                if found.is_some() {
+                    inside[i] = found;
+                    changed = true;
+                }
             }
         }
     }
@@ -528,13 +537,12 @@ fn achieved_deflection(
     triangles: &[[usize; 3]],
     boundary_3d: &[Point],
     inside: &[Point2],
+    inside_3d: &[Point],
     polygons: &[Vec<Point2>],
     unscale: impl Fn(Point2) -> Point2,
 ) -> f64 {
     let boundary_uv: Vec<Point2> = polygons.iter().flatten().map(|&q| unscale(q)).collect();
     let uv = |i: usize| if i < boundary_uv.len() { boundary_uv[i] } else { inside[i - boundary_uv.len()] };
-    // (The inside points evaluated once each.)
-    let inside_3d: Vec<Point> = inside.iter().map(|p| surface.point(p.x, p.y)).collect();
     let point3 = |i: usize| if i < boundary_3d.len() { boundary_3d[i] } else { inside_3d[i - boundary_3d.len()] };
     let gap = |ids: &[usize]| {
         let n = ids.len() as f64;
@@ -877,16 +885,33 @@ impl Cdt {
 struct Triangulation {
     pts: Vec<Point2>,
     tris: Vec<Option<[usize; 3]>>,
+    free: Vec<usize>,
     edges: HashMap<(usize, usize), usize>,
     last: usize,
     /// Edges made to contain the segments (either way round, as `(min, max)`), which later
     /// insertions do not cross.
     constrained: FastSet<(usize, usize)>,
+    /// Reusable scratch buffers for `insert` (zero per-point heap allocations).
+    bad_buf: Vec<usize>,
+    boundary_buf: Vec<(usize, usize)>,
+    seen_stamp: Vec<u32>,
+    stamp: u32,
 }
 
 impl Triangulation {
     fn new(pts: Vec<Point2>, first: [usize; 3]) -> Self {
-        let mut t = Triangulation { pts, tris: Vec::new(), edges: HashMap::default(), last: 0, constrained: FastSet::default() };
+        let mut t = Triangulation {
+            pts,
+            tris: Vec::new(),
+            free: Vec::new(),
+            edges: HashMap::default(),
+            last: 0,
+            constrained: FastSet::default(),
+            bad_buf: Vec::new(),
+            boundary_buf: Vec::new(),
+            seen_stamp: Vec::new(),
+            stamp: 0,
+        };
         t.add(first);
         t
     }
@@ -899,8 +924,14 @@ impl Triangulation {
     }
 
     fn add(&mut self, t: [usize; 3]) -> usize {
-        let i = self.tris.len();
-        self.tris.push(Some(t));
+        let i = if let Some(slot) = self.free.pop() {
+            self.tris[slot] = Some(t);
+            slot
+        } else {
+            let slot = self.tris.len();
+            self.tris.push(Some(t));
+            slot
+        };
         for k in 0..3 {
             self.edges.insert((t[k], t[(k + 1) % 3]), i);
         }
@@ -915,6 +946,7 @@ impl Triangulation {
                 self.edges.remove(&(t[k], t[(k + 1) % 3]));
             }
         }
+        self.free.push(i);
         t
     }
 
@@ -963,13 +995,24 @@ impl Triangulation {
     /// Bowyer-Watson insertion of point `p`.
     fn insert(&mut self, p: usize) {
         let Some(start) = self.locate(self.pts[p]) else { return };
+        if self.seen_stamp.len() < self.tris.len() {
+            self.seen_stamp.resize(self.tris.len(), 0);
+        }
+        if self.stamp >= u32::MAX - 2 {
+            self.seen_stamp.fill(0);
+            self.stamp = 0;
+        }
+        let visited_mark = self.stamp + 1;
+        let bad_mark = self.stamp + 2;
+        self.stamp = bad_mark;
         // The cavity: triangles whose circumcircle holds the point, grown from the one
         // containing it.
-        let mut bad = vec![start];
-        let mut seen = FastSet::from_iter([start]);
+        self.bad_buf.clear();
+        self.bad_buf.push(start);
+        self.seen_stamp[start] = bad_mark;
         let mut k = 0;
-        while k < bad.len() {
-            let t = self.tris[bad[k]].expect("live");
+        while k < self.bad_buf.len() {
+            let t = self.tris[self.bad_buf[k]].expect("live");
             for e in 0..3 {
                 let (a, b) = (t[e], t[(e + 1) % 3]);
                 // (Not across the segments the triangulation contains.)
@@ -977,26 +1020,36 @@ impl Triangulation {
                     continue;
                 }
                 if let Some(&j) = self.edges.get(&(b, a)) {
-                    if seen.insert(j) {
+                    if self.seen_stamp[j] < visited_mark {
+                        self.seen_stamp[j] = visited_mark;
                         let u = self.tris[j].expect("live");
                         if in_circle(self.pts[u[0]], self.pts[u[1]], self.pts[u[2]], self.pts[p]) {
-                            bad.push(j);
+                            self.seen_stamp[j] = bad_mark;
+                            self.bad_buf.push(j);
                         }
                     }
                 }
             }
             k += 1;
         }
-        let removed: Vec<[usize; 3]> = bad.iter().map(|&i| self.remove(i)).collect();
-        let inner: FastSet<(usize, usize)> =
-            removed.iter().flat_map(|t| (0..3).map(move |k| (t[k], t[(k + 1) % 3]))).collect();
-        for t in &removed {
-            for k in 0..3 {
-                let (a, b) = (t[k], t[(k + 1) % 3]);
-                if !inner.contains(&(b, a)) {
-                    self.add([a, b, p]);
+        self.boundary_buf.clear();
+        for idx in 0..self.bad_buf.len() {
+            let t = self.tris[self.bad_buf[idx]].expect("live");
+            for e in 0..3 {
+                let (a, b) = (t[e], t[(e + 1) % 3]);
+                let interior = self.edges.get(&(b, a)).is_some_and(|&j| self.seen_stamp[j] == bad_mark);
+                if !interior {
+                    self.boundary_buf.push((a, b));
                 }
             }
+        }
+        for idx in 0..self.bad_buf.len() {
+            let i = self.bad_buf[idx];
+            self.remove(i);
+        }
+        for idx in 0..self.boundary_buf.len() {
+            let (a, b) = self.boundary_buf[idx];
+            self.add([a, b, p]);
         }
     }
 

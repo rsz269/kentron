@@ -2316,9 +2316,12 @@ pub(super) fn inside_polylines_boxed<P: AsRef<[Uv]>>(polylines: &[P], boxes: &[(
 
 /// A point turned so that [`inside_polylines`]' ray, along the turned u, is not along u or v
 /// (where boundaries run).
+#[inline]
 fn ray_turn(q: Uv) -> Uv {
-    let (sin, cos) = 0.618_033_988_7_f64.sin_cos();
-    [q[0] * cos + q[1] * sin, q[1] * cos - q[0] * sin]
+    // sin(0.618_033_988_7) and cos(0.618_033_988_7)
+    const SIN: f64 = 0.579_433_944_417_145_7;
+    const COS: f64 = 0.815_019_204_716_789_6;
+    [q[0] * COS + q[1] * SIN, q[1] * COS - q[0] * SIN]
 }
 
 /// Whether the segment `a`-`b` crosses the ray from `p` along u (all turned).

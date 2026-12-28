@@ -15,6 +15,7 @@ pub use offset_jet::offset_curve_jet;
 pub use piecewise_jet::{one_sided_jet, PiecewiseCurve};
 pub use quadratic::quadratic_roots;
 pub use surface_normal::{limit_normal, LocalSurface};
+#[cfg(test)]
 pub use tree_search::{nearest, Node, Tree};
 
 pub type P3 = [f64; 3];

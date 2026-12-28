@@ -1324,7 +1324,12 @@ impl Tracer<'_> {
                 return (self.range.holds(b.u, b.v) && self.bounds.holds(b.s, b.t)).then_some(b);
             }
             let columns = [pu, pv, -qs, -qt];
-            let free: Vec<usize> = (0..4).filter(|&k| k != which).collect();
+            let free = match which {
+                0 => [1, 2, 3],
+                1 => [0, 2, 3],
+                2 => [0, 1, 3],
+                _ => [0, 1, 2],
+            };
             let m = [
                 [columns[free[0]].x, columns[free[1]].x, columns[free[2]].x],
                 [columns[free[0]].y, columns[free[1]].y, columns[free[2]].y],
