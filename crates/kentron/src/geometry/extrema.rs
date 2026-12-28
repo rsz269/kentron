@@ -814,7 +814,7 @@ pub fn nearest_on_surface(p: Point, surface: &Surface, start: Option<(f64, f64)>
     // not the same foot again (a period away across a seam, or a rounding nearer), which
     // would move the parameters from where the nearest samples led.
     if best.2 > 1e-6 * (1.0 + (p - Point::ORIGIN).length()) {
-        let d2: Vec<f64> = pts.iter().map(|&q| (q - p).length_squared()).collect();
+        let d2 = squared_distances_vec(&grid.xs, &grid.ys, &grid.zs, p);
         let mut dipped = best;
         for i in 0..=nu {
             for j in 0..=nv {
@@ -832,6 +832,89 @@ pub fn nearest_on_surface(p: Point, surface: &Surface, start: Option<(f64, f64)>
         }
     }
     best
+}
+
+/// Computes `(xs[i] - p.x)^2 + (ys[i] - p.y)^2 + (zs[i] - p.z)^2` for all `i` (non-FMA,
+/// bit-identical to scalar `(q - p).length_squared()`) without pre-zeroing the output buffer.
+fn squared_distances_vec(xs: &[f64], ys: &[f64], zs: &[f64], p: Point) -> Vec<f64> {
+    let n = xs.len();
+    debug_assert_eq!(n, ys.len());
+    debug_assert_eq!(n, zs.len());
+    #[cfg(target_arch = "x86_64")]
+    {
+        if std::arch::is_x86_feature_detected!("avx2") {
+            let mut out = Vec::with_capacity(n);
+            // SAFETY: runtime-checked for AVX2 above; writes all `n` elements before `set_len(n)`.
+            unsafe {
+                squared_distances_fill_avx2(xs, ys, zs, p, out.as_mut_ptr());
+                out.set_len(n);
+            }
+            return out;
+        }
+    }
+    #[cfg(target_arch = "aarch64")]
+    {
+        let mut out = Vec::with_capacity(n);
+        // SAFETY: NEON is mandatory on all aarch64 targets; writes all `n` elements before `set_len(n)`.
+        unsafe {
+            squared_distances_fill_neon(xs, ys, zs, p, out.as_mut_ptr());
+            out.set_len(n);
+        }
+        return out;
+    }
+    #[cfg(not(target_arch = "aarch64"))]
+    (0..n)
+        .map(|i| {
+            let (dx, dy, dz) = (xs[i] - p.x, ys[i] - p.y, zs[i] - p.z);
+            dx * dx + dy * dy + dz * dz
+        })
+        .collect()
+}
+
+#[cfg(target_arch = "x86_64")]
+#[target_feature(enable = "avx2")]
+unsafe fn squared_distances_fill_avx2(xs: &[f64], ys: &[f64], zs: &[f64], p: Point, out: *mut f64) {
+    use std::arch::x86_64::*;
+    let (px, py, pz) = (_mm256_set1_pd(p.x), _mm256_set1_pd(p.y), _mm256_set1_pd(p.z));
+    let mut i = 0;
+    while i + 4 <= xs.len() {
+        let dx = _mm256_sub_pd(_mm256_loadu_pd(xs.as_ptr().add(i)), px);
+        let dy = _mm256_sub_pd(_mm256_loadu_pd(ys.as_ptr().add(i)), py);
+        let dz = _mm256_sub_pd(_mm256_loadu_pd(zs.as_ptr().add(i)), pz);
+        let s = _mm256_add_pd(_mm256_add_pd(_mm256_mul_pd(dx, dx), _mm256_mul_pd(dy, dy)), _mm256_mul_pd(dz, dz));
+        _mm256_storeu_pd(out.add(i), s);
+        i += 4;
+    }
+    for j in i..xs.len() {
+        let (dx, dy, dz) = (xs[j] - p.x, ys[j] - p.y, zs[j] - p.z);
+        *out.add(j) = dx * dx + dy * dy + dz * dz;
+    }
+}
+
+#[cfg(target_arch = "aarch64")]
+unsafe fn squared_distances_fill_neon(xs: &[f64], ys: &[f64], zs: &[f64], p: Point, out: *mut f64) {
+    use std::arch::aarch64::*;
+    let (px, py, pz) = (vdupq_n_f64(p.x), vdupq_n_f64(p.y), vdupq_n_f64(p.z));
+    let mut i = 0;
+    while i + 4 <= xs.len() {
+        let dx0 = vsubq_f64(vld1q_f64(xs.as_ptr().add(i)), px);
+        let dy0 = vsubq_f64(vld1q_f64(ys.as_ptr().add(i)), py);
+        let dz0 = vsubq_f64(vld1q_f64(zs.as_ptr().add(i)), pz);
+        let s0 = vaddq_f64(vaddq_f64(vmulq_f64(dx0, dx0), vmulq_f64(dy0, dy0)), vmulq_f64(dz0, dz0));
+
+        let dx1 = vsubq_f64(vld1q_f64(xs.as_ptr().add(i + 2)), px);
+        let dy1 = vsubq_f64(vld1q_f64(ys.as_ptr().add(i + 2)), py);
+        let dz1 = vsubq_f64(vld1q_f64(zs.as_ptr().add(i + 2)), pz);
+        let s1 = vaddq_f64(vaddq_f64(vmulq_f64(dx1, dx1), vmulq_f64(dy1, dy1)), vmulq_f64(dz1, dz1));
+
+        vst1q_f64(out.add(i), s0);
+        vst1q_f64(out.add(i + 2), s1);
+        i += 4;
+    }
+    for j in i..xs.len() {
+        let (dx, dy, dz) = (xs[j] - p.x, ys[j] - p.y, zs[j] - p.z);
+        *out.add(j) = dx * dx + dy * dy + dz * dz;
+    }
 }
 
 /// The `K` nearest samples by squared distance (ties broken by index), sorted.

@@ -289,7 +289,47 @@ impl Bvh {
     /// The boxes overlapping `query` (touching counts).
     pub fn overlapping(&self, query: &BoundingBox) -> Vec<usize> {
         let mut out = Vec::new();
-        self.walk(|b| overlap(b, query), |i| out.push(i));
+        if self.nodes.is_empty() || !overlap(&self.nodes[0].bbox, query) {
+            return out;
+        }
+        let mut stack = [0usize; 64];
+        let mut len = 1;
+        let mut spilled: Vec<usize> = Vec::new();
+        let push = |child: usize, stack: &mut [usize; 64], len: &mut usize, spilled: &mut Vec<usize>| {
+            if *len < stack.len() && spilled.is_empty() {
+                stack[*len] = child;
+                *len += 1;
+            } else {
+                spilled.push(child);
+            }
+        };
+        loop {
+            let n = match spilled.pop() {
+                Some(n) => n,
+                None if len > 0 => {
+                    len -= 1;
+                    stack[len]
+                }
+                None => break,
+            };
+            let node = &self.nodes[n];
+            if node.count > 0 {
+                for &i in &self.order[node.first..node.first + node.count] {
+                    if overlap(&self.boxes[i], query) {
+                        out.push(i);
+                    }
+                }
+            } else {
+                let (l, r) = (node.first, node.first + 1);
+                let (hit_l, hit_r) = overlap_pair(&self.nodes[l].bbox, &self.nodes[r].bbox, query);
+                if hit_l {
+                    push(l, &mut stack, &mut len, &mut spilled);
+                }
+                if hit_r {
+                    push(r, &mut stack, &mut len, &mut spilled);
+                }
+            }
+        }
         out
     }
 
@@ -395,12 +435,31 @@ impl Bvh {
     /// passed over.
     pub fn pairs_within(&self, other: &Bvh, reach: f64) -> Vec<(usize, usize)> {
         let mut out = Vec::new();
-        if self.nodes.is_empty() || other.nodes.is_empty() {
+        if self.nodes.is_empty() || other.nodes.is_empty() || reach < 0.0 {
             return out;
         }
-        let near = |a: &BoundingBox, b: &BoundingBox| a.distance_to_box(b) <= reach;
-        let mut stack = vec![(0usize, 0usize)];
-        while let Some((a, b)) = stack.pop() {
+        let reach_sq = reach * reach;
+        let near = |a: &BoundingBox, b: &BoundingBox| box_dist_sq_box(a, b) <= reach_sq;
+        let mut stack = [(0usize, 0usize); 64];
+        let mut len = 1;
+        let mut spilled: Vec<(usize, usize)> = Vec::new();
+        let push = |pair: (usize, usize), stack: &mut [(usize, usize); 64], len: &mut usize, spilled: &mut Vec<(usize, usize)>| {
+            if *len < stack.len() && spilled.is_empty() {
+                stack[*len] = pair;
+                *len += 1;
+            } else {
+                spilled.push(pair);
+            }
+        };
+        loop {
+            let (a, b) = match spilled.pop() {
+                Some(pair) => pair,
+                None if len > 0 => {
+                    len -= 1;
+                    stack[len]
+                }
+                None => break,
+            };
             let (na, nb) = (&self.nodes[a], &other.nodes[b]);
             if !near(&na.bbox, &nb.bbox) {
                 continue;
@@ -415,20 +474,92 @@ impl Bvh {
                         }
                     }
                 }
-                (false, true) => stack.extend([(na.first, b), (na.first + 1, b)]),
-                (true, false) => stack.extend([(a, nb.first), (a, nb.first + 1)]),
+                (false, true) => {
+                    push((na.first, b), &mut stack, &mut len, &mut spilled);
+                    push((na.first + 1, b), &mut stack, &mut len, &mut spilled);
+                }
+                (true, false) => {
+                    push((a, nb.first), &mut stack, &mut len, &mut spilled);
+                    push((a, nb.first + 1), &mut stack, &mut len, &mut spilled);
+                }
                 (false, false) => {
-                    let size = |n: &Node| (n.bbox.max - n.bbox.min).length();
-                    if size(na) >= size(nb) {
-                        stack.extend([(na.first, b), (na.first + 1, b)]);
+                    let size_sq = |n: &Node| (n.bbox.max - n.bbox.min).length_squared();
+                    if size_sq(na) >= size_sq(nb) {
+                        push((na.first, b), &mut stack, &mut len, &mut spilled);
+                        push((na.first + 1, b), &mut stack, &mut len, &mut spilled);
                     } else {
-                        stack.extend([(a, nb.first), (a, nb.first + 1)]);
+                        push((a, nb.first), &mut stack, &mut len, &mut spilled);
+                        push((a, nb.first + 1), &mut stack, &mut len, &mut spilled);
                     }
                 }
             }
         }
         out
     }
+}
+
+/// Squared distance between two boxes (zero if they overlap).
+#[inline]
+fn box_dist_sq_box(a: &BoundingBox, b: &BoundingBox) -> f64 {
+    let dx = (b.min.x - a.max.x).max(a.min.x - b.max.x).max(0.0);
+    let dy = (b.min.y - a.max.y).max(a.min.y - b.max.y).max(0.0);
+    let dz = (b.min.z - a.max.z).max(a.min.z - b.max.z).max(0.0);
+    dx * dx + dy * dy + dz * dz
+}
+
+/// Tests whether sibling boxes `a` and `b` overlap `q` simultaneously in SIMD.
+#[inline]
+fn overlap_pair(a: &BoundingBox, b: &BoundingBox, q: &BoundingBox) -> (bool, bool) {
+    #[cfg(target_arch = "aarch64")]
+    {
+        // SAFETY: NEON is mandatory on all aarch64 targets.
+        unsafe {
+            use std::arch::aarch64::*;
+            let qmin_x = vdupq_n_f64(q.min.x);
+            let qmax_x = vdupq_n_f64(q.max.x);
+            let qmin_y = vdupq_n_f64(q.min.y);
+            let qmax_y = vdupq_n_f64(q.max.y);
+            let qmin_z = vdupq_n_f64(q.min.z);
+            let qmax_z = vdupq_n_f64(q.max.z);
+            let min_x = vld1q_f64([a.min.x, b.min.x].as_ptr());
+            let max_x = vld1q_f64([a.max.x, b.max.x].as_ptr());
+            let min_y = vld1q_f64([a.min.y, b.min.y].as_ptr());
+            let max_y = vld1q_f64([a.max.y, b.max.y].as_ptr());
+            let min_z = vld1q_f64([a.min.z, b.min.z].as_ptr());
+            let max_z = vld1q_f64([a.max.z, b.max.z].as_ptr());
+            let ox = vandq_u64(vcleq_f64(min_x, qmax_x), vcleq_f64(qmin_x, max_x));
+            let oy = vandq_u64(vcleq_f64(min_y, qmax_y), vcleq_f64(qmin_y, max_y));
+            let oz = vandq_u64(vcleq_f64(min_z, qmax_z), vcleq_f64(qmin_z, max_z));
+            let ok = vandq_u64(vandq_u64(ox, oy), oz);
+            return (vgetq_lane_u64(ok, 0) != 0, vgetq_lane_u64(ok, 1) != 0);
+        }
+    }
+    #[cfg(target_arch = "x86_64")]
+    {
+        // SAFETY: SSE2 is mandatory on all x86_64 targets.
+        unsafe {
+            use std::arch::x86_64::*;
+            let qmin_x = _mm_set1_pd(q.min.x);
+            let qmax_x = _mm_set1_pd(q.max.x);
+            let qmin_y = _mm_set1_pd(q.min.y);
+            let qmax_y = _mm_set1_pd(q.max.y);
+            let qmin_z = _mm_set1_pd(q.min.z);
+            let qmax_z = _mm_set1_pd(q.max.z);
+            let min_x = _mm_set_pd(b.min.x, a.min.x);
+            let max_x = _mm_set_pd(b.max.x, a.max.x);
+            let min_y = _mm_set_pd(b.min.y, a.min.y);
+            let max_y = _mm_set_pd(b.max.y, a.max.y);
+            let min_z = _mm_set_pd(b.min.z, a.min.z);
+            let max_z = _mm_set_pd(b.max.z, a.max.z);
+            let ox = _mm_and_pd(_mm_cmple_pd(min_x, qmax_x), _mm_cmple_pd(qmin_x, max_x));
+            let oy = _mm_and_pd(_mm_cmple_pd(min_y, qmax_y), _mm_cmple_pd(qmin_y, max_y));
+            let oz = _mm_and_pd(_mm_cmple_pd(min_z, qmax_z), _mm_cmple_pd(qmin_z, max_z));
+            let mask = _mm_movemask_pd(_mm_and_pd(_mm_and_pd(ox, oy), oz));
+            return ((mask & 1) != 0, (mask & 2) != 0);
+        }
+    }
+    #[cfg(not(any(target_arch = "aarch64", target_arch = "x86_64")))]
+    (overlap(a, q), overlap(b, q))
 }
 
 /// Squared distance from `p` to `b` (zero inside, `+inf` if empty).

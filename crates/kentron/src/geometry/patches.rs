@@ -58,6 +58,83 @@ fn mul_add_c<const C: usize>(acc: &mut [f64; 4], scale: f64, v: &[f64]) {
     }
 }
 
+#[cfg(target_arch = "x86_64")]
+#[target_feature(enable = "avx2")]
+unsafe fn sum_segment_avx2<const N: usize, const ORDER: usize>(p: usize, b: &[[f64; N]; 3], segment: &[[f64; 4]]) -> [[f64; 4]; 3] {
+    use std::arch::x86_64::*;
+    let mut h0 = _mm256_setzero_pd();
+    let mut h1 = _mm256_setzero_pd();
+    let mut h2 = _mm256_setzero_pd();
+    for i in 0..N {
+        if i > p {
+            break;
+        }
+        let q = _mm256_loadu_pd(segment.get_unchecked(i).as_ptr());
+        h0 = _mm256_add_pd(h0, _mm256_mul_pd(_mm256_set1_pd(b[0][i]), q));
+        if ORDER >= 1 {
+            h1 = _mm256_add_pd(h1, _mm256_mul_pd(_mm256_set1_pd(b[1][i]), q));
+        }
+        if ORDER >= 2 {
+            h2 = _mm256_add_pd(h2, _mm256_mul_pd(_mm256_set1_pd(b[2][i]), q));
+        }
+    }
+    let mut out = [[0.0f64; 4]; 3];
+    _mm256_storeu_pd(out[0].as_mut_ptr(), h0);
+    if ORDER >= 1 {
+        _mm256_storeu_pd(out[1].as_mut_ptr(), h1);
+    }
+    if ORDER >= 2 {
+        _mm256_storeu_pd(out[2].as_mut_ptr(), h2);
+    }
+    out
+}
+
+#[cfg(target_arch = "x86_64")]
+#[target_feature(enable = "avx2")]
+unsafe fn sum_patch_avx2<const NU: usize, const NV: usize, const ORDER: usize>(
+    pu: usize,
+    pv: usize,
+    bu: &[[f64; NU]; 3],
+    bv: &[[f64; NV]; 3],
+    patch: &[[f64; 4]],
+) -> [[[f64; 4]; 3]; 3] {
+    use std::arch::x86_64::*;
+    let mut h = [[_mm256_setzero_pd(); 3]; 3];
+    for i in 0..NU {
+        if i > pu {
+            break;
+        }
+        let row = &patch[i * (pv + 1)..][..pv + 1];
+        let mut r = [_mm256_setzero_pd(); 3];
+        for j in 0..NV {
+            if j > pv {
+                break;
+            }
+            let q = _mm256_loadu_pd(row.get_unchecked(j).as_ptr());
+            for l in 0..ORDER + 1 {
+                r[l] = _mm256_add_pd(r[l], _mm256_mul_pd(_mm256_set1_pd(bv[l][j]), q));
+            }
+        }
+        for k in 0..ORDER + 1 {
+            let f = _mm256_set1_pd(bu[k][i]);
+            for l in 0..ORDER + 1 {
+                if k + l <= ORDER {
+                    h[k][l] = _mm256_add_pd(h[k][l], _mm256_mul_pd(f, r[l]));
+                }
+            }
+        }
+    }
+    let mut out = [[[0.0f64; 4]; 3]; 3];
+    for k in 0..ORDER + 1 {
+        for l in 0..ORDER + 1 {
+            if k + l <= ORDER {
+                _mm256_storeu_pd(out[k][l].as_mut_ptr(), h[k][l]);
+            }
+        }
+    }
+    out
+}
+
 /// What is made from a curve or surface on first use; clones share it (until changed).
 /// (Made from the start, so that every evaluation of a curve or surface takes the same
 /// way and agrees with the others to the last bit.)
@@ -657,27 +734,40 @@ impl Patches {
         // (Every loop over a range known to the compiler, cut short at the degree: with the
         // exact sizes they unroll, the sums kept in registers, in the same order.)
         let mut h = [[[0.0f64; 4]; 3]; 3];
-        for i in 0..NU {
-            if i > pu {
-                break;
-            }
-            let row = &patch[i * (pv + 1)..][..pv + 1];
-            // Along v first: row sums for each derivative order in v.
-            let mut r = [[0.0f64; 4]; 3];
-            for j in 0..NV {
-                if j > pv {
+        #[cfg(target_arch = "x86_64")]
+        let done_avx2 = if C == 4 && std::arch::is_x86_feature_detected!("avx2") {
+            // SAFETY: runtime-checked for AVX2 above; when C == 4, &[ [f64; C] ] has identical layout to &[[f64; 4]].
+            let patch4 = unsafe { std::slice::from_raw_parts(patch.as_ptr().cast::<[f64; 4]>(), patch.len()) };
+            h = unsafe { sum_patch_avx2::<NU, NV, ORDER>(pu, pv, &bu, &bv, patch4) };
+            true
+        } else {
+            false
+        };
+        #[cfg(not(target_arch = "x86_64"))]
+        let done_avx2 = false;
+        if !done_avx2 {
+            for i in 0..NU {
+                if i > pu {
                     break;
                 }
-                let q = row[j];
-                for l in 0..ORDER + 1 {
-                    mul_add_c::<C>(&mut r[l], bv[l][j], &q);
+                let row = &patch[i * (pv + 1)..][..pv + 1];
+                // Along v first: row sums for each derivative order in v.
+                let mut r = [[0.0f64; 4]; 3];
+                for j in 0..NV {
+                    if j > pv {
+                        break;
+                    }
+                    let q = row[j];
+                    for l in 0..ORDER + 1 {
+                        mul_add_c::<C>(&mut r[l], bv[l][j], &q);
+                    }
                 }
-            }
-            for k in 0..ORDER + 1 {
-                let f = bu[k][i];
-                for l in 0..ORDER + 1 {
-                    if k + l <= ORDER {
-                        mul_add_c::<C>(&mut h[k][l], f, &r[l]);
+                for k in 0..ORDER + 1 {
+                    let f = bu[k][i];
+                    for l in 0..ORDER + 1 {
+                        if k + l <= ORDER {
+                            mul_add_c::<C>(&mut h[k][l], f, &r[l]);
+                        }
                     }
                 }
             }
@@ -755,6 +845,7 @@ impl Segments {
             1 => self.sums::<2, ORDER, true, C>(t),
             2 => self.sums::<3, ORDER, true, C>(t),
             3 => self.sums::<4, ORDER, true, C>(t),
+            4 => self.sums::<5, ORDER, true, C>(t),
             5 => self.sums::<6, ORDER, true, C>(t),
             0..=8 => self.sums::<9, ORDER, false, C>(t),
             9..=25 => self.sums::<26, ORDER, false, C>(t),
@@ -770,6 +861,29 @@ impl Segments {
         let segment = &self.points[k * (p + 1)..][..p + 1];
         // (Loops over ranges known to the compiler, as in the patches' sums.)
         let mut h = [[0.0f64; 4]; 3];
+        #[cfg(target_arch = "x86_64")]
+        if C == 4 && std::arch::is_x86_feature_detected!("avx2") {
+            // SAFETY: runtime-checked for AVX2 above; C == 4.
+            h = unsafe { sum_segment_avx2::<N, ORDER>(p, &b, segment) };
+        } else {
+            for i in 0..N {
+                if i > p {
+                    break;
+                }
+                let q = segment[i];
+                for l in 0..ORDER + 1 {
+                    if C == 4 {
+                        mul_add_c::<4>(&mut h[l], b[l][i], &q);
+                    } else {
+                        let f = b[l][i];
+                        for c in 0..C {
+                            h[l][c] += f * q[c];
+                        }
+                    }
+                }
+            }
+        }
+        #[cfg(not(target_arch = "x86_64"))]
         for i in 0..N {
             if i > p {
                 break;
