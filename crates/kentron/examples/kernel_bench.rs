@@ -26,6 +26,9 @@ fn cpu_time() -> f64 {
     extern "C" {
         fn clock_gettime(clock: i32, time: *mut Timespec) -> i32;
     }
+    #[cfg(target_os = "macos")]
+    const CLOCK_THREAD_CPUTIME_ID: i32 = 16;
+    #[cfg(not(target_os = "macos"))]
     const CLOCK_THREAD_CPUTIME_ID: i32 = 3;
     let mut t = Timespec { seconds: 0, nanoseconds: 0 };
     unsafe { clock_gettime(CLOCK_THREAD_CPUTIME_ID, &mut t) };
@@ -148,7 +151,7 @@ fn nearest_grid(way: usize) -> f64 {
             }
             3 | 4 => {}
             _ => {
-                #[cfg(target_arch = "x86_64")]
+                #[cfg(any(target_arch = "x86_64", target_arch = "aarch64"))]
                 unsafe {
                     squared_distances(&xs, &ys, &zs, p, &mut d)
                 }
@@ -174,8 +177,10 @@ fn nearest_grid(way: usize) -> f64 {
             continue;
         }
         if way == 3 {
-            #[cfg(target_arch = "x86_64")]
+            #[cfg(any(target_arch = "x86_64", target_arch = "aarch64"))]
             let best = unsafe { nearest_filtered::<8>(&xs, &ys, &zs, p) };
+            #[cfg(not(any(target_arch = "x86_64", target_arch = "aarch64")))]
+            let best = [(0.0f64, 0usize); 8];
             for &(_, i) in &best {
                 sum += grid[i].0 + grid[i].1;
             }
@@ -251,6 +256,86 @@ unsafe fn nearest_filtered<const K: usize>(xs: &[f64], ys: &[f64], zs: &[f64], p
                 }
                 mask &= mask - 1;
             }
+        }
+        i += 4;
+    }
+    for j in i..xs.len() {
+        let (dx, dy, dz) = (xs[j] - p.x, ys[j] - p.y, zs[j] - p.z);
+        let s = dx * dx + dy * dy + dz * dz;
+        if s < best[K - 1].0 {
+            insert(&mut best, s, j);
+        }
+    }
+    best
+}
+
+#[cfg(target_arch = "aarch64")]
+unsafe fn squared_distances(xs: &[f64], ys: &[f64], zs: &[f64], p: Point, out: &mut [(f64, usize)]) {
+    use std::arch::aarch64::*;
+    let (px, py, pz) = (vdupq_n_f64(p.x), vdupq_n_f64(p.y), vdupq_n_f64(p.z));
+    let mut i = 0;
+    let mut lanes = [0.0f64; 4];
+    while i + 4 <= xs.len() {
+        let dx0 = vsubq_f64(vld1q_f64(xs.as_ptr().add(i)), px);
+        let dy0 = vsubq_f64(vld1q_f64(ys.as_ptr().add(i)), py);
+        let dz0 = vsubq_f64(vld1q_f64(zs.as_ptr().add(i)), pz);
+        let s0 = vaddq_f64(vaddq_f64(vmulq_f64(dx0, dx0), vmulq_f64(dy0, dy0)), vmulq_f64(dz0, dz0));
+
+        let dx1 = vsubq_f64(vld1q_f64(xs.as_ptr().add(i + 2)), px);
+        let dy1 = vsubq_f64(vld1q_f64(ys.as_ptr().add(i + 2)), py);
+        let dz1 = vsubq_f64(vld1q_f64(zs.as_ptr().add(i + 2)), pz);
+        let s1 = vaddq_f64(vaddq_f64(vmulq_f64(dx1, dx1), vmulq_f64(dy1, dy1)), vmulq_f64(dz1, dz1));
+
+        vst1q_f64(lanes.as_mut_ptr(), s0);
+        vst1q_f64(lanes.as_mut_ptr().add(2), s1);
+        for l in 0..4 {
+            out[i + l] = (lanes[l], i + l);
+        }
+        i += 4;
+    }
+    for j in i..xs.len() {
+        let (dx, dy, dz) = (xs[j] - p.x, ys[j] - p.y, zs[j] - p.z);
+        out[j] = (dx * dx + dy * dy + dz * dz, j);
+    }
+}
+
+#[cfg(target_arch = "aarch64")]
+unsafe fn nearest_filtered<const K: usize>(xs: &[f64], ys: &[f64], zs: &[f64], p: Point) -> [(f64, usize); K] {
+    use std::arch::aarch64::*;
+    let mut best = [(f64::INFINITY, usize::MAX); K];
+    let insert = |best: &mut [(f64, usize); K], s: f64, i: usize| {
+        let mut at = K - 1;
+        while at > 0 && best[at - 1].0 > s {
+            best[at] = best[at - 1];
+            at -= 1;
+        }
+        best[at] = (s, i);
+    };
+    let (px, py, pz) = (vdupq_n_f64(p.x), vdupq_n_f64(p.y), vdupq_n_f64(p.z));
+    let mut lanes = [0.0f64; 4];
+    let mut worst = vdupq_n_f64(f64::INFINITY);
+    let mut i = 0;
+    while i + 4 <= xs.len() {
+        let dx0 = vsubq_f64(vld1q_f64(xs.as_ptr().add(i)), px);
+        let dy0 = vsubq_f64(vld1q_f64(ys.as_ptr().add(i)), py);
+        let dz0 = vsubq_f64(vld1q_f64(zs.as_ptr().add(i)), pz);
+        let s0 = vaddq_f64(vaddq_f64(vmulq_f64(dx0, dx0), vmulq_f64(dy0, dy0)), vmulq_f64(dz0, dz0));
+
+        let dx1 = vsubq_f64(vld1q_f64(xs.as_ptr().add(i + 2)), px);
+        let dy1 = vsubq_f64(vld1q_f64(ys.as_ptr().add(i + 2)), py);
+        let dz1 = vsubq_f64(vld1q_f64(zs.as_ptr().add(i + 2)), pz);
+        let s1 = vaddq_f64(vaddq_f64(vmulq_f64(dx1, dx1), vmulq_f64(dy1, dy1)), vmulq_f64(dz1, dz1));
+
+        let any = vorrq_u64(vcltq_f64(s0, worst), vcltq_f64(s1, worst));
+        if vmaxvq_u32(vreinterpretq_u32_u64(any)) != 0 {
+            vst1q_f64(lanes.as_mut_ptr(), s0);
+            vst1q_f64(lanes.as_mut_ptr().add(2), s1);
+            for l in 0..4 {
+                if lanes[l] < best[K - 1].0 {
+                    insert(&mut best, lanes[l], i + l);
+                }
+            }
+            worst = vdupq_n_f64(best[K - 1].0);
         }
         i += 4;
     }

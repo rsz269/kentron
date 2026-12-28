@@ -843,6 +843,12 @@ fn top_k_nearest<const K: usize>(xs: &[f64], ys: &[f64], zs: &[f64], p: Point) -
             return unsafe { top_k_nearest_avx2::<K>(xs, ys, zs, p) };
         }
     }
+    #[cfg(target_arch = "aarch64")]
+    {
+        // SAFETY: NEON is mandatory on all aarch64 targets.
+        return unsafe { top_k_nearest_neon::<K>(xs, ys, zs, p) };
+    }
+    #[cfg(not(target_arch = "aarch64"))]
     top_k_nearest_scalar::<K>(xs, ys, zs, p)
 }
 
@@ -893,6 +899,48 @@ unsafe fn top_k_nearest_avx2<const K: usize>(xs: &[f64], ys: &[f64], zs: &[f64],
                 mask &= mask - 1;
             }
             worst = _mm256_set1_pd(best[K - 1].0);
+        }
+        i += 4;
+    }
+    for j in i..xs.len() {
+        let (dx, dy, dz) = (xs[j] - p.x, ys[j] - p.y, zs[j] - p.z);
+        let s = dx * dx + dy * dy + dz * dz;
+        if s < best[K - 1].0 {
+            insert_top_k(&mut best, s, j);
+        }
+    }
+    best
+}
+
+#[cfg(target_arch = "aarch64")]
+unsafe fn top_k_nearest_neon<const K: usize>(xs: &[f64], ys: &[f64], zs: &[f64], p: Point) -> [(f64, usize); K] {
+    use std::arch::aarch64::*;
+    let mut best = [(f64::INFINITY, usize::MAX); K];
+    let (px, py, pz) = (vdupq_n_f64(p.x), vdupq_n_f64(p.y), vdupq_n_f64(p.z));
+    let mut lanes = [0.0f64; 4];
+    let mut i = 0;
+    let mut worst = vdupq_n_f64(f64::INFINITY);
+    while i + 4 <= xs.len() {
+        let dx0 = vsubq_f64(vld1q_f64(xs.as_ptr().add(i)), px);
+        let dy0 = vsubq_f64(vld1q_f64(ys.as_ptr().add(i)), py);
+        let dz0 = vsubq_f64(vld1q_f64(zs.as_ptr().add(i)), pz);
+        let s0 = vaddq_f64(vaddq_f64(vmulq_f64(dx0, dx0), vmulq_f64(dy0, dy0)), vmulq_f64(dz0, dz0));
+
+        let dx1 = vsubq_f64(vld1q_f64(xs.as_ptr().add(i + 2)), px);
+        let dy1 = vsubq_f64(vld1q_f64(ys.as_ptr().add(i + 2)), py);
+        let dz1 = vsubq_f64(vld1q_f64(zs.as_ptr().add(i + 2)), pz);
+        let s1 = vaddq_f64(vaddq_f64(vmulq_f64(dx1, dx1), vmulq_f64(dy1, dy1)), vmulq_f64(dz1, dz1));
+
+        let any = vorrq_u64(vcltq_f64(s0, worst), vcltq_f64(s1, worst));
+        if vmaxvq_u32(vreinterpretq_u32_u64(any)) != 0 {
+            vst1q_f64(lanes.as_mut_ptr(), s0);
+            vst1q_f64(lanes.as_mut_ptr().add(2), s1);
+            for l in 0..4 {
+                if lanes[l] < best[K - 1].0 {
+                    insert_top_k(&mut best, lanes[l], i + l);
+                }
+            }
+            worst = vdupq_n_f64(best[K - 1].0);
         }
         i += 4;
     }

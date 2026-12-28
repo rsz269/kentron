@@ -168,32 +168,34 @@ impl Bvh {
             return None;
         }
         let mut best: Option<(usize, f64)> = None;
-        self.visit_nearest(0, p, &mut distance, &mut best);
+        let mut best_sq = f64::INFINITY;
+        self.visit_nearest(0, p, &mut distance, &mut best, &mut best_sq);
         best
     }
 
-    fn visit_nearest(&self, at: usize, p: Point, distance: &mut impl FnMut(usize) -> f64, best: &mut Option<(usize, f64)>) {
+    fn visit_nearest(&self, at: usize, p: Point, distance: &mut impl FnMut(usize) -> f64, best: &mut Option<(usize, f64)>, best_sq: &mut f64) {
         let n = &self.nodes[at];
         if n.count > 0 {
             for &i in &self.order[n.first..n.first + n.count] {
-                if best.is_some_and(|(_, found)| self.boxes[i].distance_to_point(p) >= found) {
+                if box_dist_sq(&self.boxes[i], p) > *best_sq {
                     continue;
                 }
                 let d = distance(i);
                 if best.is_none_or(|(_, found)| d < found) {
                     *best = Some((i, d));
+                    *best_sq = d * d;
                 }
             }
             return;
         }
         let (l, r) = (n.first, n.first + 1);
-        let (dl, dr) = (self.nodes[l].bbox.distance_to_point(p), self.nodes[r].bbox.distance_to_point(p));
+        let (dl, dr) = box_dist_sq_pair(&self.nodes[l].bbox, &self.nodes[r].bbox, p);
         let ((first, df), (second, ds)) = if dl <= dr { ((l, dl), (r, dr)) } else { ((r, dr), (l, dl)) };
-        if best.is_none_or(|(_, found)| df < found) {
-            self.visit_nearest(first, p, distance, best);
+        if df <= *best_sq {
+            self.visit_nearest(first, p, distance, best, best_sq);
         }
-        if best.is_none_or(|(_, found)| ds < found) {
-            self.visit_nearest(second, p, distance, best);
+        if ds <= *best_sq {
+            self.visit_nearest(second, p, distance, best, best_sq);
         }
     }
 
@@ -328,8 +330,26 @@ impl Bvh {
         if self.nodes.is_empty() || other.nodes.is_empty() {
             return false;
         }
-        let mut stack = vec![(0usize, 0usize)];
-        while let Some((a, b)) = stack.pop() {
+        let mut stack = [(0usize, 0usize); 64];
+        let mut len = 1;
+        let mut spilled: Vec<(usize, usize)> = Vec::new();
+        let push = |pair: (usize, usize), stack: &mut [(usize, usize); 64], len: &mut usize, spilled: &mut Vec<(usize, usize)>| {
+            if *len < stack.len() && spilled.is_empty() {
+                stack[*len] = pair;
+                *len += 1;
+            } else {
+                spilled.push(pair);
+            }
+        };
+        loop {
+            let (a, b) = match spilled.pop() {
+                Some(pair) => pair,
+                None if len > 0 => {
+                    len -= 1;
+                    stack[len]
+                }
+                None => break,
+            };
             let (na, nb) = (&self.nodes[a], &other.nodes[b]);
             if !overlap(&na.bbox, &nb.bbox) {
                 continue;
@@ -345,14 +365,22 @@ impl Bvh {
                     }
                 }
                 // Descend into the inner node (the larger one when both are).
-                (false, true) => stack.extend([(na.first, b), (na.first + 1, b)]),
-                (true, false) => stack.extend([(a, nb.first), (a, nb.first + 1)]),
+                (false, true) => {
+                    push((na.first, b), &mut stack, &mut len, &mut spilled);
+                    push((na.first + 1, b), &mut stack, &mut len, &mut spilled);
+                }
+                (true, false) => {
+                    push((a, nb.first), &mut stack, &mut len, &mut spilled);
+                    push((a, nb.first + 1), &mut stack, &mut len, &mut spilled);
+                }
                 (false, false) => {
-                    let size = |n: &Node| (n.bbox.max - n.bbox.min).length();
-                    if size(na) >= size(nb) {
-                        stack.extend([(na.first, b), (na.first + 1, b)]);
+                    let size_sq = |n: &Node| (n.bbox.max - n.bbox.min).length_squared();
+                    if size_sq(na) >= size_sq(nb) {
+                        push((na.first, b), &mut stack, &mut len, &mut spilled);
+                        push((na.first + 1, b), &mut stack, &mut len, &mut spilled);
                     } else {
-                        stack.extend([(a, nb.first), (a, nb.first + 1)]);
+                        push((a, nb.first), &mut stack, &mut len, &mut spilled);
+                        push((a, nb.first + 1), &mut stack, &mut len, &mut spilled);
                     }
                 }
             }
@@ -401,6 +429,68 @@ impl Bvh {
         }
         out
     }
+}
+
+/// Squared distance from `p` to `b` (zero inside, `+inf` if empty).
+#[inline]
+fn box_dist_sq(b: &BoundingBox, p: Point) -> f64 {
+    let dx = (b.min.x - p.x).max(p.x - b.max.x).max(0.0);
+    let dy = (b.min.y - p.y).max(p.y - b.max.y).max(0.0);
+    let dz = (b.min.z - p.z).max(p.z - b.max.z).max(0.0);
+    dx * dx + dy * dy + dz * dz
+}
+
+/// Squared distances from `p` to a pair of sibling boxes `(a, b)`, computed together in SIMD.
+#[inline]
+fn box_dist_sq_pair(a: &BoundingBox, b: &BoundingBox, p: Point) -> (f64, f64) {
+    #[cfg(target_arch = "aarch64")]
+    {
+        // SAFETY: NEON is mandatory on all aarch64 targets.
+        unsafe {
+            use std::arch::aarch64::*;
+            let zero = vdupq_n_f64(0.0);
+            let px = vdupq_n_f64(p.x);
+            let py = vdupq_n_f64(p.y);
+            let pz = vdupq_n_f64(p.z);
+            let lo_x = vld1q_f64([a.min.x, b.min.x].as_ptr());
+            let hi_x = vld1q_f64([a.max.x, b.max.x].as_ptr());
+            let lo_y = vld1q_f64([a.min.y, b.min.y].as_ptr());
+            let hi_y = vld1q_f64([a.max.y, b.max.y].as_ptr());
+            let lo_z = vld1q_f64([a.min.z, b.min.z].as_ptr());
+            let hi_z = vld1q_f64([a.max.z, b.max.z].as_ptr());
+            let dx = vmaxq_f64(vmaxq_f64(vsubq_f64(lo_x, px), vsubq_f64(px, hi_x)), zero);
+            let dy = vmaxq_f64(vmaxq_f64(vsubq_f64(lo_y, py), vsubq_f64(py, hi_y)), zero);
+            let dz = vmaxq_f64(vmaxq_f64(vsubq_f64(lo_z, pz), vsubq_f64(pz, hi_z)), zero);
+            let d2 = vaddq_f64(vaddq_f64(vmulq_f64(dx, dx), vmulq_f64(dy, dy)), vmulq_f64(dz, dz));
+            return (vgetq_lane_f64(d2, 0), vgetq_lane_f64(d2, 1));
+        }
+    }
+    #[cfg(target_arch = "x86_64")]
+    {
+        // SAFETY: SSE2 is mandatory on all x86_64 targets.
+        unsafe {
+            use std::arch::x86_64::*;
+            let zero = _mm_setzero_pd();
+            let px = _mm_set1_pd(p.x);
+            let py = _mm_set1_pd(p.y);
+            let pz = _mm_set1_pd(p.z);
+            let lo_x = _mm_set_pd(b.min.x, a.min.x);
+            let hi_x = _mm_set_pd(b.max.x, a.max.x);
+            let lo_y = _mm_set_pd(b.min.y, a.min.y);
+            let hi_y = _mm_set_pd(b.max.y, a.max.y);
+            let lo_z = _mm_set_pd(b.min.z, a.min.z);
+            let hi_z = _mm_set_pd(b.max.z, a.max.z);
+            let dx = _mm_max_pd(_mm_max_pd(_mm_sub_pd(lo_x, px), _mm_sub_pd(px, hi_x)), zero);
+            let dy = _mm_max_pd(_mm_max_pd(_mm_sub_pd(lo_y, py), _mm_sub_pd(py, hi_y)), zero);
+            let dz = _mm_max_pd(_mm_max_pd(_mm_sub_pd(lo_z, pz), _mm_sub_pd(pz, hi_z)), zero);
+            let d2 = _mm_add_pd(_mm_add_pd(_mm_mul_pd(dx, dx), _mm_mul_pd(dy, dy)), _mm_mul_pd(dz, dz));
+            let mut out = [0.0f64; 2];
+            _mm_storeu_pd(out.as_mut_ptr(), d2);
+            return (out[0], out[1]);
+        }
+    }
+    #[cfg(not(any(target_arch = "aarch64", target_arch = "x86_64")))]
+    (box_dist_sq(a, p), box_dist_sq(b, p))
 }
 
 /// A pair of nodes waiting in [`Bvh::closest_pair`], the nearest first.

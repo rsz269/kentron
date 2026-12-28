@@ -9,6 +9,55 @@ use std::sync::{Arc, OnceLock};
 use super::bspline::KnotVector;
 use crate::math::{Point, Vector};
 
+/// `acc[0..C] += scale * v[0..C]` using NEON (`aarch64`) or SSE2 (`x86_64`) without FMA so
+/// rounding matches scalar arithmetic bit-for-bit.
+#[inline(always)]
+fn mul_add_c<const C: usize>(acc: &mut [f64; 4], scale: f64, v: &[f64]) {
+    debug_assert!(v.len() >= C);
+    #[cfg(target_arch = "aarch64")]
+    {
+        // SAFETY: NEON is mandatory on all aarch64 targets; C is 3 or 4 and v.len() >= C.
+        unsafe {
+            use std::arch::aarch64::*;
+            let s = vdupq_n_f64(scale);
+            let a0 = vld1q_f64(acc.as_ptr());
+            let v0 = vld1q_f64(v.as_ptr());
+            vst1q_f64(acc.as_mut_ptr(), vaddq_f64(a0, vmulq_f64(s, v0)));
+            if C == 4 {
+                let a1 = vld1q_f64(acc.as_ptr().add(2));
+                let v1 = vld1q_f64(v.as_ptr().add(2));
+                vst1q_f64(acc.as_mut_ptr().add(2), vaddq_f64(a1, vmulq_f64(s, v1)));
+            } else {
+                acc[2] += scale * *v.get_unchecked(2);
+            }
+        }
+        return;
+    }
+    #[cfg(target_arch = "x86_64")]
+    {
+        // SAFETY: SSE2 is mandatory on all x86_64 targets; C is 3 or 4 and v.len() >= C.
+        unsafe {
+            use std::arch::x86_64::*;
+            let s = _mm_set1_pd(scale);
+            let a0 = _mm_loadu_pd(acc.as_ptr());
+            let v0 = _mm_loadu_pd(v.as_ptr());
+            _mm_storeu_pd(acc.as_mut_ptr(), _mm_add_pd(a0, _mm_mul_pd(s, v0)));
+            if C == 4 {
+                let a1 = _mm_loadu_pd(acc.as_ptr().add(2));
+                let v1 = _mm_loadu_pd(v.as_ptr().add(2));
+                _mm_storeu_pd(acc.as_mut_ptr().add(2), _mm_add_pd(a1, _mm_mul_pd(s, v1)));
+            } else {
+                acc[2] += scale * *v.get_unchecked(2);
+            }
+        }
+        return;
+    }
+    #[cfg(not(any(target_arch = "aarch64", target_arch = "x86_64")))]
+    for c in 0..C {
+        acc[c] += scale * v[c];
+    }
+}
+
 /// What is made from a curve or surface on first use; clones share it (until changed).
 /// (Made from the start, so that every evaluation of a curve or surface takes the same
 /// way and agrees with the others to the last bit.)
@@ -423,18 +472,13 @@ impl Patches {
             for j in 0..=pv {
                 let q = row[j];
                 for l in 0..=ORDER {
-                    let f = bv[l][j];
-                    for c in 0..C {
-                        r[l][c] += f * q[c];
-                    }
+                    mul_add_c::<C>(&mut r[l], bv[l][j], &q);
                 }
             }
             for k in 0..=ORDER {
                 let f = bu[k][i];
                 for l in 0..=ORDER - k {
-                    for c in 0..C {
-                        h[k][l][c] += f * r[l][c];
-                    }
+                    mul_add_c::<C>(&mut h[k][l], f, &r[l]);
                 }
             }
         }
@@ -534,10 +578,7 @@ impl Patches {
                         }
                         let q = row[j];
                         for l in 0..ORDER + 1 {
-                            let f = bv[l][j];
-                            for c in 0..C {
-                                r[l][c] += f * q[c];
-                            }
+                            mul_add_c::<C>(&mut r[l], bv[l][j], &q);
                         }
                     }
                     rows[i] = r;
@@ -554,9 +595,7 @@ impl Patches {
                     let f = bu[k][i];
                     for l in 0..ORDER + 1 {
                         if k + l <= ORDER {
-                            for c in 0..C {
-                                h[k][l][c] += f * r[l][c];
-                            }
+                            mul_add_c::<C>(&mut h[k][l], f, &r[l]);
                         }
                     }
                 }
@@ -631,19 +670,14 @@ impl Patches {
                 }
                 let q = row[j];
                 for l in 0..ORDER + 1 {
-                    let f = bv[l][j];
-                    for c in 0..C {
-                        r[l][c] += f * q[c];
-                    }
+                    mul_add_c::<C>(&mut r[l], bv[l][j], &q);
                 }
             }
             for k in 0..ORDER + 1 {
                 let f = bu[k][i];
                 for l in 0..ORDER + 1 {
                     if k + l <= ORDER {
-                        for c in 0..C {
-                            h[k][l][c] += f * r[l][c];
-                        }
+                        mul_add_c::<C>(&mut h[k][l], f, &r[l]);
                     }
                 }
             }
@@ -742,9 +776,13 @@ impl Segments {
             }
             let q = segment[i];
             for l in 0..ORDER + 1 {
-                let f = b[l][i];
-                for c in 0..C {
-                    h[l][c] += f * q[c];
+                if C == 4 {
+                    mul_add_c::<4>(&mut h[l], b[l][i], &q);
+                } else {
+                    let f = b[l][i];
+                    for c in 0..C {
+                        h[l][c] += f * q[c];
+                    }
                 }
             }
         }

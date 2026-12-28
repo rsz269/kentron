@@ -29,6 +29,46 @@ pub struct BSplineCurve<P = Point> {
     segments: super::patches::SegmentCache,
 }
 
+/// `acc[k] += scale * v[k]` for 4-component homogeneous coordinates, using NEON (aarch64) or
+/// SSE2 (x86_64) without FMA so rounding matches scalar arithmetic bit-for-bit.
+#[inline(always)]
+fn mul_add4(acc: &mut [f64; 4], scale: f64, v: &[f64; 4]) {
+    #[cfg(target_arch = "aarch64")]
+    {
+        // SAFETY: NEON is mandatory on all aarch64 targets.
+        unsafe {
+            use std::arch::aarch64::*;
+            let s = vdupq_n_f64(scale);
+            let a0 = vld1q_f64(acc.as_ptr());
+            let a1 = vld1q_f64(acc.as_ptr().add(2));
+            let v0 = vld1q_f64(v.as_ptr());
+            let v1 = vld1q_f64(v.as_ptr().add(2));
+            vst1q_f64(acc.as_mut_ptr(), vaddq_f64(a0, vmulq_f64(s, v0)));
+            vst1q_f64(acc.as_mut_ptr().add(2), vaddq_f64(a1, vmulq_f64(s, v1)));
+        }
+        return;
+    }
+    #[cfg(target_arch = "x86_64")]
+    {
+        // SAFETY: SSE2 is mandatory on all x86_64 targets.
+        unsafe {
+            use std::arch::x86_64::*;
+            let s = _mm_set1_pd(scale);
+            let a0 = _mm_loadu_pd(acc.as_ptr());
+            let a1 = _mm_loadu_pd(acc.as_ptr().add(2));
+            let v0 = _mm_loadu_pd(v.as_ptr());
+            let v1 = _mm_loadu_pd(v.as_ptr().add(2));
+            _mm_storeu_pd(acc.as_mut_ptr(), _mm_add_pd(a0, _mm_mul_pd(s, v0)));
+            _mm_storeu_pd(acc.as_mut_ptr().add(2), _mm_add_pd(a1, _mm_mul_pd(s, v1)));
+        }
+        return;
+    }
+    #[cfg(not(any(target_arch = "aarch64", target_arch = "x86_64")))]
+    for k in 0..4 {
+        acc[k] += scale * v[k];
+    }
+}
+
 /// The knots repeated by multiplicity.
 /// Flat knot `index` (counting each knot by its multiplicity), without spelling them out.
 fn flat_knot(kv: &KnotVector, index: usize) -> f64 {
@@ -309,10 +349,7 @@ impl<P: ControlPoint> BSplineCurve<P> {
             let c = self.poles[i].coords();
             let h = [w * c[0], w * c[1], w * c[2], w];
             for k in 0..=order {
-                let f = basis[k][j];
-                for d in 0..4 {
-                    homogeneous[k][d] += f * h[d];
-                }
+                mul_add4(&mut homogeneous[k], basis[k][j], &h);
             }
         }
         let inv_w = 1.0 / homogeneous[0][3];
@@ -1185,27 +1222,15 @@ impl BSplineSurface {
                     let w = weights[jj];
                     let pt = row[jj];
                     let h = [w * pt.x, w * pt.y, w * pt.z, w];
-                    let b = bv[j];
-                    for k in 0..4 {
-                        r0[k] += b * h[k];
-                    }
+                    mul_add4(&mut r0, bv[j], &h);
                     if derivatives {
-                        let d = dv[j];
-                        for k in 0..4 {
-                            r1[k] += d * h[k];
-                        }
+                        mul_add4(&mut r1, dv[j], &h);
                     }
                 }
-                let bi = bu[i];
-                for k in 0..4 {
-                    a[k] += bi * r0[k];
-                }
+                mul_add4(&mut a, bu[i], &r0);
                 if derivatives {
-                    let di = du[i];
-                    for k in 0..4 {
-                        au[k] += di * r0[k];
-                        av[k] += bi * r1[k];
-                    }
+                    mul_add4(&mut au, du[i], &r0);
+                    mul_add4(&mut av, bu[i], &r1);
                 }
             }
             let inv_w = 1.0 / a[3];
@@ -1273,17 +1298,11 @@ impl BSplineSurface {
                     let pt = row[jj];
                     let h = [w * pt.x, w * pt.y, w * pt.z, w];
                     for l in 0..3 {
-                        let b = bv[l][j];
-                        for c in 0..4 {
-                            rv[l][c] += b * h[c];
-                        }
+                        mul_add4(&mut rv[l], bv[l][j], &h);
                     }
                 }
                 for (k, l) in [(0, 0), (1, 0), (0, 1), (2, 0), (0, 2), (1, 1)] {
-                    let b = bu[k][i];
-                    for c in 0..4 {
-                        a[k][l][c] += b * rv[l][c];
-                    }
+                    mul_add4(&mut a[k][l], bu[k][i], &rv[l]);
                 }
             }
             let inv_w = 1.0 / a[0][0][3];

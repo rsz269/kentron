@@ -946,33 +946,136 @@ impl SampleGrid {
     /// before. The squared distances are the same sums as `(q - p).dot(q - p)`.)
     fn nearest(&self, p: Point, from: usize, to: usize) -> (f64, usize) {
         let (x, y, z) = (&self.x[from..to], &self.y[from..to], &self.z[from..to]);
-        let mut best = [f64::INFINITY; 4];
-        let mut at = [0usize; 4];
-        let mut offer = |k: usize, lane: usize| {
-            let (dx, dy, dz) = (x[k] - p.x, y[k] - p.y, z[k] - p.z);
-            let d = dx * dx + dy * dy + dz * dz;
-            if d < best[lane] {
-                best[lane] = d;
-                at[lane] = k;
+        #[cfg(target_arch = "x86_64")]
+        {
+            if std::arch::is_x86_feature_detected!("avx2") && std::arch::is_x86_feature_detected!("bmi1") {
+                // SAFETY: runtime-checked for AVX2 and BMI1 above.
+                let (d, idx) = unsafe { nearest_sample_avx2(x, y, z, p) };
+                return if d < f64::INFINITY { (d, from + idx) } else { (f64::INFINITY, 0) };
             }
-        };
-        let whole = (to - from) / 4 * 4;
-        for k in (0..whole).step_by(4) {
+        }
+        #[cfg(target_arch = "aarch64")]
+        {
+            // SAFETY: NEON is mandatory on all aarch64 targets.
+            let (d, idx) = unsafe { nearest_sample_neon(x, y, z, p) };
+            return if d < f64::INFINITY { (d, from + idx) } else { (f64::INFINITY, 0) };
+        }
+        #[cfg(not(target_arch = "aarch64"))]
+        {
+            let mut best = [f64::INFINITY; 4];
+            let mut at = [0usize; 4];
+            let mut offer = |k: usize, lane: usize| {
+                let (dx, dy, dz) = (x[k] - p.x, y[k] - p.y, z[k] - p.z);
+                let d = dx * dx + dy * dy + dz * dz;
+                if d < best[lane] {
+                    best[lane] = d;
+                    at[lane] = k;
+                }
+            };
+            let whole = (to - from) / 4 * 4;
+            for k in (0..whole).step_by(4) {
+                for lane in 0..4 {
+                    offer(k + lane, lane);
+                }
+            }
+            for k in whole..to - from {
+                offer(k, k % 4);
+            }
+            let mut out = (f64::INFINITY, 0);
             for lane in 0..4 {
-                offer(k + lane, lane);
+                if best[lane] < out.0 || (best[lane] == out.0 && best[lane] < f64::INFINITY && from + at[lane] < out.1) {
+                    out = (best[lane], from + at[lane]);
+                }
             }
+            out
         }
-        for k in whole..to - from {
-            offer(k, k % 4);
-        }
-        let mut out = (f64::INFINITY, 0);
-        for lane in 0..4 {
-            if best[lane] < out.0 || (best[lane] == out.0 && best[lane] < f64::INFINITY && from + at[lane] < out.1) {
-                out = (best[lane], from + at[lane]);
-            }
-        }
-        out
     }
+}
+
+#[cfg(target_arch = "x86_64")]
+#[target_feature(enable = "avx2,bmi1")]
+unsafe fn nearest_sample_avx2(xs: &[f64], ys: &[f64], zs: &[f64], p: Point) -> (f64, usize) {
+    use std::arch::x86_64::*;
+    let (px, py, pz) = (_mm256_set1_pd(p.x), _mm256_set1_pd(p.y), _mm256_set1_pd(p.z));
+    let mut best_d = f64::INFINITY;
+    let mut best_i = 0usize;
+    let mut worst = _mm256_set1_pd(f64::INFINITY);
+    let mut lanes = [0.0f64; 4];
+    let mut i = 0;
+    while i + 4 <= xs.len() {
+        let dx = _mm256_sub_pd(_mm256_loadu_pd(xs.as_ptr().add(i)), px);
+        let dy = _mm256_sub_pd(_mm256_loadu_pd(ys.as_ptr().add(i)), py);
+        let dz = _mm256_sub_pd(_mm256_loadu_pd(zs.as_ptr().add(i)), pz);
+        let s = _mm256_add_pd(_mm256_add_pd(_mm256_mul_pd(dx, dx), _mm256_mul_pd(dy, dy)), _mm256_mul_pd(dz, dz));
+        let mut mask = _mm256_movemask_pd(_mm256_cmp_pd(s, worst, _CMP_LT_OQ)) as u32;
+        if mask != 0 {
+            _mm256_storeu_pd(lanes.as_mut_ptr(), s);
+            while mask != 0 {
+                let l = mask.trailing_zeros() as usize;
+                if lanes[l] < best_d {
+                    best_d = lanes[l];
+                    best_i = i + l;
+                }
+                mask &= mask - 1;
+            }
+            worst = _mm256_set1_pd(best_d);
+        }
+        i += 4;
+    }
+    for j in i..xs.len() {
+        let (dx, dy, dz) = (xs[j] - p.x, ys[j] - p.y, zs[j] - p.z);
+        let d = dx * dx + dy * dy + dz * dz;
+        if d < best_d {
+            best_d = d;
+            best_i = j;
+        }
+    }
+    (best_d, best_i)
+}
+
+#[cfg(target_arch = "aarch64")]
+unsafe fn nearest_sample_neon(xs: &[f64], ys: &[f64], zs: &[f64], p: Point) -> (f64, usize) {
+    use std::arch::aarch64::*;
+    let (px, py, pz) = (vdupq_n_f64(p.x), vdupq_n_f64(p.y), vdupq_n_f64(p.z));
+    let mut best_d = f64::INFINITY;
+    let mut best_i = 0usize;
+    let mut worst = vdupq_n_f64(f64::INFINITY);
+    let mut i = 0;
+    while i + 4 <= xs.len() {
+        let dx0 = vsubq_f64(vld1q_f64(xs.as_ptr().add(i)), px);
+        let dy0 = vsubq_f64(vld1q_f64(ys.as_ptr().add(i)), py);
+        let dz0 = vsubq_f64(vld1q_f64(zs.as_ptr().add(i)), pz);
+        let s0 = vaddq_f64(vaddq_f64(vmulq_f64(dx0, dx0), vmulq_f64(dy0, dy0)), vmulq_f64(dz0, dz0));
+
+        let dx1 = vsubq_f64(vld1q_f64(xs.as_ptr().add(i + 2)), px);
+        let dy1 = vsubq_f64(vld1q_f64(ys.as_ptr().add(i + 2)), py);
+        let dz1 = vsubq_f64(vld1q_f64(zs.as_ptr().add(i + 2)), pz);
+        let s1 = vaddq_f64(vaddq_f64(vmulq_f64(dx1, dx1), vmulq_f64(dy1, dy1)), vmulq_f64(dz1, dz1));
+
+        let any = vorrq_u64(vcltq_f64(s0, worst), vcltq_f64(s1, worst));
+        if vmaxvq_u32(vreinterpretq_u32_u64(any)) != 0 {
+            let mut lanes = [0.0f64; 4];
+            vst1q_f64(lanes.as_mut_ptr(), s0);
+            vst1q_f64(lanes.as_mut_ptr().add(2), s1);
+            for l in 0..4 {
+                if lanes[l] < best_d {
+                    best_d = lanes[l];
+                    best_i = i + l;
+                }
+            }
+            worst = vdupq_n_f64(best_d);
+        }
+        i += 4;
+    }
+    for j in i..xs.len() {
+        let (dx, dy, dz) = (xs[j] - p.x, ys[j] - p.y, zs[j] - p.z);
+        let d = dx * dx + dy * dy + dz * dz;
+        if d < best_d {
+            best_d = d;
+            best_i = j;
+        }
+    }
+    (best_d, best_i)
 }
 
 /// The steps of a surface's sample grid along u and v.
